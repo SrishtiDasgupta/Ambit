@@ -1,0 +1,4942 @@
+[
+  {
+    "adjudication_duration_seconds": null,
+    "controller_rc": 0,
+    "counts": {
+      "missing binding": 50
+    },
+    "item_sha256": "f0e2c62961ca2e6a47f88eb6d27b6dd640b1a255c7aa2a9defea2b0f9fd836ea",
+    "label": "isc-e3c-50-1",
+    "live_error": "TimeoutError('E3c condition did not become ready')",
+    "parent_admitted": true,
+    "rows": [
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15987",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login01",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384434766959,
+          "exec_sequence": 5,
+          "host": "white-lion-login",
+          "job": "15987",
+          "pid": 1651022,
+          "stdout_boot_ns": 1882384470001185
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16005",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login02",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384465158113,
+          "exec_sequence": 21,
+          "host": "white-lion-login",
+          "job": "16005",
+          "pid": 1651037,
+          "stdout_boot_ns": 1882384501862039
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15985",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login03",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384436259270,
+          "exec_sequence": 7,
+          "host": "white-lion-login",
+          "job": "15985",
+          "pid": 1651023,
+          "stdout_boot_ns": 1882384465526044
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16001",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login04",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384459592235,
+          "exec_sequence": 19,
+          "host": "white-lion-login",
+          "job": "16001",
+          "pid": 1651035,
+          "stdout_boot_ns": 1882384498342629
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15998",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login05",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384456324744,
+          "exec_sequence": 17,
+          "host": "white-lion-login",
+          "job": "15998",
+          "pid": 1651033,
+          "stdout_boot_ns": 1882384493875229
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15984",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login06",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384434771484,
+          "exec_sequence": 6,
+          "host": "white-lion-login",
+          "job": "15984",
+          "pid": 1651021,
+          "stdout_boot_ns": 1882384463129657
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15988",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login07",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384441048477,
+          "exec_sequence": 10,
+          "host": "white-lion-login",
+          "job": "15988",
+          "pid": 1651026,
+          "stdout_boot_ns": 1882384470675762
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16008",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login08",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384472338528,
+          "exec_sequence": 24,
+          "host": "white-lion-login",
+          "job": "16008",
+          "pid": 1651040,
+          "stdout_boot_ns": 1882384505944481
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15986",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login09",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384439718880,
+          "exec_sequence": 9,
+          "host": "white-lion-login",
+          "job": "15986",
+          "pid": 1651025,
+          "stdout_boot_ns": 1882384467910371
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15996",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login10",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384447921897,
+          "exec_sequence": 13,
+          "host": "white-lion-login",
+          "job": "15996",
+          "pid": 1651029,
+          "stdout_boot_ns": 1882384492314217
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15989",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login11",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384437861439,
+          "exec_sequence": 8,
+          "host": "white-lion-login",
+          "job": "15989",
+          "pid": 1651024,
+          "stdout_boot_ns": 1882384473372214
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16007",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login12",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384470903708,
+          "exec_sequence": 23,
+          "host": "white-lion-login",
+          "job": "16007",
+          "pid": 1651039,
+          "stdout_boot_ns": 1882384505564987
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15982",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login13",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384427079229,
+          "exec_sequence": 3,
+          "host": "white-lion-login",
+          "job": "15982",
+          "pid": 1651019,
+          "stdout_boot_ns": 1882384455127990
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16003",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login14",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384458146927,
+          "exec_sequence": 18,
+          "host": "white-lion-login",
+          "job": "16003",
+          "pid": 1651034,
+          "stdout_boot_ns": 1882384499905737
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16011",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login15",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384474248369,
+          "exec_sequence": 25,
+          "host": "white-lion-login",
+          "job": "16011",
+          "pid": 1651041,
+          "stdout_boot_ns": 1882384508536836
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16013",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login16",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384480261359,
+          "exec_sequence": 26,
+          "host": "white-lion-login",
+          "job": "16013",
+          "pid": 1651042,
+          "stdout_boot_ns": 1882384510327865
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16010",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login17",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384482108606,
+          "exec_sequence": 27,
+          "host": "white-lion-login",
+          "job": "16010",
+          "pid": 1651043,
+          "stdout_boot_ns": 1882384507483471
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15983",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login18",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384428838917,
+          "exec_sequence": 4,
+          "host": "white-lion-login",
+          "job": "15983",
+          "pid": 1651020,
+          "stdout_boot_ns": 1882384460334421
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16000",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login19",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384453215357,
+          "exec_sequence": 15,
+          "host": "white-lion-login",
+          "job": "16000",
+          "pid": 1651031,
+          "stdout_boot_ns": 1882384497725986
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15993",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login20",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384446019650,
+          "exec_sequence": 12,
+          "host": "white-lion-login",
+          "job": "15993",
+          "pid": 1651028,
+          "stdout_boot_ns": 1882384485532485
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15997",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login21",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384455212958,
+          "exec_sequence": 16,
+          "host": "white-lion-login",
+          "job": "15997",
+          "pid": 1651032,
+          "stdout_boot_ns": 1882384492634226
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15991",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login22",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384444765604,
+          "exec_sequence": 11,
+          "host": "white-lion-login",
+          "job": "15991",
+          "pid": 1651027,
+          "stdout_boot_ns": 1882384479020270
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16002",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login23",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384463302493,
+          "exec_sequence": 20,
+          "host": "white-lion-login",
+          "job": "16002",
+          "pid": 1651036,
+          "stdout_boot_ns": 1882384499398281
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16006",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login24",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384467494048,
+          "exec_sequence": 22,
+          "host": "white-lion-login",
+          "job": "16006",
+          "pid": 1651038,
+          "stdout_boot_ns": 1882384504584168
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15994",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-login25",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1882384452249308,
+          "exec_sequence": 14,
+          "host": "white-lion-login",
+          "job": "15994",
+          "pid": 1651030,
+          "stdout_boot_ns": 1882384486747199
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16018",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker01",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582850272506,
+          "exec_sequence": 14,
+          "host": "white-lion-node6",
+          "job": "16018",
+          "pid": 68003,
+          "stdout_boot_ns": 222582870814119
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16017",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker02",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582838425780,
+          "exec_sequence": 13,
+          "host": "white-lion-node6",
+          "job": "16017",
+          "pid": 68002,
+          "stdout_boot_ns": 222582863631413
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16014",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker03",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582801939886,
+          "exec_sequence": 8,
+          "host": "white-lion-node6",
+          "job": "16014",
+          "pid": 67997,
+          "stdout_boot_ns": 222582845250304
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15990",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker04",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582756626083,
+          "exec_sequence": 3,
+          "host": "white-lion-node6",
+          "job": "15990",
+          "pid": 67991,
+          "stdout_boot_ns": 222582810165114
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15992",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker05",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582761638401,
+          "exec_sequence": 4,
+          "host": "white-lion-node6",
+          "job": "15992",
+          "pid": 67992,
+          "stdout_boot_ns": 222582817886505
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15995",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker06",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582771239433,
+          "exec_sequence": 5,
+          "host": "white-lion-node6",
+          "job": "15995",
+          "pid": 67994,
+          "stdout_boot_ns": 222582823207798
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "15999",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker07",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582784529740,
+          "exec_sequence": 6,
+          "host": "white-lion-node6",
+          "job": "15999",
+          "pid": 67995,
+          "stdout_boot_ns": 222582829638570
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16031",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker08",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582940982950,
+          "exec_sequence": 27,
+          "host": "white-lion-node6",
+          "job": "16031",
+          "pid": 68016,
+          "stdout_boot_ns": 222582960246953
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16019",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker09",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582855471561,
+          "exec_sequence": 15,
+          "host": "white-lion-node6",
+          "job": "16019",
+          "pid": 68004,
+          "stdout_boot_ns": 222582881074431
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16016",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker10",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582833015444,
+          "exec_sequence": 12,
+          "host": "white-lion-node6",
+          "job": "16016",
+          "pid": 68001,
+          "stdout_boot_ns": 222582856636344
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16021",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker11",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582868816780,
+          "exec_sequence": 17,
+          "host": "white-lion-node6",
+          "job": "16021",
+          "pid": 68006,
+          "stdout_boot_ns": 222582891372645
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16022",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker12",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582874491903,
+          "exec_sequence": 18,
+          "host": "white-lion-node6",
+          "job": "16022",
+          "pid": 68007,
+          "stdout_boot_ns": 222582898903592
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16023",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker13",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582883441253,
+          "exec_sequence": 19,
+          "host": "white-lion-node6",
+          "job": "16023",
+          "pid": 68008,
+          "stdout_boot_ns": 222582904185150
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16024",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker14",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582890157950,
+          "exec_sequence": 20,
+          "host": "white-lion-node6",
+          "job": "16024",
+          "pid": 68009,
+          "stdout_boot_ns": 222582916174741
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16009",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker15",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582808900806,
+          "exec_sequence": 9,
+          "host": "white-lion-node6",
+          "job": "16009",
+          "pid": 67998,
+          "stdout_boot_ns": 222582841391294
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16030",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker16",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582933516352,
+          "exec_sequence": 26,
+          "host": "white-lion-node6",
+          "job": "16030",
+          "pid": 68015,
+          "stdout_boot_ns": 222582955025289
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16028",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker17",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582917499859,
+          "exec_sequence": 24,
+          "host": "white-lion-node6",
+          "job": "16028",
+          "pid": 68013,
+          "stdout_boot_ns": 222582940511158
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16015",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker18",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582822423140,
+          "exec_sequence": 11,
+          "host": "white-lion-node6",
+          "job": "16015",
+          "pid": 68000,
+          "stdout_boot_ns": 222582847383914
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16027",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker19",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582911212768,
+          "exec_sequence": 23,
+          "host": "white-lion-node6",
+          "job": "16027",
+          "pid": 68012,
+          "stdout_boot_ns": 222582932314060
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16026",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker20",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582905100413,
+          "exec_sequence": 22,
+          "host": "white-lion-node6",
+          "job": "16026",
+          "pid": 68011,
+          "stdout_boot_ns": 222582929116014
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16025",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker21",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582898022894,
+          "exec_sequence": 21,
+          "host": "white-lion-node6",
+          "job": "16025",
+          "pid": 68010,
+          "stdout_boot_ns": 222582922874850
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16029",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker22",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582923244322,
+          "exec_sequence": 25,
+          "host": "white-lion-node6",
+          "job": "16029",
+          "pid": 68014,
+          "stdout_boot_ns": 222582952393403
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16004",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker23",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582794371579,
+          "exec_sequence": 7,
+          "host": "white-lion-node6",
+          "job": "16004",
+          "pid": 67996,
+          "stdout_boot_ns": 222582835627235
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16012",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker24",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582816381814,
+          "exec_sequence": 10,
+          "host": "white-lion-node6",
+          "job": "16012",
+          "pid": 67999,
+          "stdout_boot_ns": 222582844356921
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16020",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-1-worker25",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 222582864138324,
+          "exec_sequence": 16,
+          "host": "white-lion-node6",
+          "job": "16020",
+          "pid": 68005,
+          "stdout_boot_ns": 222582884053972
+        },
+        "payload_released": false
+      }
+    ],
+    "source_health": {
+      "white-lion-login": {
+        "archive": "isc-e3c-50-1-white-lion-login-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "54d03e300930c8c49d6eb57af3127e436a9671ec746d1b059c6583dbfeee10c7",
+        "status": "stopped"
+      },
+      "white-lion-node6": {
+        "archive": "isc-e3c-50-1-white-lion-node6-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "cc1d8d83616937b78c0be72a788897c53aaf8a8de6909c60783cc83027a79ec4",
+        "status": "stopped"
+      }
+    },
+    "terminal_accounting_complete": true
+  },
+  {
+    "adjudication_duration_seconds": null,
+    "controller_rc": 0,
+    "counts": {
+      "missing binding": 50
+    },
+    "item_sha256": "3f37b992c492e83f0537451823483c3e6803b7c44abb7a36037277d4714b71cd",
+    "label": "isc-e3c-50-2",
+    "live_error": "TimeoutError('E3c condition did not become ready')",
+    "parent_admitted": true,
+    "rows": [
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16173",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login01",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014056405426,
+          "exec_sequence": 22,
+          "host": "white-lion-login",
+          "job": "16173",
+          "pid": 1652391,
+          "stdout_boot_ns": 1883014084607695
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16145",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login02",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883013993431017,
+          "exec_sequence": 3,
+          "host": "white-lion-login",
+          "job": "16145",
+          "pid": 1652372,
+          "stdout_boot_ns": 1883014017611250
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16179",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login03",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014068288048,
+          "exec_sequence": 27,
+          "host": "white-lion-login",
+          "job": "16179",
+          "pid": 1652396,
+          "stdout_boot_ns": 1883014091803360
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16171",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login04",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014048718439,
+          "exec_sequence": 19,
+          "host": "white-lion-login",
+          "job": "16171",
+          "pid": 1652388,
+          "stdout_boot_ns": 1883014080608846
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16159",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login05",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014027256126,
+          "exec_sequence": 7,
+          "host": "white-lion-login",
+          "job": "16159",
+          "pid": 1652376,
+          "stdout_boot_ns": 1883014065508811
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16150",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login06",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014023598866,
+          "exec_sequence": 5,
+          "host": "white-lion-login",
+          "job": "16150",
+          "pid": 1652374,
+          "stdout_boot_ns": 1883014050698043
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16175",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login07",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014058338014,
+          "exec_sequence": 23,
+          "host": "white-lion-login",
+          "job": "16175",
+          "pid": 1652392,
+          "stdout_boot_ns": 1883014086913720
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16155",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login08",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014030528085,
+          "exec_sequence": 9,
+          "host": "white-lion-login",
+          "job": "16155",
+          "pid": 1652378,
+          "stdout_boot_ns": 1883014058992119
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16160",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login09",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014034592977,
+          "exec_sequence": 11,
+          "host": "white-lion-login",
+          "job": "16160",
+          "pid": 1652380,
+          "stdout_boot_ns": 1883014065836030
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16164",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login10",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014042397720,
+          "exec_sequence": 15,
+          "host": "white-lion-login",
+          "job": "16164",
+          "pid": 1652384,
+          "stdout_boot_ns": 1883014070331553
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16166",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login11",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014047210236,
+          "exec_sequence": 18,
+          "host": "white-lion-login",
+          "job": "16166",
+          "pid": 1652387,
+          "stdout_boot_ns": 1883014073361077
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16167",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login12",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014045862634,
+          "exec_sequence": 17,
+          "host": "white-lion-login",
+          "job": "16167",
+          "pid": 1652386,
+          "stdout_boot_ns": 1883014074392947
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16161",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login13",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014040824398,
+          "exec_sequence": 14,
+          "host": "white-lion-login",
+          "job": "16161",
+          "pid": 1652383,
+          "stdout_boot_ns": 1883014067155237
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16169",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login14",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014051495740,
+          "exec_sequence": 20,
+          "host": "white-lion-login",
+          "job": "16169",
+          "pid": 1652389,
+          "stdout_boot_ns": 1883014077677885
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16177",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login15",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014063662228,
+          "exec_sequence": 25,
+          "host": "white-lion-login",
+          "job": "16177",
+          "pid": 1652394,
+          "stdout_boot_ns": 1883014089520801
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16178",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login16",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014066350032,
+          "exec_sequence": 26,
+          "host": "white-lion-login",
+          "job": "16178",
+          "pid": 1652395,
+          "stdout_boot_ns": 1883014090776925
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16172",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login17",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014054017962,
+          "exec_sequence": 21,
+          "host": "white-lion-login",
+          "job": "16172",
+          "pid": 1652390,
+          "stdout_boot_ns": 1883014083182275
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16153",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login18",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014025657048,
+          "exec_sequence": 6,
+          "host": "white-lion-login",
+          "job": "16153",
+          "pid": 1652375,
+          "stdout_boot_ns": 1883014055000561
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16156",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login19",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014033059062,
+          "exec_sequence": 10,
+          "host": "white-lion-login",
+          "job": "16156",
+          "pid": 1652379,
+          "stdout_boot_ns": 1883014061236784
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16151",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login20",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014021835304,
+          "exec_sequence": 4,
+          "host": "white-lion-login",
+          "job": "16151",
+          "pid": 1652373,
+          "stdout_boot_ns": 1883014049391304
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16158",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login21",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014038656666,
+          "exec_sequence": 13,
+          "host": "white-lion-login",
+          "job": "16158",
+          "pid": 1652382,
+          "stdout_boot_ns": 1883014064106156
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16162",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login22",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014036210684,
+          "exec_sequence": 12,
+          "host": "white-lion-login",
+          "job": "16162",
+          "pid": 1652381,
+          "stdout_boot_ns": 1883014068046557
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16174",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login23",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014059769810,
+          "exec_sequence": 24,
+          "host": "white-lion-login",
+          "job": "16174",
+          "pid": 1652393,
+          "stdout_boot_ns": 1883014086374967
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16154",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login24",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014029183338,
+          "exec_sequence": 8,
+          "host": "white-lion-login",
+          "job": "16154",
+          "pid": 1652377,
+          "stdout_boot_ns": 1883014058024918
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16163",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-login25",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883014043854664,
+          "exec_sequence": 16,
+          "host": "white-lion-login",
+          "job": "16163",
+          "pid": 1652385,
+          "stdout_boot_ns": 1883014069053461
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16168",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker01",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212382413278,
+          "exec_sequence": 10,
+          "host": "white-lion-node6",
+          "job": "16168",
+          "pid": 70074,
+          "stdout_boot_ns": 223212411115865
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16165",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker02",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212377055865,
+          "exec_sequence": 9,
+          "host": "white-lion-node6",
+          "job": "16165",
+          "pid": 70073,
+          "stdout_boot_ns": 223212407797604
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16146",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker03",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212323649523,
+          "exec_sequence": 3,
+          "host": "white-lion-node6",
+          "job": "16146",
+          "pid": 70067,
+          "stdout_boot_ns": 223212364875389
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16147",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker04",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212328664326,
+          "exec_sequence": 4,
+          "host": "white-lion-node6",
+          "job": "16147",
+          "pid": 70068,
+          "stdout_boot_ns": 223212373716691
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16148",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker05",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212338514497,
+          "exec_sequence": 5,
+          "host": "white-lion-node6",
+          "job": "16148",
+          "pid": 70069,
+          "stdout_boot_ns": 223212375531886
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16149",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker06",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212347653619,
+          "exec_sequence": 6,
+          "host": "white-lion-node6",
+          "job": "16149",
+          "pid": 70070,
+          "stdout_boot_ns": 223212385663870
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16187",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker07",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212445283161,
+          "exec_sequence": 20,
+          "host": "white-lion-node6",
+          "job": "16187",
+          "pid": 70084,
+          "stdout_boot_ns": 223212466792793
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16181",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker08",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212408844713,
+          "exec_sequence": 14,
+          "host": "white-lion-node6",
+          "job": "16181",
+          "pid": 70078,
+          "stdout_boot_ns": 223212429125770
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16182",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker09",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212413715445,
+          "exec_sequence": 15,
+          "host": "white-lion-node6",
+          "job": "16182",
+          "pid": 70079,
+          "stdout_boot_ns": 223212434475222
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16183",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker10",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212419273834,
+          "exec_sequence": 16,
+          "host": "white-lion-node6",
+          "job": "16183",
+          "pid": 70080,
+          "stdout_boot_ns": 223212438020992
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16188",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker11",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212453875250,
+          "exec_sequence": 21,
+          "host": "white-lion-node6",
+          "job": "16188",
+          "pid": 70085,
+          "stdout_boot_ns": 223212468593274
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16193",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker12",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212482296317,
+          "exec_sequence": 26,
+          "host": "white-lion-node6",
+          "job": "16193",
+          "pid": 70090,
+          "stdout_boot_ns": 223212497980287
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16176",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker13",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212394995246,
+          "exec_sequence": 12,
+          "host": "white-lion-node6",
+          "job": "16176",
+          "pid": 70076,
+          "stdout_boot_ns": 223212423578230
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16180",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker14",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212402434431,
+          "exec_sequence": 13,
+          "host": "white-lion-node6",
+          "job": "16180",
+          "pid": 70077,
+          "stdout_boot_ns": 223212428330422
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16189",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker15",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212458513939,
+          "exec_sequence": 22,
+          "host": "white-lion-node6",
+          "job": "16189",
+          "pid": 70086,
+          "stdout_boot_ns": 223212478558308
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16190",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker16",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212464926658,
+          "exec_sequence": 23,
+          "host": "white-lion-node6",
+          "job": "16190",
+          "pid": 70087,
+          "stdout_boot_ns": 223212484405110
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16191",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker17",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212471147669,
+          "exec_sequence": 24,
+          "host": "white-lion-node6",
+          "job": "16191",
+          "pid": 70088,
+          "stdout_boot_ns": 223212490118248
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16185",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker18",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212433222823,
+          "exec_sequence": 18,
+          "host": "white-lion-node6",
+          "job": "16185",
+          "pid": 70082,
+          "stdout_boot_ns": 223212453575336
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16170",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker19",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212389665223,
+          "exec_sequence": 11,
+          "host": "white-lion-node6",
+          "job": "16170",
+          "pid": 70075,
+          "stdout_boot_ns": 223212414235274
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16186",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker20",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212440293032,
+          "exec_sequence": 19,
+          "host": "white-lion-node6",
+          "job": "16186",
+          "pid": 70083,
+          "stdout_boot_ns": 223212457582508
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16192",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker21",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212475839174,
+          "exec_sequence": 25,
+          "host": "white-lion-node6",
+          "job": "16192",
+          "pid": 70089,
+          "stdout_boot_ns": 223212493353745
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16152",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker22",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212357257792,
+          "exec_sequence": 7,
+          "host": "white-lion-node6",
+          "job": "16152",
+          "pid": 70071,
+          "stdout_boot_ns": 223212388406341
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16157",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker23",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212366215515,
+          "exec_sequence": 8,
+          "host": "white-lion-node6",
+          "job": "16157",
+          "pid": 70072,
+          "stdout_boot_ns": 223212397347971
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16194",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker24",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212489249759,
+          "exec_sequence": 27,
+          "host": "white-lion-node6",
+          "job": "16194",
+          "pid": 70091,
+          "stdout_boot_ns": 223212503301001
+        },
+        "payload_released": false
+      },
+      {
+        "accounting": [
+          "CANCELLED by 0",
+          "0:0",
+          "",
+          "None assigned"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "missing binding",
+        "independent_attempt": false,
+        "job": "16184",
+        "live_admission": false,
+        "live_binding": null,
+        "live_scheduler_snapshot": false,
+        "name": "isc-e3c-50-2-worker25",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223212426047506,
+          "exec_sequence": 17,
+          "host": "white-lion-node6",
+          "job": "16184",
+          "pid": 70081,
+          "stdout_boot_ns": 223212446463055
+        },
+        "payload_released": false
+      }
+    ],
+    "source_health": {
+      "white-lion-login": {
+        "archive": "isc-e3c-50-2-white-lion-login-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "c35ff85386345634439231120b747ea34122c2c4282fb77dc51462d2c8e1bb67",
+        "status": "stopped"
+      },
+      "white-lion-node6": {
+        "archive": "isc-e3c-50-2-white-lion-node6-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "014d1e999720ccec5cead69b3c68838b6cf6a9d9897335e3ab5dc05ae8c09800",
+        "status": "stopped"
+      }
+    },
+    "terminal_accounting_complete": true
+  },
+  {
+    "adjudication_duration_seconds": 93.92466274788603,
+    "controller_rc": 0,
+    "counts": {
+      "correct binding": 50
+    },
+    "item_sha256": "14035ad0a025d576e978f9d1ac251cb47067677dacb92dc63b65d090e2aaa29f",
+    "label": "isc-e3c-50-3",
+    "live_error": null,
+    "parent_admitted": true,
+    "rows": [
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16332",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 18
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589473099165,
+          "incomplete_hosts": [],
+          "job": "16332",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 18,
+          "native_host": "white-lion-login",
+          "native_pid": 1654422,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589505900524
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login01",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589473099165,
+          "exec_sequence": 18,
+          "host": "white-lion-login",
+          "job": "16332",
+          "pid": 1654422,
+          "stdout_boot_ns": 1883589505900524
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16342",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 25
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589485322251,
+          "incomplete_hosts": [],
+          "job": "16342",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 25,
+          "native_host": "white-lion-login",
+          "native_pid": 1654429,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589519399618
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login02",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589485322251,
+          "exec_sequence": 25,
+          "host": "white-lion-login",
+          "job": "16342",
+          "pid": 1654429,
+          "stdout_boot_ns": 1883589519399618
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16340",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 27
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589488628232,
+          "incomplete_hosts": [],
+          "job": "16340",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 27,
+          "native_host": "white-lion-login",
+          "native_pid": 1654431,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589517151843
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login03",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589488628232,
+          "exec_sequence": 27,
+          "host": "white-lion-login",
+          "job": "16340",
+          "pid": 1654431,
+          "stdout_boot_ns": 1883589517151843
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16317",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 7
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589449531283,
+          "incomplete_hosts": [],
+          "job": "16317",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 7,
+          "native_host": "white-lion-login",
+          "native_pid": 1654411,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589469816357
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login04",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589449531283,
+          "exec_sequence": 7,
+          "host": "white-lion-login",
+          "job": "16317",
+          "pid": 1654411,
+          "stdout_boot_ns": 1883589469816357
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16308",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 3
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589409756492,
+          "incomplete_hosts": [],
+          "job": "16308",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 3,
+          "native_host": "white-lion-login",
+          "native_pid": 1654407,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589436801585
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login05",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589409756492,
+          "exec_sequence": 3,
+          "host": "white-lion-login",
+          "job": "16308",
+          "pid": 1654407,
+          "stdout_boot_ns": 1883589436801585
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16333",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 17
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589471089373,
+          "incomplete_hosts": [],
+          "job": "16333",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 17,
+          "native_host": "white-lion-login",
+          "native_pid": 1654421,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589508082509
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login06",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589471089373,
+          "exec_sequence": 17,
+          "host": "white-lion-login",
+          "job": "16333",
+          "pid": 1654421,
+          "stdout_boot_ns": 1883589508082509
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16328",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 20
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589476480425,
+          "incomplete_hosts": [],
+          "job": "16328",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 20,
+          "native_host": "white-lion-login",
+          "native_pid": 1654424,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589501866139
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login07",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589476480425,
+          "exec_sequence": 20,
+          "host": "white-lion-login",
+          "job": "16328",
+          "pid": 1654424,
+          "stdout_boot_ns": 1883589501866139
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16338",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 24
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589483762878,
+          "incomplete_hosts": [],
+          "job": "16338",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 24,
+          "native_host": "white-lion-login",
+          "native_pid": 1654428,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589514922250
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login08",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589483762878,
+          "exec_sequence": 24,
+          "host": "white-lion-login",
+          "job": "16338",
+          "pid": 1654428,
+          "stdout_boot_ns": 1883589514922250
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16320",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 10
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589459170201,
+          "incomplete_hosts": [],
+          "job": "16320",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 10,
+          "native_host": "white-lion-login",
+          "native_pid": 1654414,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589481655792
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login09",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589459170201,
+          "exec_sequence": 10,
+          "host": "white-lion-login",
+          "job": "16320",
+          "pid": 1654414,
+          "stdout_boot_ns": 1883589481655792
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16324",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 12
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589462439021,
+          "incomplete_hosts": [],
+          "job": "16324",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 12,
+          "native_host": "white-lion-login",
+          "native_pid": 1654416,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589492193395
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login10",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589462439021,
+          "exec_sequence": 12,
+          "host": "white-lion-login",
+          "job": "16324",
+          "pid": 1654416,
+          "stdout_boot_ns": 1883589492193395
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16311",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 6
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589421668946,
+          "incomplete_hosts": [],
+          "job": "16311",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 6,
+          "native_host": "white-lion-login",
+          "native_pid": 1654410,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589448327396
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login11",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589421668946,
+          "exec_sequence": 6,
+          "host": "white-lion-login",
+          "job": "16311",
+          "pid": 1654410,
+          "stdout_boot_ns": 1883589448327396
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16339",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 23
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589482580051,
+          "incomplete_hosts": [],
+          "job": "16339",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 23,
+          "native_host": "white-lion-login",
+          "native_pid": 1654427,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589515781321
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login12",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589482580051,
+          "exec_sequence": 23,
+          "host": "white-lion-login",
+          "job": "16339",
+          "pid": 1654427,
+          "stdout_boot_ns": 1883589515781321
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16331",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 19
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589474269694,
+          "incomplete_hosts": [],
+          "job": "16331",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 19,
+          "native_host": "white-lion-login",
+          "native_pid": 1654423,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589504952887
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login13",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589474269694,
+          "exec_sequence": 19,
+          "host": "white-lion-login",
+          "job": "16331",
+          "pid": 1654423,
+          "stdout_boot_ns": 1883589504952887
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16321",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 11
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589460655403,
+          "incomplete_hosts": [],
+          "job": "16321",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 11,
+          "native_host": "white-lion-login",
+          "native_pid": 1654415,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589490618190
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login14",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589460655403,
+          "exec_sequence": 11,
+          "host": "white-lion-login",
+          "job": "16321",
+          "pid": 1654415,
+          "stdout_boot_ns": 1883589490618190
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16327",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 15
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589467819886,
+          "incomplete_hosts": [],
+          "job": "16327",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 15,
+          "native_host": "white-lion-login",
+          "native_pid": 1654419,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589499762716
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login15",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589467819886,
+          "exec_sequence": 15,
+          "host": "white-lion-login",
+          "job": "16327",
+          "pid": 1654419,
+          "stdout_boot_ns": 1883589499762716
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16318",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 8
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589452752088,
+          "incomplete_hosts": [],
+          "job": "16318",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 8,
+          "native_host": "white-lion-login",
+          "native_pid": 1654412,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589473118802
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login16",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589452752088,
+          "exec_sequence": 8,
+          "host": "white-lion-login",
+          "job": "16318",
+          "pid": 1654412,
+          "stdout_boot_ns": 1883589473118802
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16341",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 26
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589486452490,
+          "incomplete_hosts": [],
+          "job": "16341",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 26,
+          "native_host": "white-lion-login",
+          "native_pid": 1654430,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589518034959
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login17",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589486452490,
+          "exec_sequence": 26,
+          "host": "white-lion-login",
+          "job": "16341",
+          "pid": 1654430,
+          "stdout_boot_ns": 1883589518034959
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16310",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 5
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589419285818,
+          "incomplete_hosts": [],
+          "job": "16310",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 5,
+          "native_host": "white-lion-login",
+          "native_pid": 1654409,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589445295420
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login18",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589419285818,
+          "exec_sequence": 5,
+          "host": "white-lion-login",
+          "job": "16310",
+          "pid": 1654409,
+          "stdout_boot_ns": 1883589445295420
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16336",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 22
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589480882753,
+          "incomplete_hosts": [],
+          "job": "16336",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 22,
+          "native_host": "white-lion-login",
+          "native_pid": 1654426,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589512197855
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login19",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589480882753,
+          "exec_sequence": 22,
+          "host": "white-lion-login",
+          "job": "16336",
+          "pid": 1654426,
+          "stdout_boot_ns": 1883589512197855
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16334",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 21
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589478556521,
+          "incomplete_hosts": [],
+          "job": "16334",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 21,
+          "native_host": "white-lion-login",
+          "native_pid": 1654425,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589510117417
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login20",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589478556521,
+          "exec_sequence": 21,
+          "host": "white-lion-login",
+          "job": "16334",
+          "pid": 1654425,
+          "stdout_boot_ns": 1883589510117417
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16309",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 4
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589416082795,
+          "incomplete_hosts": [],
+          "job": "16309",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 4,
+          "native_host": "white-lion-login",
+          "native_pid": 1654408,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589442577126
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login21",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589416082795,
+          "exec_sequence": 4,
+          "host": "white-lion-login",
+          "job": "16309",
+          "pid": 1654408,
+          "stdout_boot_ns": 1883589442577126
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16326",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 14
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589466239023,
+          "incomplete_hosts": [],
+          "job": "16326",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 14,
+          "native_host": "white-lion-login",
+          "native_pid": 1654418,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589497527818
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login22",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589466239023,
+          "exec_sequence": 14,
+          "host": "white-lion-login",
+          "job": "16326",
+          "pid": 1654418,
+          "stdout_boot_ns": 1883589497527818
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16325",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 13
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589464809609,
+          "incomplete_hosts": [],
+          "job": "16325",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 13,
+          "native_host": "white-lion-login",
+          "native_pid": 1654417,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589496214543
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login23",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589464809609,
+          "exec_sequence": 13,
+          "host": "white-lion-login",
+          "job": "16325",
+          "pid": 1654417,
+          "stdout_boot_ns": 1883589496214543
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16323",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 9
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589455988703,
+          "incomplete_hosts": [],
+          "job": "16323",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 9,
+          "native_host": "white-lion-login",
+          "native_pid": 1654413,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589491479592
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login24",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589455988703,
+          "exec_sequence": 9,
+          "host": "white-lion-login",
+          "job": "16323",
+          "pid": 1654413,
+          "stdout_boot_ns": 1883589491479592
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-login",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16330",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 16
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1883589469664848,
+          "incomplete_hosts": [],
+          "job": "16330",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 16,
+          "native_host": "white-lion-login",
+          "native_pid": 1654420,
+          "native_session_id": 1653541,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1883589503827333
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-login25",
+        "native": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "exec_boot_ns": 1883589469664848,
+          "exec_sequence": 16,
+          "host": "white-lion-login",
+          "job": "16330",
+          "pid": 1654420,
+          "stdout_boot_ns": 1883589503827333
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16329",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 10
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787802553578,
+          "incomplete_hosts": [],
+          "job": "16329",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 10,
+          "native_host": "white-lion-node6",
+          "native_pid": 72064,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787837760182
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker01",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787802553578,
+          "exec_sequence": 10,
+          "host": "white-lion-node6",
+          "job": "16329",
+          "pid": 72064,
+          "stdout_boot_ns": 223787837760182
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16351",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 21
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787879399130,
+          "incomplete_hosts": [],
+          "job": "16351",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 21,
+          "native_host": "white-lion-node6",
+          "native_pid": 72075,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787903317074
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker02",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787879399130,
+          "exec_sequence": 21,
+          "host": "white-lion-node6",
+          "job": "16351",
+          "pid": 72075,
+          "stdout_boot_ns": 223787903317074
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16312",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 3
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787744745720,
+          "incomplete_hosts": [],
+          "job": "16312",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 3,
+          "native_host": "white-lion-node6",
+          "native_pid": 72057,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787789056879
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker03",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787744745720,
+          "exec_sequence": 3,
+          "host": "white-lion-node6",
+          "job": "16312",
+          "pid": 72057,
+          "stdout_boot_ns": 223787789056879
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16316",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 7
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787777740457,
+          "incomplete_hosts": [],
+          "job": "16316",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 7,
+          "native_host": "white-lion-node6",
+          "native_pid": 72061,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787804161097
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker04",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787777740457,
+          "exec_sequence": 7,
+          "host": "white-lion-node6",
+          "job": "16316",
+          "pid": 72061,
+          "stdout_boot_ns": 223787804161097
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16313",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 4
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787749715990,
+          "incomplete_hosts": [],
+          "job": "16313",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 4,
+          "native_host": "white-lion-node6",
+          "native_pid": 72058,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787792627037
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker05",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787749715990,
+          "exec_sequence": 4,
+          "host": "white-lion-node6",
+          "job": "16313",
+          "pid": 72058,
+          "stdout_boot_ns": 223787792627037
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16347",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 17
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787852101597,
+          "incomplete_hosts": [],
+          "job": "16347",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 17,
+          "native_host": "white-lion-node6",
+          "native_pid": 72071,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787875888012
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker06",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787852101597,
+          "exec_sequence": 17,
+          "host": "white-lion-node6",
+          "job": "16347",
+          "pid": 72071,
+          "stdout_boot_ns": 223787875888012
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16314",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 5
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787759343810,
+          "incomplete_hosts": [],
+          "job": "16314",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 5,
+          "native_host": "white-lion-node6",
+          "native_pid": 72059,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787794903866
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker07",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787759343810,
+          "exec_sequence": 5,
+          "host": "white-lion-node6",
+          "job": "16314",
+          "pid": 72059,
+          "stdout_boot_ns": 223787794903866
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16315",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 6
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787770700849,
+          "incomplete_hosts": [],
+          "job": "16315",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 6,
+          "native_host": "white-lion-node6",
+          "native_pid": 72060,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787798457438
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker08",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787770700849,
+          "exec_sequence": 6,
+          "host": "white-lion-node6",
+          "job": "16315",
+          "pid": 72060,
+          "stdout_boot_ns": 223787798457438
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16357",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 26
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787913689505,
+          "incomplete_hosts": [],
+          "job": "16357",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 26,
+          "native_host": "white-lion-node6",
+          "native_pid": 72080,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787939538665
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker09",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787913689505,
+          "exec_sequence": 26,
+          "host": "white-lion-node6",
+          "job": "16357",
+          "pid": 72080,
+          "stdout_boot_ns": 223787939538665
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16348",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 18
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787859490563,
+          "incomplete_hosts": [],
+          "job": "16348",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 18,
+          "native_host": "white-lion-node6",
+          "native_pid": 72072,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787883682717
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker10",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787859490563,
+          "exec_sequence": 18,
+          "host": "white-lion-node6",
+          "job": "16348",
+          "pid": 72072,
+          "stdout_boot_ns": 223787883682717
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16350",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 20
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787873556006,
+          "incomplete_hosts": [],
+          "job": "16350",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 20,
+          "native_host": "white-lion-node6",
+          "native_pid": 72074,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787895855184
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker11",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787873556006,
+          "exec_sequence": 20,
+          "host": "white-lion-node6",
+          "job": "16350",
+          "pid": 72074,
+          "stdout_boot_ns": 223787895855184
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16356",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 27
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787921117912,
+          "incomplete_hosts": [],
+          "job": "16356",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 27,
+          "native_host": "white-lion-node6",
+          "native_pid": 72081,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787937576680
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker12",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787921117912,
+          "exec_sequence": 27,
+          "host": "white-lion-node6",
+          "job": "16356",
+          "pid": 72081,
+          "stdout_boot_ns": 223787937576680
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16355",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 25
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787907536337,
+          "incomplete_hosts": [],
+          "job": "16355",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 25,
+          "native_host": "white-lion-node6",
+          "native_pid": 72079,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787932297029
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker13",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787907536337,
+          "exec_sequence": 25,
+          "host": "white-lion-node6",
+          "job": "16355",
+          "pid": 72079,
+          "stdout_boot_ns": 223787932297029
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16354",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 24
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787900580774,
+          "incomplete_hosts": [],
+          "job": "16354",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 24,
+          "native_host": "white-lion-node6",
+          "native_pid": 72078,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787926238707
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker14",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787900580774,
+          "exec_sequence": 24,
+          "host": "white-lion-node6",
+          "job": "16354",
+          "pid": 72078,
+          "stdout_boot_ns": 223787926238707
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16353",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 23
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787893041897,
+          "incomplete_hosts": [],
+          "job": "16353",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 23,
+          "native_host": "white-lion-node6",
+          "native_pid": 72077,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787916775178
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker15",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787893041897,
+          "exec_sequence": 23,
+          "host": "white-lion-node6",
+          "job": "16353",
+          "pid": 72077,
+          "stdout_boot_ns": 223787916775178
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16319",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 8
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787787570841,
+          "incomplete_hosts": [],
+          "job": "16319",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 8,
+          "native_host": "white-lion-node6",
+          "native_pid": 72062,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787811004809
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker16",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787787570841,
+          "exec_sequence": 8,
+          "host": "white-lion-node6",
+          "job": "16319",
+          "pid": 72062,
+          "stdout_boot_ns": 223787811004809
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16322",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 9
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787796336759,
+          "incomplete_hosts": [],
+          "job": "16322",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 9,
+          "native_host": "white-lion-node6",
+          "native_pid": 72063,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787826198726
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker17",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787796336759,
+          "exec_sequence": 9,
+          "host": "white-lion-node6",
+          "job": "16322",
+          "pid": 72063,
+          "stdout_boot_ns": 223787826198726
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16345",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 15
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787836157768,
+          "incomplete_hosts": [],
+          "job": "16345",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 15,
+          "native_host": "white-lion-node6",
+          "native_pid": 72069,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787859047849
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker18",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787836157768,
+          "exec_sequence": 15,
+          "host": "white-lion-node6",
+          "job": "16345",
+          "pid": 72069,
+          "stdout_boot_ns": 223787859047849
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16352",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 22
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787887382581,
+          "incomplete_hosts": [],
+          "job": "16352",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 22,
+          "native_host": "white-lion-node6",
+          "native_pid": 72076,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787910185014
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker19",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787887382581,
+          "exec_sequence": 22,
+          "host": "white-lion-node6",
+          "job": "16352",
+          "pid": 72076,
+          "stdout_boot_ns": 223787910185014
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16335",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 11
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787808447116,
+          "incomplete_hosts": [],
+          "job": "16335",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 11,
+          "native_host": "white-lion-node6",
+          "native_pid": 72065,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787845973431
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker20",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787808447116,
+          "exec_sequence": 11,
+          "host": "white-lion-node6",
+          "job": "16335",
+          "pid": 72065,
+          "stdout_boot_ns": 223787845973431
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16344",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 13
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787822627437,
+          "incomplete_hosts": [],
+          "job": "16344",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 13,
+          "native_host": "white-lion-node6",
+          "native_pid": 72067,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787856229770
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker21",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787822627437,
+          "exec_sequence": 13,
+          "host": "white-lion-node6",
+          "job": "16344",
+          "pid": 72067,
+          "stdout_boot_ns": 223787856229770
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16343",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 14
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787829311054,
+          "incomplete_hosts": [],
+          "job": "16343",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 14,
+          "native_host": "white-lion-node6",
+          "native_pid": 72068,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787855051244
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker22",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787829311054,
+          "exec_sequence": 14,
+          "host": "white-lion-node6",
+          "job": "16343",
+          "pid": 72068,
+          "stdout_boot_ns": 223787855051244
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16346",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 16
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787843773184,
+          "incomplete_hosts": [],
+          "job": "16346",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 16,
+          "native_host": "white-lion-node6",
+          "native_pid": 72070,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787868201333
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker23",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787843773184,
+          "exec_sequence": 16,
+          "host": "white-lion-node6",
+          "job": "16346",
+          "pid": 72070,
+          "stdout_boot_ns": 223787868201333
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16337",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 12
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787816734184,
+          "incomplete_hosts": [],
+          "job": "16337",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 12,
+          "native_host": "white-lion-node6",
+          "native_pid": 72066,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787848425183
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker24",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787816734184,
+          "exec_sequence": 12,
+          "host": "white-lion-node6",
+          "job": "16337",
+          "pid": 72066,
+          "stdout_boot_ns": 223787848425183
+        },
+        "payload_released": true
+      },
+      {
+        "accounting": [
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        "assigned_host": "white-lion-node6",
+        "classification": "correct binding",
+        "independent_attempt": true,
+        "job": "16349",
+        "live_admission": true,
+        "live_binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node6",
+              "sequence": 19
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 223787864948323,
+          "incomplete_hosts": [],
+          "job": "16349",
+          "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "native_exec_sequence": 19,
+          "native_host": "white-lion-node6",
+          "native_pid": 72073,
+          "native_session_id": 71986,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 223787890578778
+        },
+        "live_scheduler_snapshot": true,
+        "name": "isc-e3c-50-3-worker25",
+        "native": {
+          "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+          "exec_boot_ns": 223787864948323,
+          "exec_sequence": 19,
+          "host": "white-lion-node6",
+          "job": "16349",
+          "pid": 72073,
+          "stdout_boot_ns": 223787890578778
+        },
+        "payload_released": true
+      }
+    ],
+    "source_health": {
+      "white-lion-login": {
+        "archive": "isc-e3c-50-3-white-lion-login-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "938c7d8d5ab63ed53b76bf9d8ec085d52fe63a3952930411c70f9d2ee780b8f9",
+        "status": "stopped"
+      },
+      "white-lion-node6": {
+        "archive": "isc-e3c-50-3-white-lion-node6-success.jsonl.gz",
+        "capture_closed": true,
+        "ring_reservation_failures": 0,
+        "sha256": "74615157deb21eccd28e04751e36a655b75475a7896e87cf8df1c0732155a517",
+        "status": "stopped"
+      }
+    },
+    "terminal_accounting_complete": true
+  }
+]
