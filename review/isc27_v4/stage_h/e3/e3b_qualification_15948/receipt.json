@@ -1,0 +1,10 @@
+{
+  "assigned": 16,
+  "attempted": 0,
+  "files_sha256": {
+    "frozen.json": "48feaf584de8c4dd7540a97b041ffabd15305b190e7d9250cfd3a150ac3e2225",
+    "pilots/pilot-b208-e3b-8-off.json.gz": "5cafe91c35dbac4a30d066bfbdbdb03de968790666db3d854ca32662c7b1ff59",
+    "summary.md": "5ec129ba5a2bd10755d41610f5a0a78feb16476058c67653fba233245e2b7135"
+  },
+  "passed": 0
+}

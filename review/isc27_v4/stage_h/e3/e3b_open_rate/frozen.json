@@ -1,0 +1,548 @@
+{
+  "arms": [
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-1-1-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-1-1-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-2-1-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-2-1-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-4-1-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-4-1-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-8-1-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-8-1-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-1-2-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-1-2-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-2-2-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-2-2-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-4-2-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-4-2-2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-8-2-1",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "open-rate",
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "pair": 2,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "arm-b208-e3b-8-2-2",
+      "units": 64000
+    }
+  ],
+  "fingerprint_sha256": "5e226b8d2e3f4310e886586959ab9a37edd1bd23e9cced2050dff04304b40014",
+  "fixture_binary_sha256": {
+    "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+    "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+  },
+  "max_clock_round_trip_ns": 20000000,
+  "max_relative_clock_drift_ppm": 1000,
+  "min_common_seconds": 29.8,
+  "offered_per_node_per_second": 64000,
+  "pilots": [
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "qualification",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "pilot-b208-e3b-8-off-r2",
+      "units": 64000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "fixture_hashes": {
+        "white-lion-login": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node1": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node2": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node3": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node4": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node5": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node6": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node7": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f",
+        "white-lion-node8": "621a8b01ceddd83709a526460a7770b669a6bf7f656a5b82357dddfdd335a09f"
+      },
+      "kind": "qualification",
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "pair": 1,
+      "ranks_per_node": 1,
+      "route": "open-rate",
+      "slot": "pilot-b208-e3b-1-on",
+      "units": 64000
+    }
+  ],
+  "rate_tolerance_fraction": 0.02,
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "source_sha256": {
+    "isc_e3_open.py": "671379ff59c7584c72e0ed570e2d1fda5b8a2e1052dc794d9592b1ffb4fc5d9b",
+    "isc_e3_open_rate.c": "13dac2dce0ad92b4543381d5c5808b098cefd42193d4254f5551a5f7d25cb31e",
+    "isc_e3_open_site.py": "fa1c43d5099f2bc5d916e3881344a03e9b45912b32f9441ea9f95a5ed459a414"
+  }
+}

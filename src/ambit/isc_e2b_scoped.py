@@ -205,7 +205,9 @@ def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json",
     layout_before = prior.live_layout(f"{slot}-before", layout_work, expected_hosts=layout_hosts)
     if placement_check is not None:
         placement_check(layout_before)
-    if scaling:
+    if spec["route"] == "open-rate":
+        manifest_pin = sha(Path("src/ambit/isc_e3_open_rate.c"))
+    elif scaling:
         manifest_pin = load(experiment_work / "scaling-fixture.json")["manifest_sha256"]
     elif t6_node:
         manifest_pin = load(Path("review/isc27_v4/stage_e/d3_noaa/frozen.json"))["manifest_sha256"]
@@ -226,7 +228,8 @@ def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json",
                                          release_sha256=bound["release_sha256"], platform_fingerprint_sha256=fingerprint_pin))
     args = dict(action="arm", arm=spec, arm_hosts=hosts)
     if scaling:
-        args.update(stage="/var/tmp/isc-e3-scaling-tools-v01", e3_experiment=True)
+        stage = "/var/tmp/isc-e3-open-tools-v01" if spec["route"] == "open-rate" else "/var/tmp/isc-e3-scaling-tools-v01"
+        args.update(stage=stage, e3_experiment=True)
     elif t6_node:
         args["stage"] = "/var/tmp/isc-t6-tools-v02"
     elif slot.startswith("arm-"):
@@ -298,8 +301,9 @@ def finish_arm(destination: Path, rc: int | None = None,
                 row["native_evidence"][host] = json.loads(wrapper["stdout"])
             else:
                 diagnostics.append(dict(host=host, issue=wrapper.get("stderr") or "missing evidence recount"))
-        row["questions"] = questions(row["ordinary"], operands, {
-            host: data["source"] for host, data in row["native_evidence"].items()})
+        if spec["route"] != "open-rate":
+            row["questions"] = questions(row["ordinary"], operands, {
+                host: data["source"] for host, data in row["native_evidence"].items()})
         row["channel_loss"] = {
             host: {
                 role: {key: value for key, value in terminal.items()
@@ -308,7 +312,7 @@ def finish_arm(destination: Path, rc: int | None = None,
             }
             for host, evidence in row["native_evidence"].items()
         }
-    elif row["mode"] == "off" and not diagnostics:
+    elif row["mode"] == "off" and not diagnostics and spec["route"] != "open-rate":
         row["questions"] = questions(row["ordinary"], results[hosts[0]]["operands"], {})
     if not diagnostics:
         used = results[hosts[0]]

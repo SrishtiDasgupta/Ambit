@@ -60,6 +60,27 @@
             dest: '{{ stage }}/poll100.so'
             mode: '0444'
           when: e3_mode | bool
+        - name: Stage and compile the E3b workload only
+          when: e3_open_workload | default(false) | bool
+          block:
+            - ansible.builtin.copy:
+                src: '{{ repo }}/src/ambit/{{ item }}'
+                dest: '{{ stage }}/{{ item }}'
+                mode: '0444'
+              loop: [isc_e3_open_site.py, isc_e3_open_rate.c]
+            - ansible.builtin.command:
+                argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, isc_e3_open_rate.c, -o, e3-opens]
+                chdir: '{{ stage }}'
+            - ansible.builtin.stat:
+                path: '{{ stage }}/e3-opens'
+                checksum_algorithm: sha256
+              register: e3_binary
+            - ansible.builtin.copy:
+                content: '{{ {"sha256": e3_binary.stat.checksum, "size": e3_binary.stat.size} | to_json }}'
+                dest: '{{ repo }}/temp/isc-e3/open-fixture/{{ inventory_hostname }}.json'
+                mode: '0600'
+              delegate_to: localhost
+              become: false
         - ansible.builtin.command:
             argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, workload.c, -o, workload]
             chdir: '{{ stage }}'

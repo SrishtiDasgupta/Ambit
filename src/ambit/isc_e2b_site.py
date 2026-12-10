@@ -55,13 +55,15 @@ def validate(spec: dict) -> tuple[str, tuple[str, ...]]:
     slot = spec["slot"]
     require(re.fullmatch(r"(pilot|arm)-b208-[a-z0-9-]{1,21}", slot) is not None, "invalid arm slot")
     require(type(spec["units"]) is int and spec["units"] > 0, "invalid work")
-    if slot.split("-", 3)[2] == "e3a":
+    if slot.split("-", 3)[2] in ("e3a", "e3b"):
         nodes = tuple(spec.get("e3_nodes", ()))
         eligible = {f"white-lion-node{i}" for i in range(1, 9)}
-        require(spec["route"] == "noaa" and spec["mode"] in ("off", "default")
-                and len(nodes) == len(set(nodes)) and set(nodes) <= eligible
-                and (len(nodes), spec.get("ranks_per_node")) in {(1, 8), (2, 8), (4, 8), (8, 8), (8, 1)},
-                "invalid E3 scaling allocation")
+        shape = (len(nodes), spec.get("ranks_per_node"))
+        route_ok = (spec["route"] == "open-rate" and shape in {(1, 1), (2, 1), (4, 1), (8, 1)}
+                    if slot.split("-", 3)[2] == "e3b" else
+                    spec["route"] == "noaa" and shape in {(1, 8), (2, 8), (4, 8), (8, 8), (8, 1)})
+        require(route_ok and spec["mode"] in ("off", "default")
+                and len(nodes) == len(set(nodes)) and set(nodes) <= eligible, "invalid E3 allocation")
         return slot, (LOGIN, *nodes)
     if slot.split("-", 3)[2] == "t6":
         require(spec["route"] == "noaa" and spec.get("t6_node") == "white-lion-node2"
@@ -72,7 +74,10 @@ def validate(spec: dict) -> tuple[str, tuple[str, ...]]:
 
 
 def paths(slot: str, route: str) -> tuple[Path, Path, Path]:
-    case = (SERIES.with_name("ambit-stage-e2-e30-runs") if slot.split("-", 3)[2] == "e3a" else SERIES) / slot
+    phase = slot.split("-", 3)[2]
+    series = {"e3a": SERIES.with_name("ambit-stage-e2-e30-runs"),
+              "e3b": SERIES.with_name("ambit-stage-e3b-runs")}.get(phase, SERIES)
+    case = series / slot
     return case, case / ("route/work" if route == "noaa" else "work"), Path("/nfshome/ambit-isc-admission") / slot
 
 
@@ -80,6 +85,10 @@ def workload(spec: dict) -> None:
     require(os.geteuid() != 0 and os.uname().nodename == LOGIN, "wrong workload identity")
     slot, hosts = validate(spec)
     case, _, gates = paths(slot, spec["route"])
+    if spec["route"] == "open-rate":
+        from isc_e3_open_site import workload as open_rate_workload
+        open_rate_workload(spec, ROOT, case, gates, hosts, E3_RESERVATION)
+        return
     node = spec.get("t6_node", "")
     scaling = spec.get("e3_nodes")
     package = (PACKAGE.with_name("ambit-stage-e2-e30") if scaling else
@@ -330,7 +339,7 @@ def worker_capture(job: dict, admission: dict, authority: Path, window: Window) 
             owner_file.unlink()
     outcome.update(stack_restored=read_active_stack(scope.STACK, service_directory_owner=owner) == old,
                    notice_receiver_rc=receiver.returncode)
-    if ROOT.name.startswith("pilot-") and outcome["terminal"]["capture_lifecycle_complete"]:
+    if ROOT.name.startswith("pilot-") and not ROOT.name.startswith("pilot-b208-e3b-") and outcome["terminal"]["capture_lifecycle_complete"]:
         supervisor.replay(ROOT, outcome)
     return outcome
 
@@ -481,7 +490,11 @@ def review(spec: dict, operands: dict) -> dict:
     slot, hosts = validate(spec)
     host = os.uname().nodename
     require(ROOT.name == slot and host in hosts and spec["mode"] != "off", "invalid review request")
-    source = recount(ROOT, operands, host, spec["mode"])
+    if spec["route"] == "open-rate":
+        from isc_e3_open_site import recount_opens
+        source = recount_opens(ROOT, operands, host)
+    else:
+        source = recount(ROOT, operands, host, spec["mode"])
     terminal = {}
     stderr = {}
     from isc_perf_delivery_sweep import native_tails
