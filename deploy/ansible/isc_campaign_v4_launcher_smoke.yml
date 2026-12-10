@@ -1,0 +1,74 @@
+---
+- name: Check campaign terminal execution on the permitted smoke hosts
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Require worker-only smoke placement
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-node6', 'white-lion-node7', 'white-lion-node8', 'white-lion-node9']
+          - campaign_runtime_sha256 is match('^[a-f0-9]{64}$')
+        fail_msg: This playbook only accepts nodes 6 through 9 and a pinned launcher package.
+    - name: Allocate a private smoke workspace
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-campaign-v4-smoke-
+      register: smoke_dir
+    - name: Check terminal process receipts without contacting the scheduler or provider
+      block:
+        - name: Stage the pinned package
+          ansible.builtin.copy:
+            src: "{{ campaign_runtime_local }}"
+            dest: "{{ smoke_dir.path }}/runtime.pyz"
+            mode: '0400'
+        - name: Execute the foreground and timeout controls
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -B
+              - -c
+              - |
+                from hashlib import sha256
+                import json
+                import os
+                from pathlib import Path
+                import socket
+                import sys
+
+                root = Path(sys.argv[1])
+                runtime = root / "runtime.pyz"
+                pin = sha256(runtime.read_bytes()).hexdigest()
+                assert pin == sys.argv[2]
+                sys.path.insert(0, str(runtime))
+                from src.ambit.isc_campaign_v4_launcher import run_command
+
+                rows = {}
+                for name, argv, budget, expected in (
+                    ("success", ["/usr/bin/printf", "%s", "campaign-smoke"], 5, "success"),
+                    ("failure", ["/usr/bin/false"], 5, "failed"),
+                    ("timeout", ["/usr/bin/sleep", "5"], 0.1, "timed_out"),
+                ):
+                    folder = root / name
+                    folder.mkdir()
+                    result = run_command(argv, root, budget, folder)
+                    witness = json.loads((folder/"executor.json").read_bytes())
+                    assert result["status"] == expected
+                    assert witness["pid"] > 1 and witness["start_ticks"] > 0 and witness["argv"] == argv
+                    rows[name] = dict(result=result, executor=witness)
+                assert rows["success"]["result"]["output"] == "campaign-smoke"
+                (root/"smoke.json").write_text(json.dumps(dict(host=socket.gethostname(),
+                    kernel=os.uname().release, runtime_sha256=pin, checks=rows,
+                    scheduler_contacts=0, provider_contacts=0), sort_keys=True) + "\n")
+              - "{{ smoke_dir.path }}"
+              - "{{ campaign_runtime_sha256 }}"
+          changed_when: false
+        - name: Retrieve the local receipt
+          ansible.builtin.fetch:
+            src: "{{ smoke_dir.path }}/smoke.json"
+            dest: "{{ campaign_smoke_local }}/{{ inventory_hostname }}.json"
+            flat: true
+      always:
+        - name: Remove the private smoke workspace
+          ansible.builtin.file:
+            path: "{{ smoke_dir.path }}"
+            state: absent

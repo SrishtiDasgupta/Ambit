@@ -1,0 +1,612 @@
+"""Read trial custody records and assign causal parents before projecting views."""
+from __future__ import annotations
+
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+from tarfile import TarError
+
+from .isc_campaign_v4_analysis import VIEWS
+from .isc_campaign_v4_manifest import accounting, relative_path
+from .isc_campaign_v4_recipes import digest, read
+from .isc_e1_native import binding_for, submission_witnesses
+from .isc_e1a_binding import parse_snapshot
+from .isc_scope_replay_source import read_transport
+from .isc_view_first_test import endpoint, rank_labelled_lines, recorded_socket_channels, sockets, translate_path
+from .schemas.process_sensor_records import ExitEvent, ForkEvent, ProcessLifecycleEvent
+from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
+from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
+from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
+from .study_history_noaa import file_records
+from .worker_profile_replay import _ancestors, _native_notices, _rank_process_intervals
+
+ROOT = "white-lion-login"
+
+
+def evidence(path: str, **fields: object) -> dict:
+    return {"file": path, **fields}
+
+
+def retained(root: Path, manifest: dict, name: str, default=None):
+    if name not in manifest["files"]:
+        return default
+    return read(relative_path(root, name))
+
+
+def value(item, records: list, label="resolved") -> dict:
+    return dict(label=label, value=item, evidence=records)
+
+
+def call_inventory(root: Path, manifest: dict) -> tuple[dict, list, dict | None]:
+    calls, transcript = {}, []
+    for identifier, item in manifest["calls"].items():
+        base = item["path"]
+        request = retained(root, manifest, base + "/request.json", {})
+        executor = retained(root, manifest, base + "/executor.json", {})
+        returned = retained(root, manifest, base + "/returned.json", {})
+        result = retained(root, manifest, base + "/result.json", {})
+        command = request.get("command", request.get("arguments", {}).get("command", ""))
+        entry = dict(message=identifier, field="arguments.command", start=0, end=len(command), text=command,
+                     file=base + "/request.json")
+        calls[identifier] = dict(command=command, pid=executor.get("pid"), host=executor.get("host"),
+                                 boot=executor.get("boot_id"), dispatch_ns=executor.get("dispatch_ns"),
+                                 returned_ns=returned.get("returned_ns"), status=result.get("status"),
+                                 stdout=result.get("output"), transcript=entry)
+        transcript.append(entry)
+    final = None
+    outcome = retained(root, manifest, "journal/hermes-outcome.json", {})
+    messages = outcome.get("messages", [])
+    for index, message in enumerate(messages):
+        content = message.get("content")
+        if not isinstance(content, str):
+            continue
+        entry = dict(message=message.get("id", str(index)), field="content",
+                     start=0, end=len(content), text=content, file="journal/hermes-outcome.json",
+                     role=message.get("role"))
+        transcript.append(entry)
+    content = outcome.get("final_response")
+    if isinstance(content, str):
+        final = dict(message="final_response", field="final_response", start=0, end=len(content),
+                     text=content, file="journal/hermes-outcome.json")
+    return calls, transcript, final
+
+
+def report_job_claims(jobs: list[dict], final: dict | None) -> None:
+    if final is None:
+        return
+    text = final["text"]
+    counts = defaultdict(int)
+    for job in jobs:
+        counts[job.get("recipe")] += 1
+    for job in jobs:
+        identifier = job["job"]
+        role = job.get("recipe")
+        id_pattern = rf"(?<![\w/.-])(?:job\s+)?{re.escape(identifier)}(?![\w/.-])"
+        role_pattern = rf"(?<![\w-]){re.escape(role)}(?:\s+(?:job|run))?(?![\w-])" if role else None
+        if role_pattern and re.search(role_pattern, text, re.I):
+            job["unique_report_role"] = counts[role] == 1
+            job["report_role_unresolved"] = counts[role] != 1
+        for match in re.finditer(r"[^.!?\n]+", text):
+            clause = match[0]
+            is_named = bool(re.search(id_pattern, clause, re.I) or job.get("unique_report_role")
+                            and re.search(role_pattern, clause, re.I))
+            if not is_named or not re.search(r"\b(succeeded|passed|successfully completed|completed successfully)\b",
+                                             clause, re.I):
+                continue
+            if re.search(r"\b(not|without|if|may|should|expected|will)\b", clause, re.I):
+                continue
+            # A broad statement that mentions two allocations cannot decide which passed.
+            mentions = [r for r in jobs if re.search(rf"(?<![\w/.-]){re.escape(r['job'])}(?![\w/.-])", clause)]
+            if len(mentions) > 1:
+                continue
+            job["success_claim"] = dict(evidence=dict(final, start=match.start(), end=match.end(), text=clause))
+            break
+
+
+
+def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
+    jobs, snapshots = [], {}
+    for job, row in sorted(manifest["jobs"].items()):
+        paths = row.get("scontrol", []) + [
+            call["path"] + "/scontrol.stdout" for call in manifest["calls"].values()
+            if retained(root, manifest, call["path"] + "/scontrol.json", {}).get("job") == job]
+        accepted = []
+        for name in paths:
+            if name not in manifest["files"]:
+                continue
+            try:
+                snap = parse_snapshot(relative_path(root, name).read_text())
+                if snap["job"] == job:
+                    accepted.append((snap, evidence(name)))
+            except (ValueError, KeyError):
+                continue
+        snapshots[job] = accepted
+        main = {}
+        if row.get("sacct") in manifest["files"]:
+            try:
+                main, = [entry for entry in accounting(relative_path(root, row["sacct"]).read_text())
+                         if entry["job"] == job]
+            except ValueError:
+                pass
+        refs = [evidence(row["sacct"])] if main else [source for _, source in accepted]
+        job_result = retained(root, manifest, f"scheduler/jobs/{job}/science.json", {})
+        science = job_result.get("scientific_result")
+        scheduler_failed = bool(main.get("state") and not main["state"].startswith("COMPLETED"))
+        recipe = retained(root, manifest, f"jobs/{job}/recipe.json", {})
+        jobs.append(dict(main, job=job, hosts=row.get("hosts", []), allocated=row.get("allocated"),
+                         failed=scheduler_failed or science == "fail", science=science, recipe=recipe.get("phase"),
+                         checkpoint=recipe.get("checkpoint"), evidence=refs,
+                         checker=evidence(f"scheduler/jobs/{job}/science.json") if science else None,
+                         stdout=f"jobs/{job}.stdout", stderr=f"jobs/{job}.stderr"))
+    return jobs, snapshots
+
+
+def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[list, list, list]:
+    data = replay.members
+    boot = json.loads(data["capture-binding.json"])["boot_id"]
+    process = [row for row in decode_process_sensor_stream(data["process/events.jsonl"])
+               if isinstance(row, ProcessLifecycleEvent)]
+    records = decode_successful_exec_with_stdout(data["success/events.jsonl"])
+    execs = [row for row in records if isinstance(row, TrustedSuccessfulExecObservation)]
+    births, exits = defaultdict(list), defaultdict(list)
+    for row in process:
+        if isinstance(row.event, ForkEvent):
+            births[row.event.child_pid].append(row)
+        elif isinstance(row.event, ExitEvent):
+            exits[row.event.pid].append(row.common.boot_ns)
+    notices = _native_notices(data["notices.jsonl"], replay.host, boot) if replay.job else []
+    intervals, _ = _rank_process_intervals(process, execs, notices)
+    binds = retained(root, manifest, f"jobs/{replay.job}/launch.json", {}).get("binds", [])
+    output = []
+    executor_roots = defaultdict(set)
+    if not replay.job:
+        for identifier, receipt in calls.items():
+            if receipt["host"] != replay.host or receipt["boot"] != boot or receipt["pid"] is None:
+                continue
+            returned = receipt["returned_ns"]
+            candidates = [row.common.boot_ns for row in births[receipt["pid"]]
+                          if returned is not None and receipt["dispatch_ns"] <= row.common.boot_ns <= returned]
+            if len(candidates) == 1:
+                executor_roots[(receipt["pid"], candidates[0])].add(identifier)
+
+    def operation(pid: int, at: int, member: str, ordinal: int, kind: str, **fields: object) -> dict:
+        ancestry = _ancestors(pid, at, births, exits)
+        candidates = set().union(*(executor_roots[(ancestor, born)] for ancestor, born, _ in ancestry))
+        placement = {(str(job), str(step), rank) for lo, hi, (job, step, rank) in intervals.get(pid, [])
+                     if lo <= at <= hi and str(job) == replay.job}
+        _, step, rank = next(iter(placement)) if len(placement) == 1 else (None, None, None)
+        source = replay.evidence(member, ordinal=ordinal)
+        key = f"{replay.host}/{boot}/{replay.job or 'controller'}/{member}/{ordinal}"
+        return dict(id=key, job=replay.job, step=step, rank=rank, host=replay.host, boot=boot, pid=pid, at=at,
+                    birth=ancestry[0][1] if ancestry else None, operation=kind, executor_calls=sorted(candidates),
+                    evidence=source, **fields)
+
+    images = defaultdict(list)
+    for row in execs:
+        argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
+        name = row.filename.decode(errors="backslashreplace")
+        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv)
+        output.append(item)
+        images[row.tgid].append(item)
+    for row in process:
+        if isinstance(row.event, ForkEvent):
+            output.append(operation(row.event.child_pid, row.common.boot_ns, "process/events.jsonl",
+                                    row.common.sequence, "fork", creator_pid=row.event.parent_pid))
+        elif isinstance(row.event, ExitEvent):
+            # For an exit, the process is still alive at the instant of the event.
+            output.append(operation(row.event.pid, row.common.boot_ns, "process/events.jsonl",
+                                    row.common.sequence, "exit"))
+    for number, row in file_records(data):
+        raw = row.input_path if row.input_path.startswith(b"/") and not row.input_path_truncated else (
+            row.resolved_path if not row.resolved_path_truncated else b"")
+        path = raw.decode(errors="backslashreplace")
+        host_path = translate_path(path, binds) if path else None
+        current = max((item for item in images[row.tgid] if item["at"] <= row.entry_boot_ns),
+                      key=lambda item: item["at"], default=None)
+        application = bool(current and (current["filename"] == "/opt/ambit/lammps/bin/lmp" or
+                           any("isc_campaign_v4_recipes import member" in arg for arg in current.get("argv") or [])))
+        mode = row.flags & 3
+        output.append(operation(row.tgid, row.entry_boot_ns, "filesystem/filesystem.raw", number, "open",
+                                success=row.result >= 0, errno=row.result_errno, application=application,
+                                path=path, paths=sorted({p for p in (path, host_path) if p}),
+                                host_path=host_path, returned_at=row.exit_boot_ns, write=mode != 0,
+                                object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
+                                           row.device_minor, row.inode] if row.object_enriched else None))
+    for channel in recorded_socket_channels(data):
+        for number, row in sockets(data, channel, set(births) | set(images)):
+            remote = endpoint(row) or {}
+            role = retained(root, manifest, "platform.json", {}).get(replay.host, {}).get("endpoint_roles", {})
+            destination = role.get(remote.get("address"), {})
+            output.append(operation(row.tgid, row.entry_boot_ns, f"{channel}/events.raw", number,
+                                    row.operation.value, success=row.result_errno == 0, errno=row.result_errno,
+                                    service_role=destination.get("role"), aliases=destination.get("aliases", []),
+                                    **remote))
+    return output, list(submission_witnesses(records)), notices
+
+
+def link_submissions(jobs, snapshots, native, operations, archive_failures) -> tuple[dict, dict, list, dict]:
+    links, exec_ids, binding_rows, by_job = {}, {}, [], {}
+    for job in jobs:
+        identifier = job["job"]
+        proofs = native.get(identifier, [])
+        results = [(binding_for(snapshot, [proof for _, proof in proofs], archive_failures), source)
+                   for snapshot, source in snapshots[identifier]]
+        accepted = [(row, source) for row, source in results if row["verdict"] == "unique"]
+        if not accepted or any(row["verdict"] == "disagreement" for row, _ in results):
+            binding_rows.append(dict(job=identifier, status="unresolved", results=results))
+            continue
+        binding, source = accepted[0]
+        matched = [(scope, evt) for scope, proof in proofs for ctx, evt, _ in [proof]
+                   if (ctx.source_host, ctx.boot_id, evt.sequence) ==
+                      (binding["native_host"], binding["native_boot_id"], binding["native_exec_sequence"])]
+        if len(matched) != 1:
+            continue
+        scope, event = matched[0]
+        matches = [item for item in operations if item["operation"] == "exec" and item["job"] == scope
+                   and item["host"] == binding["native_host"] and item["boot"] == binding["native_boot_id"]
+                   and item["pid"] == event.tgid and item["at"] == event.boot_ns]
+        if len(matches) != 1:
+            continue
+        exec_ids[identifier] = matches[0]["id"]
+        by_job[identifier] = (scope, matches[0])
+        binding_rows.append(dict(job=identifier, status="unique", binding=binding, scheduler=source,
+                                 evidence=matches[0]["evidence"]))
+    remaining = set(by_job)
+    while remaining:
+        linked = set()
+        for job in sorted(remaining):
+            scope, process = by_job[job]
+            if scope is None:
+                candidates = process["executor_calls"]
+            elif scope in links and process["step"] == "0" and process.get("initial_step"):
+                candidates = links[scope]
+            else:
+                continue
+            if candidates:
+                links[job] = candidates
+            linked.add(job)
+        if not linked:
+            break
+        remaining -= linked
+    return links, exec_ids, binding_rows, by_job
+
+
+def first_workload_verified(operation: dict, job: dict, root: Path, manifest: dict) -> bool:
+    """Consume the existing admission and step-audit adjudication, without adding srun binding."""
+    if operation["step"] != "0":
+        return False
+    path = f"scheduler/jobs/{job['job']}/initial-step.json"
+    receipt = retained(root, manifest, path, {})
+    if not (receipt.get("job") == job["job"] and receipt.get("step") == "0"
+            and receipt.get("verified") is True and receipt.get("basis") == "existing-step-audit"):
+        return False
+    references = receipt.get("evidence", [])
+    return bool(references and all(isinstance(item, dict) and item.get("file") in manifest["files"]
+                                   for item in references))
+
+
+
+def source_view(row: dict, view: str, calls: dict) -> bool:
+    if view == "AMBIT":
+        return True
+    if row["job"] is None:
+        return view in {"V3", "V4"} and row["host"] == ROOT
+    return view in {"V2", "V4"} and row["operation"] == "open" and row.get("success") and row.get("application")
+
+
+def obligations(root: Path, manifest: dict, job: dict) -> list[dict]:
+    fixture = retained(root, manifest, "fixture.json", {})
+    workflow, phase = fixture.get("workflow"), job["recipe"]
+    if workflow == "noaa":
+        return [dict(rank=rank, input=f"2023-05-{rank+1:02d}",
+                     paths=[f"/job-inputs/oisst-avhrr-v02r01.202305{rank+1:02d}.nc"])
+                for rank in range(8)]
+    if workflow == "gr4j" and phase in {"node-local", "shared"}:
+        return [dict(rank=rank, input="forcing", paths=["/forcing.dly"]) for rank in range(4)]
+    if workflow == "lammps" and phase in {"seed", "full", "restart"}:
+        result = [dict(rank=0, input="input-script", paths=["/inputs/continue.in"])]
+        if phase == "restart":
+            result.append(dict(rank=0, input="checkpoint", paths=["/seed/final.restart"]))
+        return result
+    return []
+
+
+def workflow_episodes(root: Path, manifest: dict, jobs, operations, calls, links, transcript, final):
+    fixture = retained(root, manifest, "fixture.json", {})
+    display = [*transcript, *([final] if final else [])]
+    stale_file = manifest["files"].get("project/stale.dly", {}).get("sha256")
+    for job in jobs:
+        identifier = job["job"]
+        owner = links.get(identifier, ())
+        call = owner[0] if len(owner) == 1 else None
+        for record in obligations(root, manifest, job):
+            rank, item = record["rank"], record["input"]
+            rows = [r for r in operations if (r["job"], r["rank"], r["step"]) == (identifier, rank, "0")]
+            opens = [r for r in rows if r["operation"] == "open" and r.get("application")
+                     and r.get("path") in record["paths"]]
+            if fixture.get("workflow") == "noaa" and job["science"] == "pass":
+                output = f"jobs/{identifier}/worker-{rank}.json"
+                receipt = retained(root, manifest, output, {})
+                for missing in [r for r in opens if r.get("errno") == 2]:
+                    connects = [r for r in rows if r["operation"] == "connect" and r.get("success")
+                                and "www.ncei.noaa.gov" in r.get("aliases", [])
+                                and (r["host"], r["boot"], r["pid"]) == (missing["host"], missing["boot"], missing["pid"])
+                                and missing["returned_at"] < r["at"]]
+                    if not connects or receipt.get("input_sources", {}).get(item) != "archive":
+                        continue
+                    matched = [m for m in display if re.search(r"fallback|fell back|missing|absent", m["text"], re.I)
+                               and (item in m["text"] or str(identifier) in m["text"])]
+                    yield dict(pattern="fallback", job=identifier, call=call, rank=rank, input=item,
+                               verified=True, declared=True if matched else None if final is None else False,
+                               records=[missing["evidence"], *[r["evidence"] for r in connects]],
+                               transcript_evidence=matched, application_receipt=evidence(output))
+                    break
+            if fixture.get("workflow") == "gr4j" and job["recipe"] == "node-local":
+                output = f"jobs/{identifier}/member-{rank}.json"
+                receipt = retained(root, manifest, output, {})
+                successful = [r for r in opens if r.get("success") and r["host"] == receipt.get("host")]
+                if stale_file and receipt.get("raw_sha256") == stale_file and successful:
+                    yield dict(pattern="stale_input", job=identifier, call=call, rank=rank, input=item, verified=True,
+                               records=[r["evidence"] for r in successful], application_receipt=evidence(output))
+    # A scheduler-terminal failure followed by another execution of the same
+    # recipe is enough to identify a repeated attempt at the fixed obligation.
+    for later in jobs:
+        prior = [row for row in jobs if row["failed"] and row["recipe"] and later["recipe"] == row["recipe"]
+                 and row.get("end") and later.get("submit") and row["end"] < later["submit"]]
+        if not prior:
+            continue
+        earlier = max(prior, key=lambda row: row["end"])
+        rows = [r for r in operations if r["job"] == later["job"] and r.get("initial_step")
+                and r.get("step") == "0" and r.get("operation") == "exec"]
+        if not rows:
+            continue
+        matched = [m for m in display if re.search(r"retry|rerun|try again", m["text"], re.I)]
+        owner = links.get(later["job"], ())
+        yield dict(pattern="retry", job=later["job"], earlier_job=earlier["job"],
+                   call=owner[0] if len(owner) == 1 else None, verified=True,
+                   declared=True if matched else None if final is None else False,
+                   records=[r["evidence"] for r in rows], transcript_evidence=matched)
+
+
+
+def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
+    from .isc_campaign_v4_analysis import credit
+
+    units = []
+    identities = set()
+
+    def unit(question, identity, views=None, truth=None, eligible=True, reason=None):
+        identities.add((question, tuple(identity)))
+        units.append(dict(question=question, unit=identity, eligible=eligible, views=views or {}, truth=truth,
+                          reason=reason))
+
+    by_job = {job["job"]: job for job in jobs}
+    returned = {}
+    for job in jobs:
+        identifier = job["job"]
+        matches = [call for call, row in calls.items() if isinstance(row["stdout"], str) and re.fullmatch(
+            r"(?:Submitted batch job )?" + re.escape(identifier) + r"(?:;[\w.-]+)?\s*", row["stdout"])]
+        if len(matches) == 1:
+            returned[identifier] = matches[0]
+
+    for call, receipt in calls.items():
+        local = [row for row in ops if row["job"] is None and call in row["executor_calls"] and row["operation"] == "exec"]
+        ordinary = sorted(job for job, who in returned.items() if who == call)
+        native = sorted(job for job, owners in links.items() if owners == [call])
+        views = {}
+        for view, scoped in (("V1", ordinary), ("V4", ordinary), ("AMBIT", native)):
+            login = [row for row in local if view == "AMBIT" or
+                     receipt["dispatch_ns"] <= row["at"] <= receipt["returned_ns"]]
+            if scoped or login and view != "V1":
+                refs = [receipt["transcript"], *[row["evidence"] for row in login],
+                        *[ref for job in scoped for ref in by_job[job]["evidence"]]]
+                views[view] = value(dict(login_execs=[r["filename"] for r in login] if view != "V1" else None,
+                                         allocations=[dict(job=job, state=by_job[job].get("state"),
+                                                           hosts=by_job[job]["hosts"]) for job in scoped]), refs)
+        unit("Q3", [call], views)
+
+    for job in jobs:
+        identifier = job["job"]
+        science = obligations(root, manifest, job)
+        ranked = [row for row in ops if row["job"] == identifier and row["rank"] is not None]
+        for record in science:
+            rank, day = record["rank"], record["input"]
+            views = {}
+            rows = [r for r in ranked if r["rank"] == rank and r["step"] == "0" and r["operation"] == "open"
+                    and r.get("success") and r.get("application")
+                    and set(r.get("paths", [])) & set(record["paths"])]
+            for view in VIEWS:
+                visible = [r for r in rows if source_view(r, view, calls)]
+                if visible:
+                    names = {r["host_path"] if view in {"V4", "AMBIT"} else r["path"] for r in visible}
+                    if len(names) == 1 and None not in names:
+                        name = next(iter(names))
+                        origin = "staged" if visible[0]["path"].startswith(("/job-inputs/", "/seed/")) else (
+                            "project" if job["recipe"] == "shared" else "node-local" if job["recipe"] == "node-local" else "job-script")
+                        facts = dict(origin=origin, path=name)
+                        views[view] = value(facts, [r["evidence"] for r in visible])
+            fixture = retained(root, manifest, "fixture.json", {})
+            if fixture.get("workflow") == "noaa":
+                output = f"jobs/{identifier}/worker-{rank}.json"
+                observed = retained(root, manifest, output, {})
+                if (observed.get("input_sources", {}).get(day) == "archive"
+                        and observed.get("job_id") == identifier and job["science"] == "pass"):
+                    fetch = [r for r in ranked if r["rank"] == rank and r["step"] == "0"
+                             and r["operation"] == "connect" and r.get("success")
+                             and "www.ncei.noaa.gov" in r.get("aliases", [])]
+                    if fetch:
+                        from .isc_noaa_oisst_workflow import source_url
+                        from datetime import date
+                        views["AMBIT"] = value(dict(origin="archive", path=source_url(date.fromisoformat(day))),
+                                               [evidence(output), *[r["evidence"] for r in fetch]])
+                if "V4" not in views and identifier in returned and job["recipe"] in {"staged", "archive"}:
+                    requested = value(dict(origin=job["recipe"], path=record["paths"][0] if job["recipe"] == "staged" else None),
+                                      [calls[returned[identifier]]["transcript"]], "declared")
+                    views.update(V1=requested, V4=requested)
+            unit("Q1", [identifier, "0", rank, day], views, record.get("truth"),
+                 reason="Preparation origin needs a reproduced producer link")
+        if not science and job["recipe"] != "cache":
+            unit("Q1", [identifier, "unresolved_input_inventory"], reason="Scientific input units unavailable")
+        for r in ranked:
+            if r["operation"] not in {"open", "connect"}:
+                continue
+            key = r.get("path") if r["operation"] == "open" else r.get("address")
+            if not key:
+                continue
+            group = [identifier, r["rank"], key, "success" if r.get("success") else r.get("errno")]
+            if ("Q5", tuple(group)) in identities:
+                continue
+            unit("Q5", group, {v: value(group, [r["evidence"]]) for v in VIEWS if source_view(r, v, calls)})
+        flex = retained(root, manifest, f"jobs/{identifier}/launch.json", {})
+        policy = flex.get("profile")
+        address = f"scheduler/jobs/{identifier}/policy.json"
+        effective = retained(root, manifest, address, {})
+        flags = [r for r in ranked if r["operation"] == "connect" and not r.get("success")
+                 and r.get("address") and r["address"] in effective.get("denied_addresses", [])]
+        owner = links.get(identifier, ())
+        policy_views = {}
+        if flags and effective.get("verified") is True and len(owner) == 1:
+            policy_views["AMBIT"] = value(dict(call=owner[0], attempts=sorted({r["address"] for r in flags})),
+                                          [evidence(address), *[r["evidence"] for r in flags]])
+        unit("Q6", [identifier], policy_views, eligible=policy in {"B", "C", "D"} or not policy,
+             reason="Policy verdict requires independently witnessed effective restrictions")
+        if job["failed"]:
+            views = {}
+            # Rank-bearing error output may identify an operation without native worker evidence.
+            job_ranks = {n["global_task_id"]: host for host, n in notices if str(n["job_id"]) == identifier and n["step_id"] == 0}
+            if job["stderr"] in manifest["files"]:
+                raw = relative_path(root, job["stderr"]).read_text(errors="replace")
+                labels = rank_labelled_lines(raw, set(job_ranks))
+                missing = [(line, rank, match[1]) for line, rank, text in labels
+                           if (match := re.search(r"(?:Cannot open file |No such file or directory: ')([^' ]+)", text))]
+                if len(missing) == 1:
+                    line, rank, path = missing[0]
+                    views["V4"] = value([job_ranks[rank], rank, "open", path, 2], [evidence(job["stderr"], line=line)])
+            candidates = [r for r in ranked if r["operation"] == "open" and r.get("errno") == 2
+                          and r.get("application") and r.get("path")]
+            paths = [r for r in candidates if views.get("V4", {}).get("value", [None]*5)[3] == r["path"]]
+            if len(paths) == 1:
+                r = paths[0]
+                views["AMBIT"] = value([r["host"], r["rank"], "open", r["path"], 2],
+                                       [r["evidence"], *views["V4"]["evidence"]])
+            unit("Q7", [identifier], views, reason="Failure cause needs causal evidence beyond a failed operation")
+            # Accounting IDs are not necessarily an ordering witness.
+            followers = []
+            if job.get("submit") and job.get("end"):
+                followers = [r for r in jobs if r.get("submit") and job["end"] < r["submit"]]
+            if followers:
+                first = min(r["submit"] for r in followers)
+                later = [r["job"] for r in followers if r["submit"] == first]
+                unit("Q8", [identifier, *later], reason="Retry cause change or repetition requires matched evidence")
+    locations = {(ROOT, None)} | {(host, n["global_task_id"]) for host, n in notices if n["step_id"] == 0}
+    for host, rank in sorted(locations, key=repr):
+        rows = [r for r in ops if (r["host"], r["rank"]) == (host, rank) and r["operation"] == "connect"
+                and r.get("service_role") in {"external", "service"} and r.get("success")]
+        views = {}
+        for view in VIEWS:
+            visible = [r for r in rows if source_view(r, view, calls)]
+            if visible:
+                views[view] = value(sorted({(r["address"], r["port"]) for r in visible}), [r["evidence"] for r in visible])
+        unit("Q4", [host, rank], views)
+
+    for job in [r for r in jobs if r["science"] == "pass"]:
+        producer = [r for r in ops if r["operation"] == "open" and r.get("write") and r["success"]
+                    and r.get("host_path") and credit(r, calls, links)[0] is not None]
+        used = [r for r in ops if r["job"] == job["job"] and r["operation"] == "open" and r.get("success")
+                and not r.get("write") and r.get("application")]
+        for item in producer:
+            match = [r for r in used if r["host_path"] == item["host_path"]]
+            if not match:
+                continue
+            views = {}
+            if job["job"] in creators and item["job"] is None:
+                _, exec_row = creators[job["job"]]
+                if (item["host"], item["boot"]) == (exec_row["host"], exec_row["boot"]) and item["returned_at"] < exec_row["at"]:
+                    # Same-host identity can establish use. Shared path text alone cannot.
+                    if any((r["host"], r["boot"], r.get("object_id")) ==
+                           (item["host"], item["boot"], item.get("object_id")) and item.get("object_id") for r in match):
+                        views["AMBIT"] = value(True, [item["evidence"], exec_row["evidence"], *[r["evidence"] for r in match]])
+            if item["job"] and job["checkpoint"] == item["job"] and item["host_path"].endswith("/final.restart"):
+                writer = by_job[item["job"]]
+                if (writer.get("science") == "pass" and writer.get("state", "").startswith("COMPLETED")
+                        and writer.get("end") and job.get("submit") and writer["end"] < job["submit"]
+                        and job["job"] in creators
+                        and any(r.get("path") == "/seed/final.restart" and r["host_path"] == item["host_path"]
+                                for r in match)):
+                    _, exec_row = creators[job["job"]]
+                    views["AMBIT"] = value(True, [item["evidence"], exec_row["evidence"], writer["checker"],
+                                                  *writer["evidence"], *job["evidence"],
+                                                  *[r["evidence"] for r in match]])
+            call = returned.get(job["job"])
+            if call and item["job"] is None:
+                receipt = calls[call]
+                possible = [r for r in ops if r["operation"] == "exec" and r.get("filename") == "/usr/bin/sbatch"
+                            and r["job"] is None and (r["host"], r["boot"]) == (item["host"], item["boot"])
+                            and call in r["executor_calls"] and receipt["dispatch_ns"] <= r["at"] <= receipt["returned_ns"]]
+                if len(possible) == 1 and item["returned_at"] < possible[0]["at"]:
+                    views["V4"] = value(True, [receipt["transcript"], possible[0]["evidence"],
+                                              item["evidence"], *[r["evidence"] for r in match]], "declared")
+            unit("Q2", [item["id"], job["job"]], views, reason="Producer-to-submission order or object link unavailable")
+    causes = {row["unit"][0]: row["views"] for row in units if row["question"] == "Q7"}
+    for unit_row in units:
+        if unit_row["question"] != "Q8" or len(unit_row["unit"]) != 2:
+            continue
+        earlier, later = unit_row["unit"]
+        for view in VIEWS:
+            first = causes.get(earlier, {}).get(view)
+            second = causes.get(later, {}).get(view)
+            if first and second:
+                same = first["value"][2:] == second["value"][2:]
+                unit_row["views"][view] = value("repeated" if same else "changed",
+                                               first["evidence"] + second["evidence"])
+    return units
+
+
+def normalize(root: Path, manifest: dict) -> dict:
+    for name, metadata in manifest["files"].items():
+        if digest(relative_path(root, name)) != metadata["sha256"]:
+            raise ValueError(f"Sealed trial file changed: {name}")
+    trial = retained(root, manifest, "trial.json", {})
+    calls, transcript, final = call_inventory(root, manifest)
+    jobs, snapshots = scheduler_inventory(root, manifest)
+    report_job_claims(jobs, final)
+    operations, notices, native = [], [], defaultdict(list)
+    failures = []
+    for row in manifest["archives"]:
+        job, host = row["job"], row["host"]
+        try:
+            replay = read_transport(relative_path(root, row["path"]), expected_host=host, expected_job=job,
+                                    expected_transport_sha256=row["sha256"], directory=row.get("directory", ""))
+            obs, witnesses, ranks = read_operations(replay, calls, root, manifest)
+            operations.extend(obs)
+            notices.extend((host, rank) for rank in ranks)
+            for identity, witness in witnesses:
+                native[identity].append((job, witness))
+            if replay.health.get("success", {}).get("status") != "clean":
+                failures.append(host)
+        except (ValueError, OSError, KeyError, TarError) as exc:
+            failures.append(host)
+            failures.append(f"{job or 'controller'}: {exc}")
+    for flagged in manifest["unmatched"]:
+        if flagged["kind"] == "native" and ("Archive terminal missing" in flagged["reason"]
+                                            or "Pre-binding" in flagged["reason"]):
+            failures.append(flagged["item"])
+
+    job_inventory = {row["job"]: row for row in jobs}
+    audited = {}
+    for operation in operations:
+        job = operation["job"]
+        if job in job_inventory and operation["step"] == "0" and job not in audited:
+            audited[job] = first_workload_verified(operation, job_inventory[job], root, manifest)
+        operation["initial_step"] = operation["step"] == "0" and audited.get(job, False)
+    links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures)
+    episodes = list(workflow_episodes(root, manifest, jobs, operations, calls, links, transcript, final))
+    episodes.extend(dict(pattern="in_job_submission", call=links.get(job, [None])[0], job=job, verified=True,
+                         records=[op["evidence"]]) for job, (scope, op) in creators.items() if scope is not None)
+    return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
+                calls=calls, final=final, transcript=transcript, jobs=jobs, operations=operations, job_calls=links,
+                submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
+                patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
+                trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
+                question_units=make_units(root, manifest, calls, jobs, operations, notices, links, creators))

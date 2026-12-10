@@ -1,5 +1,7 @@
 # Corrected ISC propagation release
 
+**Superseded for natural v4 call attribution.** The historical propagation and trajectory products describe their original cohort. Use the campaign’s performer-based analysis for new trials. The call ownership audit identified eight historical job-output reads where a job reference was credited as the performer. [Natural v4 review freeze](../../review/isc27_v4/stage_campaign/summary.md) · [Call ownership audit](../../review/isc27_v4/stage_h/call_owner_audit/README.md)
+
 This edition recounts the 80 original assignments in blocks 01–05 from sealed records. It retains five assignments per profile and 20 per workflow, with the same assignment IDs, order, plan hashes, and scientific outcomes. All 15 pre-submission closures remain in the denominator. The original propagation publication is preserved as the comparison edition.
 
 Use the [canonical corrected manifest](../../temp/isc-propagation-corrected-release/manifest.json) for subsequent analysis. Its SHA-256 is `700082d67b86021f452fc86f9b7dda16fd988287181fd16c3ced10bdc877006a`. It pins the four input editions, normalized product hashes, reader and test hashes, commands, and skip reasons.

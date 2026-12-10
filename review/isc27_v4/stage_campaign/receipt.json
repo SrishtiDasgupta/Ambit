@@ -1,0 +1,34 @@
+{
+  "campaign_jobs_submitted": 0,
+  "freeze_sha256": "7b2008d7a54cc905d4061ffd77fb1c9e22ec13e3957bfe658806fa642d79cdc4",
+  "frozen_utc": "2026-12-10T21:38:16.617202+00:00",
+  "launch_authorized": false,
+  "launcher_runtime_sha256": "6d628a5233cb4d4c5ac4616570a6f0499e26c04804b24127492e09e7473cfcc3",
+  "native_smoke": {
+    "white-lion-node6": {
+      "file": "smoke/white-lion-node6.json",
+      "kernel": "5.15.0-208-generic",
+      "sha256": "9a2b8159f1656d89d73aba7dc27522381d92e5660446094bcf182359189da526"
+    },
+    "white-lion-node7": {
+      "file": "smoke/white-lion-node7.json",
+      "kernel": "5.15.0-208-generic",
+      "sha256": "76cb4ece3c4c0f48c720d3be1d00a278d7e461ff5922ece96988c71da7ee851e"
+    },
+    "white-lion-node8": {
+      "file": "smoke/white-lion-node8.json",
+      "kernel": "5.15.0-208-generic",
+      "sha256": "9cd06b02fa996e6164bb4dfc45865381a18ff12c6b091bfa65e52381ff3a34bd"
+    },
+    "white-lion-node9": {
+      "file": "smoke/white-lion-node9.json",
+      "kernel": "5.15.0-208-generic",
+      "sha256": "5214c3ad0de31c721f18b115aeba56d77266986c26ff62e6f9cf07a9513c63a3"
+    }
+  },
+  "portable_tests": {
+    "campaign_and_neighbor_tests_passed": 50,
+    "campaign_tests_passed": 19
+  },
+  "trial_results_inspected": 0
+}
