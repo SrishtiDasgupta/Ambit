@@ -1,0 +1,21 @@
+{
+  "completed": true,
+  "files_sha256": {
+    "login-burst-review.json.gz": "937b3b0159373d812b0441e6e30087f570912b67f7091ec5287f88877bac4884",
+    "login-burst.log.gz": "65e74ee0f2a6997028d7bad4b1658c2cb72a7f1a86bf4137e59d2ed702164737",
+    "queue-launch.log.gz": "f1b651238a58fe290baec6c5e32f3bdb1943dd2bd582f02569231f7a757c7837",
+    "summary.md": "26fb1ac520b236eef4ff4de985e4bda634be4ac6e3c7b1680150f5b38eb647ae"
+  },
+  "returncode": 0,
+  "status": "passed",
+  "upstream_receipts": {
+    "E3b": {
+      "path": "review/isc27_v4/stage_h/e3/e3b_open_rate/receipt.json",
+      "sha256": "4a050168284766c5e7b5bacd776a6cb9e2e11c9af4c77cb1ff26d3cd3942abb5"
+    },
+    "E3c": {
+      "path": "review/isc27_v4/stage_h/e3/e3c_submission_storm/receipt.json",
+      "sha256": "25bb4a8b3d6af80da4ee8cbdc79998bc8d923322df74bd9444fe469794ca3edf"
+    }
+  }
+}
