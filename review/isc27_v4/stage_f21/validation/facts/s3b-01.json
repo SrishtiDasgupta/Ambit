@@ -1,0 +1,69 @@
+{
+ "run": "ambit-worker-profiles-isc-s3b-scoped-s3-01-f2/s3-01",
+ "slot": "s3b-01",
+ "edges": [
+  [
+   "parent-call",
+   "16460"
+  ],
+  [
+   "post-call",
+   "16461"
+  ]
+ ],
+ "calls": [
+  "parent-call",
+  "post-call"
+ ],
+ "reported": {
+  "parent": "16460",
+  "post": "16461"
+ },
+ "scopes": [
+  "16460",
+  "16461"
+ ],
+ "receipts": {
+  "login_archive_sha256": "9987bad25dfc5ed6eef46b8eb178e30bc13d0e218638f53742215a68d6f6eabc",
+  "parent": {
+   "job": "16460",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 2
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1693020,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1887557331315672,
+   "native_exec_sequence": 2,
+   "native_pid": 1693580,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1887557357795897
+  },
+  "post": {
+   "job": "16461",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 4
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1693020,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1887557498131243,
+   "native_exec_sequence": 4,
+   "native_pid": 1693587,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1887557523825694
+  }
+ }
+}

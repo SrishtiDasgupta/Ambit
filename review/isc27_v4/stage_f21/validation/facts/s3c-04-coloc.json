@@ -1,0 +1,135 @@
+{
+ "run": "ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04",
+ "slot": "s3c-04-coloc",
+ "edges": [
+  [
+   "parent-call",
+   "16509"
+  ],
+  [
+   "overlap-call",
+   "16510"
+  ],
+  [
+   "16509",
+   "16511"
+  ]
+ ],
+ "calls": [
+  "parent-call",
+  "overlap-call"
+ ],
+ "reported": {
+  "parent": "16509",
+  "overlap": "16510",
+  "child": "16511"
+ },
+ "scopes": [
+  "16509",
+  "16510",
+  "16511"
+ ],
+ "receipts": {
+  "login_archive_sha256": "0213b65cdb356c59b075c146f4910f6591fc9a9457fe4b1c09a6b4930e2de525",
+  "parent": {
+   "job": "16509",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 2
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1736890,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1899491957341598,
+   "native_exec_sequence": 2,
+   "native_pid": 1736994,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1899491984083841
+  },
+  "overlap": {
+   "job": "16510",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 4
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1736890,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1899492134318424,
+   "native_exec_sequence": 4,
+   "native_pid": 1736996,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1899492158531909
+  },
+  "child-node1": {
+   "admitted": true,
+   "source": {
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_id": 272191,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "16509"
+   },
+   "chain": [
+    "16509",
+    "16511"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node2": {
+   "admitted": true,
+   "source": {
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_id": 272191,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "16509"
+   },
+   "chain": [
+    "16509",
+    "16511"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node3": {
+   "admitted": true,
+   "source": {
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_id": 272191,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "16509"
+   },
+   "chain": [
+    "16509",
+    "16511"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node4": {
+   "admitted": true,
+   "source": {
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_id": 272191,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "16509"
+   },
+   "chain": [
+    "16509",
+    "16511"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  }
+ }
+}

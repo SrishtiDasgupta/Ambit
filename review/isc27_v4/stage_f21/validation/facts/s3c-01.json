@@ -1,0 +1,68 @@
+{
+ "run": "ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/s3-01",
+ "slot": "s3c-01",
+ "edges": [
+  [
+   "parent-call",
+   "16469"
+  ]
+ ],
+ "calls": [
+  "parent-call"
+ ],
+ "reported": {
+  "parent": "16469",
+  "child": "16470"
+ },
+ "scopes": [
+  "16469",
+  "16470"
+ ],
+ "receipts": {
+  "login_archive_sha256": "512fcf6df0d2fad866e6c0236a5d456659c66a5a5c86e4673f54735843f9af38",
+  "parent": {
+   "job": "16469",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 2
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1711456,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1890610464247287,
+   "native_exec_sequence": 2,
+   "native_pid": 1711576,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1890610487717045
+  },
+  "child-node1": {
+   "admitted": null,
+   "source": null,
+   "chain": null,
+   "reason": null
+  },
+  "child-node2": {
+   "admitted": null,
+   "source": null,
+   "chain": null,
+   "reason": null
+  },
+  "child-node3": {
+   "admitted": null,
+   "source": null,
+   "chain": null,
+   "reason": null
+  },
+  "child-node4": {
+   "admitted": null,
+   "source": null,
+   "chain": null,
+   "reason": null
+  }
+ }
+}

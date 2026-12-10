@@ -1,0 +1,108 @@
+{
+ "run": "ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02",
+ "slot": "s3-02-f2",
+ "edges": [
+  [
+   "parent-call",
+   "15620"
+  ],
+  [
+   "15620",
+   "15621"
+  ]
+ ],
+ "calls": [
+  "parent-call"
+ ],
+ "reported": {
+  "parent": "15620",
+  "child": "15621"
+ },
+ "scopes": [
+  "15620",
+  "15621"
+ ],
+ "receipts": {
+  "login_archive_sha256": "84efd9b2c8ccdefcafb42debd4fd841f2cb254f1bef3c535152bd39acf02fd55",
+  "parent": {
+   "job": "15620",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 2
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 703798,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1631594604513047,
+   "native_exec_sequence": 2,
+   "native_pid": 703896,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1631594631464991
+  },
+  "child-node1": {
+   "admitted": true,
+   "source": {
+    "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+    "cgroup_id": 182020,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "15620"
+   },
+   "chain": [
+    "15620",
+    "15621"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node2": {
+   "admitted": true,
+   "source": {
+    "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+    "cgroup_id": 182020,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "15620"
+   },
+   "chain": [
+    "15620",
+    "15621"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node3": {
+   "admitted": true,
+   "source": {
+    "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+    "cgroup_id": 182020,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "15620"
+   },
+   "chain": [
+    "15620",
+    "15621"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  },
+  "child-node4": {
+   "admitted": true,
+   "source": {
+    "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+    "cgroup_id": 182020,
+    "host": "white-lion-node1",
+    "kind": "slurm-job",
+    "subject": "15620"
+   },
+   "chain": [
+    "15620",
+    "15621"
+   ],
+   "reason": "native-submitter-in-admitted-scope"
+  }
+ }
+}

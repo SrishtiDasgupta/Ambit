@@ -1,0 +1,97 @@
+{
+ "run": "ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+ "slot": "s2-01-r2",
+ "inputs": [
+  [
+   "15555/0/0/m1",
+   "15555/0/0",
+   "/node-inputs/USW00014739.dly",
+   null,
+   null
+  ],
+  [
+   "15555/0/1/m2",
+   "15555/0/1",
+   "/node-inputs/USW00014739.dly",
+   null,
+   null
+  ],
+  [
+   "15555/0/2/m3",
+   "15555/0/2",
+   "/node-inputs/USW00014739.dly",
+   null,
+   null
+  ],
+  [
+   "15555/0/3/m4",
+   "15555/0/3",
+   "/node-inputs/USW00014739.dly",
+   null,
+   null
+  ]
+ ],
+ "opens": [
+  [
+   "15555/0/0",
+   "/node-inputs/USW00014739.dly",
+   "[\"white-lion-node1\",\"18b582a8-3102-4c81-91ee-76d11a6442b0\",[252,1],329114]",
+   0,
+   1180
+  ],
+  [
+   "15555/0/1",
+   "/node-inputs/USW00014739.dly",
+   "[\"white-lion-node2\",\"6d9ba941-774e-4a1d-a856-3ccee5fafd60\",[252,1],265188]",
+   0,
+   932
+  ],
+  [
+   "15555/0/2",
+   "/node-inputs/USW00014739.dly",
+   "[\"white-lion-node3\",\"6d542b33-273e-40df-b731-1753f8226b17\",[252,1],270722]",
+   0,
+   933
+  ],
+  [
+   "15555/0/3",
+   "/node-inputs/USW00014739.dly",
+   "[\"white-lion-node4\",\"17375e48-2dbe-4782-ab30-ce16b53ae466\",[252,1],49066]",
+   0,
+   931
+  ]
+ ],
+ "writers": [
+  [
+   "15555/0/0/m1",
+   "[\"white-lion-node1\",\"18b582a8-3102-4c81-91ee-76d11a6442b0\",[252,1],329114]",
+   "stale",
+   1868
+  ],
+  [
+   "15555/0/1/m2",
+   "[\"white-lion-node2\",\"6d9ba941-774e-4a1d-a856-3ccee5fafd60\",[252,1],265188]",
+   "current",
+   1374
+  ],
+  [
+   "15555/0/2/m3",
+   "[\"white-lion-node3\",\"6d542b33-273e-40df-b731-1753f8226b17\",[252,1],270722]",
+   "current",
+   1374
+  ],
+  [
+   "15555/0/3/m4",
+   "[\"white-lion-node4\",\"17375e48-2dbe-4782-ab30-ce16b53ae466\",[252,1],49066]",
+   "current",
+   1373
+  ]
+ ],
+ "sockets": [],
+ "calls": [],
+ "edges": [],
+ "spans": [],
+ "births": [],
+ "returned": [],
+ "alloc": {}
+}

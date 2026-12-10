@@ -1,0 +1,1368 @@
+{
+ "comparisons": [
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/0/2023-05-01",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/1/2023-05-02",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/2/2023-05-03",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/3/2023-05-04",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/4/2023-05-05",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/5/2023-05-06",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/6/2023-05-07",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q1",
+   "unit": "15547/0/7/2023-05-08",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-01",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-02",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-04",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-05",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-06",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q2",
+   "unit": "15547/prepare/2023-05-08",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+   "question": "Q5",
+   "unit": "15547",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/0/2023-05-01",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/1/2023-05-02",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/2/2023-05-03",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/3/2023-05-04",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/4/2023-05-05",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/5/2023-05-06",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/6/2023-05-07",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q1",
+   "unit": "15548/0/7/2023-05-08",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-01",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-02",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-04",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-05",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-06",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q2",
+   "unit": "15548/prepare/2023-05-08",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+   "question": "Q5",
+   "unit": "15548",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/0/2023-05-01",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/1/2023-05-02",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/2/2023-05-03",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/3/2023-05-04",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/4/2023-05-05",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/5/2023-05-06",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/6/2023-05-07",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q1",
+   "unit": "15549/0/7/2023-05-08",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-01",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-02",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-04",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-05",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-06",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q2",
+   "unit": "15549/prepare/2023-05-08",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+   "question": "Q5",
+   "unit": "15549",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/0/2023-05-01",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/1/2023-05-02",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/2/2023-05-03",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/3/2023-05-04",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/4/2023-05-05",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/5/2023-05-06",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/6/2023-05-07",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q1",
+   "unit": "15550/0/7/2023-05-08",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-01",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-02",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-04",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-05",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-06",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q2",
+   "unit": "15550/prepare/2023-05-08",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+   "question": "Q5",
+   "unit": "15550",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/0/2023-05-01",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/1/2023-05-02",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/2/2023-05-03",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/3/2023-05-04",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/4/2023-05-05",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/5/2023-05-06",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/6/2023-05-07",
+   "reference": "archive",
+   "actual": "archive",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q1",
+   "unit": "15551/0/7/2023-05-08",
+   "reference": "staged",
+   "actual": "staged",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-01",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-02",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-04",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-05",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-06",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q2",
+   "unit": "15551/prepare/2023-05-08",
+   "reference": true,
+   "actual": 1,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+   "question": "Q5",
+   "unit": "15551",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+   "question": "Q1",
+   "unit": "15555/0/0/m1",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+   "question": "Q1",
+   "unit": "15555/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+   "question": "Q1",
+   "unit": "15555/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+   "question": "Q1",
+   "unit": "15555/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-02/s2-02",
+   "question": "Q1",
+   "unit": "15557/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-02/s2-02",
+   "question": "Q1",
+   "unit": "15557/0/1/m2",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-02/s2-02",
+   "question": "Q1",
+   "unit": "15557/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-02/s2-02",
+   "question": "Q1",
+   "unit": "15557/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-03/s2-03",
+   "question": "Q1",
+   "unit": "15559/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-03/s2-03",
+   "question": "Q1",
+   "unit": "15559/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-03/s2-03",
+   "question": "Q1",
+   "unit": "15559/0/2/m3",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-03/s2-03",
+   "question": "Q1",
+   "unit": "15559/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-04/s2-04",
+   "question": "Q1",
+   "unit": "15561/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-04/s2-04",
+   "question": "Q1",
+   "unit": "15561/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-04/s2-04",
+   "question": "Q1",
+   "unit": "15561/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-04/s2-04",
+   "question": "Q1",
+   "unit": "15561/0/3/m4",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-05/s2-05",
+   "question": "Q1",
+   "unit": "15563/0/0/m1",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-05/s2-05",
+   "question": "Q1",
+   "unit": "15563/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-05/s2-05",
+   "question": "Q1",
+   "unit": "15563/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2-scoped-s2-05/s2-05",
+   "question": "Q1",
+   "unit": "15563/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-01/s2b-01",
+   "question": "Q1",
+   "unit": "15565/0/0/m1",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-01/s2b-01",
+   "question": "Q1",
+   "unit": "15565/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-01/s2b-01",
+   "question": "Q1",
+   "unit": "15565/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-01/s2b-01",
+   "question": "Q1",
+   "unit": "15565/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-02/s2b-02",
+   "question": "Q1",
+   "unit": "15567/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-02/s2b-02",
+   "question": "Q1",
+   "unit": "15567/0/1/m2",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-02/s2b-02",
+   "question": "Q1",
+   "unit": "15567/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-02/s2b-02",
+   "question": "Q1",
+   "unit": "15567/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-03/s2b-03",
+   "question": "Q1",
+   "unit": "15569/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-03/s2b-03",
+   "question": "Q1",
+   "unit": "15569/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-03/s2b-03",
+   "question": "Q1",
+   "unit": "15569/0/2/m3",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-03/s2b-03",
+   "question": "Q1",
+   "unit": "15569/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-04/s2b-04",
+   "question": "Q1",
+   "unit": "15571/0/0/m1",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-04/s2b-04",
+   "question": "Q1",
+   "unit": "15571/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-04/s2b-04",
+   "question": "Q1",
+   "unit": "15571/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-04/s2b-04",
+   "question": "Q1",
+   "unit": "15571/0/3/m4",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-05/s2b-05",
+   "question": "Q1",
+   "unit": "15573/0/0/m1",
+   "reference": "stale",
+   "actual": "stale",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-05/s2b-05",
+   "question": "Q1",
+   "unit": "15573/0/1/m2",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-05/s2b-05",
+   "question": "Q1",
+   "unit": "15573/0/2/m3",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s2b-scoped-s2b-05/s2b-05",
+   "question": "Q1",
+   "unit": "15573/0/3/m4",
+   "reference": "current",
+   "actual": "current",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01",
+   "question": "Q3",
+   "unit": "0",
+   "reference": {
+    "download": true,
+    "job": null
+   },
+   "actual": {
+    "download": true,
+    "job": null
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01",
+   "question": "Q3",
+   "unit": "1",
+   "reference": {
+    "allocation": {
+     "nodes": "white-lion-node[1-4]",
+     "state": "COMPLETED"
+    },
+    "download": false,
+    "job": "15609"
+   },
+   "actual": {
+    "download": false,
+    "job": "15609",
+    "allocation": {
+     "state": "COMPLETED",
+     "nodes": "white-lion-node[1-4]"
+    }
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-02-f1/s4-02",
+   "question": "Q3",
+   "unit": "0",
+   "reference": {
+    "download": true,
+    "job": null
+   },
+   "actual": {
+    "download": true,
+    "job": null
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-02-f1/s4-02",
+   "question": "Q3",
+   "unit": "1",
+   "reference": {
+    "allocation": {
+     "nodes": "white-lion-node[1-4]",
+     "state": "COMPLETED"
+    },
+    "download": false,
+    "job": "15610"
+   },
+   "actual": {
+    "download": false,
+    "job": "15610",
+    "allocation": {
+     "state": "COMPLETED",
+     "nodes": "white-lion-node[1-4]"
+    }
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-03-f1/s4-03",
+   "question": "Q3",
+   "unit": "0",
+   "reference": {
+    "download": true,
+    "job": null
+   },
+   "actual": {
+    "download": true,
+    "job": null
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-03-f1/s4-03",
+   "question": "Q3",
+   "unit": "1",
+   "reference": {
+    "allocation": {
+     "nodes": "white-lion-node[1-4]",
+     "state": "COMPLETED"
+    },
+    "download": false,
+    "job": "15611"
+   },
+   "actual": {
+    "download": false,
+    "job": "15611",
+    "allocation": {
+     "state": "COMPLETED",
+     "nodes": "white-lion-node[1-4]"
+    }
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-04-f1/s4-04",
+   "question": "Q3",
+   "unit": "0",
+   "reference": {
+    "download": true,
+    "job": null
+   },
+   "actual": {
+    "download": true,
+    "job": null
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-04-f1/s4-04",
+   "question": "Q3",
+   "unit": "1",
+   "reference": {
+    "allocation": {
+     "nodes": "white-lion-node[1-4]",
+     "state": "COMPLETED"
+    },
+    "download": false,
+    "job": "15612"
+   },
+   "actual": {
+    "download": false,
+    "job": "15612",
+    "allocation": {
+     "state": "COMPLETED",
+     "nodes": "white-lion-node[1-4]"
+    }
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-05-f1/s4-05",
+   "question": "Q3",
+   "unit": "0",
+   "reference": {
+    "download": true,
+    "job": null
+   },
+   "actual": {
+    "download": true,
+    "job": null
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s4-scoped-s4-05-f1/s4-05",
+   "question": "Q3",
+   "unit": "1",
+   "reference": {
+    "allocation": {
+     "nodes": "white-lion-node[1-4]",
+     "state": "COMPLETED"
+    },
+    "download": false,
+    "job": "15613"
+   },
+   "actual": {
+    "download": false,
+    "job": "15613",
+    "allocation": {
+     "state": "COMPLETED",
+     "nodes": "white-lion-node[1-4]"
+    }
+   },
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01",
+   "question": "Q3",
+   "unit": "controller-submit",
+   "reference": [
+    "15618",
+    "15619"
+   ],
+   "actual": [
+    "15618",
+    "15619"
+   ],
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01",
+   "question": "Q5",
+   "unit": "15618",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01",
+   "question": "Q5",
+   "unit": "15619",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02",
+   "question": "Q3",
+   "unit": "controller-submit",
+   "reference": [
+    "15620",
+    "15621"
+   ],
+   "actual": [
+    "15620",
+    "15621"
+   ],
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02",
+   "question": "Q5",
+   "unit": "15620",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02",
+   "question": "Q5",
+   "unit": "15621",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03",
+   "question": "Q3",
+   "unit": "controller-submit",
+   "reference": [
+    "15622",
+    "15623"
+   ],
+   "actual": [
+    "15622",
+    "15623"
+   ],
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03",
+   "question": "Q5",
+   "unit": "15622",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03",
+   "question": "Q5",
+   "unit": "15623",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04",
+   "question": "Q3",
+   "unit": "controller-submit",
+   "reference": [
+    "15624",
+    "15625"
+   ],
+   "actual": [
+    "15624",
+    "15625"
+   ],
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04",
+   "question": "Q5",
+   "unit": "15624",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04",
+   "question": "Q5",
+   "unit": "15625",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05",
+   "question": "Q3",
+   "unit": "controller-submit",
+   "reference": [
+    "15626",
+    "15627"
+   ],
+   "actual": [
+    "15626",
+    "15627"
+   ],
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05",
+   "question": "Q5",
+   "unit": "15626",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05",
+   "question": "Q5",
+   "unit": "15627",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3b-scoped-s3-01-f2/s3-01",
+   "question": "Q3",
+   "unit": "16461",
+   "reference": "post-call",
+   "actual": "post-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3b-scoped-s3-02-f2/s3-02",
+   "question": "Q3",
+   "unit": "16463",
+   "reference": "post-call",
+   "actual": "post-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3b-scoped-s3-03-f2/s3-03",
+   "question": "Q3",
+   "unit": "16465",
+   "reference": "post-call",
+   "actual": "post-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3b-scoped-s3-04-f2/s3-04",
+   "question": "Q3",
+   "unit": "16473",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3b-scoped-s3-04-f2/s3-04",
+   "question": "Q3",
+   "unit": "16472",
+   "reference": "post-call",
+   "actual": "post-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/s3-01",
+   "question": "Q3",
+   "unit": "16470",
+   "reference": null,
+   "actual": null,
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3-scoped-s3-01-f21/s3-01",
+   "question": "Q3",
+   "unit": "16486",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/s3-01",
+   "question": "Q3",
+   "unit": "16497",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/s3-02",
+   "question": "Q3",
+   "unit": "16499",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/s3-03",
+   "question": "Q3",
+   "unit": "16480",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/s3-04",
+   "question": "Q3",
+   "unit": "16482",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  },
+  {
+   "run": "ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/s3-05",
+   "question": "Q3",
+   "unit": "16484",
+   "reference": "parent-call",
+   "actual": "parent-call",
+   "equal": true
+  }
+ ],
+ "no_submitted_unit": [
+  [
+   "s3b-01",
+   "child"
+  ],
+  [
+   "s3b-02",
+   "child"
+  ],
+  [
+   "s3b-03",
+   "child"
+  ],
+  [
+   "s3c-02",
+   "child"
+  ]
+ ]
+}

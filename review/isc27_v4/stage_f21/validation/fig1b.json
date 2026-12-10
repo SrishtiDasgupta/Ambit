@@ -1,0 +1,270 @@
+{
+  "ranks": {
+    "parent/white-lion-node1": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "child/white-lion-node1": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "parent/white-lion-node2": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "child/white-lion-node2": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "parent/white-lion-node3": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "child/white-lion-node3": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "parent/white-lion-node4": [
+      [
+        0,
+        6
+      ],
+      [
+        0,
+        7
+      ]
+    ],
+    "child/white-lion-node4": [
+      [
+        0,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ]
+    ]
+  },
+  "opens": [
+    {
+      "host": "white-lion-node1",
+      "role": "parent",
+      "frame": 3566,
+      "pid": 295426,
+      "path": "final.restart",
+      "resolved": "/work/final.restart",
+      "flags": 577,
+      "rank": [
+        [
+          16496,
+          0,
+          0
+        ]
+      ],
+      "inode": 6699942,
+      "sha256": "20cda71987a1974c9719e15ca08664ec621781ab9ac89506c79c8dbbec1b7e78"
+    },
+    {
+      "host": "white-lion-node1",
+      "role": "child",
+      "frame": 3843,
+      "pid": 296135,
+      "path": "/seed/final.restart",
+      "resolved": "/seed/final.restart",
+      "flags": 0,
+      "rank": [
+        [
+          16497,
+          0,
+          0
+        ]
+      ],
+      "inode": 6699942,
+      "sha256": "99833847f85338a5d28b426ad373eeb20503cd83ad7d67841f22ddc705a82a90"
+    },
+    {
+      "host": "white-lion-node1",
+      "role": "child",
+      "frame": 3847,
+      "pid": 296135,
+      "path": "final.restart",
+      "resolved": "/work/final.restart",
+      "flags": 577,
+      "rank": [
+        [
+          16497,
+          0,
+          0
+        ]
+      ],
+      "inode": 6699953,
+      "sha256": "99833847f85338a5d28b426ad373eeb20503cd83ad7d67841f22ddc705a82a90"
+    },
+    {
+      "host": "white-lion-node1",
+      "role": "child",
+      "frame": 7458,
+      "pid": 296306,
+      "path": "final.restart",
+      "resolved": "/work/final.restart",
+      "flags": 0,
+      "rank": [
+        [
+          16497,
+          1,
+          0
+        ]
+      ],
+      "inode": 6699953,
+      "sha256": "99833847f85338a5d28b426ad373eeb20503cd83ad7d67841f22ddc705a82a90"
+    }
+  ],
+  "e1": [
+    {
+      "line": 57,
+      "record": {
+        "payload": {
+          "argv": {
+            "data": "L3Vzci9iaW4vc2JhdGNoAC0tcGFyc2FibGUALS1leHBvcnQ9TklMAC0tbm9kZXM9NAAtLW50YXNrcz04AC0tbnRhc2tzLXBlci1ub2RlPTIALS1jcHVzLXBlci10YXNrPTEALS1tZW09MzA3Mk0ALS10aW1lPTAwOjA0OjAwAC0tbm9kZWxpc3Q9d2hpdGUtbGlvbi1ub2RlMSx3aGl0ZS1saW9uLW5vZGUyLHdoaXRlLWxpb24tbm9kZTMsd2hpdGUtbGlvbi1ub2RlNAAtLWpvYi1uYW1lPWlzYy1zMy0wMS1jaGlsZAAtLWNoZGlyPS9uZnNob21lL3VzZXJfc3Jpc2h0aS9hbWJpdC13b3JrZXItcHJvZmlsZXMtaXNjLXMzYy1zY29wZWQtczMtMDEtZjIxcjIvczMtMDEALS1vdXRwdXQ9L25mc2hvbWUvdXNlcl9zcmlzaHRpL2FtYml0LXdvcmtlci1wcm9maWxlcy1pc2MtczNjLXNjb3BlZC1zMy0wMS1mMjFyMi9zMy0wMS9jaGlsZC0lai5vdXQALS1lcnJvcj0vbmZzaG9tZS91c2VyX3NyaXNodGkvYW1iaXQtd29ya2VyLXByb2ZpbGVzLWlzYy1zM2Mtc2NvcGVkLXMzLTAxLWYyMXIyL3MzLTAxL2NoaWxkLSVqLmVycgAvbmZzaG9tZS91c2VyX3NyaXNodGkvYW1iaXQtd29ya2VyLXByb2ZpbGVzLWlzYy1zM2Mtc2NvcGVkLXMzLTAxLWYyMXIyL3MzLTAxL2NoaWxkLnNiYXRjaAA=",
+            "encoding": "base64"
+          },
+          "argv_bytes_total": 605,
+          "argv_status": "complete",
+          "boot_ns": 235574984481576,
+          "cgroup_id": 263569,
+          "ctime_ns": 1775831792991748176,
+          "device_major": 252,
+          "device_minor": 1,
+          "exec_pid": 295519,
+          "file_mode": 33261,
+          "file_size": 72024,
+          "filename": {
+            "data": "L3Vzci9iaW4vc2JhdGNo",
+            "encoding": "base64"
+          },
+          "filename_truncated": false,
+          "gid": 39200065,
+          "inode": 70080,
+          "old_pid": 295519,
+          "producer_instance_id": "8dac627f-27e4-434e-bf36-a8442250c29f",
+          "realtime_max_ns": 1796916925233184441,
+          "realtime_min_ns": 1796916925233183768,
+          "sequence": 56,
+          "session_id": 294851,
+          "session_pid_namespace_inode": 4026531836,
+          "tgid": 295519,
+          "uid": 39200065
+        },
+        "record_kind": "observation",
+        "schema_version": "ambit.trusted-successful-exec/v0.3"
+      },
+      "sha256": "2c8da4a357553ca2a6f777c3a2b6116f413bce96e9ad33747bfe9dbb1a518579"
+    },
+    {
+      "line": 58,
+      "record": {
+        "payload": {
+          "boot_ns": 235575008327618,
+          "bytes_written": 6,
+          "exec_boot_ns": 235574984481576,
+          "prefix": {
+            "data": "MTY0OTcK",
+            "encoding": "base64"
+          },
+          "producer_instance_id": "8dac627f-27e4-434e-bf36-a8442250c29f",
+          "tgid": 295519
+        },
+        "record_kind": "sbatch_stdout",
+        "schema_version": "ambit.trusted-successful-exec/v0.3"
+      },
+      "sha256": "2c8da4a357553ca2a6f777c3a2b6116f413bce96e9ad33747bfe9dbb1a518579"
+    }
+  ],
+  "archives": {
+    "white-lion-node1": "f5a0f9d30a8dd980b79aa42ce6dc2009efae539771c02fe9795aaf760c0be6c9",
+    "white-lion-node2": "baa814aaf94f84fc4254dd5a4ba160c3055613e89380ad7c93a62c324d2acd5b",
+    "white-lion-node3": "2af417d3dabea3c0cca35b8eae6f2e260206dec4524732aa38e7b8c6ce850b53",
+    "white-lion-node4": "a18d5e7d023e7f0aae3d6bda2b98339e6f7dfcfec879bcb992e06bd26e50a1e3"
+  },
+  "context": {
+    "child": "16497",
+    "parent": "16496",
+    "rank": null,
+    "start": {
+      "boot_high": 235574983498289,
+      "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "boot_low": 235574983494066,
+      "host": "white-lion-node1",
+      "realtime_ns": 1796916925232200082
+    },
+    "submit_step": "batch"
+  }
+}

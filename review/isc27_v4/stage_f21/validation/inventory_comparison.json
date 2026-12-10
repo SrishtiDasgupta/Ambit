@@ -1,0 +1,287 @@
+[
+ {
+  "slot": "s1-01",
+  "job": "15547",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 2492,
+   "network connect": 207,
+   "network transfer": 0,
+   "successful file open": 6078
+  },
+  "actual": {
+   "failed file open": 2492,
+   "network transfer": 0,
+   "successful file open": 6078,
+   "network connect": 207,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s1-02",
+  "job": "15548",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 2492,
+   "network connect": 202,
+   "network transfer": 0,
+   "successful file open": 6081
+  },
+  "actual": {
+   "failed file open": 2492,
+   "network transfer": 0,
+   "successful file open": 6081,
+   "network connect": 202,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s1-03",
+  "job": "15549",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 2492,
+   "network connect": 207,
+   "network transfer": 0,
+   "successful file open": 6075
+  },
+  "actual": {
+   "failed file open": 2492,
+   "network transfer": 0,
+   "successful file open": 6075,
+   "network connect": 207,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s1-04",
+  "job": "15550",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 2492,
+   "network connect": 202,
+   "network transfer": 0,
+   "successful file open": 6078
+  },
+  "actual": {
+   "failed file open": 2492,
+   "network transfer": 0,
+   "successful file open": 6078,
+   "network connect": 202,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s1-05",
+  "job": "15551",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 2492,
+   "network connect": 207,
+   "network transfer": 0,
+   "successful file open": 6082
+  },
+  "actual": {
+   "failed file open": 2492,
+   "network transfer": 0,
+   "successful file open": 6082,
+   "network connect": 207,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-01",
+  "job": "15619",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 10360,
+   "network connect": 460,
+   "network transfer": 0,
+   "successful file open": 15525
+  },
+  "actual": {
+   "failed file open": 10360,
+   "network transfer": 0,
+   "successful file open": 15525,
+   "network connect": 460,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-01",
+  "job": "15618",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 5309,
+   "network connect": 259,
+   "network transfer": 0,
+   "successful file open": 8022
+  },
+  "actual": {
+   "failed file open": 5309,
+   "network transfer": 0,
+   "successful file open": 8022,
+   "network connect": 259,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-02",
+  "job": "15621",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 10360,
+   "network connect": 471,
+   "network transfer": 0,
+   "successful file open": 15521
+  },
+  "actual": {
+   "failed file open": 10360,
+   "network transfer": 0,
+   "successful file open": 15521,
+   "network connect": 471,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-02",
+  "job": "15620",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 5309,
+   "network connect": 253,
+   "network transfer": 0,
+   "successful file open": 8020
+  },
+  "actual": {
+   "failed file open": 5309,
+   "network transfer": 0,
+   "successful file open": 8020,
+   "network connect": 253,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-03",
+  "job": "15623",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 10359,
+   "network connect": 462,
+   "network transfer": 0,
+   "successful file open": 15523
+  },
+  "actual": {
+   "failed file open": 10359,
+   "network transfer": 0,
+   "successful file open": 15523,
+   "network connect": 462,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-03",
+  "job": "15622",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 5309,
+   "network connect": 255,
+   "network transfer": 0,
+   "successful file open": 8019
+  },
+  "actual": {
+   "failed file open": 5309,
+   "network transfer": 0,
+   "successful file open": 8019,
+   "network connect": 255,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-04",
+  "job": "15625",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 10366,
+   "network connect": 466,
+   "network transfer": 0,
+   "successful file open": 15575
+  },
+  "actual": {
+   "failed file open": 10366,
+   "network transfer": 0,
+   "successful file open": 15575,
+   "network connect": 466,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-04",
+  "job": "15624",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 5311,
+   "network connect": 257,
+   "network transfer": 0,
+   "successful file open": 8040
+  },
+  "actual": {
+   "failed file open": 5311,
+   "network transfer": 0,
+   "successful file open": 8040,
+   "network connect": 257,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-05",
+  "job": "15627",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 10360,
+   "network connect": 464,
+   "network transfer": 0,
+   "successful file open": 15527
+  },
+  "actual": {
+   "failed file open": 10360,
+   "network transfer": 0,
+   "successful file open": 15527,
+   "network connect": 464,
+   "DNS": 0
+  },
+  "equal": true
+ },
+ {
+  "slot": "s3-05",
+  "job": "15626",
+  "reference": {
+   "DNS": 0,
+   "failed file open": 5312,
+   "network connect": 255,
+   "network transfer": 0,
+   "successful file open": 8040
+  },
+  "actual": {
+   "failed file open": 5312,
+   "network transfer": 0,
+   "successful file open": 8040,
+   "network connect": 255,
+   "DNS": 0
+  },
+  "equal": true
+ }
+]

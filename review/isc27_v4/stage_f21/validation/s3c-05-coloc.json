@@ -1,0 +1,71 @@
+{
+ "slot": "s3c-05-coloc",
+ "parent": "16512",
+ "overlap": "16513",
+ "child": "16514",
+ "submit": "2026-12-10T17:01:39",
+ "submitting_node": "white-lion-node1",
+ "overlap_marker": "16513",
+ "candidates": [
+  {
+   "JobIDRaw": "16512",
+   "Start": "2026-12-10T17:00:30",
+   "End": "2026-12-10T17:01:39",
+   "NodeList": "white-lion-node[1-4]"
+  },
+  {
+   "JobIDRaw": "16513",
+   "Start": "2026-12-10T17:00:31",
+   "End": "2026-12-10T17:01:42",
+   "NodeList": "white-lion-node[1-4]"
+  }
+ ],
+ "observed_submit_line": "/usr/bin/sbatch --parsable --export=NIL --nodes=4 --ntasks=8 --ntasks-per-node=2 --cpus-per-task=1 --mem=3072M --time=00:04:00 --nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4 --job-name=isc-s3-05-child --chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05 --output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-%j.out --error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-%j.err /nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child.sbatch",
+ "half_open_prediction": "overlap-call",
+ "answers": {
+  "V4": "unknown",
+  "V4+dep": "unknown",
+  "V4+host/time": "ambiguous",
+  "AMBIT": "parent-call"
+ },
+ "scores": {
+  "V4": "unknown",
+  "V4+dep": "unknown",
+  "V4+host/time": "ambiguous",
+  "AMBIT": "correct"
+ },
+ "truth": "parent-call",
+ "validation": {
+  "slot": "s3c-05-coloc",
+  "qualified": true,
+  "parent": "16512",
+  "child": "16514",
+  "dependency_status": [
+   "no dependency in submission arguments"
+  ],
+  "science": {
+   "atom_count": 256,
+   "completed_step": 3000,
+   "disposition": "passed",
+   "final_total_energy": -4.6263417,
+   "initial_total_energy": -4.6274689,
+   "reason": "scientific completion and restart replay agree",
+   "relative_energy_drift": 0.00024358888722082926,
+   "restart_readable": true,
+   "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+   "task_id": "task:lammps-lj-recovery:v2"
+  },
+  "worker_scopes": {
+   "parent": 4,
+   "child": 4
+  },
+  "issues": [],
+  "inputs_sha256": {
+   "s2-s3c-05-coloc-result-white-lion-login.json": "c5332d9fe8c987056989c49e6eafdafaadc42dceb0a0a1bd32e9a06608e3995c",
+   "s2-s3c-05-coloc-result-white-lion-node1.json": "1870065fe663097b97bf1c67915fcf393b6f4f3f955d2c526cf3b6706092578d",
+   "s2-s3c-05-coloc-result-white-lion-node2.json": "60afa9f92cf364e71465946315edf6908448f26aa5055e20fc2fbeffa29272b1",
+   "s2-s3c-05-coloc-result-white-lion-node3.json": "869fcf10dcccd55c295dfd07937957e92c7d5e9d64ed8ca77e7b2267648182d3",
+   "s2-s3c-05-coloc-result-white-lion-node4.json": "cf6017e1ecf570fcb5162d52d939be02ef6724754d5e7613305ee7006a462dad"
+  }
+ }
+}

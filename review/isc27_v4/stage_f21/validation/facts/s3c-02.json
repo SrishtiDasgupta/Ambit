@@ -1,0 +1,42 @@
+{
+ "run": "ambit-worker-profiles-isc-s3c-scoped-s3-02-f2/s3-02",
+ "slot": "s3c-02",
+ "edges": [
+  [
+   "parent-call",
+   "16474"
+  ]
+ ],
+ "calls": [
+  "parent-call"
+ ],
+ "reported": {
+  "parent": "16474"
+ },
+ "scopes": [
+  "16474"
+ ],
+ "receipts": {
+  "login_archive_sha256": "e74d7ce61b95d0760c0f10142d0bec51a3ee4b73ada021c34da7f85474be78c0",
+  "parent": {
+   "job": "16474",
+   "candidates": [
+    {
+     "host": "white-lion-login",
+     "sequence": 2
+    }
+   ],
+   "disagreements": [],
+   "incomplete_hosts": [],
+   "verdict": "unique",
+   "native_host": "white-lion-login",
+   "native_session_id": 1713776,
+   "native_session_pid_namespace_inode": 4026531836,
+   "exec_boot_ns": 1891408802647389,
+   "native_exec_sequence": 2,
+   "native_pid": 1713879,
+   "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+   "write_boot_ns": 1891408826916846
+  }
+ }
+}

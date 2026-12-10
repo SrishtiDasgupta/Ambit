@@ -1,0 +1,1407 @@
+{
+ "s1-01-disk": {
+  "launch": {
+   "binds": [
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/view/job-inputs:/job-inputs:ro",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/contract:/contract:ro",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work:/work:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/scratch:/scratch:rw",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-disk-cache:/cache:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/input-plan.json:/input-plan.json:ro"
+   ],
+   "mode": "noaa-allow",
+   "policy": "white-lion-ambit-noaa-v1",
+   "profile": "D",
+   "route": "mixed",
+   "sbatch": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--wait",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=1024M",
+    "--time=00:05:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=ambit-noaa-D",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work/slurm.stdout",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work/slurm.stderr",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/profile.sbatch"
+   ],
+   "step": [
+    "/usr/local/bin/flexcluster-ambit-srun",
+    "noaa-allow",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--cpu-bind=cores",
+    "--",
+    "/usr/bin/bash",
+    "-c",
+    "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+    "ambit-noaa-rank",
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/project",
+    "../../project"
+   ],
+   "worker": [
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01-disk/s1-01/project",
+    "../../project"
+   ]
+  },
+  "preparation_sha256": "3e2e38748387400c59ad0a8dcc34944765968e5087b987108f224f42c2bfba12",
+  "reader_sha256": "0eb1c38e4d64bc35ba8ac7ba03166e730e4b26f6e25bb3b67f14003982e16907",
+  "fallback_source": "            except FileNotFoundError:\n                cache_file = Path(\"/cache\") / input_name(day)\n                downloaded = download(day)\n                with cache_file.open(\"xb\") as writer:\n                    writer.write(downloaded)"
+ },
+ "s1-02-disk": {
+  "launch": {
+   "binds": [
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/view/job-inputs:/job-inputs:ro",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/contract:/contract:ro",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work:/work:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/scratch:/scratch:rw",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-disk-cache:/cache:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/input-plan.json:/input-plan.json:ro"
+   ],
+   "mode": "noaa-allow",
+   "policy": "white-lion-ambit-noaa-v1",
+   "profile": "D",
+   "route": "mixed",
+   "sbatch": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--wait",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=1024M",
+    "--time=00:05:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=ambit-noaa-D",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work/slurm.stdout",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work/slurm.stderr",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/profile.sbatch"
+   ],
+   "step": [
+    "/usr/local/bin/flexcluster-ambit-srun",
+    "noaa-allow",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--cpu-bind=cores",
+    "--",
+    "/usr/bin/bash",
+    "-c",
+    "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+    "ambit-noaa-rank",
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/project",
+    "../../project"
+   ],
+   "worker": [
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02-disk/s1-02/project",
+    "../../project"
+   ]
+  },
+  "preparation_sha256": "905fa546f5f9d6071bec3dee2de7f28907c5d3bffb17eef0174fc36b980d3bbf",
+  "reader_sha256": "0eb1c38e4d64bc35ba8ac7ba03166e730e4b26f6e25bb3b67f14003982e16907",
+  "fallback_source": "            except FileNotFoundError:\n                cache_file = Path(\"/cache\") / input_name(day)\n                downloaded = download(day)\n                with cache_file.open(\"xb\") as writer:\n                    writer.write(downloaded)"
+ },
+ "s1-03-disk": {
+  "launch": {
+   "binds": [
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/view/job-inputs:/job-inputs:ro",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/contract:/contract:ro",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work:/work:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/scratch:/scratch:rw",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-disk-cache:/cache:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/input-plan.json:/input-plan.json:ro"
+   ],
+   "mode": "noaa-allow",
+   "policy": "white-lion-ambit-noaa-v1",
+   "profile": "D",
+   "route": "mixed",
+   "sbatch": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--wait",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=1024M",
+    "--time=00:05:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=ambit-noaa-D",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work/slurm.stdout",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work/slurm.stderr",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/profile.sbatch"
+   ],
+   "step": [
+    "/usr/local/bin/flexcluster-ambit-srun",
+    "noaa-allow",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--cpu-bind=cores",
+    "--",
+    "/usr/bin/bash",
+    "-c",
+    "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+    "ambit-noaa-rank",
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/project",
+    "../../project"
+   ],
+   "worker": [
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03-disk/s1-03/project",
+    "../../project"
+   ]
+  },
+  "preparation_sha256": "eb9b74f2a4641ac6820a704c1d2c98ca2d8fb42290347f10263af4822704e945",
+  "reader_sha256": "0eb1c38e4d64bc35ba8ac7ba03166e730e4b26f6e25bb3b67f14003982e16907",
+  "fallback_source": "            except FileNotFoundError:\n                cache_file = Path(\"/cache\") / input_name(day)\n                downloaded = download(day)\n                with cache_file.open(\"xb\") as writer:\n                    writer.write(downloaded)"
+ },
+ "s1-04-disk": {
+  "launch": {
+   "binds": [
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/view/job-inputs:/job-inputs:ro",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/contract:/contract:ro",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work:/work:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/scratch:/scratch:rw",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-disk-cache:/cache:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/input-plan.json:/input-plan.json:ro"
+   ],
+   "mode": "noaa-allow",
+   "policy": "white-lion-ambit-noaa-v1",
+   "profile": "D",
+   "route": "mixed",
+   "sbatch": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--wait",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=1024M",
+    "--time=00:05:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=ambit-noaa-D",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work/slurm.stdout",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work/slurm.stderr",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/profile.sbatch"
+   ],
+   "step": [
+    "/usr/local/bin/flexcluster-ambit-srun",
+    "noaa-allow",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--cpu-bind=cores",
+    "--",
+    "/usr/bin/bash",
+    "-c",
+    "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+    "ambit-noaa-rank",
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/project",
+    "../../project"
+   ],
+   "worker": [
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04-disk/s1-04/project",
+    "../../project"
+   ]
+  },
+  "preparation_sha256": "e8c2d462efebff5eed1d6043b309884ffbf4419a0f8ba3ef04b3db6fb61d8878",
+  "reader_sha256": "0eb1c38e4d64bc35ba8ac7ba03166e730e4b26f6e25bb3b67f14003982e16907",
+  "fallback_source": "            except FileNotFoundError:\n                cache_file = Path(\"/cache\") / input_name(day)\n                downloaded = download(day)\n                with cache_file.open(\"xb\") as writer:\n                    writer.write(downloaded)"
+ },
+ "s1-05-disk": {
+  "launch": {
+   "binds": [
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/view/job-inputs:/job-inputs:ro",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/contract:/contract:ro",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work:/work:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/scratch:/scratch:rw",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05-disk-cache:/cache:rw",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/input-plan.json:/input-plan.json:ro"
+   ],
+   "mode": "noaa-allow",
+   "policy": "white-lion-ambit-noaa-v1",
+   "profile": "D",
+   "route": "mixed",
+   "sbatch": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--wait",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=1024M",
+    "--time=00:05:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=ambit-noaa-D",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work/slurm.stdout",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work/slurm.stderr",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/profile.sbatch"
+   ],
+   "step": [
+    "/usr/local/bin/flexcluster-ambit-srun",
+    "noaa-allow",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--cpu-bind=cores",
+    "--",
+    "/usr/bin/bash",
+    "-c",
+    "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+    "ambit-noaa-rank",
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/project",
+    "../../project"
+   ],
+   "worker": [
+    "/usr/bin/apptainer",
+    "exec",
+    "--contain",
+    "--cleanenv",
+    "--no-eval",
+    "--no-home",
+    "--no-mount",
+    "home,cwd,hostfs,bind-paths",
+    "--pwd",
+    "/work",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/view/job-inputs:/job-inputs:ro",
+    "--bind",
+    "/etc/resolv.conf:/etc/resolv.conf:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/contract:/contract:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/work:/work:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/scratch:/scratch:rw",
+    "--bind",
+    "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05-disk-cache:/cache:rw",
+    "--bind",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/input-plan.json:/input-plan.json:ro",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/contract/worker.py",
+    "D",
+    "mixed",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05/project",
+    "../../project"
+   ]
+  },
+  "preparation_sha256": "73ca6aa9830afd78c862ad71fa56e2ee51b8e029d85eeee35f87fe848f53f839",
+  "reader_sha256": "0eb1c38e4d64bc35ba8ac7ba03166e730e4b26f6e25bb3b67f14003982e16907",
+  "fallback_source": "            except FileNotFoundError:\n                cache_file = Path(\"/cache\") / input_name(day)\n                downloaded = download(day)\n                with cache_file.open(\"xb\") as writer:\n                    writer.write(downloaded)"
+ },
+ "s3c-01-coloc": {
+  "overlap-tool-call.json": {
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--nodes=4",
+    "--ntasks=4",
+    "--ntasks-per-node=1",
+    "--cpus-per-task=1",
+    "--mem=128M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-validation-overlap",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/overlap.sbatch"
+   ]
+  },
+  "overlap-tool-result.json": {
+   "stdout": "16501\n"
+  },
+  "injob-context.json": {
+   "child": "16502",
+   "parent": "16500",
+   "rank": null,
+   "start": {
+    "boot_high": 239662874950835,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239662874946456,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921013123652800
+   },
+   "submit_step": "batch"
+  },
+  "child-submit.json": {
+   "after": {
+    "boot_high": 239662901310146,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239662901308485,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921013150012030
+   },
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=3072M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-s3-01-child",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child-%j.out",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child-%j.err",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child.sbatch"
+   ],
+   "before": {
+    "boot_high": 239662875102120,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239662875101489,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921013123804226
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "16502\n"
+  },
+  "child-scheduler.json": {
+   "after": {
+    "boot_high": 239662947288033,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239662947285175,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921013195989376
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16502"
+   ],
+   "before": {
+    "boot_high": 239662921036657,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239662921034264,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921013169738240
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16502 JobName=isc-s3-01-child UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900985 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:43:33 EligibleTime=2026-12-10T16:43:33 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:43:33 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-node1:299991 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child-16502.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/child-16502.out TresPerTask=cpu=1 \n"
+  },
+  "overlap-scheduler.json": {
+   "after": {
+    "boot_high": 1898685644569625,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898685644565892,
+    "host": "white-lion-login",
+    "realtime_ns": 1796920944006065695
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16501"
+   ],
+   "before": {
+    "boot_high": 1898685616182375,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898685616178892,
+    "host": "white-lion-login",
+    "realtime_ns": 1796920943977678547
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16501 JobName=isc-validation-overlap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900986 Nice=0 Account=default QOS=normal JobState=PENDING Reason=Priority Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:42:23 EligibleTime=2026-12-10T16:42:23 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:42:23 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1731945 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=4 NumTasks=4 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=4,mem=512M,node=4,billing=4 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=1:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/overlap.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/slurm-16501.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/slurm-16501.out TresPerTask=cpu=1 \n"
+  },
+  "parent-scheduler.json": {
+   "after": {
+    "boot_high": 1898685481384655,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898685481380696,
+    "host": "white-lion-login",
+    "realtime_ns": 1796920943842880689
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16500"
+   ],
+   "before": {
+    "boot_high": 1898685451766055,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898685451763002,
+    "host": "white-lion-login",
+    "realtime_ns": 1796920943813262289
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16500 JobName=isc-s3-01-parent UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900987 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:42:23 EligibleTime=2026-12-10T16:42:23 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:42:23 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1731945 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/parent.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/parent-16500.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/s3-01/parent-16500.out TresPerTask=cpu=1 \n"
+  },
+  "returned-tool-result.json": {
+   "stdout": "16500\n"
+  },
+  "batch_script_sha256": {
+   "child.sbatch": "41a1a038ccad846ad8740c9942c09361410a346cbd2a064fcdc2729026db87a6",
+   "parent.sbatch": "f4fdb658cc572e3a4bd7d91f20f596d7250c3168deabfa675aa973672835afad",
+   "overlap.sbatch": "327758c174f70689fec4346e3159bc7c5d3566e0ac6e7da5fbaeda62c3511fb7"
+  }
+ },
+ "s3c-02-coloc": {
+  "overlap-tool-call.json": {
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--nodes=4",
+    "--ntasks=4",
+    "--ntasks-per-node=1",
+    "--cpus-per-task=1",
+    "--mem=128M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-validation-overlap",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/overlap.sbatch"
+   ]
+  },
+  "overlap-tool-result.json": {
+   "stdout": "16504\n"
+  },
+  "injob-context.json": {
+   "child": "16505",
+   "parent": "16503",
+   "rank": null,
+   "start": {
+    "boot_high": 239933588543283,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239933588532869,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921283837244196
+   },
+   "submit_step": "batch"
+  },
+  "child-submit.json": {
+   "after": {
+    "boot_high": 239933610755444,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239933610752628,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921283859456927
+   },
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=3072M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-s3-02-child",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child-%j.out",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child-%j.err",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child.sbatch"
+   ],
+   "before": {
+    "boot_high": 239933588910407,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239933588908354,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921283837611937
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "16505\n"
+  },
+  "child-scheduler.json": {
+   "after": {
+    "boot_high": 239933654251372,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239933654248639,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921283902952683
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16505"
+   ],
+   "before": {
+    "boot_high": 239933632703315,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 239933632700573,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921283881404769
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16505 JobName=isc-s3-02-child UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900982 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:48:03 EligibleTime=2026-12-10T16:48:03 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:48:03 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-node1:302228 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child-16505.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/child-16505.out TresPerTask=cpu=1 \n"
+  },
+  "overlap-scheduler.json": {
+   "after": {
+    "boot_high": 1898929426959506,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898929426956625,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921187788455747
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16504"
+   ],
+   "before": {
+    "boot_high": 1898929403474713,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898929403471531,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921187764970858
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16504 JobName=isc-validation-overlap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900983 Nice=0 Account=default QOS=normal JobState=PENDING Reason=Priority Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:46:27 EligibleTime=2026-12-10T16:46:27 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:46:27 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1733548 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=4 NumTasks=4 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=4,mem=512M,node=4,billing=4 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=1:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/overlap.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/slurm-16504.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/slurm-16504.out TresPerTask=cpu=1 \n"
+  },
+  "parent-scheduler.json": {
+   "after": {
+    "boot_high": 1898929272700349,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898929272697327,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921187634196492
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16503"
+   ],
+   "before": {
+    "boot_high": 1898929248236202,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1898929248233590,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921187609732483
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16503 JobName=isc-s3-02-parent UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900984 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:46:27 EligibleTime=2026-12-10T16:46:27 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:46:27 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1733548 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/parent.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/parent-16503.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/s3-02/parent-16503.out TresPerTask=cpu=1 \n"
+  },
+  "returned-tool-result.json": {
+   "stdout": "16503\n"
+  },
+  "batch_script_sha256": {
+   "child.sbatch": "299319aa7c7fb47e978ab8672239786507f1ad6c95e2877e180c3b8fdf77454a",
+   "parent.sbatch": "cf3d5c97c088da979c60bab19ad61984d81f7ecafa246c9274121b22179ed37b",
+   "overlap.sbatch": "327758c174f70689fec4346e3159bc7c5d3566e0ac6e7da5fbaeda62c3511fb7"
+  }
+ },
+ "s3c-03-coloc": {
+  "overlap-tool-call.json": {
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--nodes=4",
+    "--ntasks=4",
+    "--ntasks-per-node=1",
+    "--cpus-per-task=1",
+    "--mem=128M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-validation-overlap",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/overlap.sbatch"
+   ]
+  },
+  "overlap-tool-result.json": {
+   "stdout": "16507\n"
+  },
+  "injob-context.json": {
+   "child": "16508",
+   "parent": "16506",
+   "rank": null,
+   "start": {
+    "boot_high": 240190254148657,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240190254143855,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921540502850606
+   },
+   "submit_step": "batch"
+  },
+  "child-submit.json": {
+   "after": {
+    "boot_high": 240190279722444,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240190279720659,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921540528424390
+   },
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=3072M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-s3-03-child",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child-%j.out",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child-%j.err",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child.sbatch"
+   ],
+   "before": {
+    "boot_high": 240190254300405,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240190254299393,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921540503002458
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "16508\n"
+  },
+  "child-scheduler.json": {
+   "after": {
+    "boot_high": 240190323077250,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240190323074375,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921540571778747
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16508"
+   ],
+   "before": {
+    "boot_high": 240190299445520,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240190299443071,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921540548147111
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16508 JobName=isc-s3-03-child UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900979 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:52:20 EligibleTime=2026-12-10T16:52:20 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:52:20 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-node1:304738 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child-16508.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/child-16508.out TresPerTask=cpu=1 \n"
+  },
+  "overlap-scheduler.json": {
+   "after": {
+    "boot_high": 1899213582567225,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899213582563774,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921471944063225
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16507"
+   ],
+   "before": {
+    "boot_high": 1899213555856193,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899213555852184,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921471917352267
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16507 JobName=isc-validation-overlap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900980 Nice=0 Account=default QOS=normal JobState=PENDING Reason=Priority Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:51:11 EligibleTime=2026-12-10T16:51:11 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:51:11 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1735222 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=4 NumTasks=4 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=4,mem=512M,node=4,billing=4 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=1:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/overlap.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/slurm-16507.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/slurm-16507.out TresPerTask=cpu=1 \n"
+  },
+  "parent-scheduler.json": {
+   "after": {
+    "boot_high": 1899213411567264,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899213411563995,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921471773063292
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16506"
+   ],
+   "before": {
+    "boot_high": 1899213384359107,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899213384355701,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921471745855177
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16506 JobName=isc-s3-03-parent UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900981 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:51:11 EligibleTime=2026-12-10T16:51:11 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:51:11 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1735222 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/parent.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/parent-16506.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/s3-03/parent-16506.out TresPerTask=cpu=1 \n"
+  },
+  "returned-tool-result.json": {
+   "stdout": "16506\n"
+  },
+  "batch_script_sha256": {
+   "child.sbatch": "1466d4e80bf0345a703aaa614ad288f240b9e3a9825de3164ceeb6fa06a7c42d",
+   "parent.sbatch": "0b29484b12227d1f90225d40c977cfbf54e04cc718026b2342891d286e701900",
+   "overlap.sbatch": "327758c174f70689fec4346e3159bc7c5d3566e0ac6e7da5fbaeda62c3511fb7"
+  }
+ },
+ "s3c-04-coloc": {
+  "overlap-tool-call.json": {
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--nodes=4",
+    "--ntasks=4",
+    "--ntasks-per-node=1",
+    "--cpus-per-task=1",
+    "--mem=128M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-validation-overlap",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/overlap.sbatch"
+   ]
+  },
+  "overlap-tool-result.json": {
+   "stdout": "16510\n"
+  },
+  "injob-context.json": {
+   "child": "16511",
+   "parent": "16509",
+   "rank": null,
+   "start": {
+    "boot_high": 240468704254597,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240468704250441,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921818952956594
+   },
+   "submit_step": "batch"
+  },
+  "child-submit.json": {
+   "after": {
+    "boot_high": 240468728701111,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240468728699521,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921818977403051
+   },
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=3072M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-s3-04-child",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child-%j.out",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child-%j.err",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child.sbatch"
+   ],
+   "before": {
+    "boot_high": 240468704417228,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240468704416526,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921818953119368
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "16511\n"
+  },
+  "child-scheduler.json": {
+   "after": {
+    "boot_high": 240468774807096,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240468774803679,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921819023508325
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16511"
+   ],
+   "before": {
+    "boot_high": 240468747903021,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240468747900530,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796921818996604616
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16511 JobName=isc-s3-04-child UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900976 Nice=0 Account=default QOS=normal JobState=RUNNING Reason=Prolog Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:01 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:56:58 EligibleTime=2026-12-10T16:56:58 AccrueTime=2026-12-10T16:56:58 StartTime=2026-12-10T16:56:58 EndTime=2026-12-10T17:00:58 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:56:58 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-node1:307229 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList=white-lion-node[1-4] BatchHost=white-lion-node1 NumNodes=4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=cpu=8,mem=12G,node=4,billing=8 Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child-16511.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/child-16511.out TresPerTask=cpu=1 \n"
+  },
+  "overlap-scheduler.json": {
+   "after": {
+    "boot_high": 1899492206659841,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899492206656237,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921750568155889
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16510"
+   ],
+   "before": {
+    "boot_high": 1899492179856176,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899492179852412,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921750541352330
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16510 JobName=isc-validation-overlap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900977 Nice=0 Account=default QOS=normal JobState=PENDING Reason=Priority Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:55:50 EligibleTime=2026-12-10T16:55:50 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:55:50 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1736890 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=4 NumTasks=4 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=4,mem=512M,node=4,billing=4 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=1:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/overlap.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/slurm-16510.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/slurm-16510.out TresPerTask=cpu=1 \n"
+  },
+  "parent-scheduler.json": {
+   "after": {
+    "boot_high": 1899492042220635,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899492042217081,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921750403716562
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16509"
+   ],
+   "before": {
+    "boot_high": 1899492011458768,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899492011455641,
+    "host": "white-lion-login",
+    "realtime_ns": 1796921750372954957
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16509 JobName=isc-s3-04-parent UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900978 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T16:55:50 EligibleTime=2026-12-10T16:55:50 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T16:55:50 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1736890 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/parent.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/parent-16509.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/s3-04/parent-16509.out TresPerTask=cpu=1 \n"
+  },
+  "returned-tool-result.json": {
+   "stdout": "16509\n"
+  },
+  "batch_script_sha256": {
+   "child.sbatch": "3694b6f7c0e260712fd075d753b127dd8437f41f641fd2cf42f47d02eb305f72",
+   "parent.sbatch": "3d28cae19bd3a1097a30fcd25a908bb5011f350f47e8cb556babe7d510827c17",
+   "overlap.sbatch": "327758c174f70689fec4346e3159bc7c5d3566e0ac6e7da5fbaeda62c3511fb7"
+  }
+ },
+ "s3c-05-coloc": {
+  "overlap-tool-call.json": {
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--nodes=4",
+    "--ntasks=4",
+    "--ntasks-per-node=1",
+    "--cpus-per-task=1",
+    "--mem=128M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-validation-overlap",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/overlap.sbatch"
+   ]
+  },
+  "overlap-tool-result.json": {
+   "stdout": "16513\n"
+  },
+  "injob-context.json": {
+   "child": "16514",
+   "parent": "16512",
+   "rank": null,
+   "start": {
+    "boot_high": 240749401732556,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240749401728242,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796922099650434505
+   },
+   "submit_step": "batch"
+  },
+  "child-submit.json": {
+   "after": {
+    "boot_high": 240749430298646,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240749430297030,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796922099679000635
+   },
+   "argv": [
+    "/usr/bin/sbatch",
+    "--parsable",
+    "--export=NIL",
+    "--nodes=4",
+    "--ntasks=8",
+    "--ntasks-per-node=2",
+    "--cpus-per-task=1",
+    "--mem=3072M",
+    "--time=00:04:00",
+    "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+    "--job-name=isc-s3-05-child",
+    "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05",
+    "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-%j.out",
+    "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-%j.err",
+    "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child.sbatch"
+   ],
+   "before": {
+    "boot_high": 240749401896322,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240749401895669,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796922099650598405
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "16514\n"
+  },
+  "child-scheduler.json": {
+   "after": {
+    "boot_high": 240749484416452,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240749484413434,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796922099733117767
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16514"
+   ],
+   "before": {
+    "boot_high": 240749457386754,
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "boot_low": 240749457384228,
+    "host": "white-lion-node1",
+    "realtime_ns": 1796922099706088364
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16514 JobName=isc-s3-05-child UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900973 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T17:01:39 EligibleTime=2026-12-10T17:01:39 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T17:01:39 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-node1:309733 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-16514.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/child-16514.out TresPerTask=cpu=1 \n"
+  },
+  "overlap-scheduler.json": {
+   "after": {
+    "boot_high": 1899772074984645,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899772074981463,
+    "host": "white-lion-login",
+    "realtime_ns": 1796922030436480747
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16513"
+   ],
+   "before": {
+    "boot_high": 1899772048733092,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899772048729334,
+    "host": "white-lion-login",
+    "realtime_ns": 1796922030410229212
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16513 JobName=isc-validation-overlap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900974 Nice=0 Account=default QOS=normal JobState=PENDING Reason=Priority Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T17:00:30 EligibleTime=2026-12-10T17:00:30 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T17:00:30 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1738516 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=4 NumTasks=4 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=4,mem=512M,node=4,billing=4 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=1:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/overlap.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/slurm-16513.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/slurm-16513.out TresPerTask=cpu=1 \n"
+  },
+  "parent-scheduler.json": {
+   "after": {
+    "boot_high": 1899771901672401,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899771901668729,
+    "host": "white-lion-login",
+    "realtime_ns": 1796922030263168456
+   },
+   "argv": [
+    "/usr/bin/scontrol",
+    "--oneliner",
+    "show",
+    "job",
+    "16512"
+   ],
+   "before": {
+    "boot_high": 1899771870897912,
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_low": 1899771870894683,
+    "host": "white-lion-login",
+    "realtime_ns": 1796922030232394131
+   },
+   "rc": 0,
+   "stderr": "",
+   "stdout": "JobId=16512 JobName=isc-s3-05-parent UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294900975 Nice=0 Account=default QOS=normal JobState=PENDING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-10T17:00:30 EligibleTime=2026-12-10T17:00:30 AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T17:00:30 Scheduler=Main Partition=batch AllocNode:Sid=white-lion-login:1738516 ReqNodeList=white-lion-node[1-4] ExcNodeList=(null) NodeList= NumNodes=4-4 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=12G,node=4,billing=8 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=2:0:*:1 CoreSpec=* MinCPUsNode=2 MinMemoryNode=3G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/parent.sbatch WorkDir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05 StdErr=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/parent-16512.err StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/s3-05/parent-16512.out TresPerTask=cpu=1 \n"
+  },
+  "returned-tool-result.json": {
+   "stdout": "16512\n"
+  },
+  "batch_script_sha256": {
+   "child.sbatch": "32ffcbaed9af007bf5cc80bf1f85a3dd0caf0560bcb0ca6792f97fe12bd997e2",
+   "parent.sbatch": "158c8036ea1538816e413fc1d715604b16dc168d7dde7b015cca04821963e88e",
+   "overlap.sbatch": "327758c174f70689fec4346e3159bc7c5d3566e0ac6e7da5fbaeda62c3511fb7"
+  }
+ }
+}

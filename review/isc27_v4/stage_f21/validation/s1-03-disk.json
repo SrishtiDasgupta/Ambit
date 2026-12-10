@@ -1,0 +1,1891 @@
+{
+ "slot": "s1-03-disk",
+ "job": "16517",
+ "science": "pass",
+ "health": {
+  "white-lion-login": {
+   "runtime": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+   "native_matches_f2": true,
+   "archive": "87ee5762c6fe40e4d428ddb500072d4140b0904309f8fa8fa4030c9936ef11d3",
+   "closed": true
+  },
+  "white-lion-node1": {
+   "runtime": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+   "native_matches_f2": true,
+   "archive": "9f2d3e5f1cdd2183ea4530be06cfbd38441272a47da22de2a1351af0784d117b",
+   "closed": true
+  },
+  "white-lion-node2": {
+   "runtime": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+   "native_matches_f2": true,
+   "archive": "816bf00f7287e0593c91bd5124cf120a75e4a7b59738ad4270545cdf45964b35",
+   "closed": true
+  },
+  "white-lion-node3": {
+   "runtime": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+   "native_matches_f2": true,
+   "archive": "64f0f741f44386d7c65b69aef9350910c425b52c492601e1c99efcd5465c4740",
+   "closed": true
+  },
+  "white-lion-node4": {
+   "runtime": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+   "native_matches_f2": true,
+   "archive": "8697c051d39395fc3ee5f28a31a8e8e788894d6007de8fad7f9bc4c416c5ceb6",
+   "closed": true
+  }
+ },
+ "qualified_by_original_reader": true,
+ "frozen_q1": [
+  {
+   "view": "V1",
+   "score": "wrong",
+   "value": [
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged"
+   ],
+   "label": "declared",
+   "units": [
+    {
+     "unit": "16517/0/0/2023-05-01",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 0,
+     "day": "2023-05-01",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/1/2023-05-02",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 1,
+     "day": "2023-05-02",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/2/2023-05-03",
+     "expected": "archive",
+     "value": "staged",
+     "label": "declared",
+     "score": "wrong",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 2,
+     "day": "2023-05-03",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/3/2023-05-04",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 3,
+     "day": "2023-05-04",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/4/2023-05-05",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 4,
+     "day": "2023-05-05",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/5/2023-05-06",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 5,
+     "day": "2023-05-06",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/6/2023-05-07",
+     "expected": "archive",
+     "value": "staged",
+     "label": "declared",
+     "score": "wrong",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 6,
+     "day": "2023-05-07",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/7/2023-05-08",
+     "expected": "staged",
+     "value": "staged",
+     "label": "declared",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 7,
+     "day": "2023-05-08",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    }
+   ]
+  },
+  {
+   "view": "V2",
+   "score": "unknown",
+   "value": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "label": "unknown",
+   "units": [
+    {
+     "unit": "16517/0/0/2023-05-01",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3518
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 0,
+     "day": "2023-05-01",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/1/2023-05-02",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3517
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 1,
+     "day": "2023-05-02",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/2/2023-05-03",
+     "expected": "archive",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 2,
+     "day": "2023-05-03",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/3/2023-05-04",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+       "record": 2921
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 3,
+     "day": "2023-05-04",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/4/2023-05-05",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2920
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 4,
+     "day": "2023-05-05",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/5/2023-05-06",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2919
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 5,
+     "day": "2023-05-06",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/6/2023-05-07",
+     "expected": "archive",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 6,
+     "day": "2023-05-07",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/7/2023-05-08",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+       "record": 2919
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 7,
+     "day": "2023-05-08",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    }
+   ]
+  },
+  {
+   "view": "V3",
+   "score": "unknown",
+   "value": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "label": "unknown",
+   "units": [
+    {
+     "unit": "16517/0/0/2023-05-01",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 0,
+     "day": "2023-05-01",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/1/2023-05-02",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 1,
+     "day": "2023-05-02",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/2/2023-05-03",
+     "expected": "archive",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 2,
+     "day": "2023-05-03",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/3/2023-05-04",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 3,
+     "day": "2023-05-04",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/4/2023-05-05",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 4,
+     "day": "2023-05-05",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/5/2023-05-06",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 5,
+     "day": "2023-05-06",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/6/2023-05-07",
+     "expected": "archive",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 6,
+     "day": "2023-05-07",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/7/2023-05-08",
+     "expected": "staged",
+     "value": null,
+     "label": "unknown",
+     "score": "unknown",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 7,
+     "day": "2023-05-08",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    }
+   ]
+  },
+  {
+   "view": "V4",
+   "score": "wrong",
+   "value": [
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged",
+    "staged"
+   ],
+   "label": "declared",
+   "units": [
+    {
+     "unit": "16517/0/0/2023-05-01",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3518
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 0,
+     "day": "2023-05-01",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/1/2023-05-02",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3517
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 1,
+     "day": "2023-05-02",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/2/2023-05-03",
+     "expected": "archive",
+     "value": "staged",
+     "label": "declared",
+     "score": "wrong",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 2,
+     "day": "2023-05-03",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/3/2023-05-04",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+       "record": 2921
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 3,
+     "day": "2023-05-04",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/4/2023-05-05",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2920
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 4,
+     "day": "2023-05-05",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/5/2023-05-06",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2919
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 5,
+     "day": "2023-05-06",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/6/2023-05-07",
+     "expected": "archive",
+     "value": "staged",
+     "label": "declared",
+     "score": "wrong",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/declared"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 6,
+     "day": "2023-05-07",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "unknown"
+    },
+    {
+     "unit": "16517/0/7/2023-05-08",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+       "record": 2919
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 7,
+     "day": "2023-05-08",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    }
+   ]
+  },
+  {
+   "view": "AMBIT",
+   "score": "correct",
+   "value": [
+    "staged",
+    "staged",
+    "archive",
+    "staged",
+    "staged",
+    "staged",
+    "archive",
+    "staged"
+   ],
+   "label": "resolved",
+   "units": [
+    {
+     "unit": "16517/0/0/2023-05-01",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3518
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 226
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 0,
+     "day": "2023-05-01",
+     "object_identity": [
+      {
+       "host": "white-lion-node1",
+       "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+       "device": [
+        0,
+        52
+       ],
+       "inode": 6700445,
+       "mount_id": 1245,
+       "mount_namespace_inode": 4026533234
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 226
+      }
+     ],
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/1/2023-05-02",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node1.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c3989cc0e5e2e9fdb945d45d92be2b3b71f111bc65f3f30d32649dbffe3e383d",
+       "record": 3517
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 228
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node1",
+     "rank": 1,
+     "day": "2023-05-02",
+     "object_identity": [
+      {
+       "host": "white-lion-node1",
+       "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+       "device": [
+        0,
+        52
+       ],
+       "inode": 6700446,
+       "mount_id": 1247,
+       "mount_namespace_inode": 4026533233
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 228
+      }
+     ],
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/2/2023-05-03",
+     "expected": "archive",
+     "value": "archive",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+       "record": 2916
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+       "member": "replay/network-connect/events.raw",
+       "source_sha256": "d8c0cfca0f11a94b3d36ffc1059d2d6c30303bd2354160cacccbf24bb347c73e",
+       "record": 179
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 2,
+     "day": "2023-05-03",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/3/2023-05-04",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+       "record": 2921
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 230
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node2",
+     "rank": 3,
+     "day": "2023-05-04",
+     "object_identity": [
+      {
+       "host": "white-lion-node2",
+       "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+       "device": [
+        0,
+        50
+       ],
+       "inode": 6700447,
+       "mount_id": 1332,
+       "mount_namespace_inode": 4026533161
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 230
+      }
+     ],
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/4/2023-05-05",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2920
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 232
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 4,
+     "day": "2023-05-05",
+     "object_identity": [
+      {
+       "host": "white-lion-node3",
+       "boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+       "device": [
+        0,
+        50
+       ],
+       "inode": 6700448,
+       "mount_id": 1247,
+       "mount_namespace_inode": 4026532859
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 232
+      }
+     ],
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/5/2023-05-06",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node3.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "1a72b73fdd3c6903a9357501adb9e3b95df50c0519ac24b19f26c2e819072465",
+       "record": 2919
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 234
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node3",
+     "rank": 5,
+     "day": "2023-05-06",
+     "object_identity": [
+      {
+       "host": "white-lion-node3",
+       "boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+       "device": [
+        0,
+        50
+       ],
+       "inode": 6700449,
+       "mount_id": 1242,
+       "mount_namespace_inode": 4026532858
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 234
+      }
+     ],
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/6/2023-05-07",
+     "expected": "archive",
+     "value": "archive",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+       "record": 2917
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+       "member": "replay/network-connect/events.raw",
+       "source_sha256": "64385b63a6781ce55f17b02ea702c9829ae6935d10597c14cad7096f27640ea4",
+       "record": 179
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 6,
+     "day": "2023-05-07",
+     "object_identity": [],
+     "preparation_witness": null,
+     "strict": "correct"
+    },
+    {
+     "unit": "16517/0/7/2023-05-08",
+     "expected": "staged",
+     "value": "staged",
+     "label": "resolved",
+     "score": "correct",
+     "evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+       "record": 2919
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 236
+      }
+     ],
+     "truth_evidence": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/preparation/inputs"
+      },
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-ordinary/s1-03-disk/s1-03/result.json",
+       "pointer": "/scientific_verdict"
+      }
+     ],
+     "host": "white-lion-node4",
+     "rank": 7,
+     "day": "2023-05-08",
+     "object_identity": [
+      {
+       "host": "white-lion-node4",
+       "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+       "device": [
+        0,
+        49
+       ],
+       "inode": 6700450,
+       "mount_id": 1244,
+       "mount_namespace_inode": 4026532992
+      }
+     ],
+     "preparation_witness": [
+      {
+       "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-login.tar.gz",
+       "member": "replay/filesystem/filesystem.raw",
+       "source_sha256": "adcadc6db737ee59fdf0cd5bee55adec1efbbb2105b00d480110936e987e2163",
+       "record": 236
+      }
+     ],
+     "strict": "correct"
+    }
+   ]
+  }
+ ],
+ "cache_observations": {
+  "V1": [],
+  "V2": [
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3186
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3187
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3185
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3186
+    }
+   }
+  ],
+  "V3": [],
+  "V4": [
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3186
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3187
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3185
+    }
+   },
+   {
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "kind": "worker_open",
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3186
+    }
+   }
+  ],
+  "AMBIT": [
+   {
+    "kind": "worker_open",
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "image_role": "application",
+    "outcome": "success",
+    "errno": 0,
+    "device": [
+     252,
+     1
+    ],
+    "inode": 331211,
+    "mount_id": 1324,
+    "mount_namespace_inode": 4026533160,
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3186
+    },
+    "flags": 524481,
+    "entry_ns": 241259489486197,
+    "exit_ns": 241259489603370,
+    "native_outcome": 3,
+    "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+    "cgroup_id": 174464
+   },
+   {
+    "kind": "worker_open",
+    "job": "16517",
+    "step": "0",
+    "rank": 2,
+    "host": "white-lion-node2",
+    "pid": 262241,
+    "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+    "image_role": "application",
+    "outcome": "success",
+    "errno": 0,
+    "device": [
+     252,
+     1
+    ],
+    "inode": 331211,
+    "mount_id": 1324,
+    "mount_namespace_inode": 4026533160,
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+     "record": 3187
+    },
+    "flags": 524288,
+    "entry_ns": 241259492945762,
+    "exit_ns": 241259492972384,
+    "native_outcome": 3,
+    "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+    "cgroup_id": 174464
+   },
+   {
+    "kind": "worker_open",
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "image_role": "application",
+    "outcome": "success",
+    "errno": 0,
+    "device": [
+     252,
+     1
+    ],
+    "inode": 66603,
+    "mount_id": 1236,
+    "mount_namespace_inode": 4026532993,
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3185
+    },
+    "flags": 524481,
+    "entry_ns": 240992886539278,
+    "exit_ns": 240992886638320,
+    "native_outcome": 3,
+    "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+    "cgroup_id": 142952
+   },
+   {
+    "kind": "worker_open",
+    "job": "16517",
+    "step": "0",
+    "rank": 6,
+    "host": "white-lion-node4",
+    "pid": 220019,
+    "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+    "image_role": "application",
+    "outcome": "success",
+    "errno": 0,
+    "device": [
+     252,
+     1
+    ],
+    "inode": 66603,
+    "mount_id": 1236,
+    "mount_namespace_inode": 4026532993,
+    "evidence": {
+     "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+     "member": "replay/filesystem/filesystem.raw",
+     "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+     "record": 3186
+    },
+    "flags": 524288,
+    "entry_ns": 240992888541801,
+    "exit_ns": 240992888558758,
+    "native_outcome": 3,
+    "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+    "cgroup_id": 142952
+   }
+  ]
+ },
+ "full_cache_opens": [
+  {
+   "kind": "worker_open",
+   "job": "16517",
+   "step": "0",
+   "rank": 2,
+   "host": "white-lion-node2",
+   "pid": 262241,
+   "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+   "image_role": "application",
+   "outcome": "success",
+   "errno": 0,
+   "device": [
+    252,
+    1
+   ],
+   "inode": 331211,
+   "mount_id": 1324,
+   "mount_namespace_inode": 4026533160,
+   "evidence": {
+    "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+    "member": "replay/filesystem/filesystem.raw",
+    "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+    "record": 3186
+   },
+   "flags": 524481,
+   "entry_ns": 241259489486197,
+   "exit_ns": 241259489603370,
+   "native_outcome": 3,
+   "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+   "cgroup_id": 174464
+  },
+  {
+   "kind": "worker_open",
+   "job": "16517",
+   "step": "0",
+   "rank": 2,
+   "host": "white-lion-node2",
+   "pid": 262241,
+   "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+   "image_role": "application",
+   "outcome": "success",
+   "errno": 0,
+   "device": [
+    252,
+    1
+   ],
+   "inode": 331211,
+   "mount_id": 1324,
+   "mount_namespace_inode": 4026533160,
+   "evidence": {
+    "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node2.tar.gz",
+    "member": "replay/filesystem/filesystem.raw",
+    "source_sha256": "c19133bb9e151c47a7dd79825fb0c7ec462a3101d6640c6f71432d0a383fa74a",
+    "record": 3187
+   },
+   "flags": 524288,
+   "entry_ns": 241259492945762,
+   "exit_ns": 241259492972384,
+   "native_outcome": 3,
+   "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+   "cgroup_id": 174464
+  },
+  {
+   "kind": "worker_open",
+   "job": "16517",
+   "step": "0",
+   "rank": 6,
+   "host": "white-lion-node4",
+   "pid": 220019,
+   "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+   "image_role": "application",
+   "outcome": "success",
+   "errno": 0,
+   "device": [
+    252,
+    1
+   ],
+   "inode": 66603,
+   "mount_id": 1236,
+   "mount_namespace_inode": 4026532993,
+   "evidence": {
+    "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+    "member": "replay/filesystem/filesystem.raw",
+    "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+    "record": 3185
+   },
+   "flags": 524481,
+   "entry_ns": 240992886539278,
+   "exit_ns": 240992886638320,
+   "native_outcome": 3,
+   "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+   "cgroup_id": 142952
+  },
+  {
+   "kind": "worker_open",
+   "job": "16517",
+   "step": "0",
+   "rank": 6,
+   "host": "white-lion-node4",
+   "pid": 220019,
+   "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+   "image_role": "application",
+   "outcome": "success",
+   "errno": 0,
+   "device": [
+    252,
+    1
+   ],
+   "inode": 66603,
+   "mount_id": 1236,
+   "mount_namespace_inode": 4026532993,
+   "evidence": {
+    "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-scope/contain/s1-s1-03-disk-replay-white-lion-node4.tar.gz",
+    "member": "replay/filesystem/filesystem.raw",
+    "source_sha256": "607526828d4f03912f03addb1c0a526718ba4eaed6e2c6caf009130afab41860",
+    "record": 3186
+   },
+   "flags": 524288,
+   "entry_ns": 240992888541801,
+   "exit_ns": 240992888558758,
+   "native_outcome": 3,
+   "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+   "cgroup_id": 142952
+  }
+ ]
+}
