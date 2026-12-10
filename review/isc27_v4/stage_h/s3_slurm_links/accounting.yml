@@ -1,0 +1,21 @@
+- name: Inspect completed S3 accounting
+  hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Query the completed allocation and installed field inventory
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      changed_when: false
+      loop:
+        - [sacct, --version]
+        - [sacct, --helpformat]
+        - [sacct, -X, -P, -j, '15619', -o, 'JobID,State,SubmitLine']
+        - [sacct, -X, --json, -j, '15619']
+      register: accounting
+    - name: Preserve query results on the controller
+      ansible.builtin.copy:
+        content: "{{ accounting.results | map(attribute='stdout') | list | to_nice_json }}"
+        dest: "{{ playbook_dir }}/accounting.json"
+        mode: '0644'
+      delegate_to: localhost
