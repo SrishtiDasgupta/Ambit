@@ -19,6 +19,7 @@ LOGIN = "white-lion-login"
 PACKAGE = Path("/nfshome/user_srishti/ambit-stage-e2-c03")
 SERIES = PACKAGE.with_name("ambit-stage-e2-c03-runs")
 RESERVATION = "ambit-e2-20261205"
+E3_RESERVATION = "ambit-e3-20261209"
 HOSTS = {"noaa": (1, 2, 3, 4), "lammps": (1, 2, 4, 5), "gr4j": (1,)}
 WORKER_KERNEL = "5.15.0-208-generic"
 LOGIN_KERNEL = "5.15.0-203-generic"
@@ -54,6 +55,14 @@ def validate(spec: dict) -> tuple[str, tuple[str, ...]]:
     slot = spec["slot"]
     require(re.fullmatch(r"(pilot|arm)-b208-[a-z0-9-]{1,21}", slot) is not None, "invalid arm slot")
     require(type(spec["units"]) is int and spec["units"] > 0, "invalid work")
+    if slot.split("-", 3)[2] == "e3a":
+        nodes = tuple(spec.get("e3_nodes", ()))
+        eligible = {f"white-lion-node{i}" for i in range(1, 9)}
+        require(spec["route"] == "noaa" and spec["mode"] in ("off", "default")
+                and len(nodes) == len(set(nodes)) and set(nodes) <= eligible
+                and (len(nodes), spec.get("ranks_per_node")) in {(1, 8), (2, 8), (4, 8), (8, 8), (8, 1)},
+                "invalid E3 scaling allocation")
+        return slot, (LOGIN, *nodes)
     if slot.split("-", 3)[2] == "t6":
         require(spec["route"] == "noaa" and spec.get("t6_node") == "white-lion-node2"
                 and spec["mode"] in ("off", "default", "default-minus-dns"), "invalid T6 assignment")
@@ -63,7 +72,7 @@ def validate(spec: dict) -> tuple[str, tuple[str, ...]]:
 
 
 def paths(slot: str, route: str) -> tuple[Path, Path, Path]:
-    case = SERIES / slot
+    case = (SERIES.with_name("ambit-stage-e2-e30-runs") if slot.split("-", 3)[2] == "e3a" else SERIES) / slot
     return case, case / ("route/work" if route == "noaa" else "work"), Path("/nfshome/ambit-isc-admission") / slot
 
 
@@ -72,7 +81,9 @@ def workload(spec: dict) -> None:
     slot, hosts = validate(spec)
     case, _, gates = paths(slot, spec["route"])
     node = spec.get("t6_node", "")
-    package = PACKAGE.with_name("ambit-stage-e2-d31") if node else PACKAGE
+    scaling = spec.get("e3_nodes")
+    package = (PACKAGE.with_name("ambit-stage-e2-e30") if scaling else
+               PACKAGE.with_name("ambit-stage-e2-d31") if node else PACKAGE)
     raw = (package / "members.sha256").read_bytes()
     require(hashlib.sha256(raw).hexdigest() == spec["package_manifest_sha256"], "science package manifest changed")
     for name, digest in json.loads(raw).items():
@@ -99,7 +110,10 @@ def workload(spec: dict) -> None:
             return subprocess.run(submitted, **kwargs)
 
     measure.__globals__.update(TIMER=timer_source(gates, hosts), subprocess=ScopedSubmission())
-    if node:
+    if scaling:
+        ordinary = measure(package, case.parent, slot, spec["route"], spec["units"], E3_RESERVATION,
+                           noaa_shape=(tuple(scaling), spec["ranks_per_node"]))
+    elif node:
         ordinary = measure(package, SERIES, slot, spec["route"], spec["units"], "ambit-e2-d3-20261206", node)
     else:
         ordinary = measure(package, SERIES, slot, spec["route"], spec["units"], RESERVATION)
@@ -197,7 +211,8 @@ def t6_counters(text: str) -> dict:
 
 
 class Window:
-    def __init__(self, work: Path, gates: Path, host: str, repeats: int, thresholds: dict | None, *, t6: bool = False) -> None:
+    def __init__(self, work: Path, gates: Path, host: str, repeats: int, thresholds: dict | None, *,
+                 t6: bool = False, e3: bool = False) -> None:
         self.work, self.gates, self.host = work, gates, host
         self.job = None
         self.repeats, self.thresholds = repeats, thresholds
@@ -206,12 +221,16 @@ class Window:
         self.counters = self.counter_result = None
         self.next_check_ns = 0
         self.t6 = t6
+        self.e3 = e3
+        self.cgroup_first_seen_boot_ns = None
+        self.admission_verified_boot_ns = None
+        self.collectors_ready_boot_ns = None
 
     def counters_snapshot(self) -> dict:
-        if not self.t6:
+        if not (self.t6 or self.e3):
             return {}
         return dict(counters_monotonic_ns=time.monotonic_ns(), packets=packets(),
-                    nfs=t6_counters(Path("/proc/self/mountstats").read_text()) if self.host != LOGIN else None)
+                    nfs=t6_counters(Path("/proc/self/mountstats").read_text()) if self.t6 and self.host != LOGIN else None)
 
     def begin(self, job: str, binding: dict) -> None:
         def before_gate():
@@ -223,6 +242,8 @@ class Window:
             return None
 
         opened = scope.wait_for(before_gate, seconds=35)
+        if self.e3:
+            self.collectors_ready_boot_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         self.job = job
         self.pids = binding.get("collector_pids", {})
         self.before = probe(self.pids, self.repeats, self.thresholds)
@@ -255,7 +276,12 @@ class Window:
         publish_gate(self.gates / f"after-{self.host}", self.job)
 
     def result(self) -> dict:
-        return dict(job=self.job, before=self.before, after=self.after, counter_diagnostic=self.counter_result)
+        result = dict(job=self.job, before=self.before, after=self.after, counter_diagnostic=self.counter_result)
+        if self.e3:
+            result.update(cgroup_first_seen_boottime_ns=self.cgroup_first_seen_boot_ns,
+                          admission_verified_boottime_ns=self.admission_verified_boot_ns,
+                          collectors_ready_boottime_ns=self.collectors_ready_boot_ns)
+        return result
 
 
 def worker_capture(job: dict, admission: dict, authority: Path, window: Window) -> dict:
@@ -340,7 +366,8 @@ def login_capture(spec: dict, hosts: tuple[str, ...], authority: Path, window: W
         if time.monotonic() > limit:
             raise TimeoutError("E2b controller timed out")
         if window.job is None:
-            reservation = "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION
+            reservation = (E3_RESERVATION if spec.get("e3_nodes") else
+                           "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION)
             job = live_job(label, hosts, spec["route"], reservation)
             if job and all((window.gates / f"before-{host}").is_file() for host in hosts[1:]):
                 window.begin(job["job"], {"collector_pids": pids})
@@ -391,7 +418,7 @@ def operator(spec: dict) -> dict:
     authority = supervisor.authority_directory(gates)
     repeats = 5 if spec["kind"] == "pilot" and spec["mode"] == "off" else 1
     thresholds = spec.get("bands", {}).get(host)
-    window = Window(work, gates, host, repeats, thresholds, t6=bool(spec.get("t6_node")))
+    window = Window(work, gates, host, repeats, thresholds, t6=bool(spec.get("t6_node")), e3=bool(spec.get("e3_nodes")))
     mode = spec["mode"]
     calibration = probe({})
     if mode != "off":
@@ -403,14 +430,22 @@ def operator(spec: dict) -> dict:
         flagged = {}
 
         def discover():
-            reservation = "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION
+            reservation = (E3_RESERVATION if spec.get("e3_nodes") else
+                           "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION)
             job = live_job(label, hosts, spec["route"], reservation)
             if job is None:
                 return None
+            if window.e3 and window.cgroup_first_seen_boot_ns is None:
+                cgroup = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope") / f"job_{job['job']}"
+                if not cgroup.is_dir():
+                    return None
+                window.cgroup_first_seen_boot_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
             if mode == "off":
                 return job, None
             decision = authorizer.examine(job)
             if decision["admitted"]:
+                if window.e3:
+                    window.admission_verified_boot_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                 return job, decision
             flagged[job["job"]] = decision
             return None
@@ -463,7 +498,29 @@ def review(spec: dict, operands: dict) -> dict:
         output = directory / "collector.stderr"
         if output.is_file():
             stderr[channel] = output.read_text(errors="replace")[-4096:]
-    return dict(source=source, native_terminal=terminal, native_diagnostics=stderr)
+    result = dict(source=source, native_terminal=terminal, native_diagnostics=stderr)
+    if spec.get("e3_nodes"):
+        storage = document(ROOT / "capture" / "terminal.json")["storage"]
+        result["archive_ingest"] = archive_ingest(storage)
+    return result
+
+
+def archive_ingest(storage: dict) -> dict:
+    """Use published segment and terminal file times as archive-ingest bounds."""
+    channels = {}
+    for role, receipt in storage["archive_terminal_receipts"].items():
+        path = Path(receipt["archive_root"]) / "streams" / receipt["stream_id"]
+        terminal_path = path / "terminal.json"
+        require(scope.digest(terminal_path) == receipt["terminal_sha256"], "archive terminal differs")
+        terminal = document(terminal_path)
+        commits = [path / f"{item['ordinal']:020d}" / "commit.json" for item in terminal["segments"]]
+        terminal_ns = terminal_path.stat().st_mtime_ns
+        first_ns = min((item.stat().st_mtime_ns for item in commits), default=None)
+        channels[role] = dict(accepted_bytes=sum(document(item)["bytes"] for item in commits),
+                              first_commit_mtime_ns=first_ns, terminal_mtime_ns=terminal_ns,
+                              commit_to_terminal_seconds=(terminal_ns - first_ns) / 1e9 if first_ns is not None else None,
+                              storage_pressure=storage["streams"][role].get("storage_pressure"))
+    return channels
 
 
 if __name__ == "__main__":

@@ -7,13 +7,14 @@
   vars:
     stage: /var/tmp/isc-e2b-208-tools-v06
     repo: '{{ playbook_dir }}/../..'
-    results: '{{ repo }}/temp/isc-e2b-208/arms'
+    e3_mode: '{{ e3_experiment | default(false) | bool }}'
+    results: '{{ repo }}/temp/{{ "isc-e3" if e3_mode | bool else "isc-e2b-208" }}/arms'
     run: '/var/tmp/{{ arm.slot | default("unused") }}'
   tasks:
     - ansible.builtin.assert:
         that:
           - action in ['stage', 'arm', 'review']
-          - ansible_play_hosts_all | difference(['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4', 'white-lion-node5']) | length == 0
+          - ansible_play_hosts_all | reject('match', ('^white-lion-(login|node[1-8])$' if e3_mode | bool else '^white-lion-(login|node[1-5])$')) | list | length == 0
           - action == 'stage' or (ansible_play_hosts_all | sort == arm_hosts | sort and arm.slot is match('^(pilot|arm)-b208-[a-z0-9-]{1,21}$'))
     - name: Install pinned operator tools
       when: action == 'stage'
@@ -49,10 +50,16 @@
             - {src: '{{ repo }}/temp/isc-scope/contain/observer.so', name: observer.so}
             - {src: '{{ repo }}/temp/isc-scope/stage-f2/pins.json', name: pins.json}
             - {src: '{{ repo }}/temp/isc-scope/smoke/cadence.json', name: cadence.json}
-            - {src: '{{ repo }}/review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+            - {src: '{{ repo }}/{{ "temp/isc-e3/staged" if e3_mode | bool else "review/isc27_v4/stage_e/writer/evidence/staged" }}/{{ inventory_hostname }}.json', name: staged.json}
         - ansible.builtin.command:
             argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC, isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
             chdir: '{{ stage }}'
+          when: not e3_mode | bool
+        - ansible.builtin.copy:
+            src: '{{ repo }}/temp/isc-e3/f2-source/poll100.so'
+            dest: '{{ stage }}/poll100.so'
+            mode: '0444'
+          when: e3_mode | bool
         - ansible.builtin.command:
             argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, workload.c, -o, workload]
             chdir: '{{ stage }}'

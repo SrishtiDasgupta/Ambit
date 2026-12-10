@@ -46,17 +46,30 @@ def save(path,value):
         out.write('\n')
 
 
-def measure(package: Path, series: Path, slot: str, route: str, units: int, reservation: str, node: str = "") -> dict:
+def measure(package: Path, series: Path, slot: str, route: str, units: int, reservation: str, node: str = "",
+            *, noaa_shape: tuple[tuple[str, ...], int] | None = None) -> dict:
     if (socket.gethostname()!='white-lion-login' or os.geteuid()==0 or
             not re.fullmatch(r'(?:pilot|arm)-[a-z0-9-]{1,28}',slot) or route not in HOSTS or
-            units<1 or not re.fullmatch(r'ambit-e2-[a-z0-9-]+',reservation)):
+            units<1 or not re.fullmatch(r'ambit-e[23]-[a-z0-9-]+',reservation)
+            or (not noaa_shape and not reservation.startswith('ambit-e2-'))):
         raise ValueError('invalid Stage E slot or controller')
     spec=json.loads((package/'spec.json').read_bytes())[route]
     if node and (node not in ('white-lion-node1','white-lion-node2','white-lion-node3') or
                  route != 'noaa' or reservation != 'ambit-e2-d3-20261206'):
         raise ValueError('invalid single-node NOAA assignment')
-    hosts=[node] if node else [f'white-lion-node{n}' for n in HOSTS[route]]
-    nranks=2 if node else 8 if len(hosts)==4 else 1
+    if noaa_shape:
+        assigned, ranks_per_node = noaa_shape
+        valid_shape = (len(assigned), ranks_per_node) in {(1,8),(2,8),(4,8),(8,8),(8,1)}
+        pilot = assigned == ('white-lion-node9',) and slot.startswith('pilot-e3-')
+        cohort = {f'white-lion-node{i}' for i in range(1,9)}
+        valid_nodes = len(set(assigned)) == len(assigned) and set(assigned) <= cohort
+        if (route != 'noaa' or node or not valid_shape or not (pilot or valid_nodes)
+                or reservation != ('ambit-e3-fixture' if pilot else 'ambit-e3-20261209')):
+            raise ValueError('invalid E3 NOAA scaling assignment')
+        hosts, nranks = list(assigned), len(assigned) * ranks_per_node
+    else:
+        hosts=[node] if node else [f'white-lion-node{n}' for n in HOSTS[route]]
+        nranks=2 if node else 8 if len(hosts)==4 else 1
     case=series/slot
     case.mkdir(mode=0o700)
     info=dict(route=route,slot=slot,units=units,hosts=hosts,ranks=nranks,reservation=reservation,job=None)
@@ -114,6 +127,8 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
         for target in bind:
             appt+=['--bind',target]
         base=[f'--nodes={len(hosts)}',f'--ntasks={nranks}',f'--ntasks-per-node={nranks//len(hosts)}','--cpus-per-task=1']
+        if noaa_shape:
+            base.append('--distribution=block:block')
         step=[LAUNCH,mode,*base,'--cpu-bind=cores']
         if route=='lammps':
             step+=['--mpi=pmi2']
@@ -132,6 +147,8 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
                  os.path.relpath(project,stage),'/shared-project/USW00014739.dly' if route=='gr4j' else '-']
             if node:
                 cmd.append('2')
+            elif noaa_shape:
+                cmd.extend(('0', '1'))
             prefix=['/usr/bin/bash','-c',SHIM,'e2-rank']
         step+=['--',*prefix,*appt,IMAGE,*cmd]
         (case/'timer.py').write_text(TIMER)
@@ -165,7 +182,8 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
                 or not any(r[:4]==[job+'.0','COMPLETED','0:0',str(nranks)] for r in rows)):
             raise ValueError('scientific step or scheduler failed')
         from isc_e2_site_check import check
-        info['science']=check(package,case,route,units,job,hosts, nranks=nranks, noaa_rank_offset=2 if node else 0)
+        info['science']=check(package,case,route,units,job,hosts, nranks=nranks,
+                              noaa_rank_offset=2 if node else 0, noaa_repeat=noaa_shape is not None)
     except Exception as exc:
         info['error']=repr(exc)
         for key in ('slurm.err','slurm.out'):

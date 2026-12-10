@@ -1,0 +1,1194 @@
+{
+  "assignments_sha256": "9cab8146ea3e17648d109d96d652378e4c72d93d959321223c2600639d5f01dd",
+  "fixture": {
+    "lanes_per_node": 8,
+    "manifest_sha256": "f5a528085dc278a3ba5a90613bc32e4f81149ff63d0ab90f5c847ac6dd609f8a",
+    "package_id": "e30",
+    "package_sha256": "ea539570a29655eed156e771f442c374970e402371210128a8f2e29677bf2685",
+    "pilot_host": "white-lion-node9",
+    "scientific_lane": "global Slurm rank modulo eight",
+    "source_package_sha256": "1f084a535bc819efa89c38ffec43da654904b65447ae721951ada4613f832dd1",
+    "target_scientific_body_seconds": 90,
+    "units": 1750000
+  },
+  "platform_fingerprint_sha256": "5e226b8d2e3f4310e886586959ab9a37edd1bd23e9cced2050dff04304b40014",
+  "qualification_sha256": "f43b0ddd88099b55c1fc33fbffef375896772651fc1213c0a5651fccce04d7b3",
+  "rows": [
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-1x8-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-1x8-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-1x8-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-1x8-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-2x8-1",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-2x8-2",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-2x8-3",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-2x8-4",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-4x8-1",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-4x8-2",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-4x8-3",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-4x8-4",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x8-1",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x8-2",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x8-3",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x8-4",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x1-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x1-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x1-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-1-8x1-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-2x8-1",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-2x8-2",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-2x8-3",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-2x8-4",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-4x8-1",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-4x8-2",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-4x8-3",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-4x8-4",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x8-1",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x8-2",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x8-3",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x8-4",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x1-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x1-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x1-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-8x1-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-1x8-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-1x8-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-1x8-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-2-1x8-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-4x8-1",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-4x8-2",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-4x8-3",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-4x8-4",
+      "total_ranks": 32,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x8-1",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x8-2",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x8-3",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x8-4",
+      "total_ranks": 64,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x1-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x1-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x1-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7",
+        "white-lion-node8"
+      ],
+      "eight_node_series": true,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-8x1-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-1x8-1",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-1x8-2",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-1x8-3",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-1x8-4",
+      "total_ranks": 8,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-2x8-1",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-2x8-2",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-2x8-3",
+      "total_ranks": 16,
+      "units": 1750000
+    },
+    {
+      "e3_nodes": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "eight_node_series": false,
+      "kind": "scaling",
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "route": "noaa",
+      "slot": "arm-b208-e3a-3-2x8-4",
+      "total_ranks": 16,
+      "units": 1750000
+    }
+  ]
+}

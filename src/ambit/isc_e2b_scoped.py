@@ -12,6 +12,7 @@ import tempfile
 import time
 
 from . import isc_e2_campaign as prior
+from .isc_e2_cloud import E3_HOSTS
 from .isc_e2_report import allocation, questions
 from .isc_d3_campaign import collector_delta
 from .isc_perf_p3b import steal
@@ -155,7 +156,7 @@ def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
                     problems.append(dict(host=host, phase=phase, issue="endpoint probe scope did not verify"))
     if not job or not ordinary.get("science", {}).get("passed"):
         problems.append(dict(issue="scientific verdict failed or missing"))
-    elif set(allocation(ordinary)) != set(hosts[1:]):
+    elif set(allocation(ordinary, max_worker=8 if row.get("e3_nodes") else 5)) != set(hosts[1:]):
         problems.append(dict(issue="realized step 0 allocation differs"))
     login = results.get(hosts[0], {})
     fences = login.get("timer_fences") or {}
@@ -193,14 +194,20 @@ def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json",
     fingerprint = load(fingerprint_path)
     slot = spec["slot"]
     t6_node = spec.get("t6_node")
-    workers = (t6_node,) if t6_node else tuple(f"white-lion-node{i}" for i in HOSTS[spec["route"]])
+    scaling = spec.get("e3_nodes")
+    workers = tuple(scaling) if scaling else ((t6_node,) if t6_node else tuple(f"white-lion-node{i}" for i in HOSTS[spec["route"]]))
     hosts = ("white-lion-login", *workers)
-    destination = WORK / "arms" / slot
+    experiment_work = Path("temp/isc-e3") if scaling else WORK
+    layout_work = experiment_work if scaling else LAYOUT
+    layout_hosts = E3_HOSTS if scaling else prior.HOSTS
+    destination = experiment_work / "arms" / slot
     destination.mkdir(parents=True)
-    layout_before = prior.live_layout(f"{slot}-before", LAYOUT)
+    layout_before = prior.live_layout(f"{slot}-before", layout_work, expected_hosts=layout_hosts)
     if placement_check is not None:
         placement_check(layout_before)
-    if t6_node:
+    if scaling:
+        manifest_pin = load(experiment_work / "scaling-fixture.json")["manifest_sha256"]
+    elif t6_node:
         manifest_pin = load(Path("review/isc27_v4/stage_e/d3_noaa/frozen.json"))["manifest_sha256"]
     else:
         manifest = (prior.DEST / "sizing/workload-members.sha256.json").read_bytes().rstrip(b"\n")
@@ -218,7 +225,9 @@ def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json",
                                          binding_sha256=sha(WORK / "qualification-and-run-binding.json"),
                                          release_sha256=bound["release_sha256"], platform_fingerprint_sha256=fingerprint_pin))
     args = dict(action="arm", arm=spec, arm_hosts=hosts)
-    if t6_node:
+    if scaling:
+        args.update(stage="/var/tmp/isc-e3-scaling-tools-v01", e3_experiment=True)
+    elif t6_node:
         args["stage"] = "/var/tmp/isc-t6-tools-v02"
     elif slot.startswith("arm-"):
         args["stage"] = "/var/tmp/isc-e2b-208-tools-v07"
@@ -231,6 +240,9 @@ def finish_arm(destination: Path, rc: int | None = None,
     intent = load(destination / "intent.json")
     spec, hosts, layout_before = (intent[key] for key in ("spec", "hosts", "layout_before"))
     slot = spec["slot"]
+    scaling = spec.get("e3_nodes")
+    layout_work = Path("temp/isc-e3") if scaling else LAYOUT
+    layout_hosts = E3_HOSTS if scaling else prior.HOSTS
     if fingerprint_path is None:
         fingerprint_path = DEST / "platform-fingerprint.json"
         resumed = DEST / "platform-fingerprint-resume.json"
@@ -251,16 +263,16 @@ def finish_arm(destination: Path, rc: int | None = None,
             diagnostics.append(dict(host=host, issue=wrapper.get("stderr") or "missing operator receipt"))
     row = dict(spec, hosts=results, layout_before=layout_before, ansible_rc=rc,
                platform_fingerprint_sha256=fingerprint_pin)
-    marker = LAYOUT / "layout-requests" / f"{slot}-after.request"
+    marker = layout_work / "layout-requests" / f"{slot}-after.request"
     reply = marker.with_suffix(".json")
     try:
         if reply.exists():
             layout = load(reply)
-            if set(layout["hosts"]) != set(prior.HOSTS) or layout["begin_realtime_ns"] < marker.stat().st_mtime_ns:
+            if set(layout["hosts"]) != set(layout_hosts) or layout["begin_realtime_ns"] < marker.stat().st_mtime_ns:
                 raise ValueError("the retained Nova reply is stale or incomplete")
             row["layout_after"] = layout
         else:
-            row["layout_after"] = prior.live_layout(f"{slot}-after", LAYOUT)
+            row["layout_after"] = prior.live_layout(f"{slot}-after", layout_work, expected_hosts=layout_hosts)
     except RuntimeError as error:
         diagnostics.append(dict(issue=str(error)))
     if "layout_after" in row:
@@ -277,7 +289,7 @@ def finish_arm(destination: Path, rc: int | None = None,
             save(destination / "operands.json", operands)
         if not (destination / "review.log").exists():
             launch(tuple(hosts), Path("deploy/ansible/isc_e2b_scoped.yml"),
-                   dict(action="review", arm=spec, arm_hosts=hosts), destination / "review.log")
+                   dict(action="review", arm=spec, arm_hosts=hosts, e3_experiment=bool(scaling)), destination / "review.log")
         row["native_evidence"] = {}
         for host in hosts:
             path = destination / f"review-{host}.json"

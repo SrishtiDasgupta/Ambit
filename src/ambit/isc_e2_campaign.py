@@ -82,7 +82,7 @@ def observe(action: str, session: str, mode: str, label: str, *, ordinary=None, 
     return responses,errors
 
 
-def live_layout(label: str, root=WORK) -> dict:
+def live_layout(label: str, root=WORK, *, expected_hosts=HOSTS) -> dict:
     queue=root/'layout-requests'
     queue.mkdir(exist_ok=True)
     marker=queue/(label+'.request')
@@ -92,7 +92,7 @@ def live_layout(label: str, root=WORK) -> dict:
     for _ in range(360):
         if receipt.is_file():
             layout=load(receipt)
-            if set(layout['hosts'])!=set(HOSTS) or layout['begin_realtime_ns']<marker.stat().st_mtime_ns:
+            if set(layout['hosts'])!=set(expected_hosts) or layout['begin_realtime_ns']<marker.stat().st_mtime_ns:
                 raise ValueError('stale or incomplete Nova layout')
             return layout
         time.sleep(1)

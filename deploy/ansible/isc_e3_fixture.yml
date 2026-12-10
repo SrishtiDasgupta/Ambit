@@ -1,0 +1,33 @@
+---
+- name: Qualify the 90-second NOAA scaling fixture on spare node9
+  hosts: login
+  become: true
+  gather_facts: false
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    control: /var/tmp/isc-e3-qualify-fixture.py
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - fixture_manifest is match('^[a-f0-9]{64}$')
+          - fixture_units | int > 0
+    - ansible.builtin.copy:
+        src: '{{ repo }}/src/ambit/isc_e3_fixture.py'
+        dest: '{{ control }}'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/python3.10, -I, -S, -B,
+               '{{ control }}', /nfshome/user_srishti/ambit-stage-e2-e30, /nfshome/user_srishti/ambit-stage-e2-e30-runs,
+               '{{ fixture_manifest }}', '{{ fixture_units | int }}']
+      async: 1180
+      poll: 6
+      register: result
+    - ansible.builtin.copy:
+        content: '{{ result.stdout | from_json | to_nice_json }}'
+        dest: '{{ repo }}/temp/isc-e3/fixture-observed.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false

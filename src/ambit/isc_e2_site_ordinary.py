@@ -67,6 +67,8 @@ def extract(case: Path) -> dict:
                 mount=mount,login_device=[os.major(st.st_dev),os.minor(st.st_dev)],
                 matched_export=bool(source and worker_source==source),login_backing=source,worker_backing=worker_source,
                 body_ns=duration,proxy=v.get('proxy'),probe=v.get('probe')))
+        if 'scientific_rank' in worker:
+            result['ranks'][-1].update(scientific_rank=worker['scientific_rank'], cpus=worker['cpus'])
     return result
 
 

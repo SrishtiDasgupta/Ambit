@@ -1,0 +1,146 @@
+{
+  "accounting": [
+    [
+      "15888",
+      "COMPLETED",
+      "0:0",
+      "",
+      "white-lion-node9",
+      "2026-12-09T21:00:46",
+      "2026-12-09T21:02:24"
+    ],
+    [
+      "15888.batch",
+      "COMPLETED",
+      "0:0",
+      "1",
+      "white-lion-node9",
+      "2026-12-09T21:00:46",
+      "2026-12-09T21:02:24"
+    ],
+    [
+      "15888.extern",
+      "COMPLETED",
+      "0:0",
+      "1",
+      "white-lion-node9",
+      "2026-12-09T21:00:46",
+      "2026-12-09T21:02:24"
+    ],
+    [
+      "15888.0",
+      "COMPLETED",
+      "0:0",
+      "8",
+      "white-lion-node9",
+      "2026-12-09T21:00:47",
+      "2026-12-09T21:02:24"
+    ]
+  ],
+  "controller_end_ns": 1827953694315832,
+  "hosts": [
+    "white-lion-node9"
+  ],
+  "job": "15888",
+  "ranks": [
+    {
+      "body_end_ns": 184758497962279,
+      "body_start_ns": 184667331523491,
+      "cpus": [
+        0
+      ],
+      "host": "white-lion-node9",
+      "rank": 0,
+      "scientific_rank": 0
+    },
+    {
+      "body_end_ns": 184761437424115,
+      "body_start_ns": 184667368988926,
+      "cpus": [
+        1
+      ],
+      "host": "white-lion-node9",
+      "rank": 1,
+      "scientific_rank": 1
+    },
+    {
+      "body_end_ns": 184763068755846,
+      "body_start_ns": 184667140770547,
+      "cpus": [
+        2
+      ],
+      "host": "white-lion-node9",
+      "rank": 2,
+      "scientific_rank": 2
+    },
+    {
+      "body_end_ns": 184761060662307,
+      "body_start_ns": 184667054952510,
+      "cpus": [
+        3
+      ],
+      "host": "white-lion-node9",
+      "rank": 3,
+      "scientific_rank": 3
+    },
+    {
+      "body_end_ns": 184759078957129,
+      "body_start_ns": 184667343706545,
+      "cpus": [
+        4
+      ],
+      "host": "white-lion-node9",
+      "rank": 4,
+      "scientific_rank": 4
+    },
+    {
+      "body_end_ns": 184758137281167,
+      "body_start_ns": 184667407415040,
+      "cpus": [
+        5
+      ],
+      "host": "white-lion-node9",
+      "rank": 5,
+      "scientific_rank": 5
+    },
+    {
+      "body_end_ns": 184761854454763,
+      "body_start_ns": 184667339191857,
+      "cpus": [
+        6
+      ],
+      "host": "white-lion-node9",
+      "rank": 6,
+      "scientific_rank": 6
+    },
+    {
+      "body_end_ns": 184760767923803,
+      "body_start_ns": 184667155481970,
+      "cpus": [
+        7
+      ],
+      "host": "white-lion-node9",
+      "rank": 7,
+      "scientific_rank": 7
+    }
+  ],
+  "reservation": "ambit-e3-fixture",
+  "route": "noaa",
+  "science": {
+    "body_ns": 95927985299,
+    "checked_ranks": 8,
+    "passed": true,
+    "units_per_rank": 1750000
+  },
+  "slot": "pilot-e3-90s-01",
+  "timer": {
+    "end_ns": 184763229478896,
+    "host": "white-lion-node9",
+    "job": "15888",
+    "rc": 0,
+    "start_ns": 184666171182049
+  },
+  "total_begin_ns": 1827785466707505,
+  "total_end_ns": 1827886202287017,
+  "units": 1750000
+}

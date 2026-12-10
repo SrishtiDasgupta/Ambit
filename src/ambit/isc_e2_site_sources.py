@@ -52,6 +52,7 @@ def recount(root: Path, ordinary: dict, host: str, mode: str) -> dict:
     def jsonl(role):
         return b''.join(blob.rstrip(b'\n')+b'\n' for blob in data(role))
     job_ranks={r['rank']:r for r in ordinary['ranks'] if r.get('host')==host}
+    scaling = any('scientific_rank' in rank for rank in ordinary['ranks'])
     out=dict(host=host,boot=terminal['boot_id'],job=job,missing=[],rank_lifetimes={},inputs=[],connections=[],
              submission_records=[],preparation_files=[],transfers={},inventory={})
     observations=[]
@@ -82,6 +83,8 @@ def recount(root: Path, ordinary: dict, host: str, mode: str) -> dict:
                 if owner==job and step==0:
                     out['rank_lifetimes'].setdefault(rank,0)
                     out['rank_lifetimes'][rank]+=1
+                    if scaling:
+                        out['first_rank_event_boottime_ns'] = min(lo, out.get('first_rank_event_boottime_ns', lo))
     else:
         out['missing'].append('process or finalized notices')
     prep=ordinary.get('preparation') or {}

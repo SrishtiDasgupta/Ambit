@@ -8,7 +8,7 @@ from .isc_perf_delivery_report import closure, diagnostic
 from .isc_perf_p3b import steal
 
 
-def allocation(ordinary: dict) -> list[str]:
+def allocation(ordinary: dict, *, max_worker: int = 5) -> list[str]:
     """Only numeric step zero establishes the realized application allocation."""
     job = ordinary.get('job')
     rows = [r for r in ordinary.get('accounting', []) if job and r[0] == job+'.0']
@@ -17,13 +17,13 @@ def allocation(ordinary: dict) -> list[str]:
     if len(rows) != 1:
         raise ValueError('conflicting scientific job-step records')
     nodelist = rows[0][4]
-    match = re.fullmatch(r'white-lion-node(?:([1-5])|\[([1-5,-]+)\])', nodelist)
+    match = re.fullmatch(r'white-lion-node(?:([1-9])|\[([1-9,-]+)\])', nodelist)
     if not match:
         raise ValueError('unrecognized measured guest range')
     result = []
     for part in (match[1] or match[2]).split(','):
         ends = part.split('-')
-        if len(ends) > 2 or not all(v in ('1','2','3','4','5') for v in ends) or ends[-1] < ends[0]:
+        if len(ends) > 2 or not all(v.isascii() and v.isdecimal() and 1 <= int(v) <= max_worker for v in ends) or ends[-1] < ends[0]:
             raise ValueError('invalid measured guest range')
         result.extend('white-lion-node'+str(n) for n in range(int(ends[0]), int(ends[-1])+1))
     if len(set(result)) != len(result):

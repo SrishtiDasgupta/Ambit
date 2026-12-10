@@ -61,7 +61,7 @@ def airgr_model(so: Path, weather):
 
 
 def check(package: Path, case: Path, route: str, units: int, job: str, hosts: list[str], *,
-          nranks: int | None = None, noaa_rank_offset: int = 0) -> dict:
+          nranks: int | None = None, noaa_rank_offset: int = 0, noaa_repeat: bool = False) -> dict:
     from collections import Counter
     work=case/('route/work' if route=='noaa' else 'work')
     spec=read(package/'spec.json')[route]
@@ -101,8 +101,14 @@ def check(package: Path, case: Path, route: str, units: int, job: str, hosts: li
         raise ValueError('scientific identity differs')
     if route=='noaa':
         original={r['date']:r for r in read(case/'contract/reference.json')['days']}
-        for rank,rec in enumerate(records, start=noaa_rank_offset):
-            day,pin=workflow.read_manifest(case/'contract/manifest.json')[rank]
+        entries = workflow.read_manifest(case/'contract/manifest.json')
+        if noaa_repeat and (len(entries) != 8 or noaa_rank_offset):
+            raise ValueError('invalid independent NOAA scaling rank map')
+        for index,rec in enumerate(records, start=noaa_rank_offset):
+            rank = index % len(entries) if noaa_repeat else index
+            if noaa_repeat and rec.get('scientific_rank') != rank:
+                raise ValueError('worker computed a different NOAA lane')
+            day,pin=entries[rank]
             stage=day.isoformat() in ('2023-05-03','2023-05-07')
             operand=('/job-inputs/' if stage else '/shared-project/')+workflow.input_name(day)
             if (rec['path']!=operand or rec['sha256']!=pin or rec['date']!=day.isoformat() or
