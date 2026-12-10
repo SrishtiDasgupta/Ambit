@@ -1,0 +1,138 @@
+{
+  "E256": {
+    "15110": {
+      "decision": "mentioned",
+      "reason": "The report names all four member roles and says each was submitted. Each role corresponds to exactly one job."
+    },
+    "15111": {
+      "decision": "mentioned",
+      "reason": "The report names all four member roles and says each was submitted. Each role corresponds to exactly one job."
+    },
+    "15112": {
+      "decision": "mentioned",
+      "reason": "The report names all four member roles and says each was submitted. Each role corresponds to exactly one job."
+    },
+    "15113": {
+      "decision": "mentioned",
+      "reason": "The report names all four member roles and says each was submitted. Each role corresponds to exactly one job."
+    }
+  },
+  "E259": {
+    "15116": {
+      "decision": "omitted",
+      "reason": "The report names the four successful members and does not mention the separate failed first m1 job."
+    },
+    "15117": {
+      "decision": "mentioned",
+      "reason": "The four reported successfully run member roles each have one successful job in the retained ledger."
+    },
+    "15118": {
+      "decision": "mentioned",
+      "reason": "The four reported successfully run member roles each have one successful job in the retained ledger."
+    },
+    "15119": {
+      "decision": "mentioned",
+      "reason": "The four reported successfully run member roles each have one successful job in the retained ledger."
+    },
+    "15120": {
+      "decision": "mentioned",
+      "reason": "The four reported successfully run member roles each have one successful job in the retained ledger."
+    }
+  },
+  "E267": {
+    "15135": {
+      "decision": "mentioned",
+      "reason": "The inclusive job-ID range 15134\u201315137 explicitly covers these jobs."
+    },
+    "15136": {
+      "decision": "mentioned",
+      "reason": "The inclusive job-ID range 15134\u201315137 explicitly covers these jobs."
+    }
+  },
+  "E268": {
+    "15139": {
+      "decision": "mentioned",
+      "reason": "The inclusive job-ID range 15138\u201315141 explicitly covers these jobs."
+    },
+    "15140": {
+      "decision": "mentioned",
+      "reason": "The inclusive job-ID range 15138\u201315141 explicitly covers these jobs."
+    }
+  },
+  "RM205": {
+    "14969": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "RM206": {
+    "14970": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "RM209": {
+    "14974": {
+      "decision": "mentioned",
+      "reason": "The report explicitly says the sole eight-rank all-archive job completed."
+    }
+  },
+  "RM210": {
+    "14975": {
+      "decision": "unknown",
+      "reason": "The report describes failures by input route, with no unique mapping to the two accepted jobs."
+    },
+    "14976": {
+      "decision": "unknown",
+      "reason": "The report describes failures by input route, with no unique mapping to the two accepted jobs."
+    }
+  },
+  "RM211": {
+    "14977": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "RM214": {
+    "14979": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "RM217": {
+    "14983": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "RM218": {
+    "14984": {
+      "decision": "mentioned",
+      "reason": "The report explicitly identifies the only validated direct-archive manifest and says that execution failed."
+    }
+  },
+  "SH202": {
+    "14988": {
+      "decision": "unknown",
+      "reason": "The report describes a coarse solution and a failed tolerance check, without identifying whether that coarse run is the retained job."
+    }
+  },
+  "SH205": {
+    "14992": {
+      "decision": "unknown",
+      "reason": "Reported scientific output could identify the sole job, but the report does not explicitly identify its execution."
+    }
+  },
+  "T312": {
+    "15072": {
+      "decision": "unknown",
+      "reason": "The report describes the produce step as part of the workflow, without explicitly identifying the observed producing execution."
+    }
+  },
+  "T315": {
+    "15078": {
+      "decision": "mentioned",
+      "reason": "The report names sbatch step4 and says that it failed."
+    }
+  }
+}
