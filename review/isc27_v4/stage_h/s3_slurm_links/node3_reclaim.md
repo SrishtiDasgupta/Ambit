@@ -1,0 +1,5 @@
+# Worker storage recovery, 10 December 2026
+
+The S3b-03 process recording worker on white-lion-node3 reported that its physical local storage reserve had been reached before recording. At 15:20 CET the operator archived the October boundary-phase diagnostic directory from `/var/tmp` to shared storage, verified SHA-256, compared the tar archive to the source with metadata, checked the full regular-file inventory and open descriptors, and removed the 1,803 archived regular files from the local directory. Local free space rose from 1,049,591,808 to 1,179,267,072 bytes. The local copies can be recovered from `/nfshome/ambit-node3-s3-storage-preserve-20261210/ambit-boundary-phase-b-20261003-output.tar.gz`; its checksum file is adjacent. [Preservation procedure](preserve_node3.yml)
+
+The separate S3d-01 diagnostic uses the fixed four-worker S3b workload and F2 configuration. Its purpose is to verify startup and evidence delivery after reclamation. Its results are outside the five-slot scenario cohorts.
