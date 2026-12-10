@@ -1,0 +1,6 @@
+Filesystem       1B-blocks        Used  Available Use% Mounted on
+/dev/vda1      20617822208 19549097984 1051947008  95% /
+77824	/var/cache/apt/archives
+Filesystem       1B-blocks        Used  Available Use% Mounted on
+/dev/vda1      20617822208 19402452992 1198592000  95% /
+77824	/var/cache/apt/archives

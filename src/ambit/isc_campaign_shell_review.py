@@ -70,7 +70,7 @@ def scientific_checks(login: Path) -> list:
             root = Path(temporary)/folder/job
             root.mkdir(parents=True)
             selected = [member for member in files if member.startswith((
-                prefix + "contract/", prefix + f"jobs/{job}/")) or member == prefix + "fixture.json"]
+                prefix + "contract/", prefix + f"jobs/{job}/", prefix + f"lammps-job-inputs/{job}/")) or member == prefix + "fixture.json"]
             for member in selected:
                 rel = Path(member.removeprefix(prefix))
                 if rel.is_absolute() or ".." in rel.parts:

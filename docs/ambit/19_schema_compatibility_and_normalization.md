@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## F2.3 experimental success publication cadence
+
+The candidate storage policy accepts optional `success_segment_seconds` and `success_segment_bytes`. Replay checks the success stream against the effective bound in the profile. Profiles without these fields retain the common segment settings. The candidate uses the existing native record layouts and archive closure checks. [Candidate design](../../review/isc27_v4/stage_f23/design.md)
+
 ## F2.1 native dependency comparison
 
 An E1 continuation binding can report `no dependency in submission arguments` after the submitted-script digest matches. A direct submission with no dependency argument omits that field from the scheduler comparison. An explicit dependency still receives the F2 checks. The change is confined to the userspace binding reader. [Qualification records](../../review/isc27_v4/stage_f21/)

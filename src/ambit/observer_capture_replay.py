@@ -98,10 +98,12 @@ def _source_config(payloads: dict[str, bytes], channel: str, profile: dict, bind
         capture_profile_sha256=_hash(_canonical(profile)), target_cgroup_id=target_id,
         target_cgroup_path=target_path,
         producer_instance_id=binding['producer_instance_id'] if channel == 'success' else None)
+    from .observer_capture_storage import recording_segment_bytes, recording_segment_seconds
+
     if (_canonical(config['expectation']) != _canonical(expectation) or config['session_id'] != binding['session_id']
             or config['channel'] != channel or config['spool'] != profile['storage']['spool']
-            or config['segment_bytes'] != profile['storage']['segment_bytes']
-            or config['segment_seconds'] != profile['storage']['segment_seconds']
+            or config['segment_bytes'] != recording_segment_bytes(profile['storage'], channel)
+            or config['segment_seconds'] != recording_segment_seconds(profile['storage'], channel)
             or config['minimum_free_bytes'] != profile['storage']['minimum_free_bytes']):
         raise ValueError('capture source launch binding disagrees')
     declared_mount = profile.get('recording_policy', {}).get('checkpoint_mount') if channel == 'filesystem' else None

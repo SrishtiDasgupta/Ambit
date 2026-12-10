@@ -6,6 +6,7 @@
   vars:
     repo: '{{ playbook_dir }}/../..'
     remote: '/var/tmp/isc-campaign-shell-{{ qualification_tag }}'
+    observer_stage: '{{ qualification_observer_stage | default("stage_f22") }}'
     run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
     local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
   tasks:
@@ -37,8 +38,8 @@
         mode: '0444'
       loop:
         - {src: src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
-        - {src: review/isc27_v4/stage_f22/candidate.json, leaf: candidate.json}
-        - {src: review/isc27_v4/stage_f22/release_bundle/runtime.pyz, leaf: runtime.pyz}
+        - {src: 'review/isc27_v4/{{ observer_stage }}/candidate.json', leaf: candidate.json}
+        - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: src/ambit/isc_scope_e1_live.py, leaf: isc_scope_e1_live.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}

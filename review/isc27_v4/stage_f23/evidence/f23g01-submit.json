@@ -1,0 +1,40 @@
+{
+    "ansible_job_id": "j618479527664.1872575",
+    "changed": true,
+    "cmd": [
+        "/usr/sbin/runuser",
+        "-u",
+        "user_srishti",
+        "--",
+        "/usr/bin/sbatch",
+        "--parsable",
+        "--wait",
+        "--nodes=2",
+        "--ntasks=2",
+        "--time=00:01:00",
+        "--mem=128M",
+        "--nodelist=white-lion-node[1-2]",
+        "--chdir=/nfshome/user_srishti",
+        "--output=/dev/null",
+        "--error=/dev/null",
+        "--job-name=acq-f23g01-probe",
+        "--wrap",
+        "/usr/bin/srun --nodes=2 --ntasks=2 /usr/bin/true"
+    ],
+    "delta": "0:00:02.057853",
+    "end": "2026-12-10 22:30:41.125771",
+    "failed": false,
+    "failed_when_result": false,
+    "finished": true,
+    "msg": "",
+    "rc": 0,
+    "results_file": "/root/.ansible_async/j618479527664.1872575",
+    "start": "2026-12-10 22:30:39.067918",
+    "started": true,
+    "stderr": "",
+    "stderr_lines": [],
+    "stdout": "16597",
+    "stdout_lines": [
+        "16597"
+    ]
+}

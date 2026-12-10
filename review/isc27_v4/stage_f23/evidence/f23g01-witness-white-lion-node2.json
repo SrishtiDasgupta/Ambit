@@ -1,0 +1,27 @@
+{
+    "receipts": [
+        {
+            "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+            "cgroup_id": 181858,
+            "finished_ns": 260294320606729,
+            "host": "white-lion-node2",
+            "job": "16597",
+            "started_ns": 260294300535353,
+            "status": "probe",
+            "uid": 39200065
+        }
+    ],
+    "requests": [
+        {
+            "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+            "cgroup_id": 181858,
+            "cgroup_present_at_entry": true,
+            "host": "white-lion-node2",
+            "job": "16597",
+            "name": "acq-f23g01-probe",
+            "started_ns": 260294300535353,
+            "step_extern_present": true,
+            "uid": 39200065
+        }
+    ]
+}

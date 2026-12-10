@@ -156,6 +156,17 @@ def container(step: list[str], mounts: list[str], profile: str, ranks: int) -> l
             "--", "/usr/bin/bash", "-c", SHIM, "campaign-rank", *apptainer, IMAGE, *step]
 
 
+def lammps_layout(root: Path, job: str) -> tuple[Path, Path]:
+    """The solver work, scratch and protected inputs occupy separate trees."""
+    if not isinstance(job, str) or not re.fullmatch(r"[1-9][0-9]*", job):
+        raise ValueError("Invalid LAMMPS job identity")
+    inputs = root / "lammps-job-inputs" / job
+    scratch = root / "lammps-job-scratch" / job
+    for directory in (inputs, scratch):
+        directory.mkdir(mode=0o700, parents=True)
+    return inputs, scratch
+
+
 def batch(root: Path, phase: str, checkpoint: str | None = None) -> int:
     fixture = read(root / "fixture.json")
     workflow = fixture["workflow"]
@@ -171,8 +182,7 @@ def batch(root: Path, phase: str, checkpoint: str | None = None) -> int:
         if digest(Path(path)) != pin:
             raise ValueError(f"Installed workflow artifact differs: {path}")
     if workflow == LAMMPS:
-        trial_contract = work / "inputs"
-        trial_contract.mkdir()
+        trial_contract, scratch = lammps_layout(root, job)
         # mpi_step uses continue.in for the ordinary recipe as well as for the restart.
         primary = "seed.in" if phase in {"seed", "full"} else "continue.in"
         source = (contract / primary).read_text()
@@ -182,8 +192,6 @@ def batch(root: Path, phase: str, checkpoint: str | None = None) -> int:
             source = source.replace("run 2000\n", "run 3000\n")
         (trial_contract / "continue.in").write_text(source)
         shutil.copyfile(contract/"validate.in", trial_contract/"validate.in")
-        scratch = work / "scratch"
-        scratch.mkdir()
         if phase == "restart":
             if not checkpoint or not re.fullmatch(r"[1-9][0-9]*", checkpoint):
                 raise ValueError("Restart requires a checkpoint job ID")
@@ -282,8 +290,15 @@ def check(root: Path, job: str) -> dict:
     if fixture["workflow"] == LAMMPS:
         spec = read(contract/"specification.json")
         if phase == "seed":
-            spec["expected_final_step"] = 2000
-        verdict = lammps_check(work, work/"inputs", spec)
+            checkpoint = work/"final.restart"
+            result = "pass" if checkpoint.is_file() and checkpoint.stat().st_size and (
+                (work/"science.rc").read_text().strip() == "0" and (work/"check.rc").read_text().strip() == "0") else "fail"
+            return dict(scientific_result="not_applicable", checkpoint_result=result,
+                        reason="Checkpoint preparation. Final trajectory is verified by the continuation checker.")
+        trial_contract = root/"lammps-job-inputs"/job
+        if not trial_contract.is_dir():
+            trial_contract = work/"inputs"
+        verdict = lammps_check(work, trial_contract, spec)
         return dict(verdict, scientific_result="pass" if verdict["disposition"] == "passed" else "fail")
     if phase == "cache":
         return {"scientific_result": "not_applicable", "reason": "cache preparation job"}

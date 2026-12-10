@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## F2.3 fail-open prolog evaluation
+
+On White Lion, the prolog entered after creation of the job and extern cgroups. All five timed jobs ran after a logged timeout. The ordinary login submissions bound uniquely, but none finished starting worker capture before the 10 s gate expired. The candidate remains experimental. [Timing, worker evidence and restoration](../../review/isc27_v4/stage_f23/summary.md)
+
 ## F2.1 admission qualification
 
 F2.1 qualified on White Lion. E1 distinguished five submissions. S3 and all five S3c continuations passed attribution and the scientific restart check. The three-job canary also passed, and the separately submitted unbound job completed with exit 0. [Release, replay and disk checks](../../review/isc27_v4/stage_f21/summary.md)

@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## F2.3 feasibility on White Lion
+
+The fail-open prolog gave existing userspace capture 10 s to attach. Short-job first-operation coverage failed, even with 1 s success publication. All controls completed and Slurm configuration hashes matched the pre-test values on all 19 hosts after rollback. [Feasibility results](../../review/isc27_v4/stage_f23/summary.md)
+
 ## F2.1 and the S3c readiness exits
 
 The F2 S3c child 16470 and parent 16474 reached the experiment harness readiness timeout. The child lacked an admitted submission, while node 3 reached the recorder reserve on the parent. The F2.1 review tracks the live controls separately from the historical F2 outcomes. [Qualification records](../../review/isc27_v4/stage_f21/)

@@ -1,0 +1,35 @@
+{
+    "ansible_job_id": "j865699800241.1872959",
+    "changed": true,
+    "cmd": [
+        "/usr/bin/python3.10",
+        "-I",
+        "-S",
+        "-B",
+        "/var/tmp/isc-campaign-shell-f23g01/operator.py"
+    ],
+    "delta": "0:00:02.543607",
+    "end": "2026-12-10 22:31:37.814319",
+    "failed": false,
+    "failed_when_result": false,
+    "failed_when_suppressed_exception": "(traceback unavailable)",
+    "finished": true,
+    "msg": "non-zero return code",
+    "rc": 1,
+    "results_file": "/root/.ansible_async/j865699800241.1872959",
+    "start": "2026-12-10 22:31:35.270712",
+    "started": true,
+    "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 239, in <module>\n    main()\n  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 215, in main\n    setup = prepare(ROOT)\n  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 62, in prepare\n    raise ValueError(\"Local storage is below the frozen spool reserve\")\nValueError: Local storage is below the frozen spool reserve",
+    "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 239, in <module>",
+        "    main()",
+        "  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 215, in main",
+        "    setup = prepare(ROOT)",
+        "  File \"/var/tmp/isc-campaign-shell-f23g01/operator.py\", line 62, in prepare",
+        "    raise ValueError(\"Local storage is below the frozen spool reserve\")",
+        "ValueError: Local storage is below the frozen spool reserve"
+    ],
+    "stdout": "",
+    "stdout_lines": []
+}

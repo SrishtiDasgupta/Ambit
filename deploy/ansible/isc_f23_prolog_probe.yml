@@ -1,0 +1,75 @@
+---
+- name: Verify the early Slurm cgroup with a two-node negligible workload
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    f23_state: '/run/ambit-{{ f23_tag }}'
+    f23_local: '{{ playbook_dir }}/../../temp/isc-f23-prolog'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - f23_tag is match('^f23[a-z0-9]+$')
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node1', 'white-lion-node2']
+    - name: Submit the ordering control
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/sbatch
+          - --parsable
+          - --wait
+          - --nodes=2
+          - --ntasks=2
+          - --time=00:01:00
+          - --mem=128M
+          - --nodelist=white-lion-node[1-2]
+          - --chdir=/nfshome/user_srishti
+          - --output=/dev/null
+          - --error=/dev/null
+          - '--job-name=acq-{{ f23_tag }}-probe'
+          - --wrap
+          - /usr/bin/srun --nodes=2 --ntasks=2 /usr/bin/true
+      register: probe
+      when: inventory_hostname == 'white-lion-login'
+      async: 100
+      poll: 2
+      failed_when: false
+    - name: Preserve the scheduler status
+      ansible.builtin.copy:
+        content: '{{ probe | to_nice_json }}'
+        dest: '{{ f23_local }}/{{ f23_tag }}-submit.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+      when: inventory_hostname == 'white-lion-login'
+    - name: Read node-local prolog witnesses
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -B
+          - -c
+          - |
+            import json, pathlib, sys
+            root=pathlib.Path(sys.argv[1])
+            print(json.dumps({key: [json.loads(p.read_bytes()) for p in sorted((root/key).glob('*.json'))]
+                              for key in ('requests','receipts')}))
+          - '{{ f23_state }}'
+      register: witness
+      changed_when: false
+      when: inventory_hostname != 'white-lion-login'
+    - name: Preserve the node witness
+      ansible.builtin.copy:
+        content: '{{ witness.stdout | from_json | to_nice_json }}'
+        dest: '{{ f23_local }}/{{ f23_tag }}-witness-{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+      when: inventory_hostname != 'white-lion-login'

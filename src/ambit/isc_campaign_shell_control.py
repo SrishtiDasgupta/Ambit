@@ -113,7 +113,11 @@ def main(root: Path, scientific_fixture: Path | None = None) -> None:
     receipt = ShellReceipts(journal)
     history = []
     try:
-        if scientific_fixture is None:
+        gate_controls = "-f23" in root.name and scientific_fixture is None
+        if gate_controls:
+            from .isc_f23_prolog_controls import cases
+            actions = cases(root)
+        elif scientific_fixture is None:
             actions = controls(root)
         else:
             from .isc_campaign_shell_science import science_controls
@@ -126,7 +130,7 @@ def main(root: Path, scientific_fixture: Path | None = None) -> None:
                 receipt.returned("terminal", args, reply, api_request_id="scripted-controls", tool_call_id=identifier)
                 history.append(dict(call_id=identifier, arguments=args, returned=reply))
                 save_record(journal/f"{identifier}-transcript.json", history[-1])
-        if scientific_fixture is None:
+        if scientific_fixture is None and not gate_controls:
             direct_case = (root/"submit-from-script.sh").read_text().replace("-script ", "-direct ")
             direct = subprocess.run(["/usr/bin/bash", "-c", direct_case], cwd=root,
                                     capture_output=True, text=True, timeout=10)

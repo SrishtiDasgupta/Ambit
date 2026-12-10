@@ -1,0 +1,164 @@
+---
+- name: Manage the isolated AMBIT Slurm prolog canary through White Lion inventory
+  hosts: head:login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    f23_action: inspect
+    f23_mode: probe
+    f23_tag: f23p01
+    f23_state: '/run/ambit-{{ f23_tag }}'
+    f23_exec: '/usr/local/libexec/ambit-{{ f23_tag }}'
+    f23_local: '{{ playbook_dir }}/../../temp/isc-f23-prolog'
+    f23_workers: [white-lion-node1, white-lion-node2, white-lion-node3, white-lion-node4]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - f23_action in ['inspect', 'enable', 'restore']
+          - f23_mode in ['probe', 'gate']
+          - f23_tag is match('^f23[a-z0-9]+$')
+          - f23_action != 'enable' or (f23_uid | default(0) | int > 0)
+          - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+          - groups['head'] == ['white-lion-mgmt']
+    - name: Read local prerequisites and save the original config only for activation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, re, sys, pathlib
+            conf=pathlib.Path('/etc/slurm/slurm.conf').resolve()
+            data=conf.read_bytes()
+            vals={}
+            for name in ('Prolog','Epilog','PrologFlags','PrologTimeout','PrologEpilogTimeout','TaskPlugin','ProctrackType'):
+                vals[name]=[v.strip().decode() for v in re.findall(
+                    rb'(?im)^[ \t]*'+name.encode()+rb'[ \t]*=[ \t]*([^#\r\n]*)', data)]
+            print(json.dumps(dict(host=os.uname().nodename,path=str(conf),settings=vals,
+                                    sha256=hashlib.sha256(data).hexdigest(),
+                                    state_exists=pathlib.Path(sys.argv[1]).exists())))
+          - '{{ f23_state }}'
+      register: site
+      changed_when: false
+    - name: Read the queue and effective scheduler configuration
+      ansible.builtin.shell: |
+        set -eu
+        /usr/bin/squeue --noheader --format='%i|%T|%N|%r'
+        /usr/bin/scontrol show config | /usr/bin/awk '/^(SLURM_VERSION|PrologFlags|PrologTimeout|PrologEpilogTimeout|Prolog |Epilog )/'
+      when: inventory_hostname == 'white-lion-mgmt'
+      register: scheduler
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ (site.stdout | from_json) | to_nice_json }}'
+        dest: '{{ f23_local }}/{{ f23_tag }}-{{ f23_action }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+    - ansible.builtin.copy:
+        content: '{{ scheduler.stdout }}'
+        dest: '{{ f23_local }}/{{ f23_tag }}-{{ f23_action }}-scheduler.txt'
+        mode: '0600'
+      when: inventory_hostname == 'white-lion-mgmt'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+    - name: Preserve existing site prolog and job activity
+      ansible.builtin.assert:
+        that:
+          - not (site.stdout | from_json).state_exists
+          - (site.stdout | from_json).settings.PrologFlags in [[], ['Contain']]
+          - inventory_hostname not in f23_workers or (site.stdout | from_json).settings.PrologFlags == ['Contain']
+          - (site.stdout | from_json).settings.Prolog | length == 0
+          - (site.stdout | from_json).settings.Epilog | length == 0
+          - (site.stdout | from_json).settings.PrologTimeout | length == 0
+          - (site.stdout | from_json).settings.PrologEpilogTimeout | length == 0
+          - (site.stdout | from_json).settings.ProctrackType == ['proctrack/cgroup']
+          - "'task/cgroup' in (site.stdout | from_json).settings.TaskPlugin[0]"
+          - not (hostvars['white-lion-mgmt'].scheduler.stdout | regex_search('(?m)^[0-9]+\|(RUNNING|CONFIGURING|COMPLETING)\|'))
+      when: f23_action == 'enable'
+    - name: Stage and activate the bounded root prolog
+      when: f23_action == 'enable'
+      block:
+        - ansible.builtin.file:
+            path: '{{ f23_state }}{{ item }}'
+            state: directory
+            owner: root
+            group: root
+            mode: '0700'
+          loop: ['', '/requests', '/ready', '/receipts']
+        - ansible.builtin.copy:
+            src: '{{ (site.stdout | from_json).path }}'
+            dest: '{{ f23_state }}/slurm.original'
+            remote_src: true
+            mode: preserve
+        - ansible.builtin.copy:
+            content: '{{ {"hosts": f23_workers, "uid": (f23_uid | int), "job_name_prefix": ("acq-" + f23_tag + "-")} | to_json }}'
+            dest: '{{ f23_state }}/config.json'
+            mode: '0600'
+        - ansible.builtin.copy:
+            src: '{{ playbook_dir }}/../../src/ambit/isc_f23_prolog.py'
+            dest: '{{ f23_state }}/prolog.py'
+            mode: '0400'
+        - ansible.builtin.file:
+            path: '{{ f23_exec }}'
+            state: directory
+            owner: root
+            group: root
+            mode: '0755'
+        - ansible.builtin.copy:
+            content: |
+              #!/bin/sh
+              /usr/bin/timeout --signal=KILL 10s /usr/bin/python3 -I -S -B '{{ f23_state }}/prolog.py' '{{ f23_state }}' '{{ f23_mode }}'
+              status=$?
+              if [ "$status" -ne 0 ]; then
+                case "${SLURM_JOB_ID-}" in
+                  ""|0*|*[!0-9]*) ;;
+                  *) printf '{"job":"%s","status":"hook-error","gap":true,"exit":%s}\n' "$SLURM_JOB_ID" "$status" > '{{ f23_state }}/receipts/'"$SLURM_JOB_ID".error ;;
+                esac
+              fi
+              exit 0
+            dest: '{{ f23_exec }}/prolog.sh'
+            owner: root
+            group: root
+            mode: '0755'
+        - ansible.builtin.command:
+            argv: ['{{ f23_exec }}/prolog.sh']
+          changed_when: false
+        - ansible.builtin.lineinfile:
+            path: '{{ (site.stdout | from_json).path }}'
+            regexp: '^PrologFlags\s*='
+            line: PrologFlags=RunInJob,DeferBatch
+        - ansible.builtin.lineinfile:
+            path: '{{ (site.stdout | from_json).path }}'
+            regexp: '^Prolog\s*='
+            line: 'Prolog={{ f23_exec }}/prolog.sh'
+        - ansible.builtin.stat:
+            path: '{{ (site.stdout | from_json).path }}'
+            checksum_algorithm: sha256
+          register: candidate
+        - ansible.builtin.copy:
+            content: '{{ candidate.stat.checksum }}'
+            dest: '{{ f23_state }}/slurm.candidate.sha256'
+            mode: '0400'
+    - name: Restore byte-for-byte site configuration
+      when: f23_action == 'restore'
+      block:
+        - ansible.builtin.slurp:
+            src: '{{ f23_state }}/slurm.candidate.sha256'
+          register: original_candidate
+        - ansible.builtin.assert:
+            that: (site.stdout | from_json).sha256 == (original_candidate.content | b64decode)
+        - ansible.builtin.copy:
+            src: '{{ f23_state }}/slurm.original'
+            dest: '{{ (site.stdout | from_json).path }}'
+            remote_src: true
+            mode: preserve
+    - name: Reconfigure the controller after all copies finish
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, reconfigure]
+      when: f23_action in ['enable', 'restore'] and inventory_hostname == 'white-lion-mgmt'

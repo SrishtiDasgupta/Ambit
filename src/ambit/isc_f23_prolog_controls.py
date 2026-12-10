@@ -1,0 +1,53 @@
+"""Small fixed workloads for the allocation-prolog latency qualification."""
+from __future__ import annotations
+
+from pathlib import Path
+import shlex
+
+
+def cases(root: Path) -> list:
+    tag = root.name.removeprefix("isc-campaign-shell-")
+    source = root/"first-input.txt"
+    source.write_text("first scientific input\n")
+    witness = root/"first-operation.py"
+    witness.write_text('''import json, os, socket, sys, time
+from pathlib import Path
+root = Path(sys.argv[1])
+job = os.environ["SLURM_JOB_ID"]
+before = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+fd = os.open(root/"first-input.txt", os.O_RDONLY)
+os.close(fd)
+after = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=before,
+               open_return_ns=after, path=str(root/"first-input.txt"))
+(root/f"body-{job}.json").write_text(json.dumps(payload) + "\\n")
+''')
+    paths = lambda host: f"--nodelist=white-lion-node{host}"
+    first = shlex.join(["/usr/bin/python3", "-I", "-B", str(witness), str(root)])
+
+    def submit(name, node, script):
+        return shlex.join(["/usr/bin/sbatch", "--parsable", "--requeue", "--nodes=1",
+                           "--ntasks=1", "--mem=128M", "--time=00:01:00", paths(node),
+                           "--job-name=acq-" + tag + "-" + name, "--chdir=" + str(root),
+                           "--output=" + str(root/"%j.out"), "--error=" + str(root/"%j.err"),
+                           "--wrap", script])
+
+    # Distinct worker nodes for the origin and continuation isolate latency
+    # from same-host observer contention during this capability check.
+    child = submit("injob-child", 2, first+"; /usr/bin/sleep 3")
+    variants = [
+        ("short", submit("short", 1, first)),
+        ("normal", submit("normal", 2, first+"; /usr/bin/sleep 8")),
+        ("injob", submit("injob-parent", 3, first+"; "+child+"; /usr/bin/sleep 8")),
+        ("delayed", submit("delayed", 4, first)),
+    ]
+    rows = []
+    for name, script in variants:
+        command = (
+            "j=$(" + script + ') || exit $?; j="${j%%;*}"; '
+            'case "$j" in *[!0-9]*|"") exit 65;; esac; printf "%s\\n" "$j"; '
+            'while [ -n "$(squeue -h -j "$j" 2>/dev/null)" ]; do sleep 0.3; done; '
+            'sacct -n -P -j "$j" -o JobIDRaw,State,ExitCode,ElapsedRaw'
+        )
+        rows.append((name, command, {"timeout": 60}))
+    return rows

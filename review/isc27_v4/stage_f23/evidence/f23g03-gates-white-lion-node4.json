@@ -1,0 +1,30 @@
+{
+    "ready": [],
+    "receipts": [
+        {
+            "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+            "cgroup_first_seen_ns": 260655823790678,
+            "finished_ns": 260665558094119,
+            "gap": true,
+            "host": "white-lion-node4",
+            "job": "16602",
+            "last_marker_error": null,
+            "started_ns": 260655807710352,
+            "status": "timeout",
+            "uid": 39200065
+        }
+    ],
+    "requests": [
+        {
+            "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+            "cgroup_id": 149887,
+            "cgroup_present_at_entry": true,
+            "host": "white-lion-node4",
+            "job": "16602",
+            "name": "acq-f23g03-delayed",
+            "started_ns": 260655807710352,
+            "step_extern_present": true,
+            "uid": 39200065
+        }
+    ]
+}

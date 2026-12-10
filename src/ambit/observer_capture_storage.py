@@ -101,7 +101,7 @@ def verify_filesystem_output_evidence(profile: dict, terminal: dict,
 def decode_storage_policy(value: dict) -> dict:
     keys = {'spool', 'archive', 'workers', 'segment_bytes', 'segment_seconds',
         'minimum_free_bytes', 'delivery_grace_seconds', 'worker_stop_seconds'}
-    if not isinstance(value, dict) or set(value) != keys:
+    if not isinstance(value, dict) or set(value) - {"success_segment_seconds", "success_segment_bytes"} != keys:
         raise ValueError('invalid continuous observer storage policy')
     for name in ('spool', 'archive'):
         path = value[name]
@@ -111,15 +111,34 @@ def decode_storage_policy(value: dict) -> dict:
     spool, archive = Path(value['spool']), Path(value['archive'])
     if spool == archive or spool in archive.parents or archive in spool.parents:
         raise ValueError('spool and archive directory trees overlap')
-    for name, lower, upper in (('workers', 1, 8), ('segment_bytes', 32, 2**30),
-            ('minimum_free_bytes', 0, 2**63-1), ('worker_stop_seconds', 1, 60)):
+    bounds = [('workers', 1, 8), ('segment_bytes', 32, 2**30),
+              ('minimum_free_bytes', 0, 2**63-1), ('worker_stop_seconds', 1, 60)]
+    if 'success_segment_bytes' in value:
+        bounds.append(('success_segment_bytes', 32, 2**30))
+    for name, lower, upper in bounds:
         if type(value[name]) is not int or not lower <= value[name] <= upper:
             raise ValueError('invalid observer storage bound')
-    for name, lower, upper in (('segment_seconds', .001, 3600), ('delivery_grace_seconds', 0, 300)):
+    timing = [('segment_seconds', .001, 3600), ('delivery_grace_seconds', 0, 300)]
+    if 'success_segment_seconds' in value:
+        timing.append(('success_segment_seconds', .001, 3600))
+    for name, lower, upper in timing:
         setting = value[name]
         if type(setting) not in (int, float) or not math.isfinite(setting) or not lower <= setting <= upper:
             raise ValueError('invalid observer storage timing')
     return dict(value)
+
+
+def recording_segment_bytes(storage: dict, channel: str) -> int:
+    if channel == 'success':
+        return storage.get('success_segment_bytes', storage['segment_bytes'])
+    return storage['segment_bytes']
+
+
+def recording_segment_seconds(storage: dict, channel: str) -> float:
+    """Preserve the common cadence unless the success stream has an explicit override."""
+    if channel == 'success':
+        return storage.get('success_segment_seconds', storage['segment_seconds'])
+    return storage['segment_seconds']
 
 
 def module_command(module: str) -> list[str]:
@@ -270,7 +289,8 @@ class CaptureStorage:
         config = dict(schema_version='ambit.observer-recording-configuration/v0.1', channel=channel,
             session_id=binding['session_id'], expectation=expectation, metadata=metadata,
             source_directory=str(directory), spool=self.policy['spool'],
-            segment_bytes=self.policy['segment_bytes'], segment_seconds=self.policy['segment_seconds'],
+            segment_bytes=recording_segment_bytes(self.policy, channel),
+            segment_seconds=recording_segment_seconds(self.policy, channel),
             minimum_free_bytes=self.policy['minimum_free_bytes'],
             readiness_seconds=profile['readiness_timeout_seconds'])
         if channel == 'filesystem' and 'checkpoint_mount' in profile.get('recording_policy', {}):

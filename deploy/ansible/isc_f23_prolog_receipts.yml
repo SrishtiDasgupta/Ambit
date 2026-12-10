@@ -1,0 +1,35 @@
+---
+- name: Retain the gate receipts without changing any workload
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    f23_state: '/run/ambit-{{ f23_tag }}'
+    f23_local: '{{ playbook_dir }}/../../temp/isc-f23-prolog'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+          - f23_tag is match('^f23[a-z0-9]+$')
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -B
+          - -c
+          - |
+            import json, pathlib, sys
+            root = pathlib.Path(sys.argv[1])
+            print(json.dumps({key: [json.loads(p.read_bytes()) for p in sorted((root/key).iterdir()) if p.is_file()]
+                              for key in ('requests', 'ready', 'receipts')}))
+          - '{{ f23_state }}'
+      register: evidence
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ evidence.stdout | from_json | to_nice_json }}'
+        dest: '{{ f23_local }}/{{ f23_tag }}-gates-{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
