@@ -1,0 +1,56 @@
+---
+- name: Run and preserve one bounded E3c submission-storm assignment
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    stage: /var/tmp/isc-e3-open-tools-v01
+    remote: '/var/tmp/{{ item_spec.label }}'
+    export: '{{ repo }}/temp/isc-e3/storm/{{ item_spec.label }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node6']
+          - item_spec.label is match('^isc-e3c-[0-9]+-[0-9]+(-q[0-9]+)?$')
+          - item_spec.concurrency in [2, 10, 50, 100]
+    - ansible.builtin.command:
+        argv: [/bin/cp, -alT, '{{ stage }}', '{{ remote }}']
+        creates: '{{ remote }}'
+    - ansible.builtin.copy:
+        src: '{{ repo }}/src/ambit/isc_e3_storm_site.py'
+        dest: '{{ remote }}/isc_e3_storm_site.py'
+        mode: '0444'
+    - ansible.builtin.copy:
+        content: '{{ item_spec | to_json }}'
+        dest: '{{ remote }}/item.json'
+        mode: '0444'
+        force: false
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/isc_e3_storm_site.py']
+      async: 440
+      poll: 0
+      register: launched
+    - ansible.builtin.async_status:
+        jid: '{{ launched.ansible_job_id }}'
+      register: result
+      until: result.finished
+      retries: 88
+      delay: 5
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ export }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/{{ leaf }}'
+        dest: '{{ export }}/{{ inventory_hostname }}-{{ leaf }}'
+        fail_on_missing: false
+        flat: true
+      loop: [success.jsonl, process.jsonl, controller.log]
+      loop_control:
+        loop_var: leaf

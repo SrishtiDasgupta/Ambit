@@ -1,0 +1,22 @@
+{
+  "assigned": 1,
+  "attempted": 1,
+  "files_sha256": {
+    "isc-e3c-2-1-q1-ansible.log.gz": "d8ff4fc1b068f060a42402600b082a783e0f68e6fcc60acede88cf74855d09e0",
+    "isc-e3c-2-1-q1-release.log.gz": "7d4c34cf4d241c87519f48ff2f79b54ad6d5cb082bda9235c418bf9ec75fa3b8",
+    "isc-e3c-2-1-q1-reserve.log.gz": "d5aad8e3a6fcf85b4a954bbd4982087aaeebdecd3eca26bc699a7fe23f146f94",
+    "isc-e3c-2-1-q1-white-lion-login-controller.log.gz": "f1b651238a58fe290baec6c5e32f3bdb1943dd2bd582f02569231f7a757c7837",
+    "isc-e3c-2-1-q1-white-lion-login-process.jsonl.gz": "012d0ad04c4eb2823819ea0139247d1b5b45c1d9140097e0ac4251c5ef9acfa6",
+    "isc-e3c-2-1-q1-white-lion-login-success.jsonl.gz": "510a8faea99d59ad6da68bf32e5d6424d5a48dcc028282f6b7e38d4f5d2b8e93",
+    "isc-e3c-2-1-q1-white-lion-login.json.gz": "c17683644c8736a32daa5acc33640556a9e2e79aa926bf4273fc99d3ca9d3890",
+    "isc-e3c-2-1-q1-white-lion-node6-process.jsonl.gz": "b80ef1fb642c1f05785d00b437ae5d2fd408d6707c207a8efb9993c37a74ad58",
+    "isc-e3c-2-1-q1-white-lion-node6-success.jsonl.gz": "1bd1d12d4862d1cf8afc92742af1dc61cf5a8dc7783be668958db46280e62a90",
+    "isc-e3c-2-1-q1-white-lion-node6.json.gz": "2dc127983988729f35afb90a1993d83fd561a1253c059faf56876b8143ff7741",
+    "isc-e3c-2-1-q1.json.gz": "15b7c6bae52d8f00efe2e4add551687edab2aea20197fd6ff839036a37d28db8",
+    "summary.md": "f3dcab51220d534ddc4c91f78a77be6d520c030a16c7d13272c70aa310d427b0"
+  },
+  "fingerprint_sha256": "5e226b8d2e3f4310e886586959ab9a37edd1bd23e9cced2050dff04304b40014",
+  "frozen_assignment_sha256": "9cab8146ea3e17648d109d96d652378e4c72d93d959321223c2600639d5f01dd",
+  "passed": 1,
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab"
+}
