@@ -1,0 +1,7 @@
+# Hermes login timing on F2.1
+
+Repeat the login measurement as a fresh six-block cohort under F2.1. Every arm dispatches the same 1,000 commands through the installed Hermes terminal backend. The order remains OFF, DEFAULT, DEFAULT, OFF. The workload makes no provider requests or Slurm submissions. The analysis retains the per-command latencies and compares treatment means within each block. [Original protocol](../../stage_h/hermes_login_burst/design.md)
+
+Verify the F2.1 manifest and runtime, the F2 predecessor, and the unchanged native artifacts. The runtime changes one E1 userspace module for submissions without explicit dependencies. The benchmark issues read-only Slurm queries. Its measurements cover terminal dispatch and scoped capture overhead. They do not measure the changed admission branch. [F2.1 release qualification](../summary.md)
+
+Each DEFAULT arm uses an exact staged F2.1 recipe for its controller cgroup and unique archival paths. The qualified idle site configuration supplies the baseline policy. The operator verifies and restores the idle state with the same configuration hash. Verify available local space against the frozen reserve plus the cohort budget and record the platform fingerprint. A new OFF and F2.1 DEFAULT smoke must pass on that fingerprint before timing. The completed F2 block is preserved under its original release. [F2 block receipt](../../stage_h/hermes_login_burst/attempt-03-receipt.json)

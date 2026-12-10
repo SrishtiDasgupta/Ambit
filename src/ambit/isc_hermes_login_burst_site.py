@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ import subprocess
 import sys
 import time
 
-from isc_hermes_login_burst import ORDER, summarize
+from isc_hermes_login_burst import ORDER, select_burst_runtime, summarize
 
 TOOLS = Path(__file__).resolve().parent
 HOST = "white-lion-login"
@@ -20,20 +21,21 @@ COHORT_LOCAL_BUDGET = 1024 ** 3
 ARM_LOCAL_BUDGET = 64 * 1024 ** 2
 
 
-def one(output: Path, block: int, position: int, mode: str, count: int, restored: dict) -> dict:
+def one(output: Path, block: int, position: int, mode: str, count: int, restored: dict, binding: dict) -> dict:
     import isc_scope_e1_live as scope
-    from src.ambit.slurm_observer_release import verify_release
+    from src.ambit.slurm_observer_release import stage_release, verify_release
 
     arm = output / f"b{block:02d}-{position}"
     arm.mkdir(mode=0o755)
     name = f"{output.name}-{arm.name}"
     release_id = restored["release"][0]["release_id"]
-    profile = dict(verify_release(scope.BASE / release_id)["capture_profile"])
+    predecessor = verify_release(scope.BASE / release_id)
+    profile = dict(predecessor["capture_profile"])
     profile.pop("filesystem_capture_cgroup", None)
     poll_path = next(iter(restored["poll_artifacts"]["poll100.so"]))
     shutil.copyfile(poll_path, arm / "poll100.so")
     (arm / "cadence.json").write_text(json.dumps({"dns_adapter_sha256": scope.digest(arm / "poll100.so")}))
-    project_hashes = verify_release(scope.BASE / release_id)["artifacts"]
+    project_hashes = predecessor["artifacts"]
     (arm / "staged.json").write_text(json.dumps(dict(
         releases={"128-shared-default": release_id}, artifacts=project_hashes)))
     group_parent = Path("/sys/fs/cgroup/ambit-observed")
@@ -48,7 +50,8 @@ def one(output: Path, block: int, position: int, mode: str, count: int, restored
     executable = json.loads(manifest.read_bytes())["runtime"]["executable"]
     child = None
     affinity = os.sched_getaffinity(0)
-    report = dict(block=block, position=position, mode=mode, count=count)
+    report = dict(block=block, position=position, mode=mode, count=count,
+                  experiment_release=binding, capture_release_id=None)
     limit = time.monotonic() + 1800
 
     def enter():
@@ -72,9 +75,23 @@ def one(output: Path, block: int, position: int, mode: str, count: int, restored
 
     try:
         if mode == "default":
-            profile.update(capture_cgroup=str(group), observed_cgroup=scope.cgroup_scope(arm, "controller", name),
-                           storage=dict(profile["storage"], spool=f"/var/lib/ambit/{name}", archive=f"/nfshome/{name}"))
-            capture = scope.native_capture(arm, {"capture_profile": profile}, start, done)
+            observed = scope.cgroup_scope(arm, "controller", name)
+            storage = dict(profile["storage"], spool=f"/var/lib/ambit/{name}", archive=f"/nfshome/{name}")
+            incoming = arm / "incoming"
+            incoming.mkdir(mode=0o700)
+            pins = {**project_hashes, "runtime.pyz": binding["runtime_sha256"]}
+            for artifact in pins:
+                source = TOOLS / artifact if artifact == "runtime.pyz" else scope.BASE / release_id / artifact
+                shutil.copyfile(source, incoming / artifact)
+            release = stage_release(
+                incoming, scope.BASE, pins, storage_policy=storage,
+                filesystem_ring_capacity_bytes=profile["filesystem_ring_capacity_bytes"],
+                recording_policy=profile["recording_policy"], maximum_seconds=profile["maximum_seconds"],
+                unix_socket_path_context=profile.get("unix_socket_path_context", False),
+                source_selection=profile["source_selection"], observed_cgroup=observed,
+            )
+            report["capture_release_id"] = release["release_id"]
+            capture = scope.native_capture(arm, release, start, done)
             terminal = capture["terminal"]
             report.update(terminal=terminal, cadence=capture["cadence"])
             if (not terminal["capture_lifecycle_complete"]
@@ -119,8 +136,31 @@ def main():
         try:
             if restored["restored_configuration_sha256"] != CONFIG_PIN:
                 raise ValueError("login did not pass the frozen F2 configuration check")
-            if sha(TOOLS / "runtime.pyz") != request["release"]["native_artifacts_by_canary_host"][HOST]["runtime.pyz"]:
-                raise ValueError("frozen F2 runtime differs")
+            f2_manifest = TOOLS / "f2-release.json"
+            if json.loads(f2_manifest.read_bytes()) != request["release"]:
+                raise ValueError("the F2 predecessor differs from the idle verification request")
+            f2_sha = sha(f2_manifest)
+            candidate_path = TOOLS / "f21-release.json"
+            candidate = None
+            if "-f21-" in label:
+                candidate = json.loads(candidate_path.read_bytes())
+                if sha(candidate_path) != "6f8fb7877e5701b45abee0c5c9d4343280476463dfb25f1397a7b9aa944c0599":
+                    raise ValueError("the F2.1 release manifest differs from the qualified pin")
+            baseline = request["release"]["native_artifacts_by_canary_host"][HOST]
+            runtime_sha = select_burst_runtime(baseline, f2_sha, candidate)
+            if sha(TOOLS / "runtime.pyz") != runtime_sha:
+                raise ValueError("the bundled runtime differs from its release manifest")
+            binding = dict(version="F2.1" if candidate else "F2", runtime_sha256=runtime_sha,
+                           manifest_sha256=sha(candidate_path) if candidate else f2_sha,
+                           predecessor_sha256=f2_sha)
+            report["experiment_release"] = binding
+            packages = subprocess.check_output(["/usr/bin/dpkg-query", "-W", "-f",
+                                                "${binary:Package}\t${Version}\n"], timeout=20)
+            report["platform"] = dict(
+                kernel=os.uname().release, boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                btf_sha256=sha(Path("/sys/kernel/btf/vmlinux")), package_inventory_sha256=hashlib.sha256(packages).hexdigest(),
+                slurm_conf_sha256=restored["slurm_conf_sha256"], vcpus=os.cpu_count(), native_artifacts=baseline,
+            )
             launcher = Path(restored["frozen_launchers"][0])
             poll_launcher = Path(next(iter(restored["poll_artifacts"]["isc_poll100.py"])))
             shutil.copyfile(launcher, output / launcher.name)
@@ -139,6 +179,7 @@ def main():
             if action == "run":
                 smoke = json.loads((Path("/var/tmp") / smoke_label / "report.json").read_bytes())
                 if (smoke.get("error") or len(smoke["arms"]) != 2 or any("error" in row for row in smoke["arms"])
+                        or smoke.get("experiment_release") != binding or smoke.get("platform") != report["platform"]
                         or smoke["after"]["restored_configuration_sha256"] != CONFIG_PIN):
                     raise ValueError("both smoke treatments must pass before measurement")
             order = ((0, 1, "off"), (0, 2, "default")) if action == "smoke" else (
@@ -147,7 +188,7 @@ def main():
                 before_bytes = shutil.disk_usage(spool).free
                 if before_bytes <= minimum + ARM_LOCAL_BUDGET:
                     raise ValueError("the available local disk fell below the next arm budget")
-                row = one(output, block, position, mode, 6 if action == "smoke" else 1000, restored)
+                row = one(output, block, position, mode, 6 if action == "smoke" else 1000, restored, binding)
                 row["local_disk_bytes"] = [before_bytes, shutil.disk_usage(spool).free]
                 report["arms"].append(row)
                 (output / "report.json").write_text(json.dumps(report) + "\n")

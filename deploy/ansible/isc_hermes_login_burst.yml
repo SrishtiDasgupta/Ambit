@@ -5,14 +5,17 @@
   gather_facts: false
   vars:
     repo: '{{ playbook_dir }}/../..'
-    assets: /var/tmp/isc-hermes-login-burst-tools-01
-    label: 'isc-hermes-login-burst-{{ burst_action }}-{{ burst_attempt | default("02") }}'
-    smoke_label: 'isc-hermes-login-burst-smoke-{{ smoke_attempt | default("02") }}'
+    selected_release: '{{ burst_release | default("f2") }}'
+    release_tag: '{{ "f21-" if selected_release == "f21" else "" }}'
+    assets: '/var/tmp/isc-hermes-login-burst-tools-{{ selected_release }}'
+    label: 'isc-hermes-login-burst-{{ release_tag }}{{ burst_action }}-{{ burst_attempt | default("02") }}'
+    smoke_label: 'isc-hermes-login-burst-{{ release_tag }}smoke-{{ smoke_attempt | default("02") }}'
   tasks:
     - ansible.builtin.assert:
         that:
           - ansible_play_hosts_all == ['white-lion-login']
           - burst_action in ['smoke', 'run']
+          - selected_release in ['f2', 'f21']
           - (burst_attempt | default("02") | string) is match('^[0-9]+$')
           - (smoke_attempt | default("02") | string) is match('^[0-9]+$')
     - ansible.builtin.file:
@@ -31,9 +34,15 @@
         - {src: src/ambit/isc_hermes_login_burst_site.py, dest: isc_hermes_login_burst_site.py}
         - {src: src/ambit/isc_f2_restoration_check.py, dest: isc_f2_restoration_check.py}
         - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes.json}
-        - {src: review/isc27_v4/stage_f2/release_bundle/runtime.pyz, dest: runtime.pyz}
+        - {src: review/isc27_v4/stage_f2/release.json, dest: f2-release.json}
+        - {src: 'review/isc27_v4/stage_{{ selected_release }}/release_bundle/runtime.pyz', dest: runtime.pyz}
         - {src: deploy/ansible/files/ambit_hermes_backend/__init__.py, dest: plugin/__init__.py}
         - {src: deploy/ansible/files/ambit_hermes_backend/plugin.yaml, dest: plugin/plugin.yaml}
+    - ansible.builtin.copy:
+        src: '{{ repo }}/review/isc27_v4/stage_f21/release.json'
+        dest: '{{ assets }}/f21-release.json'
+        mode: '0444'
+      when: selected_release == 'f21'
     - ansible.builtin.copy:
         content: >-
           {{ {"release": (lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") | from_json),

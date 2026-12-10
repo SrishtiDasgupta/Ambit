@@ -17,6 +17,16 @@ ORDER = ("off", "default", "default", "off")
 CATEGORIES = ("ls", "cat", "grep", "python3", "squeue", "write")
 
 
+def select_burst_runtime(artifacts: dict, predecessor_sha256: str, candidate: dict | None) -> str:
+    if candidate is None:
+        return artifacts["runtime.pyz"]
+    if candidate["version"] != "F2.1" or candidate["predecessor_sha256"] != predecessor_sha256:
+        raise ValueError("the candidate does not bind to the frozen F2 predecessor")
+    if candidate["unchanged_observer_sha256"] != artifacts["observer.so"]:
+        raise ValueError("the candidate observer differs from the native baseline")
+    return candidate["runtime_sha256"]
+
+
 def commands(count: int) -> list[tuple[str, str, list[str]]]:
     """Pair a literal Hermes call with a fixed argv allowlist, without a shell."""
     rows = []

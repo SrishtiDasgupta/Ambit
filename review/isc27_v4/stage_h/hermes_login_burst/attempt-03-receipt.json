@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "7ace50d4132f825d1fa9167b0981a3755a16583413d460990521df77abeb74e2",
+  "block_slowdown_pct": {
+    "cat": [
+      4.032784008137
+    ],
+    "end_to_end": [
+      2.836852736855
+    ],
+    "grep": [
+      2.718716971643
+    ],
+    "ls": [
+      3.151603705765
+    ],
+    "python3": [
+      2.04094431064
+    ],
+    "squeue": [
+      2.64617244865
+    ],
+    "write": [
+      2.777558235882
+    ]
+  },
+  "completed_blocks": 1,
+  "completed_commands": 4000,
+  "f2_restored_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+  "login_verified_free_local_time": "2026-12-10T14:45:04+01:00",
+  "planned_blocks": 6,
+  "stop_reason": "operator yielded login to S3b and S3c at user request"
+}
