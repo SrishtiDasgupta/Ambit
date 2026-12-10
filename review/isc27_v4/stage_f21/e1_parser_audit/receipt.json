@@ -1,0 +1,21 @@
+{
+  "campaign_started": false,
+  "cluster_used": false,
+  "files_sha256": {
+    "audit.py": "ba0dec4b0806401dfcc2d27c225eca3f7f161136df14b813fa8aca132ea49507",
+    "campaign_readiness.md": "8636e169bb4c19d244ef0483f34d56e0b5f85e84e28c1c175439e4b6b1dc25f5",
+    "results.json": "698d815defaaeee899fdbe099ed445017c06e71f274087cd9393e64f17506420",
+    "summary.md": "1b2c6a0128a536fb7fe9bcc4e1e3d1bcedfd5285f9a48297f5d2dd39c15ea4a2",
+    "workflow_launch_checks.json": "4170b3f3e223c1ba62f6c38f360a319e95ffe8d2c1fc3c9951c524fa6cbf82de"
+  },
+  "frozen_runtime_sha256": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+  "negative_controls": 13,
+  "option_outcomes": {
+    "parsed_bound": 8,
+    "rejected_unknown": 20
+  },
+  "release_manifest_sha256": "6f8fb7877e5701b45abee0c5c9d4343280476463dfb25f1397a7b9aa944c0599",
+  "repeat_output_byte_identical": true,
+  "replay_python": "3.11.14",
+  "utc": "2026-12-10T20:25:12+00:00"
+}
