@@ -1,0 +1,423 @@
+{
+  "slot": "s1-05-disk",
+  "job": "16519",
+  "run": "ambit-worker-profiles-isc-s1-scoped-s1-05-disk/s1-05",
+  "archive_sha256": {
+    "temp/isc-scope/contain/s1-s1-05-disk-replay-white-lion-login.tar.gz": "3a9f3b8479631a6250ab4d0c75ef5a7bb4b36be4bbb013dee1c040f9f0725134",
+    "temp/isc-scope/contain/s1-s1-05-disk-replay-white-lion-node1.tar.gz": "88ba5edcab316972a2b56cc5122e2587c1173a47527578efb0c484c789bf1e7e",
+    "temp/isc-scope/contain/s1-s1-05-disk-replay-white-lion-node2.tar.gz": "d08cdc566d14397ac0bf9526117646d573639b05da66bfd5ea798abb9e1f91c5",
+    "temp/isc-scope/contain/s1-s1-05-disk-replay-white-lion-node3.tar.gz": "0e2c60aa0d3e95be5f5fe9bb22abd2b86890c6b5dc5d3df52978f8a2a9ca1097",
+    "temp/isc-scope/contain/s1-s1-05-disk-replay-white-lion-node4.tar.gz": "a9f14a488b9ae4dac8c2c18b8ee2e575992b6027c9998ab1f0553927c66681d2"
+  },
+  "total_visible_worker_opens": 2532,
+  "units": [
+    {
+      "unit": "16519/0/0/2023-05-01",
+      "rank": 0,
+      "date": "2023-05-01",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230501.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230501.nc",
+          "host": "white-lion-node1",
+          "pid": 319110,
+          "record": 3203,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "13215ce3e2ce91ee2e5a6806b8ca16620c7d603077e7dfe49a7124205c5aceeb"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/1/2023-05-02",
+      "rank": 1,
+      "date": "2023-05-02",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230502.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230502.nc",
+          "host": "white-lion-node1",
+          "pid": 319111,
+          "record": 3198,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "13215ce3e2ce91ee2e5a6806b8ca16620c7d603077e7dfe49a7124205c5aceeb"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/2/2023-05-03",
+      "rank": 2,
+      "date": "2023-05-03",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+      "expected": "archive",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "wrong"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "declared",
+          "score": "wrong"
+        },
+        "AMBIT": {
+          "value": "archive",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "not staged / substituted",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+          "host": "white-lion-node2",
+          "pid": 264745,
+          "record": 3180,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "3545089def8823374ff681cd6cc5c96343c9aca5334b20bc5ad5bdaaf4b54a73"
+        },
+        {
+          "path": "/cache/oisst-avhrr-v02r01.20230503.nc",
+          "host": "white-lion-node2",
+          "pid": 264745,
+          "record": 3181,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "3545089def8823374ff681cd6cc5c96343c9aca5334b20bc5ad5bdaaf4b54a73"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/3/2023-05-04",
+      "rank": 3,
+      "date": "2023-05-04",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230504.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230504.nc",
+          "host": "white-lion-node2",
+          "pid": 264746,
+          "record": 2917,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "3545089def8823374ff681cd6cc5c96343c9aca5334b20bc5ad5bdaaf4b54a73"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/4/2023-05-05",
+      "rank": 4,
+      "date": "2023-05-05",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230505.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230505.nc",
+          "host": "white-lion-node3",
+          "pid": 159970,
+          "record": 2912,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "fdae6c50c7a66ba39a126f6e2c65f7fdead4de2af6ea4b15376cfaedb1d5ed36"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/5/2023-05-06",
+      "rank": 5,
+      "date": "2023-05-06",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230506.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230506.nc",
+          "host": "white-lion-node3",
+          "pid": 159971,
+          "record": 2916,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "fdae6c50c7a66ba39a126f6e2c65f7fdead4de2af6ea4b15376cfaedb1d5ed36"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/6/2023-05-07",
+      "rank": 6,
+      "date": "2023-05-07",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230507.nc",
+      "expected": "archive",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "wrong"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "declared",
+          "score": "wrong"
+        },
+        "AMBIT": {
+          "value": "archive",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "not staged / substituted",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+          "host": "white-lion-node4",
+          "pid": 222541,
+          "record": 3180,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "753423752f87d1bce560cdda1fc2bfebc8e7e9e119d7bfab5c6cf913b5b0da7a"
+        },
+        {
+          "path": "/cache/oisst-avhrr-v02r01.20230507.nc",
+          "host": "white-lion-node4",
+          "pid": 222541,
+          "record": 3181,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "753423752f87d1bce560cdda1fc2bfebc8e7e9e119d7bfab5c6cf913b5b0da7a"
+        }
+      ]
+    },
+    {
+      "unit": "16519/0/7/2023-05-08",
+      "rank": 7,
+      "date": "2023-05-08",
+      "declared_path": "/job-inputs/oisst-avhrr-v02r01.20230508.nc",
+      "expected": "staged",
+      "frozen": {
+        "V1": {
+          "value": "staged",
+          "label": "declared",
+          "score": "correct"
+        },
+        "V2": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V3": {
+          "value": null,
+          "label": "unknown",
+          "score": "unknown"
+        },
+        "V4": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        },
+        "AMBIT": {
+          "value": "staged",
+          "label": "resolved",
+          "score": "correct"
+        }
+      },
+      "path_rule": {
+        "value": "staged",
+        "score": "correct"
+      },
+      "matching_v4_opens": [
+        {
+          "path": "/job-inputs/oisst-avhrr-v02r01.20230508.nc",
+          "host": "white-lion-node4",
+          "pid": 222542,
+          "record": 2910,
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "753423752f87d1bce560cdda1fc2bfebc8e7e9e119d7bfab5c6cf913b5b0da7a"
+        }
+      ]
+    }
+  ],
+  "frozen_job_scores": {
+    "V1": "wrong",
+    "V2": "unknown",
+    "V3": "unknown",
+    "V4": "wrong",
+    "AMBIT": "correct"
+  },
+  "path_rule_job_score": "correct"
+}
