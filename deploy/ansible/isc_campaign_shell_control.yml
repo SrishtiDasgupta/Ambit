@@ -1,0 +1,114 @@
+---
+- name: Stage bounded Hermes local-terminal controls and existing scoped observer
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    remote: '/var/tmp/isc-campaign-shell-{{ qualification_tag }}'
+    run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
+    local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - qualification_tag is match('^[a-z0-9]+$')
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--nodelist=white-lion-node[1-4]',
+               '--states=RUNNING,CONFIGURING,COMPLETING', '--format=%i|%T|%N']
+      register: use
+      changed_when: false
+      run_once: true
+      delegate_to: white-lion-login
+    - ansible.builtin.assert:
+        that: not use.stdout | trim
+    - ansible.builtin.file:
+        path: /nfshome/ambit-isc-admission
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ remote }}']
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ item.src }}'
+        dest: '{{ remote }}/{{ item.leaf }}'
+        mode: '0444'
+      loop:
+        - {src: src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
+        - {src: review/isc27_v4/stage_f22/candidate.json, leaf: candidate.json}
+        - {src: review/isc27_v4/stage_f22/release_bundle/runtime.pyz, leaf: runtime.pyz}
+        - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
+        - {src: src/ambit/isc_scope_e1_live.py, leaf: isc_scope_e1_live.py}
+        - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
+        - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
+        - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
+    - ansible.builtin.copy:
+        content: >-
+          {{ {"release": (lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") | from_json),
+              "expected": (lookup("file", repo + "/review/isc27_v4/stage_h/f2_restoration/expected_hosts.json") | from_json)} | to_json }}
+        dest: '{{ remote }}/restoration.json'
+        mode: '0444'
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ qualification_bundle }}'
+        dest: '{{ remote }}/controls.pyz'
+        mode: '0444'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ qualification_fixture }}'
+        dest: '{{ remote }}/scientific-fixture.tar.gz'
+        mode: '0444'
+      when: inventory_hostname == 'white-lion-login' and qualification_fixture is defined
+    - ansible.builtin.copy:
+        content: |
+          import os, sys
+          from pathlib import Path
+          python, root = sys.argv[1:]
+          bundle = Path(__file__).with_name("controls.pyz")
+          fixture = bundle.with_name("scientific-fixture.tar.gz")
+          fixture_args = [str(fixture)] if fixture.is_file() else []
+          os.execv(python, [python, "-B", str(bundle), root, *fixture_args])
+        dest: '{{ remote }}/control.py'
+        mode: '0444'
+    - ansible.builtin.copy:
+        content: '{}'
+        dest: '{{ remote }}/control-input.json'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
+      register: run
+      async: 520
+      poll: 5
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ run | to_nice_json }}'
+        dest: '{{ local }}/{{ inventory_hostname }}-operator.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/qualification.json'
+        dest: '{{ local }}/{{ inventory_hostname }}-qualification.json'
+        flat: true
+      when: run.rc == 0
+    - ansible.builtin.stat:
+        path: '{{ run_home }}/shell-receipts.json'
+      register: receipts
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.fetch:
+        src: '{{ run_home }}/{{ item }}'
+        dest: '{{ local }}/{{ item | replace("/", "-") }}'
+        flat: true
+      loop: [shell-receipts.json, journal/parallel-default.json, journal/resolved-tools.json]
+      when: inventory_hostname == 'white-lion-login' and receipts.stat.exists
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/controller.log'
+        dest: '{{ local }}/controller.log'
+        flat: true
+      when: inventory_hostname == 'white-lion-login' and run.rc == 0
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/replay/success/events.jsonl'
+        dest: '{{ local }}/controller-success.jsonl'
+        flat: true
+      when: inventory_hostname == 'white-lion-login' and run.rc == 0

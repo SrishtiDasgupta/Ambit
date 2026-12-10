@@ -1,0 +1,63 @@
+---
+- name: Export retained shell qualification evidence
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    remote: '/var/tmp/isc-campaign-shell-{{ qualification_tag }}'
+    home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
+    local: '{{ playbook_dir }}/../../temp/isc-campaign-shell-{{ qualification_tag }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+          - qualification_tag is match('^[a-z0-9]+$')
+    - name: Seal replay inputs and independent control results from this attempt
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -B
+          - -c
+          - |
+            import json, pathlib, subprocess, sys, tarfile
+            root, home = map(pathlib.Path, sys.argv[1:3])
+            role = sys.argv[3]
+            paths = [root/"qualification.json", root/"controller.log", root/"replay"]
+            for job in sorted(root.glob("job-*")):
+                paths.extend(job/p for p in ("qualification.json", "scontrol.txt", "replay", "notices", "capture"))
+            with tarfile.open(root/"qualification-evidence.tar.gz", "x:gz") as archive:
+                for path in paths:
+                    if path.exists():
+                        archive.add(path, arcname=str(path.relative_to(root)))
+                if role == "white-lion-login":
+                    jobs = [path.stem.split("-")[-1] for path in home.glob("body-*.json")]
+                    for path in sorted(home.iterdir()) if home.is_dir() else []:
+                        if path.name != "hermes":
+                            archive.add(path, arcname="harness/"+path.name)
+                    sample = subprocess.run(["/usr/bin/sacct", "--noheader", "--parsable2", "--user=user_srishti",
+                        "--starttime=today", "--format=JobIDRaw,JobName%120,State,ExitCode,NodeList,AllocTRES%256,Elapsed,SubmitLine%16384"],
+                        capture_output=True, text=True, timeout=15)
+                    tag = root.name.removeprefix("isc-campaign-shell-")
+                    matching = []
+                    for row in sample.stdout.splitlines():
+                        fields = row.split("|", 2)
+                        if len(fields) >= 2 and fields[1].startswith("acq-"+tag+"-"):
+                            matching.append(row)
+                            jobs.append(fields[0])
+                    for job in sorted(set(jobs)):
+                        response = subprocess.run(["/usr/bin/sacct", "--noheader", "--parsable2", "--jobs="+job,
+                            "--format=JobIDRaw,JobName%120,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,SubmitLine%16384"],
+                            capture_output=True, text=True, timeout=12)
+                        (root/("sacct-"+job+".json")).write_text(json.dumps(
+                            dict(rc=response.returncode, stdout=response.stdout, stderr=response.stderr)))
+                        archive.add(root/("sacct-"+job+".json"), arcname="scheduler/"+job+".json")
+            print(str(root/"qualification-evidence.tar.gz"))
+          - '{{ remote }}'
+          - '{{ home }}'
+          - '{{ inventory_hostname }}'
+      register: evidence
+    - ansible.builtin.fetch:
+        src: '{{ evidence.stdout }}'
+        dest: '{{ local }}/{{ inventory_hostname }}-evidence.tar.gz'
+        flat: true

@@ -1,0 +1,51 @@
+{
+  "archive_available_bytes": 149311979520,
+  "archive_export": "10.0.1.155:/mnt/nfs_storage/nfshome",
+  "estimate": "10 per workflow multiplied by maximum observed E2 DEFAULT arm bytes, then doubled",
+  "estimated_30_trial_archive_bytes": 2338009340,
+  "existing_population": "E2 fixed diagnostics",
+  "measured_campaign_volume": false,
+  "quota_verified": false,
+  "rows": [
+    {
+      "available_bytes": 1334050816,
+      "frozen_reserve_bytes": 1073741824,
+      "host": "white-lion-login",
+      "peak_prior_default_per_host_bytes": 26679369,
+      "provisional_30_trial_volume_bytes": 1600762140,
+      "single_prior_peak_fits_after_reserve": true
+    },
+    {
+      "available_bytes": 2624159744,
+      "frozen_reserve_bytes": 1073741824,
+      "host": "white-lion-node1",
+      "peak_prior_default_per_host_bytes": 4960315,
+      "provisional_30_trial_volume_bytes": 297618900,
+      "single_prior_peak_fits_after_reserve": true
+    },
+    {
+      "available_bytes": 3451981824,
+      "frozen_reserve_bytes": 1073741824,
+      "host": "white-lion-node2",
+      "peak_prior_default_per_host_bytes": 4407372,
+      "provisional_30_trial_volume_bytes": 264442320,
+      "single_prior_peak_fits_after_reserve": true
+    },
+    {
+      "available_bytes": 1370017792,
+      "frozen_reserve_bytes": 1073741824,
+      "host": "white-lion-node3",
+      "peak_prior_default_per_host_bytes": 3213187,
+      "provisional_30_trial_volume_bytes": 192791220,
+      "single_prior_peak_fits_after_reserve": true
+    },
+    {
+      "available_bytes": 2690605056,
+      "frozen_reserve_bytes": 1073741824,
+      "host": "white-lion-node4",
+      "peak_prior_default_per_host_bytes": 4365628,
+      "provisional_30_trial_volume_bytes": 261937680,
+      "single_prior_peak_fits_after_reserve": true
+    }
+  ]
+}

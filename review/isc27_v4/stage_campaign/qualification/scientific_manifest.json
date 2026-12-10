@@ -1,0 +1,148 @@
+{
+  "jobs": [
+    {
+      "expected_hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job": "16591",
+      "unmatched": [
+        {
+          "host": "white-lion-node1",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node2",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node3",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node4",
+          "kind": "worker_archive_terminal"
+        }
+      ],
+      "worker_archives_closed": []
+    },
+    {
+      "expected_hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job": "16592",
+      "unmatched": [
+        {
+          "host": "white-lion-node1",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node2",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node3",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node4",
+          "kind": "worker_archive_terminal"
+        }
+      ],
+      "worker_archives_closed": []
+    },
+    {
+      "expected_hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job": "16593",
+      "unmatched": [
+        {
+          "host": "white-lion-node1",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node2",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node3",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node4",
+          "kind": "worker_archive_terminal"
+        }
+      ],
+      "worker_archives_closed": []
+    },
+    {
+      "expected_hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job": "16594",
+      "unmatched": [
+        {
+          "host": "white-lion-node1",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node2",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node3",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node4",
+          "kind": "worker_archive_terminal"
+        }
+      ],
+      "worker_archives_closed": []
+    },
+    {
+      "expected_hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job": "16595",
+      "unmatched": [
+        {
+          "host": "white-lion-node1",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node2",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node3",
+          "kind": "worker_archive_terminal"
+        },
+        {
+          "host": "white-lion-node4",
+          "kind": "worker_archive_terminal"
+        }
+      ],
+      "worker_archives_closed": []
+    }
+  ],
+  "login_delivery": "closed",
+  "provider": "scripted-terminal-control",
+  "schema": "ambit.isc-campaign-shell-qualification-evidence/v1",
+  "status": "incomplete"
+}

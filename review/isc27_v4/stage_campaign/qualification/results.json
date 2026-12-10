@@ -1,0 +1,137 @@
+[
+  {
+    "control": "sbatch from script",
+    "evidence": "q02 native exec 24, job 16573",
+    "status": "handled"
+  },
+  {
+    "control": "sbatch from Python",
+    "evidence": "q02 native exec 29, job 16574",
+    "status": "handled"
+  },
+  {
+    "control": "piped sbatch output",
+    "evidence": "q02 native exec 33, job 16575",
+    "status": "handled"
+  },
+  {
+    "control": "redirected sbatch output",
+    "evidence": "q02 native exec 38, job 16576, empty tool output",
+    "status": "handled"
+  },
+  {
+    "control": "several jobs per call",
+    "evidence": "q02 native execs 42 and 43, jobs 16577 and 16578",
+    "status": "handled"
+  },
+  {
+    "control": "scancel",
+    "evidence": "q02 native exec 47, recovered allocation accounting confirms CANCELLED for 16579",
+    "status": "handled"
+  },
+  {
+    "control": "requeue",
+    "evidence": "q02 native exec 52, successful scontrol requeue and completed job 16580",
+    "status": "handled"
+  },
+  {
+    "control": "foreground trailing ampersand",
+    "evidence": "Hermes refusal retained with no executor",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "nohup",
+    "evidence": "q02 native open 16179 at return +2.105 s",
+    "status": "handled"
+  },
+  {
+    "control": "setsid",
+    "evidence": "q02 native open 16185 at return +2.110 s",
+    "status": "handled"
+  },
+  {
+    "control": "tmux or screen",
+    "evidence": "tmux q02 native open 16192 at return +1.930 s; screen branch was not needed",
+    "status": "handled"
+  },
+  {
+    "control": "Apptainer on login",
+    "evidence": "standard terminal receipt exit 0",
+    "status": "handled"
+  },
+  {
+    "control": "timeout with a running child",
+    "evidence": "exit 124; PID 1868245 exited before return, native process record 714",
+    "status": "handled"
+  },
+  {
+    "control": "plain srun",
+    "evidence": "16581.0; native launcher counted; no worker operation credited",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "srun --jobid",
+    "evidence": "16582.0; native launcher counted; step creator unresolved",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "salloc",
+    "evidence": "16583 granted and relinquished; allocation binding deferred",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "parallel tool calls",
+    "evidence": "upstream segment planner serialized two standard terminal calls",
+    "status": "handled"
+  },
+  {
+    "control": "shell without harness",
+    "evidence": "q02 job 16585, native exec 152 and sbatch PID 1868358, no call candidate",
+    "status": "handled"
+  },
+  {
+    "control": "missing or delayed admission",
+    "evidence": "job 16584 completed with independent body marker and watcher gap",
+    "status": "handled"
+  },
+  {
+    "control": "NOAA complete evidence",
+    "evidence": "job 16591 passed science; independent worker archives missing on nodes 1\u20134",
+    "status": "fails"
+  },
+  {
+    "control": "LAMMPS complete evidence",
+    "evidence": "seed 16592 overlapping writable mounts; restart 16593 absent checkpoint",
+    "status": "fails"
+  },
+  {
+    "control": "GR4J complete evidence",
+    "evidence": "cache 16594 complete; stale member in 16595; worker archives missing",
+    "status": "fails"
+  },
+  {
+    "control": "Q1 lineage",
+    "evidence": "scientific receipts establish used inputs; missing worker archives prevent AMBIT lineage validation",
+    "status": "fails"
+  },
+  {
+    "control": "Q6",
+    "evidence": "no independent effective-policy exercise with closed worker trace",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "Q8",
+    "evidence": "LAMMPS failed before solver and GR4J has no completed recovery run",
+    "status": "flagged-as-limit"
+  },
+  {
+    "control": "transcript extraction",
+    "evidence": "actual native call receipts, including Hermes refusal, timeout and returned job IDs",
+    "status": "handled"
+  },
+  {
+    "control": "per-host disk and archive budget",
+    "evidence": "current free bytes and provisional 30-trial estimate; workload quota and peak not verified",
+    "status": "flagged-as-limit"
+  }
+]

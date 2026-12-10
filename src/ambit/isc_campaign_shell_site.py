@@ -1,0 +1,214 @@
+"""White Lion operator support for fixed shell qualification controls."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent
+HOSTS = tuple(f"white-lion-node{i}" for i in range(1, 5))
+ACCOUNT = "user_srishti"
+WORK = Path("/nfshome") / ACCOUNT / ROOT.name
+AUTHORITY = Path("/nfshome/ambit-isc-admission") / ROOT.name
+HERMES_PYTHON = Path("/nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python")
+
+
+def prepare(root: Path) -> dict:
+    from isc_f2_restoration_check import CONFIG_PIN, collect, sha
+    from isc_scope_e1_live import BASE, OWNER
+    from src.ambit.slurm_observer_release import stage_release, verify_release
+
+    host = os.uname().nodename
+    request = json.loads((root / "restoration.json").read_bytes())
+    setup = collect(host, request)
+    if setup["restored_configuration_sha256"] != CONFIG_PIN or any((OWNER / p).exists() for p in ("s", "owner.json")):
+        raise ValueError("Observer is busy or differs from the frozen configuration")
+    manifest = request["release"]
+    exact = manifest["native_artifacts_by_canary_host"]
+    native = exact.get(host, exact["white-lion-node1"])
+    predecessor = BASE / setup["release"][0]["release_id"]
+    installed = verify_release(predecessor)
+    candidate = json.loads((root/"candidate.json").read_bytes())
+    if (installed["artifacts"] != native or native["observer.so"] != candidate["unchanged_observer_sha256"]
+            or sha(root/"runtime.pyz") != candidate["runtime_sha256"]):
+        raise ValueError("Observer artifacts differ from F2.2")
+    for launcher in ("isc_scope_e1_live.py", "isc_scope_s1_live.py"):
+        if sha(root / launcher) != manifest["launchers_sha256"][launcher]:
+            raise ValueError("Frozen operator helper differs")
+    if sha(root/"isc_poll100.py") != manifest["poll_launcher_sha256"]:
+        raise ValueError("Frozen cadence helper differs")
+    profile = installed["capture_profile"]
+    storage = dict(profile["storage"], spool=f"/var/lib/ambit/{root.name}", archive=f"/nfshome/{root.name}-{host}")
+    if shutil.disk_usage("/var/lib/ambit").free <= storage["minimum_free_bytes"]:
+        raise ValueError("Local storage is below the frozen spool reserve")
+    pins = dict(native, **{"runtime.pyz": candidate["runtime_sha256"]})
+    incoming = root / "f22-incoming"
+    incoming.mkdir(mode=0o700)
+    for artifact in pins:
+        source = root / artifact if artifact == "runtime.pyz" else predecessor / artifact
+        shutil.copyfile(source, incoming / artifact)
+    release = stage_release(incoming, BASE, pins, storage_policy=storage,
+                            recording_policy=profile["recording_policy"],
+                            filesystem_ring_capacity_bytes=profile["filesystem_ring_capacity_bytes"],
+                            source_selection=profile["source_selection"],
+                            maximum_seconds=profile["maximum_seconds"],
+                            unix_socket_path_context=profile.get("unix_socket_path_context", False))
+    shutil.copyfile(predecessor/"observer.so", root/"observer.so")
+    shutil.copyfile(next(iter(setup["poll_artifacts"]["poll100.so"])), root/"poll100.so")
+    (root/"cadence.json").write_text(json.dumps({"dns_adapter_sha256": sha(root/"poll100.so")}))
+    (root/"pins.json").write_text(json.dumps(pins))
+    (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
+    return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native)
+
+
+def worker(root: Path, host: str) -> dict:
+    from isc_scope_e1_live import capture_worker_job, command
+    from isc_scope_s1_live import authority_directory, replay
+    from src.ambit.isc_e1a_binding import parse_snapshot
+    from src.ambit.isc_transitive_scope import ArchiveAdmission
+    from src.ambit.isc_scope_admission import assess_binding
+    import pwd
+
+    folders = ("staged.json", "pins.json", "observer.so", "runtime.pyz", "poll100.so", "cadence.json")
+    prefix = "acq-" + root.name.removeprefix("isc-campaign-shell-") + "-"
+    deadline = time.monotonic() + (420 if "-q03" in ROOT.name else 180)
+    done_grace = None
+    status, jobs, seen = {}, {}, {}
+    authority = authority_directory(AUTHORITY)
+    authorizer = ArchiveAdmission(authority)
+    from session import write_new
+    write_new(AUTHORITY / f"watcher-{host}.ready", (host + "\n").encode(), 0o444)
+    user = pwd.getpwnam(ACCOUNT)
+    clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+
+    while time.monotonic() < deadline:
+        if (WORK/"agent-done.json").exists() and done_grace is None:
+            done_grace = time.monotonic() + 30
+        if done_grace is not None and time.monotonic() > done_grace:
+            break
+        output = command("/usr/bin/squeue", "--noheader", f"--user={ACCOUNT}", f"--nodelist={host}",
+                         "--states=RUNNING,COMPLETING", "--format=%i|%j")
+        for line in output.splitlines():
+            job, name = line.split("|", 1)
+            if job in jobs or not job.isdecimal() or not name.startswith(prefix):
+                continue
+            raw = subprocess.run(["/usr/bin/scontrol", "-o", "show", "job", job],
+                                 text=True, capture_output=True, timeout=5)
+            if raw.returncode:
+                continue
+            try:
+                snapshot = parse_snapshot(raw.stdout)
+            except ValueError:
+                continue
+            if (snapshot["uid"], snapshot["workdir"]) != (user.pw_uid, str(WORK)):
+                continue
+            target = Path(f"/sys/fs/cgroup/system.slice/slurmstepd.scope/job_{job}")
+            if not target.is_dir():
+                status[job] = dict(flagged=True, reason="job-cgroup-not-yet-present")
+                continue
+            first_seen = seen.setdefault(job, clock())
+            verdict = authorizer.examine(snapshot)
+            status[job] = verdict
+            if name.endswith("-delayed"):
+                status[job] = dict(verdict, flagged=True, reason="deliberately-withheld-admission")
+                continue
+            if not verdict["admitted"]:
+                continue
+            subset = root / ("job-" + job)
+            subset.mkdir(mode=0o700)
+            for filename in folders:
+                os.link(root / filename, subset / filename)
+            (subset/"scontrol.txt").write_text(raw.stdout)
+            bound = {}
+            try:
+                report = capture_worker_job(subset, job, lambda binding: bound.update(binding),
+                                            authority=authority, admission=verdict)
+                body_path = WORK / f"body-{job}.json"
+                body = json.loads(body_path.read_bytes()) if body_path.is_file() else {}
+                at = body.get("boottime_ns") if body.get("host") == host else None
+                coverage = assess_binding(capture_started_ns=first_seen, cgroup_first_seen_ns=first_seen,
+                                          cgroup_absent_at_start=False,
+                                          binding_ready_ns=bound.get("collectors_ready_boottime_ns"),
+                                          event_times_ns=[at] if at else [])
+                jobs[job] = dict(status="partial", coverage=coverage, body=body, admission=verdict,
+                                 terminal=report["terminal"], stack_restored=report["stack_restored"])
+                if report["terminal"].get("setup_ready") and report["terminal"].get("capture_lifecycle_complete"):
+                    replay(subset, report)
+                    jobs[job]["status"] = "retained"
+            except (OSError, ValueError, KeyError, TimeoutError, subprocess.SubprocessError) as error:
+                jobs[job] = dict(jobs.get(job, {}), status="failed", reason=str(error), admission=verdict)
+            (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
+        time.sleep(0.125)
+    return dict(observed=jobs, flagged=status)
+
+
+def observed_worker(setup: dict, host: str) -> dict:
+    from hashlib import sha256
+    from isc_scope_e1_live import BASE, STACK, digest
+    from session import replace_stack, write_new
+    from src.ambit.slurm_observer_deployment import optional_stack, read_active_stack
+    from src.ambit.slurm_observer_release import verify_release
+
+    svc = (128, 128)
+    old = read_active_stack(STACK, service_directory_owner=svc)
+    match = re.fullmatch(rb"optional /opt/ambit/slurm-observer/([a-f0-9]{64})/observer\.so notice-socket=/run/ambit-slurm-observer/s\n", old)
+    if not match or sha256(old).hexdigest() != setup["idle_stack_sha256"]:
+        raise ValueError("Idle worker hook differs from the verified baseline")
+    idle_dir = BASE / match[1].decode()
+    for name in ("observer.so", "runtime.pyz"):
+        if digest(idle_dir/name) != setup["baseline_artifacts"][name]:
+            raise ValueError("Idle hook bytes differ from the frozen baseline")
+    prepared = BASE / setup["f22_predecessor"]
+    candidate = verify_release(prepared)["plugstack"].encode()
+    if candidate != optional_stack(prepared/"observer.so"):
+        raise ValueError("Worker predecessor is not the verified unscoped hook")
+    write_new(ROOT/"idle-stack.backup", old)
+    replace_stack(STACK, old, candidate, service_owner=svc)
+    try:
+        result = worker(ROOT, host)
+    finally:
+        replace_stack(STACK, candidate, old, service_owner=svc)
+    return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)
+
+
+def main() -> None:
+    import fcntl
+
+    if os.getuid() != 0 or not re.fullmatch(r"/var/tmp/isc-campaign-shell-[a-z0-9]+", str(ROOT)):
+        raise ValueError("Private qualification operator directory required")
+    host = os.uname().nodename
+    if host not in (*HOSTS, "white-lion-login"):
+        raise ValueError("Unexpected qualification host")
+    sys.path[:0] = [str(ROOT/"runtime.pyz"), str(ROOT)]
+    with Path("/run/isc-hermes-login-burst.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        setup = prepare(ROOT)
+        if host == "white-lion-login":
+            import isc_scope_s1_live as supervisor
+            from isc_scope_e1_live import wait_for
+
+            # Preflight the observer sessions before entering the controller. Slurm
+            # job scripts themselves have no wait on evidence or admission.
+            def ready():
+                return True if all((AUTHORITY/f"watcher-{worker_host}.ready").is_file()
+                                   for worker_host in HOSTS) else None
+
+            wait_for(ready, seconds=90)
+            supervisor.LABEL, supervisor.SPOOL, supervisor.GATES = ROOT.name, WORK, AUTHORITY
+            timeout = 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140
+            result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
+        else:
+            result = observed_worker(setup, host)
+        result["restored_configuration_sha256"] = setup["restored_configuration_sha256"]
+        result["host"] = host
+        (ROOT/"qualification.json").write_text(json.dumps(result, sort_keys=True))
+        print(json.dumps({"host": host, "status": "retained", "qualification": str(ROOT/"qualification.json")}))
+
+
+if __name__ == "__main__":
+    main()

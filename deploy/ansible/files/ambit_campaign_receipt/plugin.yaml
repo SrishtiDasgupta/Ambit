@@ -1,0 +1,4 @@
+name: ambit-campaign-receipt
+kind: standalone
+version: 0.1.0
+description: Retain the unmodified Hermes terminal's request, process and return evidence.

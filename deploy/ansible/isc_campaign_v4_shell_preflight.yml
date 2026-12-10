@@ -1,0 +1,59 @@
+---
+- name: Inventory campaign prerequisites without changing the site
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Require the authorized placement
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+    - name: Collect named policy and storage prerequisites
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -B
+          - -c
+          - |
+            import json, os, pwd, shutil, socket, subprocess
+            from pathlib import Path
+            def command(argv):
+                try:
+                    p = subprocess.run(argv, capture_output=True, text=True, timeout=8)
+                    return dict(rc=p.returncode, stdout=p.stdout, stderr=p.stderr)
+                except (OSError, subprocess.TimeoutExpired) as e:
+                    return dict(error=str(e))
+            accounts = []
+            for name in ("ambit_campaign", "ambit-campaign", "user_ambit_campaign", "campaign"):
+                try:
+                    p = pwd.getpwnam(name)
+                except KeyError:
+                    continue
+                accounts.append(dict(name=p.pw_name, uid=p.pw_uid, home=p.pw_dir, shell=p.pw_shell,
+                                     groups=command(["/usr/bin/id", "-nG", name])))
+            capacity = {}
+            for name in ("/var/lib/ambit", "/var/tmp", "/nfshome"):
+                if Path(name).exists():
+                    stats = shutil.disk_usage(name)
+                    capacity[name] = dict(total=stats.total, used=stats.used, free=stats.free)
+            out = dict(host=socket.gethostname(), kernel=os.uname().release, candidate_accounts=accounts,
+                       capacity=capacity, observer_busy=any(Path(p).exists() for p in (
+                           "/run/ambit-slurm-observer/owner.json", "/run/ambit-slurm-observer/s")))
+            if out["host"] == "white-lion-login":
+                out["slurm_queue"] = command(["/usr/bin/squeue", "-h", "-o", "%i|%T|%N"])
+                out["slurm_associations"] = command(["/usr/bin/sacctmgr", "-n", "-P", "show", "assoc",
+                    "where", "user=ambit_campaign,ambit-campaign,user_ambit_campaign,campaign",
+                    "format=User,Account,Partition,QOS,MaxWall"])
+            print(json.dumps(out, sort_keys=True))
+      register: preflight
+      changed_when: false
+    - name: Retain the local preflight result
+      ansible.builtin.copy:
+        content: '{{ preflight.stdout | from_json | to_nice_json }}'
+        dest: '{{ preflight_output }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false

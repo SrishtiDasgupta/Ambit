@@ -1,0 +1,23 @@
+{
+    "candidate_accounts": [],
+    "capacity": {
+        "/nfshome": {
+            "free": 149311979520,
+            "total": 632981291008,
+            "used": 456273166336
+        },
+        "/var/lib/ambit": {
+            "free": 2624159744,
+            "total": 20617822208,
+            "used": 17976885248
+        },
+        "/var/tmp": {
+            "free": 2624159744,
+            "total": 20617822208,
+            "used": 17976885248
+        }
+    },
+    "host": "white-lion-node1",
+    "kernel": "5.15.0-208-generic",
+    "observer_busy": false
+}

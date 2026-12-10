@@ -1,0 +1,7 @@
+{
+    "identity": "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+    "slurm": "user_srishti|default||normal|",
+    "slurm_rc": 0,
+    "sudo_grants_commands": false,
+    "sudo_rc": 0
+}

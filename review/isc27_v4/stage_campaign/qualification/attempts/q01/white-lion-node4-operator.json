@@ -1,0 +1,35 @@
+{
+    "ansible_job_id": "j111264731555.224076",
+    "changed": true,
+    "cmd": [
+        "/usr/bin/python3.10",
+        "-I",
+        "-S",
+        "-B",
+        "/var/tmp/isc-campaign-shell-q01/operator.py"
+    ],
+    "delta": "0:00:02.529947",
+    "end": "2026-12-10 21:54:47.619369",
+    "failed": false,
+    "failed_when_result": false,
+    "failed_when_suppressed_exception": "(traceback unavailable)",
+    "finished": true,
+    "msg": "non-zero return code",
+    "rc": 1,
+    "results_file": "/root/.ansible_async/j111264731555.224076",
+    "start": "2026-12-10 21:54:45.089422",
+    "started": true,
+    "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 171, in <module>\n    main()\n  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 156, in main\n    setup = prepare(ROOT)\n  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 32, in prepare\n    native = manifest[\"native_artifacts_by_canary_host\"][host]\nKeyError: 'white-lion-node4'",
+    "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 171, in <module>",
+        "    main()",
+        "  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 156, in main",
+        "    setup = prepare(ROOT)",
+        "  File \"/var/tmp/isc-campaign-shell-q01/operator.py\", line 32, in prepare",
+        "    native = manifest[\"native_artifacts_by_canary_host\"][host]",
+        "KeyError: 'white-lion-node4'"
+    ],
+    "stdout": "",
+    "stdout_lines": []
+}
