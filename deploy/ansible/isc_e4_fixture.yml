@@ -1,0 +1,41 @@
+---
+- name: Qualify Darshan in the E4 Apptainer image using four fixed ranks
+  hosts: login
+  gather_facts: false
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    tool: /var/tmp/isc-e4-fixture-v01
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - darshan_library is match('^/[A-Za-z0-9._/-]+$')
+          - darshan_parser is match('^/[A-Za-z0-9._/-]+$')
+    - ansible.builtin.file:
+        path: '{{ tool }}'
+        state: directory
+        mode: '0755'
+      become: true
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ tool }}/{{ item.name }}'
+        mode: '0444'
+      loop:
+        - {src: '{{ repo }}/src/ambit/isc_e4_fixture.py', name: fixture.py}
+        - {src: '{{ repo }}/review/isc27_v4/stage_h/e4_rank_fixture.c', name: fixture.c}
+      become: true
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/python3.10, -I, -S, -B,
+               '{{ tool }}/fixture.py', '{{ darshan_library }}', '{{ darshan_parser }}', '{{ tool }}/fixture.c']
+      become: true
+      async: 1000
+      poll: 6
+      register: fixture
+    - ansible.builtin.copy:
+        content: '{{ fixture.stdout | from_json | to_nice_json }}'
+        dest: '{{ repo }}/temp/isc-e4/fixture.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false

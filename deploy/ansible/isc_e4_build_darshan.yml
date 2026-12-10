@@ -1,0 +1,56 @@
+---
+- name: Build a pinned non-MPI Darshan runtime and parser on node6
+  hosts: white-lion-node6
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    darshan_version: 3.4.7
+    source_sha256: 115a6d840b3bdb30751c271c0dec098b25bed2f8c77175125c133564d76afe5b
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-node6']
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-e4-darshan.
+      register: build
+    - ansible.builtin.copy:
+        src: '{{ repo }}/temp/isc-e4/darshan-3.4.7.tar.gz'
+        dest: '{{ build.path }}/source.tar.gz'
+        mode: '0444'
+    - ansible.builtin.shell:
+        chdir: '{{ build.path }}'
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          echo '{{ source_sha256 }}  source.tar.gz' | sha256sum --check
+          tar -xzf source.tar.gz
+          cd darshan-{{ darshan_version }}
+          ./prepare.sh
+          CC=/usr/bin/gcc ./configure --prefix=/opt/ambit/darshan-{{ darshan_version }} --without-mpi --with-log-path=/var/tmp --with-jobid-env=SLURM_JOB_ID
+          make -j2
+          make install DESTDIR='{{ build.path }}/install'
+          tar -C '{{ build.path }}/install/opt/ambit' -czf '{{ build.path }}/darshan-install.tar.gz' darshan-{{ darshan_version }}
+      register: compile_darshan
+    - ansible.builtin.fetch:
+        src: '{{ build.path }}/darshan-install.tar.gz'
+        dest: '{{ repo }}/temp/isc-e4/darshan-install.tar.gz'
+        flat: true
+
+- name: Stage the built runtime on the four E4 workers
+  hosts: white-lion-node6:white-lion-node7:white-lion-node8:white-lion-node9
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 4
+    - ansible.builtin.copy:
+        src: '{{ repo }}/temp/isc-e4/darshan-install.tar.gz'
+        dest: /var/tmp/ambit-e4-darshan-3.4.7.tar.gz
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/bin/tar, -xzf, /var/tmp/ambit-e4-darshan-3.4.7.tar.gz, -C, /opt/ambit]
+        creates: /opt/ambit/darshan-3.4.7/bin/darshan-parser

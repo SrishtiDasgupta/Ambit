@@ -1,0 +1,55 @@
+---
+- name: Measure fixed commands through the pinned Hermes backend on login
+  hosts: login
+  become: true
+  gather_facts: false
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    assets: /var/tmp/isc-hermes-login-burst-tools-01
+    label: 'isc-hermes-login-burst-{{ burst_action }}-{{ burst_attempt | default("02") }}'
+    smoke_label: 'isc-hermes-login-burst-smoke-{{ smoke_attempt | default("02") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - burst_action in ['smoke', 'run']
+          - (burst_attempt | default("02") | string) is match('^[0-9]+$')
+          - (smoke_attempt | default("02") | string) is match('^[0-9]+$')
+    - ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['{{ assets }}', '{{ assets }}/plugin']
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ item.src }}'
+        dest: '{{ assets }}/{{ item.dest }}'
+        mode: '0444'
+      loop:
+        - {src: src/ambit/isc_hermes_login_burst.py, dest: isc_hermes_login_burst.py}
+        - {src: src/ambit/isc_hermes_login_burst_site.py, dest: isc_hermes_login_burst_site.py}
+        - {src: src/ambit/isc_f2_restoration_check.py, dest: isc_f2_restoration_check.py}
+        - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes.json}
+        - {src: review/isc27_v4/stage_f2/release_bundle/runtime.pyz, dest: runtime.pyz}
+        - {src: deploy/ansible/files/ambit_hermes_backend/__init__.py, dest: plugin/__init__.py}
+        - {src: deploy/ansible/files/ambit_hermes_backend/plugin.yaml, dest: plugin/plugin.yaml}
+    - ansible.builtin.copy:
+        content: >-
+          {{ {"release": (lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") | from_json),
+              "expected": (lookup("file", repo + "/review/isc27_v4/stage_h/f2_restoration/expected_hosts.json") | from_json)} | to_json }}
+        dest: '{{ assets }}/restoration.json'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -B, '{{ assets }}/isc_hermes_login_burst_site.py', '{{ burst_action }}', '{{ label }}', '{{ smoke_label }}']
+      async: 50400
+      poll: 10
+      register: measurement
+      failed_when: false
+    - ansible.builtin.fetch:
+        src: '/var/tmp/{{ label }}/report.json'
+        dest: '{{ repo }}/temp/isc-stage-h/{{ label }}.json'
+        flat: true
+    - ansible.builtin.assert:
+        that: measurement.rc == 0
+        fail_msg: '{{ measurement.stderr }}'

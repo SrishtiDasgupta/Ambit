@@ -1,0 +1,224 @@
+{
+  "build_source_sha256": "115a6d840b3bdb30751c271c0dec098b25bed2f8c77175125c133564d76afe5b",
+  "inputs": {
+    "fixture.json.gz": "d58359f2d5b82f78bb7f5fa515352a1abe1cb541a2bf907c9aa7c6f060b5b2b7",
+    "platform.json.gz": "0cc45ae5a4580326fb8a0b058891a1a0cc10f35fb28ba90da9c617c00469b8bd"
+  },
+  "install_archive_sha256": "7c27416122191f65d1a62cca1ba6f3a35a4ceb3cd116d737f000303e63db9c01",
+  "library": {
+    "path": "/opt/ambit/darshan-3.4.7/lib/libdarshan.so.0.0.0",
+    "sha256": "944ba572fe0312a7304989841bfd1771d7c30205556691feb9a00c2036f540c3"
+  },
+  "parser": {
+    "path": "/opt/ambit/darshan-3.4.7/bin/darshan-parser",
+    "sha256": "88e6669152daf44bf8220ef5023f5caddab4a6607d1cd9fd65bc3ad21716c259",
+    "version_query": {
+      "rc": 1,
+      "stderr": "/opt/ambit/darshan-3.4.7/bin/darshan-parser: unrecognized option '--version'\nUsage: /opt/ambit/darshan-3.4.7/bin/darshan-parser [options] <filename>\n    --all   : all sub-options are enabled\n    --base  : darshan log field data [default]\n    --file  : total file counts\n    --perf  : derived perf data\n    --total : aggregated darshan field data\n    --show-incomplete : display results even if log is incomplete\n",
+      "stdout": ""
+    }
+  },
+  "qualification": "four-rank capability check passed",
+  "ranks": [
+    {
+      "darshan": {
+        "absent_path_has_posix_record": false,
+        "completeness_warnings": [],
+        "files": [
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/shared",
+            "rank": 0,
+            "record_id": "14653556774792064776"
+          },
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/rank-0",
+            "rank": 0,
+            "record_id": "13935470587047065153"
+          }
+        ],
+        "fixture_rank": 0,
+        "log_format_version": "3.41",
+        "supported": true
+      },
+      "fixture": {
+        "rank": 0,
+        "verified_enoent": false,
+        "verified_successful_opens": 2
+      },
+      "identity": {
+        "host": "white-lion-node6",
+        "job": "16459",
+        "rank": 0,
+        "step": "0"
+      }
+    },
+    {
+      "darshan": {
+        "absent_path_has_posix_record": false,
+        "completeness_warnings": [],
+        "files": [
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/shared",
+            "rank": 0,
+            "record_id": "14653556774792064776"
+          },
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/rank-1",
+            "rank": 0,
+            "record_id": "1892775528365953935"
+          }
+        ],
+        "fixture_rank": 1,
+        "log_format_version": "3.41",
+        "supported": true
+      },
+      "fixture": {
+        "rank": 1,
+        "verified_enoent": false,
+        "verified_successful_opens": 2
+      },
+      "identity": {
+        "host": "white-lion-node7",
+        "job": "16459",
+        "rank": 1,
+        "step": "0"
+      }
+    },
+    {
+      "darshan": {
+        "absent_path_has_posix_record": false,
+        "completeness_warnings": [],
+        "files": [
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/shared",
+            "rank": 0,
+            "record_id": "14653556774792064776"
+          },
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/rank-2",
+            "rank": 0,
+            "record_id": "15847074648732895851"
+          }
+        ],
+        "fixture_rank": 2,
+        "log_format_version": "3.41",
+        "supported": true
+      },
+      "fixture": {
+        "rank": 2,
+        "verified_enoent": false,
+        "verified_successful_opens": 2
+      },
+      "identity": {
+        "host": "white-lion-node8",
+        "job": "16459",
+        "rank": 2,
+        "step": "0"
+      }
+    },
+    {
+      "darshan": {
+        "absent_path_has_posix_record": false,
+        "completeness_warnings": [],
+        "files": [
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/shared",
+            "rank": 0,
+            "record_id": "14653556774792064776"
+          },
+          {
+            "counters": {
+              "POSIX_BYTES_READ": 1,
+              "POSIX_DUPS": 0,
+              "POSIX_FILENOS": 0,
+              "POSIX_OPENS": 1,
+              "POSIX_READS": 1
+            },
+            "filesystem": "UNKNOWN",
+            "mount": "UNKNOWN",
+            "path": "/e4/rank-3",
+            "rank": 0,
+            "record_id": "3931441401506494497"
+          }
+        ],
+        "fixture_rank": 3,
+        "log_format_version": "3.41",
+        "supported": true
+      },
+      "fixture": {
+        "rank": 3,
+        "verified_enoent": true,
+        "verified_successful_opens": 2
+      },
+      "identity": {
+        "host": "white-lion-node9",
+        "job": "16459",
+        "rank": 3,
+        "step": "0"
+      }
+    }
+  ]
+}

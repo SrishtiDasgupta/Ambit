@@ -1,0 +1,2375 @@
+{
+  "campaign_hosts": [
+    "white-lion-login",
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4"
+  ],
+  "campaign_hosts_passed": true,
+  "checked_utc": "2026-12-10T12:38:15.983562+00:00",
+  "expected_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+  "hosts": {
+    "white-lion-login": {
+      "final": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-2-1-q1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-login",
+        "idle_stack_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-2-1-q1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-2-1-q1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "60b3f86fb0abf0f849dbd3b07d049b4f424d512fbd0602b8101a9bdab67d90de",
+            "release_id": "03e08739389b13601bcc36a169d33ece9a48b415607e1dcab565f9c067de0e00",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": false,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-2-1-q1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-login",
+        "idle_stack_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128",
+        "observer_endpoints": [],
+        "observer_processes": [
+          "1653571 successful_exec",
+          "1653586 network_dns_col"
+        ],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-2-1-q1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-2-1-q1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "60b3f86fb0abf0f849dbd3b07d049b4f424d512fbd0602b8101a9bdab67d90de",
+            "release_id": "03e08739389b13601bcc36a169d33ece9a48b415607e1dcab565f9c067de0e00",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-mgmt": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": true,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-mgmt",
+        "idle_stack_sha256": null,
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": true,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-mgmt",
+        "idle_stack_sha256": null,
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node-small": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node-small",
+        "idle_stack_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node-small",
+        "idle_stack_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node1": {
+      "final": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node1",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "45938c3410b09ba86461fffc3001661044d6e84080e334520cf438e6b2685811",
+            "release_id": "00bd3aa4ed51af377987ee474d82ee0459598d336e370dbfbbb0416b2a662a6e",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node1",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "45938c3410b09ba86461fffc3001661044d6e84080e334520cf438e6b2685811",
+            "release_id": "00bd3aa4ed51af377987ee474d82ee0459598d336e370dbfbbb0416b2a662a6e",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node10": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node10",
+        "idle_stack_sha256": "c4ed661b772a18f161f48f0df16bfcafd792d51f654ae0fa6470607d1e9693b3",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node10",
+        "idle_stack_sha256": "c4ed661b772a18f161f48f0df16bfcafd792d51f654ae0fa6470607d1e9693b3",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node11": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node11",
+        "idle_stack_sha256": "ce8684dabd314dd58ef4740841a2a39d084881cd2f3b0878d3d94292c49aa1e8",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node11",
+        "idle_stack_sha256": "ce8684dabd314dd58ef4740841a2a39d084881cd2f3b0878d3d94292c49aa1e8",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node12": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node12",
+        "idle_stack_sha256": "a952d9bb7a7435b91ea2c2f4e501fc2c8373213db8fc9bc38f18e2b070523d54",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node12",
+        "idle_stack_sha256": "a952d9bb7a7435b91ea2c2f4e501fc2c8373213db8fc9bc38f18e2b070523d54",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node13": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node13",
+        "idle_stack_sha256": "5b2c42c395ab87f3bdf1f45295b7da0a31c3286daa3755443663b70ef6ae349e",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node13",
+        "idle_stack_sha256": "5b2c42c395ab87f3bdf1f45295b7da0a31c3286daa3755443663b70ef6ae349e",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node14": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node14",
+        "idle_stack_sha256": "88b44010c04b29bd6d7030cb51c509a2b4e246e5dca66ff2aaf0bd4b0cea73b2",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node14",
+        "idle_stack_sha256": "88b44010c04b29bd6d7030cb51c509a2b4e246e5dca66ff2aaf0bd4b0cea73b2",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node15": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node15",
+        "idle_stack_sha256": "2d78007a2dadadbd57702c442dd17dcdeb7ff751d2f6e9e3603856f9b837ce0b",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node15",
+        "idle_stack_sha256": "2d78007a2dadadbd57702c442dd17dcdeb7ff751d2f6e9e3603856f9b837ce0b",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node16": {
+      "final": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node16",
+        "idle_stack_sha256": "7d1a948cf2cf777892e669cefcc6ae32c38b13091500e29544bf7d703b8d5bb7",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "initial": {
+        "assessed_as": "outside-qualified-F2-cohort",
+        "checks": {
+          "contain": false,
+          "default_bundle": false,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": false,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": false
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node16",
+        "idle_stack_sha256": "7d1a948cf2cf777892e669cefcc6ae32c38b13091500e29544bf7d703b8d5bb7",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [],
+        "release": [],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      }
+    },
+    "white-lion-node2": {
+      "final": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node2",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "5f5abb28c74c43c9e99271dc642a7cafff378e9f4578d6b725ebf9a2c9fe4539",
+            "release_id": "000b448b599b179e3510c5a03dfcd3be61b0b35d4ee8849c75081b4cec632412",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-t6-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node2",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-t6-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-t6-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "5f5abb28c74c43c9e99271dc642a7cafff378e9f4578d6b725ebf9a2c9fe4539",
+            "release_id": "000b448b599b179e3510c5a03dfcd3be61b0b35d4ee8849c75081b4cec632412",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node3": {
+      "final": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node3",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "ef07d3e8a99070a816d6e235b1eeada1012e80bfc530ade6ab355891bdc0613b",
+            "release_id": "046cd4cf58a1edbc511281ca270c063756996053e4140f385e5fa9f170cab478",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node3",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "ef07d3e8a99070a816d6e235b1eeada1012e80bfc530ade6ab355891bdc0613b",
+            "release_id": "046cd4cf58a1edbc511281ca270c063756996053e4140f385e5fa9f170cab478",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node4": {
+      "final": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node4",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "fc0420dbc084ef5223059b420c06dc126ad2ab25b4b2b6f925c3d5c3c846a7bc",
+            "release_id": "009f9d1bdfb620ddf140a6d9e77e8487c984484a3c90c6760eb6a0fdde53ff1e",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "campaign",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f10/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f11/isc_scope_e1_live.py",
+          "/var/tmp/isc-transit-f12/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node4",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f08/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f09/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f10/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f11/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-transit-f12/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f08/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f09/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f10/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f11/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-transit-f12/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "fc0420dbc084ef5223059b420c06dc126ad2ab25b4b2b6f925c3d5c3c846a7bc",
+            "release_id": "009f9d1bdfb620ddf140a6d9e77e8487c984484a3c90c6760eb6a0fdde53ff1e",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node5": {
+      "final": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node5",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+            "release_id": "01bc917b0bac3882dd569984b1a3b6a911b748c413c1a1d6bc2c0bbb0a30bfa4",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v07/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v03/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v04/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v05/isc_scope_e1_live.py",
+          "/var/tmp/isc-e2b-208-tools-v06/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node5",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e2b-208-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v03/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v04/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v05/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v06/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e2b-208-tools-v07/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e2b-208-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v03/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v04/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v05/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v06/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e2b-208-tools-v07/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+            "release_id": "01bc917b0bac3882dd569984b1a3b6a911b748c413c1a1d6bc2c0bbb0a30bfa4",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node6": {
+      "final": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-2-1-q1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-3/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node6",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-2-1-q1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-2-1-q1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "0b187c5b9d0ae0fa0dae757af53a3b1420c4644f36450c2dbec76871216f5474",
+            "release_id": "094758f0e4aa1002d54f49f67847bbf2aa3da35897324bf5c634372919aefba4",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-10-3/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-100-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-2-1-q1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-1/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-2/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3c-50-3/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node6",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-10-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-100-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-2-1-q1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-1/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-2/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3c-50-3/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-10-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-100-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-2-1-q1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-1/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-2/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3c-50-3/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "0b187c5b9d0ae0fa0dae757af53a3b1420c4644f36450c2dbec76871216f5474",
+            "release_id": "094758f0e4aa1002d54f49f67847bbf2aa3da35897324bf5c634372919aefba4",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node7": {
+      "final": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node7",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02-child/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "6dbb7c9d9f34f64d6302a2cc11ccc14aa73c06dd423e1b4e14a156c4947c8571",
+            "release_id": "077936eace7707189e5d294bae79e7f1495b1cfd8a08574a1ce100fb144674d1",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node7",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02-child/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "6dbb7c9d9f34f64d6302a2cc11ccc14aa73c06dd423e1b4e14a156c4947c8571",
+            "release_id": "077936eace7707189e5d294bae79e7f1495b1cfd8a08574a1ce100fb144674d1",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node8": {
+      "final": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node8",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "3f7a1e5e7724514014958ce745e83a11fd7f7ed627a021c82b966f4c0d4c8daf",
+            "release_id": "10accf5253351122a9f679748867194c23c9f8322c8b857058c45786bd75a5c2",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-e3-scaling-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-open-tools-v01/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary02/isc_scope_e1_live.py",
+          "/var/tmp/isc-e3-canary01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node8",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-e3-canary01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-canary02/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-open-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f",
+            "/var/tmp/isc-e3-scaling-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-e3-canary01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-canary02/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-open-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24",
+            "/var/tmp/isc-e3-scaling-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "3f7a1e5e7724514014958ce745e83a11fd7f7ed627a021c82b966f4c0d4c8daf",
+            "release_id": "10accf5253351122a9f679748867194c23c9f8322c8b857058c45786bd75a5c2",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    },
+    "white-lion-node9": {
+      "final": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": true,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": true,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [
+          "/var/tmp/isc-f2-e4-tools-v01/isc_scope_e1_live.py"
+        ],
+        "host": "white-lion-node9",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {
+            "/var/tmp/isc-f2-e4-tools-v01/isc_poll100.py": "9ae9f1185520214acc439de7611681e33f5fcbb2522d6eb7fb0ad690b1c1a41f"
+          },
+          "poll100.so": {
+            "/var/tmp/isc-f2-e4-tools-v01/poll100.so": "976b6aea079ba5f2cf8d9f1f07c32ff1df1e28e0b239527f7dc2d04eeb570e24"
+          }
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "6b4d130eca40990e39e1dd9b2b9f42ec14e127f4325b5657c2a260f2dcd49ac0",
+            "release_id": "afa5525680c2f11a15488e21b14a05dd11215c726ef495b9582b2521cea8cca0",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "initial": {
+        "assessed_as": "e3/e4-deployment",
+        "checks": {
+          "contain": true,
+          "default_bundle": true,
+          "frozen_admission_and_priority_launcher": false,
+          "idle_hook": true,
+          "no_live_observer": true,
+          "polling": false,
+          "qualified_slurm": true
+        },
+        "frozen_launchers": [],
+        "host": "white-lion-node9",
+        "idle_stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91",
+        "observer_endpoints": [],
+        "observer_processes": [],
+        "poll_artifacts": {
+          "isc_poll100.py": {},
+          "poll100.so": {}
+        },
+        "prolog_flags": [
+          [
+            "Contain"
+          ]
+        ],
+        "release": [
+          {
+            "manifest_sha256": "6b4d130eca40990e39e1dd9b2b9f42ec14e127f4325b5657c2a260f2dcd49ac0",
+            "release_id": "afa5525680c2f11a15488e21b14a05dd11215c726ef495b9582b2521cea8cca0",
+            "shared_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "restored_configuration_sha256": null,
+        "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      }
+    }
+  },
+  "outside_qualified_scope": [
+    "white-lion-mgmt",
+    "white-lion-node-small",
+    "white-lion-node10",
+    "white-lion-node11",
+    "white-lion-node12",
+    "white-lion-node13",
+    "white-lion-node14",
+    "white-lion-node15",
+    "white-lion-node16"
+  ],
+  "qualified_hosts": [
+    "white-lion-login",
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4",
+    "white-lion-node5",
+    "white-lion-node6",
+    "white-lion-node7",
+    "white-lion-node8",
+    "white-lion-node9"
+  ],
+  "qualified_hosts_passed": true,
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab"
+}

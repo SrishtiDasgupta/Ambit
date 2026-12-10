@@ -1,0 +1,55 @@
+---
+- name: Inventory the installed Darshan runtime on the E4 cohort
+  hosts: compute
+  gather_facts: false
+  vars:
+    e4_output: '{{ playbook_dir }}/../../temp/isc-e4/platform'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 4
+          - ansible_play_hosts_all | difference(['white-lion-node6', 'white-lion-node7', 'white-lion-node8', 'white-lion-node9']) | length == 0
+    - name: Record runtime candidates and platform inputs
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import hashlib, json, os, shutil, subprocess, time
+            from pathlib import Path
+            def evidence(path):
+                candidate = Path(path).resolve(strict=True)
+                return dict(path=str(candidate), sha256=hashlib.sha256(candidate.read_bytes()).hexdigest())
+            found = subprocess.run(['/usr/bin/find', '/usr/lib', '/usr/local', '/opt',
+                '-name', 'libdarshan*.so*', '-o', '-name', 'darshan-parser'],
+                text=True, capture_output=True, timeout=45)
+            candidates = set(found.stdout.splitlines())
+            for name in ('darshan-parser', 'darshan-config'):
+                executable = shutil.which(name)
+                if executable:
+                    candidates.add(executable)
+            package = subprocess.run(['/usr/bin/dpkg-query', '-W', '-f=${Package}\t${Version}\n', '*darshan*'],
+                                     text=True, capture_output=True)
+            tools = [evidence(path) for path in sorted(candidates) if Path(path).is_file()]
+            for entry in tools:
+                if Path(entry['path']).name in {'darshan-parser', 'darshan-config'}:
+                    version = subprocess.run([entry['path'], '--version'], text=True, capture_output=True, timeout=15)
+                    entry['version_query'] = dict(rc=version.returncode, stdout=version.stdout, stderr=version.stderr)
+            app = '/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif'
+            print(json.dumps(dict(host=os.uname().nodename, kernel=os.uname().release,
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                btf=evidence('/sys/kernel/btf/vmlinux'), slurm_configuration=evidence('/etc/slurm/slurm.conf'),
+                recorded_realtime_ns=time.time_ns(), search_rc=found.returncode, search_stderr=found.stderr,
+                packages=package.stdout.splitlines(), candidates=tools,
+                image=evidence(app) if Path(app).is_file() else None,
+                apptainer=shutil.which('apptainer'))))
+      register: platform
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ platform.stdout | from_json | to_nice_json }}'
+        dest: '{{ e4_output }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false

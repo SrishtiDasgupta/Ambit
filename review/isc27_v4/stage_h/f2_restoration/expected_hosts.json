@@ -1,0 +1,97 @@
+{
+  "white-lion-login": {
+    "role": "campaign",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128"
+  },
+  "white-lion-mgmt": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node-small": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node1": {
+    "role": "campaign",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node10": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node11": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node12": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node13": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node14": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node15": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node16": {
+    "role": "outside-qualified-F2-cohort",
+    "slurm_sha256": null,
+    "stack_sha256": null
+  },
+  "white-lion-node2": {
+    "role": "campaign",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node3": {
+    "role": "campaign",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node4": {
+    "role": "campaign",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node5": {
+    "role": "e3/e4-deployment",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node6": {
+    "role": "e3/e4-deployment",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node7": {
+    "role": "e3/e4-deployment",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node8": {
+    "role": "e3/e4-deployment",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  },
+  "white-lion-node9": {
+    "role": "e3/e4-deployment",
+    "slurm_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "stack_sha256": "6cac59e299702ed2a066857f4d46831acd42da29eda53a93a9d8f474245e9b91"
+  }
+}

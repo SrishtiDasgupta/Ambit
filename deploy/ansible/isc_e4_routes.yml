@@ -1,0 +1,109 @@
+---
+- name: Co-observe one fixed scientific route with Darshan and F2
+  hosts: login:white-lion-node6:white-lion-node7:white-lion-node8:white-lion-node9
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    local: '{{ repo }}/temp/isc-e4/coobs/{{ e4_assignment }}'
+    plan: '{{ lookup("file", local + "/plan.json") | from_json }}'
+    remote: '/var/tmp/{{ plan.label }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - e4_assignment is match('^(noaa-s1|gr4j-s2b)-[1-4]$')
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node6','white-lion-node7','white-lion-node8','white-lion-node9']
+    - ansible.builtin.file:
+        path: /nfshome/ambit-isc-admission
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ remote }}']
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ item.src }}'
+        dest: '{{ remote }}/{{ item.leaf }}'
+        mode: '0444'
+      loop:
+        - {src: src/ambit/isc_e4_route_site.py, leaf: operator.py}
+        - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
+        - {src: src/ambit/isc_scope_e1_live.py, leaf: isc_scope_e1_live.py}
+        - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
+        - {src: src/ambit/isc_scope_s2_live.py, leaf: isc_scope_s2_live.py}
+        - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
+        - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
+        - {src: review/isc27_v4/stage_f2/release_bundle/observer.so, leaf: observer.so}
+        - {src: review/isc27_v4/stage_f2/release_bundle/runtime.pyz, leaf: runtime.pyz}
+        - {src: review/isc27_v4/stage_h/e4/qualification/receipt.json, leaf: darshan.json}
+        - {src: 'temp/isc-e4/coobs/{{ e4_assignment }}/plan.json', leaf: plan.json}
+    - ansible.builtin.copy:
+        src: '{{ local }}/{{ item }}'
+        dest: '{{ remote }}/{{ item }}'
+        mode: '0444'
+      loop: [control.py, control-input.json]
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.copy:
+        content: >-
+          {{ {"release": (lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") | from_json),
+              "expected": (lookup("file", repo + "/review/isc27_v4/stage_h/f2_restoration/expected_hosts.json") | from_json)} | to_json }}
+        dest: '{{ remote }}/restoration.json'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
+      register: launched
+      async: 850
+      poll: 0
+    - ansible.builtin.async_status:
+        jid: '{{ launched.ansible_job_id }}'
+      register: result
+      until: result.finished
+      retries: 167
+      delay: 5
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.set_fact:
+        members: >-
+          {{ ['replay'] if inventory_hostname == 'white-lion-login' else
+             ['replay','notices'] if plan.route == 'noaa-s1' else
+             ((result.stdout | from_json).scopes.values() | map(attribute='replay_location') | list) }}
+      when: result.rc == 0
+    - ansible.builtin.command:
+        argv: '{{ ["/usr/bin/tar", "-czf", remote + "/evidence.tar.gz", "-C", remote] + members }}'
+      when: members is defined and members | length > 0
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/evidence.tar.gz'
+        dest: '{{ local }}/{{ inventory_hostname }}.tar.gz'
+        flat: true
+      when: members is defined and members | length > 0
+    - name: Parse and package the rank-local Darshan logs and application receipts
+      ansible.builtin.shell:
+        chdir: '/nfshome/user_srishti/{{ plan.label }}/{{ plan.case }}'
+        cmd: |
+          set -eu
+          set -- result.json
+          for file in work/e4-*.darshan; do
+            test -f "$file" || continue
+            /usr/bin/sha256sum "$file"
+            rc=0
+            /opt/ambit/darshan-3.4.7/bin/darshan-parser "$file" > "$file.txt" 2> "$file.stderr" || rc=$?
+            printf '%s\n' "$rc" > "$file.rc"
+            set -- "$@" "$file" "$file.txt" "$file.stderr" "$file.rc"
+          done
+          for file in work/science-begin-*.json work/science-end-*.json work/member-*.json *launch.json; do
+            test ! -f "$file" || set -- "$@" "$file"
+          done
+          tar -czf {{ (remote + "/scientific.tar.gz") | quote }} "$@"
+      when: result.rc == 0 and inventory_hostname == 'white-lion-node6'
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/scientific.tar.gz'
+        dest: '{{ local }}/scientific.tar.gz'
+        flat: true
+      when: result.rc == 0 and inventory_hostname == 'white-lion-node6'
