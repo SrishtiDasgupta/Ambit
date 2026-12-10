@@ -1,0 +1,357 @@
+cohort,host,worker_jobs,no_ready,metric,n,median_s,p95_s,p99_s,max_s
+ALL,all workers,784,1,cold_s,783,17.739133,31.381119,32.806318,46.770718
+ALL,all workers,784,1,admission_s,168,20.256115,20.808624,21.019884,21.425846
+ALL,all workers,784,1,admission_callback_s,168,20.36618,20.922229,21.146645,21.551655
+ALL,all workers,784,1,first_seen_callback_s,168,36.428483,40.07621,40.536355,40.752738
+ALL,white-lion-node1,193,1,cold_s,192,17.413556,32.012109,32.538536,46.770718
+ALL,white-lion-node1,193,1,admission_s,38,20.011013,20.223551,20.239642,20.239642
+ALL,white-lion-node1,193,1,admission_callback_s,38,20.124516,20.356305,20.358933,20.358933
+ALL,white-lion-node1,193,1,first_seen_callback_s,38,36.185866,39.87993,40.441734,40.441734
+ALL,white-lion-node2,162,0,cold_s,162,21.902414,26.846823,27.602584,27.652365
+ALL,white-lion-node2,162,0,admission_s,30,20.46714,20.956182,20.968863,20.968863
+ALL,white-lion-node2,162,0,admission_callback_s,30,20.594016,21.065663,21.072577,21.072577
+ALL,white-lion-node2,162,0,first_seen_callback_s,30,36.621253,40.536355,40.752738,40.752738
+ALL,white-lion-node3,132,0,cold_s,132,19.486023,21.838259,22.332374,22.461345
+ALL,white-lion-node3,132,0,admission_s,22,20.592356,20.820331,21.425846,21.425846
+ALL,white-lion-node3,132,0,admission_callback_s,22,20.70307,20.940958,21.551655,21.551655
+ALL,white-lion-node3,132,0,first_seen_callback_s,22,36.855261,40.236858,40.52163,40.52163
+ALL,white-lion-node4,153,0,cold_s,153,28.209332,32.78786,33.187045,34.033496
+ALL,white-lion-node4,153,0,admission_s,22,20.326907,20.631555,21.019884,21.019884
+ALL,white-lion-node4,153,0,admission_callback_s,22,20.45613,20.770732,21.146645,21.146645
+ALL,white-lion-node4,153,0,first_seen_callback_s,22,36.704733,40.07621,40.397645,40.397645
+ALL,white-lion-node5,36,0,cold_s,36,17.564317,17.90495,18.152713,18.152713
+ALL,white-lion-node5,36,0,admission_s,14,20.398727,20.796592,20.796592,20.796592
+ALL,white-lion-node5,36,0,admission_callback_s,14,20.518819,20.922229,20.922229,20.922229
+ALL,white-lion-node5,36,0,first_seen_callback_s,14,36.269511,40.065146,40.065146,40.065146
+ALL,white-lion-node6,38,0,cold_s,38,17.083781,17.50522,17.516875,17.516875
+ALL,white-lion-node6,38,0,admission_s,14,19.836543,20.301372,20.301372,20.301372
+ALL,white-lion-node6,38,0,admission_callback_s,14,19.960523,20.423374,20.423374,20.423374
+ALL,white-lion-node6,38,0,first_seen_callback_s,14,35.699886,39.385658,39.385658,39.385658
+ALL,white-lion-node7,29,0,cold_s,29,17.347649,17.903843,18.00242,18.00242
+ALL,white-lion-node7,29,0,admission_s,14,20.578874,20.964268,20.964268,20.964268
+ALL,white-lion-node7,29,0,admission_callback_s,14,20.704103,21.077422,21.077422,21.077422
+ALL,white-lion-node7,29,0,first_seen_callback_s,14,36.52235,40.106273,40.106273,40.106273
+ALL,white-lion-node8,28,0,cold_s,28,16.866852,17.157973,17.41642,17.41642
+ALL,white-lion-node8,28,0,admission_s,14,19.738944,20.077472,20.077472,20.077472
+ALL,white-lion-node8,28,0,admission_callback_s,14,19.866141,20.191276,20.191276,20.191276
+ALL,white-lion-node8,28,0,first_seen_callback_s,14,35.56123,39.689029,39.689029,39.689029
+ALL,white-lion-node9,13,0,cold_s,13,17.16318,17.500593,17.500593,17.500593
+ALL,white-lion-node9,13,0,admission_s,0,,,,
+ALL,white-lion-node9,13,0,admission_callback_s,0,,,,
+ALL,white-lion-node9,13,0,first_seen_callback_s,0,,,,
+E2b,all workers,189,0,cold_s,189,17.375521,17.76646,17.90495,18.152713
+E2b,all workers,189,0,admission_s,0,,,,
+E2b,all workers,189,0,admission_callback_s,0,,,,
+E2b,all workers,189,0,first_seen_callback_s,0,,,,
+E2b,white-lion-node1,63,0,cold_s,63,17.154927,17.442787,17.535382,17.535382
+E2b,white-lion-node1,63,0,admission_s,0,,,,
+E2b,white-lion-node1,63,0,admission_callback_s,0,,,,
+E2b,white-lion-node1,63,0,first_seen_callback_s,0,,,,
+E2b,white-lion-node2,42,0,cold_s,42,17.5603,17.807842,17.891655,17.891655
+E2b,white-lion-node2,42,0,admission_s,0,,,,
+E2b,white-lion-node2,42,0,admission_callback_s,0,,,,
+E2b,white-lion-node2,42,0,first_seen_callback_s,0,,,,
+E2b,white-lion-node3,21,0,cold_s,21,17.405647,17.670621,17.864343,17.864343
+E2b,white-lion-node3,21,0,admission_s,0,,,,
+E2b,white-lion-node3,21,0,admission_callback_s,0,,,,
+E2b,white-lion-node3,21,0,first_seen_callback_s,0,,,,
+E2b,white-lion-node4,42,0,cold_s,42,17.409953,17.669682,17.769595,17.769595
+E2b,white-lion-node4,42,0,admission_s,0,,,,
+E2b,white-lion-node4,42,0,admission_callback_s,0,,,,
+E2b,white-lion-node4,42,0,first_seen_callback_s,0,,,,
+E2b,white-lion-node5,21,0,cold_s,21,17.543063,17.90495,18.152713,18.152713
+E2b,white-lion-node5,21,0,admission_s,0,,,,
+E2b,white-lion-node5,21,0,admission_callback_s,0,,,,
+E2b,white-lion-node5,21,0,first_seen_callback_s,0,,,,
+E2b preflight,all workers,4,1,cold_s,3,17.300992,17.338628,17.338628,17.338628
+E2b preflight,all workers,4,1,admission_s,0,,,,
+E2b preflight,all workers,4,1,admission_callback_s,0,,,,
+E2b preflight,all workers,4,1,first_seen_callback_s,0,,,,
+E2b preflight,white-lion-node1,2,1,cold_s,1,17.338628,17.338628,17.338628,17.338628
+E2b preflight,white-lion-node1,2,1,admission_s,0,,,,
+E2b preflight,white-lion-node1,2,1,admission_callback_s,0,,,,
+E2b preflight,white-lion-node1,2,1,first_seen_callback_s,0,,,,
+E2b preflight,white-lion-node2,1,0,cold_s,1,17.209385,17.209385,17.209385,17.209385
+E2b preflight,white-lion-node2,1,0,admission_s,0,,,,
+E2b preflight,white-lion-node2,1,0,admission_callback_s,0,,,,
+E2b preflight,white-lion-node2,1,0,first_seen_callback_s,0,,,,
+E2b preflight,white-lion-node3,1,0,cold_s,1,17.300992,17.300992,17.300992,17.300992
+E2b preflight,white-lion-node3,1,0,admission_s,0,,,,
+E2b preflight,white-lion-node3,1,0,admission_callback_s,0,,,,
+E2b preflight,white-lion-node3,1,0,first_seen_callback_s,0,,,,
+E3 canary,all workers,9,0,cold_s,9,17.047747,17.334809,17.334809,17.334809
+E3 canary,all workers,9,0,admission_s,0,,,,
+E3 canary,all workers,9,0,admission_callback_s,0,,,,
+E3 canary,all workers,9,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node1,1,0,cold_s,1,17.239757,17.239757,17.239757,17.239757
+E3 canary,white-lion-node1,1,0,admission_s,0,,,,
+E3 canary,white-lion-node1,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node1,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node2,1,0,cold_s,1,17.334809,17.334809,17.334809,17.334809
+E3 canary,white-lion-node2,1,0,admission_s,0,,,,
+E3 canary,white-lion-node2,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node2,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node3,1,0,cold_s,1,17.31112,17.31112,17.31112,17.31112
+E3 canary,white-lion-node3,1,0,admission_s,0,,,,
+E3 canary,white-lion-node3,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node3,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node4,1,0,cold_s,1,16.44001,16.44001,16.44001,16.44001
+E3 canary,white-lion-node4,1,0,admission_s,0,,,,
+E3 canary,white-lion-node4,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node4,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node5,1,0,cold_s,1,16.821442,16.821442,16.821442,16.821442
+E3 canary,white-lion-node5,1,0,admission_s,0,,,,
+E3 canary,white-lion-node5,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node5,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node6,1,0,cold_s,1,17.129132,17.129132,17.129132,17.129132
+E3 canary,white-lion-node6,1,0,admission_s,0,,,,
+E3 canary,white-lion-node6,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node6,1,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node7,2,0,cold_s,2,16.153711,16.932989,16.932989,16.932989
+E3 canary,white-lion-node7,2,0,admission_s,0,,,,
+E3 canary,white-lion-node7,2,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node7,2,0,first_seen_callback_s,0,,,,
+E3 canary,white-lion-node8,1,0,cold_s,1,17.047747,17.047747,17.047747,17.047747
+E3 canary,white-lion-node8,1,0,admission_s,0,,,,
+E3 canary,white-lion-node8,1,0,admission_callback_s,0,,,,
+E3 canary,white-lion-node8,1,0,first_seen_callback_s,0,,,,
+E3a,all workers,137,0,cold_s,137,17.422632,17.934276,18.141765,18.644327
+E3a,all workers,137,0,admission_s,137,20.239642,20.808624,21.019884,21.425846
+E3a,all workers,137,0,admission_callback_s,137,20.358933,20.922229,21.146645,21.551655
+E3a,all workers,137,0,first_seen_callback_s,137,36.232104,37.319523,37.571519,37.993094
+E3a,white-lion-node1,29,0,cold_s,29,17.230134,17.412863,17.43734,17.43734
+E3a,white-lion-node1,29,0,admission_s,29,20.002989,20.223551,20.239642,20.239642
+E3a,white-lion-node1,29,0,admission_callback_s,29,20.125519,20.356305,20.358933,20.358933
+E3a,white-lion-node1,29,0,first_seen_callback_s,29,35.964512,36.948518,37.182377,37.182377
+E3a,white-lion-node2,24,0,cold_s,24,17.601071,17.974894,18.000214,18.000214
+E3a,white-lion-node2,24,0,admission_s,24,20.46714,20.956182,20.968863,20.968863
+E3a,white-lion-node2,24,0,admission_callback_s,24,20.594016,21.065663,21.072577,21.072577
+E3a,white-lion-node2,24,0,first_seen_callback_s,24,36.473656,37.424704,37.993094,37.993094
+E3a,white-lion-node3,18,0,cold_s,18,17.709033,18.644327,18.644327,18.644327
+E3a,white-lion-node3,18,0,admission_s,18,20.572293,21.425846,21.425846,21.425846
+E3a,white-lion-node3,18,0,admission_callback_s,18,20.677407,21.551655,21.551655,21.551655
+E3a,white-lion-node3,18,0,first_seen_callback_s,18,36.693855,37.524419,37.524419,37.524419
+E3a,white-lion-node4,18,0,cold_s,18,17.532325,18.141765,18.141765,18.141765
+E3a,white-lion-node4,18,0,admission_s,18,20.326907,21.019884,21.019884,21.019884
+E3a,white-lion-node4,18,0,admission_callback_s,18,20.45613,21.146645,21.146645,21.146645
+E3a,white-lion-node4,18,0,first_seen_callback_s,18,36.454809,37.313475,37.313475,37.313475
+E3a,white-lion-node5,12,0,cold_s,12,17.602054,17.817669,17.817669,17.817669
+E3a,white-lion-node5,12,0,admission_s,12,20.417977,20.796592,20.796592,20.796592
+E3a,white-lion-node5,12,0,admission_callback_s,12,20.535898,20.922229,20.922229,20.922229
+E3a,white-lion-node5,12,0,first_seen_callback_s,12,36.170407,37.571519,37.571519,37.571519
+E3a,white-lion-node6,12,0,cold_s,12,17.012246,17.50522,17.50522,17.50522
+E3a,white-lion-node6,12,0,admission_s,12,19.836543,20.301372,20.301372,20.301372
+E3a,white-lion-node6,12,0,admission_callback_s,12,19.960523,20.423374,20.423374,20.423374
+E3a,white-lion-node6,12,0,first_seen_callback_s,12,35.534674,36.819819,36.819819,36.819819
+E3a,white-lion-node7,12,0,cold_s,12,17.738551,18.00242,18.00242,18.00242
+E3a,white-lion-node7,12,0,admission_s,12,20.578874,20.964268,20.964268,20.964268
+E3a,white-lion-node7,12,0,admission_callback_s,12,20.704103,21.077422,21.077422,21.077422
+E3a,white-lion-node7,12,0,first_seen_callback_s,12,36.445099,37.553402,37.553402,37.553402
+E3a,white-lion-node8,12,0,cold_s,12,16.85957,17.157973,17.157973,17.157973
+E3a,white-lion-node8,12,0,admission_s,12,19.643852,20.077472,20.077472,20.077472
+E3a,white-lion-node8,12,0,admission_callback_s,12,19.76567,20.191276,20.191276,20.191276
+E3a,white-lion-node8,12,0,first_seen_callback_s,12,35.433042,36.584525,36.584525,36.584525
+E3b,all workers,31,0,cold_s,31,17.475516,18.016921,18.043934,18.043934
+E3b,all workers,31,0,admission_s,31,20.279292,20.820331,20.922266,20.922266
+E3b,all workers,31,0,admission_callback_s,31,20.407989,20.940958,21.037248,21.037248
+E3b,all workers,31,0,first_seen_callback_s,31,39.540713,40.536355,40.752738,40.752738
+E3b,white-lion-node1,9,0,cold_s,9,17.215085,17.406354,17.406354,17.406354
+E3b,white-lion-node1,9,0,admission_s,9,20.019037,20.165113,20.165113,20.165113
+E3b,white-lion-node1,9,0,admission_callback_s,9,20.123513,20.291112,20.291112,20.291112
+E3b,white-lion-node1,9,0,first_seen_callback_s,9,39.163536,40.441734,40.441734,40.441734
+E3b,white-lion-node2,6,0,cold_s,6,17.712406,18.043934,18.043934,18.043934
+E3b,white-lion-node2,6,0,admission_s,6,20.565801,20.922266,20.922266,20.922266
+E3b,white-lion-node2,6,0,admission_callback_s,6,20.682054,21.037248,21.037248,21.037248
+E3b,white-lion-node2,6,0,first_seen_callback_s,6,40.046908,40.752738,40.752738,40.752738
+E3b,white-lion-node3,4,0,cold_s,4,17.913158,18.016921,18.016921,18.016921
+E3b,white-lion-node3,4,0,admission_s,4,20.696439,20.820331,20.820331,20.820331
+E3b,white-lion-node3,4,0,admission_callback_s,4,20.806744,20.940958,20.940958,20.940958
+E3b,white-lion-node3,4,0,first_seen_callback_s,4,39.888786,40.52163,40.52163,40.52163
+E3b,white-lion-node4,4,0,cold_s,4,17.544197,17.739133,17.739133,17.739133
+E3b,white-lion-node4,4,0,admission_s,4,20.357631,20.54357,20.54357,20.54357
+E3b,white-lion-node4,4,0,admission_callback_s,4,20.48328,20.669473,20.669473,20.669473
+E3b,white-lion-node4,4,0,first_seen_callback_s,4,39.615226,40.397645,40.397645,40.397645
+E3b,white-lion-node5,2,0,cold_s,2,17.572392,17.585666,17.585666,17.585666
+E3b,white-lion-node5,2,0,admission_s,2,20.372368,20.403908,20.403908,20.403908
+E3b,white-lion-node5,2,0,admission_callback_s,2,20.481804,20.525909,20.525909,20.525909
+E3b,white-lion-node5,2,0,first_seen_callback_s,2,39.468672,40.065146,40.065146,40.065146
+E3b,white-lion-node6,2,0,cold_s,2,17.078517,17.236267,17.236267,17.236267
+E3b,white-lion-node6,2,0,admission_s,2,19.877542,20.013221,20.013221,20.013221
+E3b,white-lion-node6,2,0,admission_callback_s,2,19.993636,20.136879,20.136879,20.136879
+E3b,white-lion-node6,2,0,first_seen_callback_s,2,39.004622,39.385658,39.385658,39.385658
+E3b,white-lion-node7,2,0,cold_s,2,17.799665,17.896643,17.896643,17.896643
+E3b,white-lion-node7,2,0,admission_s,2,20.590165,20.670181,20.670181,20.670181
+E3b,white-lion-node7,2,0,admission_callback_s,2,20.73002,20.830769,20.830769,20.830769
+E3b,white-lion-node7,2,0,first_seen_callback_s,2,39.716635,40.106273,40.106273,40.106273
+E3b,white-lion-node8,2,0,cold_s,2,17.057712,17.061122,17.061122,17.061122
+E3b,white-lion-node8,2,0,admission_s,2,19.885688,19.910518,19.910518,19.910518
+E3b,white-lion-node8,2,0,admission_callback_s,2,20.005071,20.026024,20.026024,20.026024
+E3b,white-lion-node8,2,0,first_seen_callback_s,2,39.060603,39.689029,39.689029,39.689029
+E3c parent,all workers,10,0,cold_s,10,17.135943,17.489331,17.489331,17.489331
+E3c parent,all workers,10,0,admission_s,0,,,,
+E3c parent,all workers,10,0,admission_callback_s,0,,,,
+E3c parent,all workers,10,0,first_seen_callback_s,0,,,,
+E3c parent,white-lion-node6,10,0,cold_s,10,17.135943,17.489331,17.489331,17.489331
+E3c parent,white-lion-node6,10,0,admission_s,0,,,,
+E3c parent,white-lion-node6,10,0,admission_callback_s,0,,,,
+E3c parent,white-lion-node6,10,0,first_seen_callback_s,0,,,,
+E4,all workers,52,0,cold_s,52,17.066094,17.500593,17.542385,17.542385
+E4,all workers,52,0,admission_s,0,,,,
+E4,all workers,52,0,admission_callback_s,0,,,,
+E4,all workers,52,0,first_seen_callback_s,0,,,,
+E4,white-lion-node6,13,0,cold_s,13,17.119571,17.516875,17.516875,17.516875
+E4,white-lion-node6,13,0,admission_s,0,,,,
+E4,white-lion-node6,13,0,admission_callback_s,0,,,,
+E4,white-lion-node6,13,0,first_seen_callback_s,0,,,,
+E4,white-lion-node7,13,0,cold_s,13,17.242009,17.542385,17.542385,17.542385
+E4,white-lion-node7,13,0,admission_s,0,,,,
+E4,white-lion-node7,13,0,admission_callback_s,0,,,,
+E4,white-lion-node7,13,0,first_seen_callback_s,0,,,,
+E4,white-lion-node8,13,0,cold_s,13,16.813458,17.41642,17.41642,17.41642
+E4,white-lion-node8,13,0,admission_s,0,,,,
+E4,white-lion-node8,13,0,admission_callback_s,0,,,,
+E4,white-lion-node8,13,0,first_seen_callback_s,0,,,,
+E4,white-lion-node9,13,0,cold_s,13,17.16318,17.500593,17.500593,17.500593
+E4,white-lion-node9,13,0,admission_s,0,,,,
+E4,white-lion-node9,13,0,admission_callback_s,0,,,,
+E4,white-lion-node9,13,0,first_seen_callback_s,0,,,,
+S1,all workers,44,0,cold_s,44,27.072342,32.348771,34.033496,34.033496
+S1,all workers,44,0,admission_s,0,,,,
+S1,all workers,44,0,admission_callback_s,0,,,,
+S1,all workers,44,0,first_seen_callback_s,0,,,,
+S1,white-lion-node1,11,0,cold_s,11,28.787318,32.026798,32.026798,32.026798
+S1,white-lion-node1,11,0,admission_s,0,,,,
+S1,white-lion-node1,11,0,admission_callback_s,0,,,,
+S1,white-lion-node1,11,0,first_seen_callback_s,0,,,,
+S1,white-lion-node2,11,0,cold_s,11,22.797528,27.652365,27.652365,27.652365
+S1,white-lion-node2,11,0,admission_s,0,,,,
+S1,white-lion-node2,11,0,admission_callback_s,0,,,,
+S1,white-lion-node2,11,0,first_seen_callback_s,0,,,,
+S1,white-lion-node3,11,0,cold_s,11,20.258167,22.461345,22.461345,22.461345
+S1,white-lion-node3,11,0,admission_s,0,,,,
+S1,white-lion-node3,11,0,admission_callback_s,0,,,,
+S1,white-lion-node3,11,0,first_seen_callback_s,0,,,,
+S1,white-lion-node4,11,0,cold_s,11,30.532115,34.033496,34.033496,34.033496
+S1,white-lion-node4,11,0,admission_s,0,,,,
+S1,white-lion-node4,11,0,admission_callback_s,0,,,,
+S1,white-lion-node4,11,0,first_seen_callback_s,0,,,,
+S2,all workers,48,0,cold_s,48,23.931468,30.149823,30.564838,30.564838
+S2,all workers,48,0,admission_s,0,,,,
+S2,all workers,48,0,admission_callback_s,0,,,,
+S2,all workers,48,0,first_seen_callback_s,0,,,,
+S2,white-lion-node1,12,0,cold_s,12,28.679627,29.461044,29.461044,29.461044
+S2,white-lion-node1,12,0,admission_s,0,,,,
+S2,white-lion-node1,12,0,admission_callback_s,0,,,,
+S2,white-lion-node1,12,0,first_seen_callback_s,0,,,,
+S2,white-lion-node2,12,0,cold_s,12,22.695005,23.754788,23.754788,23.754788
+S2,white-lion-node2,12,0,admission_s,0,,,,
+S2,white-lion-node2,12,0,admission_callback_s,0,,,,
+S2,white-lion-node2,12,0,first_seen_callback_s,0,,,,
+S2,white-lion-node3,12,0,cold_s,12,19.42248,20.80554,20.80554,20.80554
+S2,white-lion-node3,12,0,admission_s,0,,,,
+S2,white-lion-node3,12,0,admission_callback_s,0,,,,
+S2,white-lion-node3,12,0,first_seen_callback_s,0,,,,
+S2,white-lion-node4,12,0,cold_s,12,29.128267,30.564838,30.564838,30.564838
+S2,white-lion-node4,12,0,admission_s,0,,,,
+S2,white-lion-node4,12,0,admission_callback_s,0,,,,
+S2,white-lion-node4,12,0,first_seen_callback_s,0,,,,
+S2B,all workers,40,0,cold_s,40,24.964358,29.731812,32.04169,32.04169
+S2B,all workers,40,0,admission_s,0,,,,
+S2B,all workers,40,0,admission_callback_s,0,,,,
+S2B,all workers,40,0,first_seen_callback_s,0,,,,
+S2B,white-lion-node1,10,0,cold_s,10,28.824377,29.731812,29.731812,29.731812
+S2B,white-lion-node1,10,0,admission_s,0,,,,
+S2B,white-lion-node1,10,0,admission_callback_s,0,,,,
+S2B,white-lion-node1,10,0,first_seen_callback_s,0,,,,
+S2B,white-lion-node2,10,0,cold_s,10,22.867086,24.101442,24.101442,24.101442
+S2B,white-lion-node2,10,0,admission_s,0,,,,
+S2B,white-lion-node2,10,0,admission_callback_s,0,,,,
+S2B,white-lion-node2,10,0,first_seen_callback_s,0,,,,
+S2B,white-lion-node3,10,0,cold_s,10,20.253724,20.711702,20.711702,20.711702
+S2B,white-lion-node3,10,0,admission_s,0,,,,
+S2B,white-lion-node3,10,0,admission_callback_s,0,,,,
+S2B,white-lion-node3,10,0,first_seen_callback_s,0,,,,
+S2B,white-lion-node4,10,0,cold_s,10,28.722296,32.04169,32.04169,32.04169
+S2B,white-lion-node4,10,0,admission_s,0,,,,
+S2B,white-lion-node4,10,0,admission_callback_s,0,,,,
+S2B,white-lion-node4,10,0,first_seen_callback_s,0,,,,
+S3,all workers,88,0,cold_s,88,26.464846,32.098724,33.187045,33.187045
+S3,all workers,88,0,admission_s,0,,,,
+S3,all workers,88,0,admission_callback_s,0,,,,
+S3,all workers,88,0,first_seen_callback_s,0,,,,
+S3,white-lion-node1,22,0,cold_s,22,29.133694,31.092214,31.363583,31.363583
+S3,white-lion-node1,22,0,admission_s,0,,,,
+S3,white-lion-node1,22,0,admission_callback_s,0,,,,
+S3,white-lion-node1,22,0,first_seen_callback_s,0,,,,
+S3,white-lion-node2,22,0,cold_s,22,24.403902,26.18064,27.017903,27.017903
+S3,white-lion-node2,22,0,admission_s,0,,,,
+S3,white-lion-node2,22,0,admission_callback_s,0,,,,
+S3,white-lion-node2,22,0,first_seen_callback_s,0,,,,
+S3,white-lion-node3,22,0,cold_s,22,20.253729,21.505955,21.651932,21.651932
+S3,white-lion-node3,22,0,admission_s,0,,,,
+S3,white-lion-node3,22,0,admission_callback_s,0,,,,
+S3,white-lion-node3,22,0,first_seen_callback_s,0,,,,
+S3,white-lion-node4,22,0,cold_s,22,31.161902,32.86358,33.187045,33.187045
+S3,white-lion-node4,22,0,admission_s,0,,,,
+S3,white-lion-node4,22,0,admission_callback_s,0,,,,
+S3,white-lion-node4,22,0,first_seen_callback_s,0,,,,
+S3B,all workers,9,0,cold_s,9,28.15451,46.770718,46.770718,46.770718
+S3B,all workers,9,0,admission_s,0,,,,
+S3B,all workers,9,0,admission_callback_s,0,,,,
+S3B,all workers,9,0,first_seen_callback_s,0,,,,
+S3B,white-lion-node1,3,0,cold_s,3,32.052637,46.770718,46.770718,46.770718
+S3B,white-lion-node1,3,0,admission_s,0,,,,
+S3B,white-lion-node1,3,0,admission_callback_s,0,,,,
+S3B,white-lion-node1,3,0,first_seen_callback_s,0,,,,
+S3B,white-lion-node2,2,0,cold_s,2,25.406736,25.923018,25.923018,25.923018
+S3B,white-lion-node2,2,0,admission_s,0,,,,
+S3B,white-lion-node2,2,0,admission_callback_s,0,,,,
+S3B,white-lion-node2,2,0,first_seen_callback_s,0,,,,
+S3B,white-lion-node3,2,0,cold_s,2,20.613075,20.988058,20.988058,20.988058
+S3B,white-lion-node3,2,0,admission_s,0,,,,
+S3B,white-lion-node3,2,0,admission_callback_s,0,,,,
+S3B,white-lion-node3,2,0,first_seen_callback_s,0,,,,
+S3B,white-lion-node4,2,0,cold_s,2,29.735154,31.315798,31.315798,31.315798
+S3B,white-lion-node4,2,0,admission_s,0,,,,
+S3B,white-lion-node4,2,0,admission_callback_s,0,,,,
+S3B,white-lion-node4,2,0,first_seen_callback_s,0,,,,
+S3C,all workers,103,0,cold_s,103,27.417729,32.423177,32.931447,32.988507
+S3C,all workers,103,0,admission_s,0,,,,
+S3C,all workers,103,0,admission_callback_s,0,,,,
+S3C,all workers,103,0,first_seen_callback_s,0,,,,
+S3C,white-lion-node1,26,0,cold_s,26,30.513619,32.317211,32.538536,32.538536
+S3C,white-lion-node1,26,0,admission_s,0,,,,
+S3C,white-lion-node1,26,0,admission_callback_s,0,,,,
+S3C,white-lion-node1,26,0,first_seen_callback_s,0,,,,
+S3C,white-lion-node2,26,0,cold_s,26,25.978429,27.417729,27.602584,27.602584
+S3C,white-lion-node2,26,0,admission_s,0,,,,
+S3C,white-lion-node2,26,0,admission_callback_s,0,,,,
+S3C,white-lion-node2,26,0,first_seen_callback_s,0,,,,
+S3C,white-lion-node3,25,0,cold_s,25,20.819202,22.021214,22.095934,22.095934
+S3C,white-lion-node3,25,0,admission_s,0,,,,
+S3C,white-lion-node3,25,0,admission_callback_s,0,,,,
+S3C,white-lion-node3,25,0,first_seen_callback_s,0,,,,
+S3C,white-lion-node4,26,0,cold_s,26,30.990349,32.931447,32.988507,32.988507
+S3C,white-lion-node4,26,0,admission_s,0,,,,
+S3C,white-lion-node4,26,0,admission_callback_s,0,,,,
+S3C,white-lion-node4,26,0,first_seen_callback_s,0,,,,
+S4,all workers,20,0,cold_s,20,24.890627,30.387658,31.619912,31.619912
+S4,all workers,20,0,admission_s,0,,,,
+S4,all workers,20,0,admission_callback_s,0,,,,
+S4,all workers,20,0,first_seen_callback_s,0,,,,
+S4,white-lion-node1,5,0,cold_s,5,28.533252,30.002441,30.002441,30.002441
+S4,white-lion-node1,5,0,admission_s,0,,,,
+S4,white-lion-node1,5,0,admission_callback_s,0,,,,
+S4,white-lion-node1,5,0,first_seen_callback_s,0,,,,
+S4,white-lion-node2,5,0,cold_s,5,24.264457,24.676151,24.676151,24.676151
+S4,white-lion-node2,5,0,admission_s,0,,,,
+S4,white-lion-node2,5,0,admission_callback_s,0,,,,
+S4,white-lion-node2,5,0,first_seen_callback_s,0,,,,
+S4,white-lion-node3,5,0,cold_s,5,19.461862,21.100965,21.100965,21.100965
+S4,white-lion-node3,5,0,admission_s,0,,,,
+S4,white-lion-node3,5,0,admission_callback_s,0,,,,
+S4,white-lion-node3,5,0,first_seen_callback_s,0,,,,
+S4,white-lion-node4,5,0,cold_s,5,29.914632,31.619912,31.619912,31.619912
+S4,white-lion-node4,5,0,admission_s,0,,,,
+S4,white-lion-node4,5,0,admission_callback_s,0,,,,
+S4,white-lion-node4,5,0,first_seen_callback_s,0,,,,
