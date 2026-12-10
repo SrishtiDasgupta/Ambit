@@ -1,0 +1,13 @@
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  vars:
+    label: "ambit-worker-profiles-isc-{{ item.split('-')[0] }}-scoped-s3-{{ item.split('-')[1] }}-f2"
+  tasks:
+    - name: Fetch individual parent capture receipts from F2 attempts with failed operators
+      ansible.builtin.fetch:
+        src: "/var/tmp/scope-{{ label }}/{{ label }}-parent/result.json"
+        dest: "{{ playbook_dir }}/../../../temp/isc-f21/retained/{{ item }}-{{ inventory_hostname }}.json"
+        flat: true
+        fail_on_missing: false
+      loop: [s3b-01, s3b-02, s3b-03, s3c-02]

@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## F2.1 native dependency comparison
+
+An E1 continuation binding can report `no dependency in submission arguments` after the submitted-script digest matches. A direct submission with no dependency argument omits that field from the scheduler comparison. An explicit dependency still receives the F2 checks. The change is confined to the userspace binding reader. [Qualification records](../../review/isc27_v4/stage_f21/)
+
 ## Stage F2 scheduler dependency evidence
 
 Continuation admission adds `dependency_status` and `submission_evidence` to derived E1 binding rows. The live scheduler snapshot retains its original dependency value. A cleared dependency can be corroborated by the E1-bound argument, the submitted script digest, and the completed parent accounting record. Producer and archive layouts retain their existing versions. The 20 accepted slots without S3 continuations replay with identical admission decisions, worker bindings and canonical scores. [Offline replay](../../review/isc27_v4/stage_f2/admission_replay.md)

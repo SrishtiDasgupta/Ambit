@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## F2.1 admission qualification
+
+F2.1 qualified on White Lion. E1 distinguished five submissions. S3 and all five S3c continuations passed attribution and the scientific restart check. The three-job canary also passed, and the separately submitted unbound job completed with exit 0. [Release, replay and disk checks](../../review/isc27_v4/stage_f21/summary.md)
+
 ## Stage F2 continuation admission
 
 On a live continuation, the admission check resolves the E1-bound `sbatch` invocation, validates Slurm's copy of the submitted script against the approved script path, and corroborates a cleared `afterok` dependency with exact parent accounting. A missing witness leaves the continuation unresolved. A contradictory witness rejects it. The release evidence uses the three-job canary, five S3 reruns, and offline replay of the other 20 accepted slots. [Stage F2 qualification](../../review/isc27_v4/stage_f2/qualification.json) · [Fixed outcomes](../../review/isc27_v4/stage_f2/outcome_comparison.json)

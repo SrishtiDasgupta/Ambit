@@ -1,0 +1,164 @@
+{
+  "qualified": true,
+  "issues": [],
+  "jobs": [
+    {
+      "role": "first",
+      "terminal": "16492|COMPLETED|0:0",
+      "decision": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 8
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1894380234498059,
+          "incomplete_hosts": [],
+          "job": "16492",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 8,
+          "native_host": "white-lion-login",
+          "native_pid": 1726745,
+          "native_session_id": 1726648,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1894380262678249
+        },
+        "chain": [
+          "16492"
+        ],
+        "flagged": false,
+        "job": "16492",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 286006,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-transit-f21"
+        }
+      }
+    },
+    {
+      "role": "second",
+      "terminal": "16494|COMPLETED|0:0",
+      "decision": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 30
+            }
+          ],
+          "dependency_status": "cleared by scheduler; matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 235342982869377,
+          "incomplete_hosts": [],
+          "job": "16494",
+          "native_boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "native_exec_sequence": 30,
+          "native_host": "white-lion-node1",
+          "native_pid": 294043,
+          "native_session_id": 293976,
+          "native_session_pid_namespace_inode": 4026531836,
+          "submission_evidence": {
+            "expected_script_sha256": "55e4fd35e0b3a7c576a767f5181b897c2b582e0f64165599f6b5c4bb8f5fa7ca",
+            "parent": "16492",
+            "parent_accounting": [
+              "16492|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "55e4fd35e0b3a7c576a767f5181b897c2b582e0f64165599f6b5c4bb8f5fa7ca"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 235343007546957
+        },
+        "chain": [
+          "16492",
+          "16494"
+        ],
+        "flagged": false,
+        "job": "16494",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "cgroup_id": 262612,
+          "host": "white-lion-node1",
+          "kind": "slurm-job",
+          "subject": "16492"
+        }
+      }
+    },
+    {
+      "role": "third",
+      "terminal": "16495|COMPLETED|0:0",
+      "decision": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node2",
+              "sequence": 23
+            }
+          ],
+          "dependency_status": "cleared by scheduler; matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 235179554609885,
+          "incomplete_hosts": [],
+          "job": "16495",
+          "native_boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+          "native_exec_sequence": 23,
+          "native_host": "white-lion-node2",
+          "native_pid": 245654,
+          "native_session_id": 245622,
+          "native_session_pid_namespace_inode": 4026531836,
+          "submission_evidence": {
+            "expected_script_sha256": "48dcb44849b3a9ddf66b666f71d9685ccca580ad4360f38e68a9b37ab67aa31f",
+            "parent": "16494",
+            "parent_accounting": [
+              "16494|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "48dcb44849b3a9ddf66b666f71d9685ccca580ad4360f38e68a9b37ab67aa31f"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 235179572679818
+        },
+        "chain": [
+          "16492",
+          "16494",
+          "16495"
+        ],
+        "flagged": false,
+        "job": "16495",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+          "cgroup_id": 163952,
+          "host": "white-lion-node2",
+          "kind": "slurm-job",
+          "subject": "16494"
+        }
+      }
+    }
+  ],
+  "inputs_sha256": {
+    "isc-transit-f21-white-lion-node2.json": "2359c97025d6b2d24b73744f6c8735086aba3f6013343d2848fb1d55a5463639",
+    "isc-transit-f21-white-lion-node3.json": "abbbf35177357074052d635ec92d67962803b8ef372a09c7d15ebe69d68e81f5",
+    "isc-transit-f21-white-lion-node4.json": "5a817c6c709b5967134634e201d1752f1e0696897d811b9598cd28a077ac73e5",
+    "isc-transit-f21-white-lion-login.json": "b64ca5215cd318790b8f18e6e4ccdf1442268c3d3e477eef8e95372d607ae5dc",
+    "isc-transit-f21-white-lion-node1.json": "41d58188168fbc5440396a2a3eff4a59c0e200df68783ed87c44686cc56856f7"
+  },
+  "outside_terminal": "16493|COMPLETED|0:0",
+  "outside_decision": {
+    "admitted": false,
+    "chain": [],
+    "flagged": true,
+    "job": "16493",
+    "reason": "submitter-scope-unproven"
+  }
+}

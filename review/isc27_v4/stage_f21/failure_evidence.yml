@@ -1,0 +1,18 @@
+- hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Locate the retained S3c-02 recorder error
+      ansible.builtin.command:
+        argv: [grep, -rlF, --include=*.stderr, 'physical local storage reserve reached before recording', /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2]
+      changed_when: false
+      register: matching
+      failed_when: matching.rc > 1
+    - ansible.builtin.debug:
+        var: matching.stdout_lines
+    - ansible.builtin.command:
+        argv: [find, /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2, -iname, '*stderr*']
+      changed_when: false
+      register: files
+    - ansible.builtin.debug:
+        var: files.stdout_lines

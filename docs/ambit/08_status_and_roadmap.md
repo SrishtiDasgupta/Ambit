@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## F2.1 and the S3c readiness exits
+
+The F2 S3c child 16470 and parent 16474 reached the experiment harness readiness timeout. The child lacked an admitted submission, while node 3 reached the recorder reserve on the parent. The F2.1 review tracks the live controls separately from the historical F2 outcomes. [Qualification records](../../review/isc27_v4/stage_f21/)
+
 ## Stage F3 outside-scope channel costs
 
 The 80 node1 arms isolated the five DEFAULT channels on the frozen Stage F2 release. E1 did not meet the paired-block dominance criterion for the read overhead. The selected-source archive audit verified closure even where the aggregate capture flag expected a disabled filesystem source. E2b remains on hold. [Stage F3 results](../../review/isc27_v4/stage_f3/summary.md)

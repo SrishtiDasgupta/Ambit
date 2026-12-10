@@ -77,6 +77,8 @@ def dependency_check(scheduler: dict, native: str | None, evidence: dict) -> tup
         return [], "submission script evidence unavailable"
     if re.fullmatch(r"[a-f0-9]{64}", digest) is None or digest != expected:
         return ["script digest"], "submission script digest disagrees"
+    if native is None:
+        return [], "no dependency in submission arguments"
     if native != f"afterok:{evidence['parent']}" or scheduler["dependency"] not in (None, native):
         return ["dependency"], "dependency disagrees with submission evidence"
     if scheduler["dependency"] is not None:
@@ -110,6 +112,8 @@ def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (
                 row.update(dependency_status=status, submission_evidence=dependency_evidence)
                 row["disagreements"].extend(disagreements)
                 unresolved = status.endswith("unavailable")
+            elif args["dependency"] is None:
+                del args["dependency"]
             expected.update(args)
         else:
             row["disagreements"].append("exec arguments unavailable")

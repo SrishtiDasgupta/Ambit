@@ -1,0 +1,50 @@
+[
+  {
+    "slot": "s3-01-f21",
+    "job": "16486",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "correct",
+    "AMBIT": "correct"
+  },
+  {
+    "slot": "s3c-01-f21r2",
+    "job": "16497",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "unknown",
+    "AMBIT": "correct"
+  },
+  {
+    "slot": "s3c-02-f21r2",
+    "job": "16499",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "unknown",
+    "AMBIT": "correct"
+  },
+  {
+    "slot": "s3c-03-f21",
+    "job": "16480",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "unknown",
+    "AMBIT": "correct"
+  },
+  {
+    "slot": "s3c-04-f21",
+    "job": "16482",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "unknown",
+    "AMBIT": "correct"
+  },
+  {
+    "slot": "s3c-05-f21",
+    "job": "16484",
+    "truth": "parent-call",
+    "V4": "unknown",
+    "V4_dep": "unknown",
+    "AMBIT": "correct"
+  }
+]

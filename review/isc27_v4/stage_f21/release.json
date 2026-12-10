@@ -1,0 +1,10 @@
+{
+  "changed_runtime_members": {
+    "src/ambit/isc_e1_native.py": "409d3b8c4cbcb5b4c609678182ee48813df4fd8b2b52cfb93b0128408ee7e9a4"
+  },
+  "dependency_policy": "check-afterok-only-when-native-submission-declares-dependency",
+  "predecessor_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "runtime_sha256": "fd83df7bb68349f13f8cfcdcc5c7a4ccfa8965da495d60f8c9980aa9ab691030",
+  "unchanged_observer_sha256": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+  "version": "F2.1"
+}

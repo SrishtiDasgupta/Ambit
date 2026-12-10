@@ -1,0 +1,962 @@
+[
+  {
+    "slot": "s1-01",
+    "host": "white-lion-node1",
+    "job": "15547",
+    "equal": true
+  },
+  {
+    "slot": "s1-01",
+    "host": "white-lion-node2",
+    "job": "15547",
+    "equal": true
+  },
+  {
+    "slot": "s1-01",
+    "host": "white-lion-node3",
+    "job": "15547",
+    "equal": true
+  },
+  {
+    "slot": "s1-01",
+    "host": "white-lion-node4",
+    "job": "15547",
+    "equal": true
+  },
+  {
+    "slot": "s1-02",
+    "host": "white-lion-node1",
+    "job": "15548",
+    "equal": true
+  },
+  {
+    "slot": "s1-02",
+    "host": "white-lion-node2",
+    "job": "15548",
+    "equal": true
+  },
+  {
+    "slot": "s1-02",
+    "host": "white-lion-node3",
+    "job": "15548",
+    "equal": true
+  },
+  {
+    "slot": "s1-02",
+    "host": "white-lion-node4",
+    "job": "15548",
+    "equal": true
+  },
+  {
+    "slot": "s1-03",
+    "host": "white-lion-node1",
+    "job": "15549",
+    "equal": true
+  },
+  {
+    "slot": "s1-03",
+    "host": "white-lion-node2",
+    "job": "15549",
+    "equal": true
+  },
+  {
+    "slot": "s1-03",
+    "host": "white-lion-node3",
+    "job": "15549",
+    "equal": true
+  },
+  {
+    "slot": "s1-03",
+    "host": "white-lion-node4",
+    "job": "15549",
+    "equal": true
+  },
+  {
+    "slot": "s1-04",
+    "host": "white-lion-node1",
+    "job": "15550",
+    "equal": true
+  },
+  {
+    "slot": "s1-04",
+    "host": "white-lion-node2",
+    "job": "15550",
+    "equal": true
+  },
+  {
+    "slot": "s1-04",
+    "host": "white-lion-node3",
+    "job": "15550",
+    "equal": true
+  },
+  {
+    "slot": "s1-04",
+    "host": "white-lion-node4",
+    "job": "15550",
+    "equal": true
+  },
+  {
+    "slot": "s1-05",
+    "host": "white-lion-node1",
+    "job": "15551",
+    "equal": true
+  },
+  {
+    "slot": "s1-05",
+    "host": "white-lion-node2",
+    "job": "15551",
+    "equal": true
+  },
+  {
+    "slot": "s1-05",
+    "host": "white-lion-node3",
+    "job": "15551",
+    "equal": true
+  },
+  {
+    "slot": "s1-05",
+    "host": "white-lion-node4",
+    "job": "15551",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node1",
+    "job": "15554",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node1",
+    "job": "15555",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node2",
+    "job": "15554",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node2",
+    "job": "15555",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node3",
+    "job": "15554",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node3",
+    "job": "15555",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node4",
+    "job": "15554",
+    "equal": true
+  },
+  {
+    "slot": "s2-01",
+    "host": "white-lion-node4",
+    "job": "15555",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node1",
+    "job": "15556",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node1",
+    "job": "15557",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node2",
+    "job": "15556",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node2",
+    "job": "15557",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node3",
+    "job": "15556",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node3",
+    "job": "15557",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node4",
+    "job": "15556",
+    "equal": true
+  },
+  {
+    "slot": "s2-02",
+    "host": "white-lion-node4",
+    "job": "15557",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node1",
+    "job": "15558",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node1",
+    "job": "15559",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node2",
+    "job": "15558",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node2",
+    "job": "15559",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node3",
+    "job": "15558",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node3",
+    "job": "15559",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node4",
+    "job": "15558",
+    "equal": true
+  },
+  {
+    "slot": "s2-03",
+    "host": "white-lion-node4",
+    "job": "15559",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node1",
+    "job": "15560",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node1",
+    "job": "15561",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node2",
+    "job": "15560",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node2",
+    "job": "15561",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node3",
+    "job": "15560",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node3",
+    "job": "15561",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node4",
+    "job": "15560",
+    "equal": true
+  },
+  {
+    "slot": "s2-04",
+    "host": "white-lion-node4",
+    "job": "15561",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node1",
+    "job": "15562",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node1",
+    "job": "15563",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node2",
+    "job": "15562",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node2",
+    "job": "15563",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node3",
+    "job": "15562",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node3",
+    "job": "15563",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node4",
+    "job": "15562",
+    "equal": true
+  },
+  {
+    "slot": "s2-05",
+    "host": "white-lion-node4",
+    "job": "15563",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node1",
+    "job": "15564",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node1",
+    "job": "15565",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node2",
+    "job": "15564",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node2",
+    "job": "15565",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node3",
+    "job": "15564",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node3",
+    "job": "15565",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node4",
+    "job": "15564",
+    "equal": true
+  },
+  {
+    "slot": "s2b-01",
+    "host": "white-lion-node4",
+    "job": "15565",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node1",
+    "job": "15566",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node1",
+    "job": "15567",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node2",
+    "job": "15566",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node2",
+    "job": "15567",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node3",
+    "job": "15566",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node3",
+    "job": "15567",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node4",
+    "job": "15566",
+    "equal": true
+  },
+  {
+    "slot": "s2b-02",
+    "host": "white-lion-node4",
+    "job": "15567",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node1",
+    "job": "15568",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node1",
+    "job": "15569",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node2",
+    "job": "15568",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node2",
+    "job": "15569",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node3",
+    "job": "15568",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node3",
+    "job": "15569",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node4",
+    "job": "15568",
+    "equal": true
+  },
+  {
+    "slot": "s2b-03",
+    "host": "white-lion-node4",
+    "job": "15569",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node1",
+    "job": "15570",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node1",
+    "job": "15571",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node2",
+    "job": "15570",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node2",
+    "job": "15571",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node3",
+    "job": "15570",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node3",
+    "job": "15571",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node4",
+    "job": "15570",
+    "equal": true
+  },
+  {
+    "slot": "s2b-04",
+    "host": "white-lion-node4",
+    "job": "15571",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node1",
+    "job": "15572",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node1",
+    "job": "15573",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node2",
+    "job": "15572",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node2",
+    "job": "15573",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node3",
+    "job": "15572",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node3",
+    "job": "15573",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node4",
+    "job": "15572",
+    "equal": true
+  },
+  {
+    "slot": "s2b-05",
+    "host": "white-lion-node4",
+    "job": "15573",
+    "equal": true
+  },
+  {
+    "slot": "s4-01",
+    "host": "white-lion-node1",
+    "job": "15609",
+    "equal": true
+  },
+  {
+    "slot": "s4-01",
+    "host": "white-lion-node2",
+    "job": "15609",
+    "equal": true
+  },
+  {
+    "slot": "s4-01",
+    "host": "white-lion-node3",
+    "job": "15609",
+    "equal": true
+  },
+  {
+    "slot": "s4-01",
+    "host": "white-lion-node4",
+    "job": "15609",
+    "equal": true
+  },
+  {
+    "slot": "s4-02",
+    "host": "white-lion-node1",
+    "job": "15610",
+    "equal": true
+  },
+  {
+    "slot": "s4-02",
+    "host": "white-lion-node2",
+    "job": "15610",
+    "equal": true
+  },
+  {
+    "slot": "s4-02",
+    "host": "white-lion-node3",
+    "job": "15610",
+    "equal": true
+  },
+  {
+    "slot": "s4-02",
+    "host": "white-lion-node4",
+    "job": "15610",
+    "equal": true
+  },
+  {
+    "slot": "s4-03",
+    "host": "white-lion-node1",
+    "job": "15611",
+    "equal": true
+  },
+  {
+    "slot": "s4-03",
+    "host": "white-lion-node2",
+    "job": "15611",
+    "equal": true
+  },
+  {
+    "slot": "s4-03",
+    "host": "white-lion-node3",
+    "job": "15611",
+    "equal": true
+  },
+  {
+    "slot": "s4-03",
+    "host": "white-lion-node4",
+    "job": "15611",
+    "equal": true
+  },
+  {
+    "slot": "s4-04",
+    "host": "white-lion-node1",
+    "job": "15612",
+    "equal": true
+  },
+  {
+    "slot": "s4-04",
+    "host": "white-lion-node2",
+    "job": "15612",
+    "equal": true
+  },
+  {
+    "slot": "s4-04",
+    "host": "white-lion-node3",
+    "job": "15612",
+    "equal": true
+  },
+  {
+    "slot": "s4-04",
+    "host": "white-lion-node4",
+    "job": "15612",
+    "equal": true
+  },
+  {
+    "slot": "s4-05",
+    "host": "white-lion-node1",
+    "job": "15613",
+    "equal": true
+  },
+  {
+    "slot": "s4-05",
+    "host": "white-lion-node2",
+    "job": "15613",
+    "equal": true
+  },
+  {
+    "slot": "s4-05",
+    "host": "white-lion-node3",
+    "job": "15613",
+    "equal": true
+  },
+  {
+    "slot": "s4-05",
+    "host": "white-lion-node4",
+    "job": "15613",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node1",
+    "job": "15618",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node1",
+    "job": "15619",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node2",
+    "job": "15618",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node2",
+    "job": "15619",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node3",
+    "job": "15618",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node3",
+    "job": "15619",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node4",
+    "job": "15618",
+    "equal": true
+  },
+  {
+    "slot": "s3-01",
+    "host": "white-lion-node4",
+    "job": "15619",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node1",
+    "job": "15620",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node1",
+    "job": "15621",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node2",
+    "job": "15620",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node2",
+    "job": "15621",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node3",
+    "job": "15620",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node3",
+    "job": "15621",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node4",
+    "job": "15620",
+    "equal": true
+  },
+  {
+    "slot": "s3-02",
+    "host": "white-lion-node4",
+    "job": "15621",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node1",
+    "job": "15622",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node1",
+    "job": "15623",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node2",
+    "job": "15622",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node2",
+    "job": "15623",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node3",
+    "job": "15622",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node3",
+    "job": "15623",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node4",
+    "job": "15622",
+    "equal": true
+  },
+  {
+    "slot": "s3-03",
+    "host": "white-lion-node4",
+    "job": "15623",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node1",
+    "job": "15624",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node1",
+    "job": "15625",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node2",
+    "job": "15624",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node2",
+    "job": "15625",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node3",
+    "job": "15624",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node3",
+    "job": "15625",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node4",
+    "job": "15624",
+    "equal": true
+  },
+  {
+    "slot": "s3-04",
+    "host": "white-lion-node4",
+    "job": "15625",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node1",
+    "job": "15626",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node1",
+    "job": "15627",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node2",
+    "job": "15626",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node2",
+    "job": "15627",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node3",
+    "job": "15626",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node3",
+    "job": "15627",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node4",
+    "job": "15626",
+    "equal": true
+  },
+  {
+    "slot": "s3-05",
+    "host": "white-lion-node4",
+    "job": "15627",
+    "equal": true
+  }
+]

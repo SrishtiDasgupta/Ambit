@@ -1,0 +1,33 @@
+{
+  "slot": "s3c-05-f21",
+  "qualified": true,
+  "parent": "16483",
+  "child": "16484",
+  "dependency_status": [
+    "no dependency in submission arguments"
+  ],
+  "science": {
+    "atom_count": 256,
+    "completed_step": 3000,
+    "disposition": "passed",
+    "final_total_energy": -4.6263417,
+    "initial_total_energy": -4.6274689,
+    "reason": "scientific completion and restart replay agree",
+    "relative_energy_drift": 0.00024358888722082926,
+    "restart_readable": true,
+    "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+    "task_id": "task:lammps-lj-recovery:v2"
+  },
+  "worker_scopes": {
+    "parent": 4,
+    "child": 4
+  },
+  "issues": [],
+  "inputs_sha256": {
+    "s2-s3c-05-f21-result-white-lion-login.json": "7d6ad8caeb80cdc824da6488bdd8d64a0989e2aab659ff28134b721efc96343c",
+    "s2-s3c-05-f21-result-white-lion-node1.json": "8a21c08b1dac748ac4004619fe71bf5eee8466f1a890ac2c50ce541978338af8",
+    "s2-s3c-05-f21-result-white-lion-node2.json": "89b1133ad0c880d8cc6f35284cab9c4d6006f8e0282872741244ef35f21e3c0f",
+    "s2-s3c-05-f21-result-white-lion-node3.json": "43c50cd7c8861b29f054ab8b49be8efb7801493a95eba8d80c4b6b92d64d53f1",
+    "s2-s3c-05-f21-result-white-lion-node4.json": "b1c73b522182e4b287fd74a062cf1f2abdc21908f5465c909c08bb4362a30022"
+  }
+}

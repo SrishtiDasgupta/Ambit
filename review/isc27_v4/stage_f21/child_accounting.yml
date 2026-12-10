@@ -1,0 +1,16 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - job_ids is match('^[1-9][0-9]*(,[1-9][0-9]*){5}$')
+    - name: Read recorded SubmitLine for each qualification continuation
+      ansible.builtin.command:
+        argv: [sacct, -a, -X, -P, -j, '{{ job_ids }}', -o, 'JobID,State,ExitCode,SubmitLine']
+      changed_when: false
+      register: accounting
+    - ansible.builtin.copy:
+        content: "{{ accounting.stdout }}\n"
+        dest: '{{ playbook_dir }}/child_submit_lines.psv'
+      delegate_to: localhost

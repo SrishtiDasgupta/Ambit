@@ -1,0 +1,217 @@
+{
+  "qualified": true,
+  "controls": {
+    "login": {
+      "job": "16487",
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 2
+        }
+      ],
+      "disagreements": [],
+      "incomplete_hosts": [],
+      "verdict": "unique",
+      "native_host": "white-lion-login",
+      "native_session_id": 1725965,
+      "native_session_pid_namespace_inode": 4026531836,
+      "exec_boot_ns": 1894231842647326,
+      "native_exec_sequence": 2,
+      "native_pid": 1726060,
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "write_boot_ns": 1894231867085022,
+      "independent_match": true,
+      "in_job_rank_match": false,
+      "scheduler_fields": {
+        "job": "16487",
+        "host": "white-lion-login",
+        "alloc_sid": 1725965,
+        "uid": 39200065,
+        "name": "isc-e1a-login",
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21/child.sh",
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21",
+        "dependency": null,
+        "submit_ns": 1796916490000000000,
+        "state": "PENDING"
+      }
+    },
+    "parent": {
+      "job": "16488",
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 10
+        }
+      ],
+      "disagreements": [],
+      "incomplete_hosts": [],
+      "verdict": "unique",
+      "native_host": "white-lion-login",
+      "native_session_id": 1725965,
+      "native_session_pid_namespace_inode": 4026531836,
+      "exec_boot_ns": 1894242123704547,
+      "native_exec_sequence": 10,
+      "native_pid": 1726082,
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "write_boot_ns": 1894242148686285,
+      "independent_match": true,
+      "in_job_rank_match": false,
+      "scheduler_fields": {
+        "job": "16488",
+        "host": "white-lion-login",
+        "alloc_sid": 1725965,
+        "uid": 39200065,
+        "name": "isc-e1a-parent",
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21/parent.sh",
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21",
+        "dependency": null,
+        "submit_ns": 1796916500000000000,
+        "state": "PENDING"
+      }
+    },
+    "injob": {
+      "job": "16489",
+      "candidates": [
+        {
+          "host": "white-lion-node4",
+          "sequence": 21
+        }
+      ],
+      "disagreements": [],
+      "incomplete_hosts": [],
+      "verdict": "unique",
+      "native_host": "white-lion-node4",
+      "native_session_id": 202463,
+      "native_session_pid_namespace_inode": 4026531836,
+      "exec_boot_ns": 234719228156904,
+      "native_exec_sequence": 21,
+      "native_pid": 202491,
+      "native_boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "write_boot_ns": 234719251505594,
+      "independent_match": true,
+      "in_job_rank_match": true,
+      "scheduler_fields": {
+        "job": "16489",
+        "host": "white-lion-node4",
+        "alloc_sid": 202463,
+        "uid": 39200065,
+        "name": "isc-e1a-injob",
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21/child.sh",
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21",
+        "dependency": "afterok:16488",
+        "submit_ns": 1796916531000000000,
+        "state": "PENDING"
+      }
+    },
+    "collision-a": {
+      "job": "16490",
+      "candidates": [
+        {
+          "host": "white-lion-node4",
+          "sequence": 23
+        }
+      ],
+      "disagreements": [],
+      "incomplete_hosts": [],
+      "verdict": "unique",
+      "native_host": "white-lion-node4",
+      "native_session_id": 202463,
+      "native_session_pid_namespace_inode": 4026531836,
+      "exec_boot_ns": 234719849920587,
+      "native_exec_sequence": 23,
+      "native_pid": 202496,
+      "native_boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "write_boot_ns": 234719880114581,
+      "independent_match": true,
+      "in_job_rank_match": true,
+      "scheduler_fields": {
+        "job": "16490",
+        "host": "white-lion-node4",
+        "alloc_sid": 202463,
+        "uid": 39200065,
+        "name": "isc-e1a-contention",
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21/child.sh",
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21",
+        "dependency": "afterok:16488",
+        "submit_ns": 1796916532000000000,
+        "state": "PENDING"
+      }
+    },
+    "collision-b": {
+      "job": "16491",
+      "candidates": [
+        {
+          "host": "white-lion-node4",
+          "sequence": 24
+        }
+      ],
+      "disagreements": [],
+      "incomplete_hosts": [],
+      "verdict": "unique",
+      "native_host": "white-lion-node4",
+      "native_session_id": 202463,
+      "native_session_pid_namespace_inode": 4026531836,
+      "exec_boot_ns": 234719860437648,
+      "native_exec_sequence": 24,
+      "native_pid": 202497,
+      "native_boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "write_boot_ns": 234719883084105,
+      "independent_match": true,
+      "in_job_rank_match": true,
+      "scheduler_fields": {
+        "job": "16491",
+        "host": "white-lion-node4",
+        "alloc_sid": 202463,
+        "uid": 39200065,
+        "name": "isc-e1a-contention",
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21/child.sh",
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1-scoped-f21",
+        "dependency": "afterok:16488",
+        "submit_ns": 1796916532000000000,
+        "state": "PENDING"
+      }
+    }
+  },
+  "contention_verified": true,
+  "closure": [],
+  "worker_admission": {
+    "accepted": true,
+    "failures": [],
+    "flagged": [
+      {
+        "job": "16488",
+        "host": "white-lion-node4",
+        "capture_started_boottime_ns": 234691571963793,
+        "cgroup_first_seen_boottime_ns": 234691571963793,
+        "binding_ready_boottime_ns": 234718532078386,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "first_unbound_event_boottime_ns": null,
+        "unbound_event_status": "no-event-witness-in-gap"
+      }
+    ]
+  },
+  "inputs_sha256": {
+    "e1-result-white-lion-login.json": "d88cca4cc16c76e035ca29f8e72681508f20ebc4720d625123af6c64df225f54",
+    "e1-result-white-lion-node4.json": "d08d1081e238e88dbd9eeaaf08a54c3209cfe46d5a958270ce644ae4f8d99426",
+    "e1-ordinary-controller-result.json": "51ff21c91ffabdf3066b3e51bcb396635eef3d28180abb7bd66a4ec3a08c2fb8",
+    "e1-ordinary-injob-context.json": "93973782cb7e066cfff2f1340cedf7945cfd9714abab3b22987183711cc1cb2d",
+    "e1-ordinary-login-scheduler.json": "67c2e00cef657191f42991d1e4eb556246e247396a7cac17b4755dc807421415",
+    "e1-ordinary-parent-scheduler.json": "3a637abfe219382fb4874c822a48890e8c7dfa5d0ecd1bae53177b534d8bafe4",
+    "e1-ordinary-injob-scheduler.json": "a1076ffdfadaf20aacedaed37ab9b943d9c6bfe35a3dddd7d412a47c2d41be3d",
+    "e1-ordinary-collision-a-scheduler.json": "c8b14682a96bb540c9f92a7babc79b68d29eb3e2822c481cd92461b507c987c1",
+    "e1-ordinary-collision-b-scheduler.json": "610ff2de1be91af979eacbb854e708566322231e7f1807a11f4dd3c1243cfd09",
+    "e1-white-lion-login-success.jsonl": "60d8a0815cc44047fbe8c40268654c62c3b0beb1848c295d3456aba7a6c8e7c5",
+    "e1-white-lion-node4-success.jsonl": "287cbf594b185e261ab70680c04c088389c7bb5f4a90eef719cfdc0f107edea3",
+    "e1-white-lion-node4-process.jsonl": "a6bac377ef418729c116af519f4fd666921ff333b37880e2e0da6edabf936902",
+    "e1-white-lion-node4-notices-notices.jsonl": "916de8df2140812d1c94e1eb74ffca95dbced198d2a02236ccafc233551e974b",
+    "e1-ordinary-login-submit.json": "01aaa4fb0fe261bb4e18d92cd8f855cf07e0bd7e1cf100ffd135f525f355383f",
+    "e1-ordinary-parent-submit.json": "eb1614a337e7cd13d063cb40bbbece0d48039a2aa027a5685eebbacff5375e8f",
+    "e1-ordinary-injob-submit.json": "1d75473022d2677c6f7669fea7699b0a38ef2b92a0037b506cb339fa3b5b24af",
+    "e1-ordinary-collision-a-submit.json": "77eaae3f88f45d313692ab4542eea4282712681e574129ee3b5622bba9072043",
+    "e1-ordinary-collision-b-submit.json": "eab9bb3f0f6c68caee4b4677a4ae2e6f9f2f048f961c788bd6321d01d409bcf9"
+  },
+  "runtime_verified": true,
+  "idle_hook_restored": true
+}

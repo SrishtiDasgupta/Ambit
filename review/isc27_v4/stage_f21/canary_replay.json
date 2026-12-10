@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "job": "15614",
+      "equal": true,
+      "native_dependency": null
+    },
+    {
+      "job": "15616",
+      "equal": true,
+      "native_dependency": "afterok:15614"
+    },
+    {
+      "job": "15617",
+      "equal": true,
+      "native_dependency": "afterok:15616"
+    }
+  ],
+  "streams": {
+    "white-lion-login": "5c2f09e9b99a2e97091e7f845ebc5f421cd8a99c4e5623e701e30c24025f2834",
+    "white-lion-node1": "ca4feedfb4ba5cd129599b70b611a7d77d35c8ae3e8d6298f47e97ec93330685",
+    "white-lion-node2": "0db1a6a373980efde6c467db7fbf7273822783e51681ff1ecf6a70b1f4fd3b59"
+  },
+  "scope": "Retained F2 scheduler cross-check verdicts; fresh native issuer, dependency comparison and chain decisions."
+}

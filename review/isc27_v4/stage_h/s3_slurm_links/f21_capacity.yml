@@ -1,0 +1,25 @@
+- hosts: all
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Read available bytes on the local recorder filesystem
+      ansible.builtin.shell:
+        cmd: |
+          p=/var/lib/ambit
+          test -d "$p" || p=/var
+          df -B1 --output=avail "$p" | tail -1
+      changed_when: false
+      register: space
+    - ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} {{ space.stdout | trim }} bytes available"
+    - name: Save per-host free space and the pre-run decision on the controller
+      ansible.builtin.copy:
+        content: "{{ {'free_bytes': space.stdout | int, 'reserve_bytes': 1073741824, 'margin_bytes': 268435456, 'host': inventory_hostname} | to_json }}"
+        dest: "{{ playbook_dir }}/../../stage_f21/{{ capacity_check }}/{{ inventory_hostname }}.json"
+        mode: '0644'
+      delegate_to: localhost
+      become: false
+      when: capacity_check is defined
+    - ansible.builtin.assert:
+        that:
+          - space.stdout | int >= 1342177280

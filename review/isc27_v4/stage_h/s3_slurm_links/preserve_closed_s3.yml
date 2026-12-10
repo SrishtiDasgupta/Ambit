@@ -4,7 +4,7 @@
   tasks:
     - ansible.builtin.assert:
         that:
-          - closed_slot is match('^s3[bcd]-0[1-5]$')
+          - closed_slot is match('^(s3[bcd]-0[1-5]|s3-0[1-5]-f[12]|s2b?-0[1-5]|s3c?-0[1-5]-f21(r2)?)$')
           - inventory_hostname == 'white-lion-node3'
     - name: Archive and compare the completed node 3 fixture before releasing local space
       ansible.builtin.shell:
@@ -13,6 +13,15 @@
           set -euo pipefail
           umask 077
           leaf='scope-ambit-worker-profiles-isc-{{ closed_slot[:3] }}-scoped-s3-{{ closed_slot[-2:] }}-f2'
+          {% if closed_slot.startswith('s3-') %}
+          leaf='scope-ambit-worker-profiles-isc-s3-scoped-{{ closed_slot }}'
+          {% endif %}
+          {% if closed_slot.startswith('s2') %}
+          leaf="scope-ambit-worker-profiles-isc-{{ closed_slot.split('-')[0] }}-scoped-{{ closed_slot }}"
+          {% endif %}
+          {% if '-f21' in closed_slot %}
+          leaf="scope-ambit-worker-profiles-isc-{{ closed_slot.split('-')[0] }}-scoped-s3-{{ closed_slot.split('-')[1] }}-{{ closed_slot.split('-')[2] }}"
+          {% endif %}
           src="/var/tmp/$leaf"
           dest="/nfshome/ambit-node3-s3-storage-preserve-20261210/$leaf"
           test -d "$src" && test ! -L "$src"

@@ -1,0 +1,10 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Fetch native submitter streams from the original three-job F2 canary
+      ansible.builtin.fetch:
+        src: '/var/tmp/isc-transit-f10/replay/{{ item }}'
+        dest: '{{ playbook_dir }}/../../../temp/isc-f21/f2-canary/{{ inventory_hostname }}/{{ item }}'
+        flat: true
+      loop: [capture-profile.json, success/events.jsonl]

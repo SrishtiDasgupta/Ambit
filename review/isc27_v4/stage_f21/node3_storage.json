@@ -1,0 +1,103 @@
+{
+  "host": "white-lion-node3",
+  "initial_available_bytes": 1052725248,
+  "initial_recovery": "Ten closed S3 F1/F2 staging directories, verified archives under /nfshome/ambit-node3-s3-storage-preserve-20261210.",
+  "subsequent_archives": [
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2-scoped-s2-02/scope-ambit-worker-profiles-isc-s2-scoped-s2-02.tar.gz",
+      "files": 221,
+      "before_bytes": 1315540992,
+      "after_bytes": 1340248064
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2-scoped-s2-03/scope-ambit-worker-profiles-isc-s2-scoped-s2-03.tar.gz",
+      "files": 221,
+      "before_bytes": 1337798656,
+      "after_bytes": 1362518016
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2-scoped-s2-04/scope-ambit-worker-profiles-isc-s2-scoped-s2-04.tar.gz",
+      "files": 221,
+      "before_bytes": 1362513920,
+      "after_bytes": 1387216896
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2-scoped-s2-05/scope-ambit-worker-profiles-isc-s2-scoped-s2-05.tar.gz",
+      "files": 221,
+      "before_bytes": 1385832448,
+      "after_bytes": 1410514944
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01.tar.gz",
+      "files": 221,
+      "before_bytes": 1414057984,
+      "after_bytes": 1438904320
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02.tar.gz",
+      "files": 221,
+      "before_bytes": 1433759744,
+      "after_bytes": 1458491392
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03.tar.gz",
+      "files": 221,
+      "before_bytes": 1458335744,
+      "after_bytes": 1483067392
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04.tar.gz",
+      "files": 221,
+      "before_bytes": 1483190272,
+      "after_bytes": 1507909632
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05.tar.gz",
+      "files": 221,
+      "before_bytes": 1507909632,
+      "after_bytes": 1532628992
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1433608192,
+      "after_bytes": 1464385536
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1509933056,
+      "after_bytes": 1540702208
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2.tar.gz",
+      "files": 223,
+      "before_bytes": 1390911488,
+      "after_bytes": 1421709312
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1512747008,
+      "after_bytes": 1543528448
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1493032960,
+      "after_bytes": 1523789824
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1473232896,
+      "after_bytes": 1504018432
+    },
+    {
+      "archive": "/nfshome/ambit-node3-s3-storage-preserve-20261210/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21.tar.gz",
+      "files": 223,
+      "before_bytes": 1453441024,
+      "after_bytes": 1484206080
+    }
+  ]
+}
