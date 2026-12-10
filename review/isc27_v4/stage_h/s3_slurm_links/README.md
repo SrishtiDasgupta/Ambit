@@ -10,4 +10,14 @@ The child job binding uses the native sbatch exec and its first write of 15619 i
 
 ## Prospective S3b scoring
 
+The generous V4 variant follows an explicit `--dependency=afterok:<job>` in the dependent job's SubmitLine to the named job's tool call. Direct returned job IDs retain precedence. Reproduce the historical comparison with `python3 rescore.py` from this directory. The [completed-job records](frozen_submit_lines.psv) cover every job in the frozen Q3 units.
+
+| Frozen scenario | Frozen V4 Q3 | V4 with the SubmitLine rule |
+|---|---|---|
+| S1, S2, S2b | No Q3 unit defined | No Q3 unit defined |
+| S3, slots 01–05 | 5 unknown | 5 correct |
+| S4, slots 01–05 | 5 wrong | 5 wrong |
+
+Each S3 continuation named the returned parent job in its submission arguments. Each S4 job had a direct returned ID and no afterok argument. Its download attribution therefore received the original score.
+
 Use five assigned runs and two job-level Q3 units per run. Preserve returned job IDs for both calls, completed-job accounting, in-job submission evidence and the independent fixed-controller records. For frozen V4 apply J1 to each job. For V4+dep first honor an unambiguous returned ID. For an unmatched job use a unique predecessor from Dependency or the submitted afterok argument and assign the predecessor's submitting call. Conflicting evidence or an unresolved predecessor gives unknown. Record the evidence used for every answer. A dependency can join two jobs with different submitting calls, so also report what the dependency alone predicts for each job. For AMBIT replay the two controller submissions and the native continuation submission against the sealed evidence. Score every answer against the fixed controller and retain failures or missing evidence for each assigned run.

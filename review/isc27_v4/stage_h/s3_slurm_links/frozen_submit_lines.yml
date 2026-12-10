@@ -1,0 +1,14 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Read completed jobs for the frozen eligible Q3 slots
+      ansible.builtin.command:
+        argv: [sacct, -X, -P, -o, 'JobID,State,SubmitLine', -j, '15609,15610,15611,15612,15613,15618,15619,15620,15621,15622,15623,15624,15625,15626,15627']
+      register: jobs
+      changed_when: false
+    - ansible.builtin.copy:
+        content: "{{ jobs.stdout }}\n"
+        dest: "{{ playbook_dir }}/frozen_submit_lines.psv"
+        mode: '0644'
+      delegate_to: localhost
