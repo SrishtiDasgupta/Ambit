@@ -1,0 +1,32 @@
+{
+    "ansible_job_id": "j567399005862.1886364",
+    "attempts": 1,
+    "changed": true,
+    "cmd": [
+        "/usr/bin/python3.10",
+        "-I",
+        "-S",
+        "-B",
+        "/var/tmp/arm-b208-f23-off-1-4/isc_e2b_site.py"
+    ],
+    "delta": "0:00:00.049797",
+    "end": "2026-12-10 23:49:38.794633",
+    "failed": false,
+    "failed_when_result": false,
+    "failed_when_suppressed_exception": "(traceback unavailable)",
+    "finished": true,
+    "msg": "non-zero return code",
+    "rc": 1,
+    "results_file": "/root/.ansible_async/j567399005862.1886364",
+    "start": "2026-12-10 23:49:38.744836",
+    "started": true,
+    "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-1-4/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'",
+    "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/var/tmp/arm-b208-f23-off-1-4/isc_e2b_site.py\", line 12, in <module>",
+        "    import isc_e2b_base as site",
+        "ModuleNotFoundError: No module named 'isc_e2b_base'"
+    ],
+    "stdout": "",
+    "stdout_lines": []
+}

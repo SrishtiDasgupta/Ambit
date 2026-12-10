@@ -1,0 +1,415 @@
+{
+  "ansible_rc": 2,
+  "block": 2,
+  "diagnostics": [
+    {
+      "host": "white-lion-login",
+      "issue": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-2-1/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'"
+    },
+    {
+      "host": "white-lion-node1",
+      "issue": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-2-1/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'"
+    },
+    {
+      "host": "white-lion-node2",
+      "issue": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-2-1/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'"
+    },
+    {
+      "host": "white-lion-node3",
+      "issue": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-2-1/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'"
+    },
+    {
+      "host": "white-lion-node4",
+      "issue": "Traceback (most recent call last):\n  File \"/var/tmp/arm-b208-f23-off-2-1/isc_e2b_site.py\", line 12, in <module>\n    import isc_e2b_base as site\nModuleNotFoundError: No module named 'isc_e2b_base'"
+    },
+    {
+      "issue": "scientific verdict failed or missing"
+    },
+    {
+      "issue": "controller or timing fence is incomplete"
+    }
+  ],
+  "hosts": {},
+  "kind": "comparison",
+  "layout_after": {
+    "begin_realtime_ns": 1796946611125505000,
+    "end_realtime_ns": 1796946618993803000,
+    "hosts": {
+      "white-lion-login": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xxlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xxlarge",
+          "original_name": "compute-inhpc.xxlarge",
+          "ram": 202752,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 16
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+        "name": "white-lion-login"
+      },
+      "white-lion-node1": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "white-lion-node2": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "white-lion-node3": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "white-lion-node4": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      }
+    }
+  },
+  "layout_before": {
+    "begin_realtime_ns": 1796946591153267000,
+    "end_realtime_ns": 1796946599095807000,
+    "hosts": {
+      "white-lion-login": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xxlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xxlarge",
+          "original_name": "compute-inhpc.xxlarge",
+          "ram": 202752,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 16
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+        "name": "white-lion-login"
+      },
+      "white-lion-node1": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "white-lion-node2": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "white-lion-node3": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "white-lion-node4": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      }
+    }
+  },
+  "member": 1,
+  "mode": "off",
+  "ordinary": {},
+  "package_manifest_sha256": "19782ee1c0bd54b010d1cf4c5efe0373d8429fffb2b4bce34bbb52f836fb6e35",
+  "platform_checks": {
+    "white-lion-login": {
+      "artifacts": {
+        "cgroup_probe": "fb78a0b20f01a8c6b1f6eb8e9bc2de85521df1e5f3ab858babc3b291cea949cf",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "2b5624b4fab9bbeba27c760203488647ae1b46d5e92ba1b368b52fe674c5836c",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "available_bytes": 1698365440,
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "btf_sha256": "36e118be1ee6c3ed13d4813d2e170252fb19d4120cf3940ada382bfe2e38d70c",
+      "cpus": 16,
+      "host": "white-lion-login",
+      "kernel": "5.15.0-203-generic",
+      "packages_sha256": "b8e32c143e59e5b0ce7683d1a42f99a5cf90594fb115b52ab1b649c47d68f4b8"
+    },
+    "white-lion-node1": {
+      "artifacts": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "2b5624b4fab9bbeba27c760203488647ae1b46d5e92ba1b368b52fe674c5836c",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "available_bytes": 2025668608,
+      "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "cpus": 8,
+      "host": "white-lion-node1",
+      "kernel": "5.15.0-208-generic",
+      "packages_sha256": "721eb9ed5fe3df6da76a0986978ae2c671b2b86b012b8d9fd33f24618b157465"
+    },
+    "white-lion-node2": {
+      "artifacts": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "2b5624b4fab9bbeba27c760203488647ae1b46d5e92ba1b368b52fe674c5836c",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "available_bytes": 2906169344,
+      "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "cpus": 8,
+      "host": "white-lion-node2",
+      "kernel": "5.15.0-208-generic",
+      "packages_sha256": "721eb9ed5fe3df6da76a0986978ae2c671b2b86b012b8d9fd33f24618b157465"
+    },
+    "white-lion-node3": {
+      "artifacts": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "2b5624b4fab9bbeba27c760203488647ae1b46d5e92ba1b368b52fe674c5836c",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "available_bytes": 2047283200,
+      "boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "cpus": 8,
+      "host": "white-lion-node3",
+      "kernel": "5.15.0-208-generic",
+      "packages_sha256": "f821ffc8261c2a664e2282b3d0b2ffb3958b9cc7a339b01d5a36392bd0e7876d"
+    },
+    "white-lion-node4": {
+      "artifacts": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "2b5624b4fab9bbeba27c760203488647ae1b46d5e92ba1b368b52fe674c5836c",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "available_bytes": 2281975808,
+      "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "cpus": 8,
+      "host": "white-lion-node4",
+      "kernel": "5.15.0-208-generic",
+      "packages_sha256": "82b0c856e1b7d96e7ced7dd8030efdf27165fce521ad7b8d83310de490101600"
+    }
+  },
+  "route": "noaa",
+  "slot": "arm-b208-f23-off-2-1",
+  "units": 4569000
+}

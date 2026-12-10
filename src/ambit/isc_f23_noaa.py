@@ -15,10 +15,11 @@ from .isc_e2b_stats import block_deltas, inference
 from .isc_perf_p3b import steal
 
 HOSTS = tuple(prior.HOSTS[:5])
-WORK = Path("temp/isc-f23-qual/noaa")
+RETRY = os.environ.get("AMBIT_F23_NOAA_ATTEMPT") == "q02"
+WORK = Path("temp/isc-f23-qual/noaa") / ("q02" if RETRY else "")
 LAYOUT = Path("temp/isc-f23-noaa")
-STAGE = "/var/tmp/isc-f23-noaa-q01"
-GATE_TAG = "f23n01"
+STAGE = "/var/tmp/isc-f23-noaa-q02" if RETRY else "/var/tmp/isc-f23-noaa-q01"
+GATE_TAG = "f23n02" if RETRY else "f23n01"
 LIMIT = ("head:login:compute",)
 PLAY = Path("deploy/ansible/isc_e2b_scoped.yml")
 RESERVATION = Path("deploy/ansible/isc_f23_noaa_reservation.yml")
@@ -29,7 +30,7 @@ MEASUREMENT = Path("review/isc27_v4/stage_e/e2_overhead/sizing/workload-members.
 
 def run_arm(block: int, slot_number: int, mode: str, checks: dict, manifest: str, release: dict) -> dict:
     suffix = "off" if mode == "off" else "on"
-    slot = f"arm-b208-f23-{suffix}-{block}-{slot_number}"
+    slot = f"arm-b208-f23-{suffix}-{block}-{slot_number}" + ("-r2" if RETRY else "")
     folder = WORK / "arms" / slot
     folder.mkdir(parents=True)
     layout_before = prior.live_layout(slot + "-before", LAYOUT, expected_hosts=HOSTS)
@@ -142,7 +143,9 @@ def main() -> None:
         activated = True
         for index in range(1, 5):
             for member, mode in enumerate(("off", "default", "default", "off"), 1):
-                run_arm(index, member, mode, checks, manifest, release)
+                arm = run_arm(index, member, mode, checks, manifest, release)
+                if not arm["hosts"]:
+                    raise RuntimeError(f"No operator receipt for {arm['slot']}; inspect the retained attempt")
     finally:
         if activated:
             rc = launch(LIMIT, GATE, dict(f23_tag=GATE_TAG, f23_action="restore"), WORK/"restore.log")

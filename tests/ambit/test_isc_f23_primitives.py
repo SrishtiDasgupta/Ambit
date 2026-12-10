@@ -117,3 +117,19 @@ def test_noaa_predecessor_preserves_the_original_staging_receipt(tmp_path, monke
 
     assert (arm / "staged-source.json").read_text() == "prior arm staging information"
     assert json.loads((arm / "staged.json").read_bytes())["releases"] == {"128-shared-default": "candidate"}
+
+
+def test_noaa_operator_imports_the_staged_helper_in_isolated_python(tmp_path):
+    from pathlib import Path
+    import shutil
+    import subprocess
+    import sys
+
+    source = Path(__file__).resolve().parents[2] / "src/ambit/isc_f23_noaa_site.py"
+    operator = tmp_path / source.name
+    shutil.copyfile(source, operator)
+    (tmp_path / "isc_e2b_base.py").write_text("worker_capture = live_job = None\n")
+    subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c",
+         "import runpy, sys; runpy.run_path(sys.argv[1])", str(operator)],
+        check=True, capture_output=True)

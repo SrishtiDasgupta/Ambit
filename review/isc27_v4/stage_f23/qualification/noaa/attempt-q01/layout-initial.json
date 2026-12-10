@@ -1,0 +1,121 @@
+{
+  "begin_realtime_ns": 1796946408873841000,
+  "end_realtime_ns": 1796946418894654000,
+  "hosts": {
+    "white-lion-login": {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xxlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xxlarge",
+        "original_name": "compute-inhpc.xxlarge",
+        "ram": 202752,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 16
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+      "name": "white-lion-login"
+    },
+    "white-lion-node1": {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+      "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+      "name": "white-lion-node1"
+    },
+    "white-lion-node2": {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+      "name": "white-lion-node2"
+    },
+    "white-lion-node3": {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+      "name": "white-lion-node3"
+    },
+    "white-lion-node4": {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+      "name": "white-lion-node4"
+    }
+  }
+}
