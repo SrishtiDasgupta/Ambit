@@ -1311,6 +1311,16 @@
         "payload_released": false
       }
     ],
+    "same_host_timing": {
+      "controller_exec_boot_ns": 1882323152844654,
+      "controller_exec_sequence": 1,
+      "controller_exit_boot_ns": 1882414678503727,
+      "controller_exit_sequence": 130,
+      "controller_pid": 1650905,
+      "last_login_print_to_controller_exit_seconds": 30.168175862,
+      "last_login_stdout_boot_ns": 1882384510327865,
+      "process_archive": "isc-e3c-50-1-white-lion-login-process.jsonl.gz"
+    },
     "source_health": {
       "white-lion-login": {
         "archive": "isc-e3c-50-1-white-lion-login-success.jsonl.gz",
@@ -2641,6 +2651,16 @@
         "payload_released": false
       }
     ],
+    "same_host_timing": {
+      "controller_exec_boot_ns": 1882952704115866,
+      "controller_exec_sequence": 1,
+      "controller_exit_boot_ns": 1883044258037098,
+      "controller_exit_sequence": 130,
+      "controller_pid": 1652259,
+      "last_login_print_to_controller_exit_seconds": 30.166233738,
+      "last_login_stdout_boot_ns": 1883014091803360,
+      "process_archive": "isc-e3c-50-2-white-lion-login-process.jsonl.gz"
+    },
     "source_health": {
       "white-lion-login": {
         "archive": "isc-e3c-50-2-white-lion-login-success.jsonl.gz",
@@ -4921,6 +4941,16 @@
         "payload_released": true
       }
     ],
+    "same_host_timing": {
+      "controller_exec_boot_ns": 1883528368212527,
+      "controller_exec_sequence": 1,
+      "controller_exit_boot_ns": 1883623397566759,
+      "controller_exit_sequence": 130,
+      "controller_pid": 1653599,
+      "last_login_print_to_controller_exit_seconds": 33.878167141,
+      "last_login_stdout_boot_ns": 1883589519399618,
+      "process_archive": "isc-e3c-50-3-white-lion-login-process.jsonl.gz"
+    },
     "source_health": {
       "white-lion-login": {
         "archive": "isc-e3c-50-3-white-lion-login-success.jsonl.gz",

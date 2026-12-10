@@ -1,0 +1,56 @@
+---
+- name: Test the pinned Hermes provider retry and recording path with injected responses
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    assets: /var/tmp/isc-campaign-provider-probe-tools
+    manifest: '{{ lookup("file", repo + "/review/isc27_v4/stage_h/hermes_login_burst/hermes.json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['{{ assets }}', '{{ assets }}/plugin']
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ item.src }}'
+        dest: '{{ assets }}/{{ item.dest }}'
+        mode: '0444'
+      loop:
+        - {src: src/ambit/isc_campaign_provider_probe.py, dest: probe.py}
+        - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes.json}
+        - {src: review/isc27_v4/stage_f2/release_bundle/runtime.pyz, dest: runtime.pyz}
+        - {src: deploy/ansible/files/ambit_hermes_backend/__init__.py, dest: plugin/__init__.py}
+        - {src: deploy/ansible/files/ambit_hermes_backend/plugin.yaml, dest: plugin/plugin.yaml}
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: isc-v4-provider-probe.
+      register: probe_dir
+    - ansible.builtin.file:
+        path: '{{ probe_dir.path }}'
+        owner: user_srishti
+        mode: '0700'
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, '{{ manifest.runtime.executable }}', -B,
+               '{{ assets }}/probe.py', '{{ probe_dir.path }}/check', '{{ assets }}/hermes.json',
+               '{{ assets }}/plugin']
+      register: probe
+      failed_when: false
+      async: 160
+      poll: 6
+    - ansible.builtin.copy:
+        content: '{{ probe | to_nice_json }}'
+        dest: '{{ repo }}/temp/isc-stage-h/campaign-provider-probe.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+    - ansible.builtin.assert:
+        that: probe.rc == 0

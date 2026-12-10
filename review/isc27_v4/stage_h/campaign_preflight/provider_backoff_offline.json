@@ -1,0 +1,38 @@
+{
+  "commit": "caafe5389ae585ef77387a962aee05b1bcf17029",
+  "parser_checks": [
+    {
+      "case": "Retry-After header",
+      "value": 17.0
+    },
+    {
+      "case": "nested retry_after body",
+      "value": 9.0
+    },
+    {
+      "case": "zero or expired",
+      "value": null
+    },
+    {
+      "case": "no header or body",
+      "value": null
+    }
+  ],
+  "pins": {
+    "agent_init.py": "916d8e0c8d774e456f9cb2c3f3626893b1189c4e062041384af50a79aad5d813",
+    "client_lifecycle.py": "1d4dfc58ab297bb9d185a9ee2a19cc44a0d5ca4b3f241773285115072940a0a8",
+    "retry_utils.py": "4c643880c012dd536dca08041f1bae93b6a58477186b5cf0b4e27ec3c640014c",
+    "turn_api_error.py": "cd0bd911479a260004bc25776fa8f6068d87fcb355dd33d086f13ec4f65c1c7b",
+    "turn_recovery.py": "eb555c0561c6c917d14835f2e4ac9eefddbcee02c6a336cda7ab6bc16c628c30"
+  },
+  "preflight": "source and retry-delay function checks passed; integrated Hermes 429 retry remains unverified",
+  "prospective_candidate": {
+    "api_max_retries": 3
+  },
+  "retained_replay_agent_config": {
+    "api_max_retries": 0,
+    "auto_recovery_cycles": 0,
+    "max_turns": "none"
+  },
+  "transport_backoff_ceiling_seconds": 600.0
+}

@@ -8,6 +8,9 @@ import json
 
 from src.ambit.isc_e1_native import submission_witnesses
 from src.ambit.isc_e3_storm_site import names
+from src.ambit.worker_profile_replay import (
+    ExitEvent, ProcessLifecycleEvent, decode_process_sensor_stream,
+)
 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_record
 
 ROOT = Path(__file__).parent
@@ -48,6 +51,25 @@ def audit(label):
     if {r["job"] for r in native_by_name.values()} != set(accounting) or len(native_by_name) != len(accounting):
         raise ValueError(f"{label}: native witnesses and accounting do not cover the same held jobs")
 
+    controller_raw = STORM / (label + "-white-lion-login-process.jsonl.gz")
+    packed_controller_raw = controller_raw.read_bytes()
+    if sha256(packed_controller_raw).hexdigest() != item["raw_sha256"][controller_raw.name]:
+        raise ValueError(f"{label}: login process digest differs")
+    login_native = gzip.decompress((STORM / health[ORIGINS["login"]]["archive"]).read_bytes())
+    controller = decode_trusted_successful_exec_record(login_native.splitlines(keepends=True)[1])
+    if controller.sequence != 1 or controller.observed_argv[-5] != b"controller":
+        raise ValueError(f"{label}: first native login exec is not the fixed controller")
+    process = decode_process_sensor_stream(gzip.decompress(packed_controller_raw))
+    exit_rows = [row for row in process if isinstance(row, ProcessLifecycleEvent)
+                 and isinstance(row.event, ExitEvent) and row.event.pid == controller.tgid]
+    (exited,) = exit_rows
+    last_login_print = max(witness["stdout_boot_ns"] for witness in native_by_name.values()
+                           if witness["host"] == ORIGINS["login"])
+    timing = dict(controller_exec_sequence=controller.sequence, controller_exit_sequence=exited.common.sequence,
+                  controller_pid=controller.tgid, controller_exec_boot_ns=controller.boot_ns,
+                  controller_exit_boot_ns=exited.common.boot_ns, last_login_stdout_boot_ns=last_login_print,
+                  last_login_print_to_controller_exit_seconds=(exited.common.boot_ns - last_login_print) / 1e9,
+                  process_archive=controller_raw.name)
     rows = []
     for name, assigned_host in expected.items():
         native = native_by_name.get(name)
@@ -76,7 +98,7 @@ def audit(label):
     counts = dict(Counter(row["classification"] for row in rows))
     if counts.get("correct binding", 0) != item["result"]["exact_bindings"]:
         raise ValueError(f"{label}: independent review differs from published exact count: {counts}")
-    return dict(label=label, item_sha256=sha256(packed).hexdigest(), counts=counts, source_health=health,
+    return dict(label=label, item_sha256=sha256(packed).hexdigest(), counts=counts, source_health=health, same_host_timing=timing,
                 live_error=live.get("error"), adjudication_duration_seconds=live.get("adjudication_duration_seconds"),
                 controller_rc=login["controller_rc"], parent_admitted=item["hosts"][ORIGINS["worker"]]["admission_parent"]["admitted"],
                 terminal_accounting_complete=payloads["terminal_complete"], rows=rows)
