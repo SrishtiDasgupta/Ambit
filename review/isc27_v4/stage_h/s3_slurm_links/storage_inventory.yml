@@ -1,0 +1,17 @@
+- hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.shell:
+        cmd: |
+          df -B1 /var/lib/ambit /nfshome
+          du -x -B1 --max-depth=1 /var/tmp | sort -nr | head -22
+          du -x -B1 --max-depth=1 /var/lib/ambit | sort -nr | head -18
+          du -x -B1 --max-depth=1 /var/tmp | grep -Ei 'qual|probe|canary|diagnos|smoke' | sort -nr | head -30
+          du -x -B1 --max-depth=1 /var/lib/ambit/qualification-evidence | sort -nr | head -15
+          find /var/lib/ambit/qualification-evidence -type f -printf '%T@ %p\n' | sort -nr | head -2
+          ls -ld /var/lib/ambit/qualification-evidence /run/ambit-slurm-observer/owner.json 2>/dev/null || true
+      changed_when: false
+      register: inventory
+    - ansible.builtin.debug:
+        var: inventory.stdout_lines

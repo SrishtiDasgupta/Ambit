@@ -1,0 +1,42 @@
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inspect_slot | default('s3d-01') is match('^s3[bcd]-0[1-5]$')
+    - ansible.builtin.shell:
+        cmd: |
+          python3 - <<'PY'
+          import json, pathlib
+          import shutil
+          print("free",shutil.disk_usage('/var/lib/ambit').free)
+          import subprocess
+          for d in pathlib.Path('/var/tmp').glob('scope-ambit-worker-profiles-isc-s3b-scoped-s3-0[12]-f2'):
+              print("prior_fixture_bytes",subprocess.check_output(['du','-sb',str(d)],text=True).strip())
+          slot = "{{ inspect_slot | default('s3d-01') }}"
+          label = f"{slot[:3]}-scoped-s3-{slot[-2:]}-f2"
+          for p in pathlib.Path('/var/tmp').glob(f'scope-ambit-worker-profiles-isc-{label}/*-parent/result.json'):
+              t=json.loads(p.read_bytes())['terminal']
+              print("collector_failures",str(t.get("collector_failures"))[:1800])
+              print("stderr_paths",[str(f.relative_to(p.parent)) for f in p.parent.rglob('*') if 'stderr' in f.name][:30])
+              for f in p.parent.rglob('*stderr*'):
+                  if f.is_file() and f.stat().st_size and f.stat().st_size<16384:
+                      print("diagnostic",f.name,f.read_bytes()[-500:].decode(errors='replace'))
+              print(str({k:v for k,v in t.items() if k in ('error','errors','failure','failures','status','flags','reason','diagnostics')})[:2500])
+              print("keys",list(t))
+              for k in ('storage','channels'):
+                  print(k,str(t.get(k))[:1500])
+          for p in pathlib.Path('/root/.ansible_async').glob('*'):
+              try:
+                  rec=json.loads(p.read_bytes())
+              except (OSError,ValueError):
+                  continue
+              err=rec.get('stderr','')
+              if label in err:
+                  print(err[-2200:])
+          PY
+      changed_when: false
+      register: diagnosis
+    - ansible.builtin.debug:
+        var: diagnosis.stdout_lines

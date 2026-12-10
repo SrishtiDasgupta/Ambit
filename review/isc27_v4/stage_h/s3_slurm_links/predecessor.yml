@@ -1,0 +1,18 @@
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Inspect the predecessor required by the frozen F2 worker launcher
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          cat /etc/slurm/plugstack.conf
+          hook=$(awk '$1 == "optional" && $2 ~ /^\/opt\/ambit\/slurm-observer\// {print $2}' /etc/slurm/plugstack.conf)
+          test -n "$hook"
+          for file in "$hook" "$(dirname "$hook")/release.json"; do
+            if test -f "$file"; then sha256sum -- "$file"; else echo "missing $file"; fi
+          done
+      changed_when: false
+      register: predecessor
+    - ansible.builtin.debug:
+        var: predecessor.stdout_lines

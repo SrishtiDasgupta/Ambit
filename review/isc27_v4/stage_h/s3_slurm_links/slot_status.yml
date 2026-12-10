@@ -1,0 +1,29 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - slot is match('^s3[bcd]-0[1-5]$')
+    - ansible.builtin.command:
+        argv: [sacct, -a, -X, -P, -S, '2026-12-10', '--name=isc-s3-{{ slot[-2:] }}-parent,isc-s3-{{ slot[-2:] }}-post,isc-s3-{{ slot[-2:] }}-child', '-o', 'JobID,JobName,State,ExitCode,WorkDir']
+      register: jobs
+      changed_when: false
+    - ansible.builtin.debug:
+        var: jobs.stdout_lines
+    - ansible.builtin.command:
+        argv: [tail, '-n', '12', '/var/tmp/scope-ambit-worker-profiles-isc-{{ slot[:3] }}-scoped-s3-{{ slot[-2:] }}-f2/controller.log']
+      register: controller
+      become: true
+      changed_when: false
+      failed_when: false
+    - ansible.builtin.debug:
+        msg: "{{ [controller.stdout,controller.stderr] }}"
+    - ansible.builtin.find:
+        paths: '/nfshome/ambit-isc-admission/ambit-worker-profiles-isc-{{ slot[:3] }}-scoped-s3-{{ slot[-2:] }}-f2'
+        recurse: true
+        patterns: 'white-lion-node[1-4]'
+      register: markers
+      become: true
+    - ansible.builtin.debug:
+        msg: "{{ markers.files | map(attribute='path') | list }}"

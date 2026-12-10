@@ -1,0 +1,23 @@
+- hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.shell:
+        cmd: |
+          python3 - <<'PY'
+          import json, os, sqlite3
+          from pathlib import Path
+          root = Path('/var/lib/ambit/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node3')
+          print('entries', [p.name for p in root.iterdir()])
+          streams = list((root/'streams').iterdir())
+          print('streams',len(streams),'terminal',sum((p/'terminal.json').is_file() for p in streams))
+          for proc in Path('/proc').glob('[0-9]*/fd'):
+              for fd in proc.glob('*'):
+                  try: target = Path(os.readlink(fd))
+                  except FileNotFoundError: continue
+                  if root in target.parents: print('open',fd,target)
+          PY
+      changed_when: false
+      register: audit
+    - ansible.builtin.debug:
+        var: audit.stdout_lines

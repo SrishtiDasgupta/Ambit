@@ -1,0 +1,10 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - ansible.builtin.command:
+        argv: [sacct, -a, -X, -n, -P, -S, '2026-12-10', -o, 'JobID,State,ExitCode,WorkDir,JobName']
+      register: jobs
+      changed_when: false
+    - ansible.builtin.debug:
+        msg: "{{ jobs.stdout_lines | select('search','isc-s3[bc]-scoped') | list }}"

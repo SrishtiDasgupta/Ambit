@@ -1,0 +1,36 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: false
+  tasks:
+    - ansible.builtin.command:
+        argv: [squeue, -o, '%i %j %T %N %R']
+      register: jobs
+      changed_when: false
+    - ansible.builtin.debug:
+        var: jobs.stdout_lines
+    - ansible.builtin.command:
+        argv: [lslocks, -o, 'PID,COMMAND,PATH', --noheadings]
+      register: locks
+      become: true
+      changed_when: false
+    - ansible.builtin.debug:
+        msg: "{{ locks.stdout_lines | select('search','isc-hermes-login-burst') | list }}"
+    - ansible.builtin.command:
+        argv: [df, -h, /var/tmp]
+      register: capacity
+      changed_when: false
+    - ansible.builtin.debug:
+        var: capacity.stdout_lines
+    - ansible.builtin.command:
+        argv: [tail, '-n', '8', '{{ item }}']
+      loop:
+        - /nfshome/user_srishti/ambit-worker-profiles-isc-s3b-scoped-s3-01-f2/s3-01/child-submit.json
+        - /nfshome/user_srishti/ambit-worker-profiles-isc-s3b-scoped-s3-01-f2/s3-01/result.json
+        - /var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-01-f2/controller.log
+        - /var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4/controller.log
+      become: true
+      changed_when: false
+      failed_when: false
+      register: controllers
+    - ansible.builtin.debug:
+        msg: "{{ controllers.results | map(attribute='stdout_lines') | list }}"

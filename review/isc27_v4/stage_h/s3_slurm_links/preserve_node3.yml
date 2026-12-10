@@ -1,0 +1,56 @@
+- hosts: white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Preserve the October diagnostic output and compare the stored archive before reclaim
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          umask 077
+          base=/var/tmp
+          leaf=ambit-boundary-phase-b-20261003-output
+          dest=/nfshome/ambit-node3-s3-storage-preserve-20261210
+          if [[ '{{ preserve_storage_qualification | default(false) | bool }}' == 'True' ]]; then
+            base=/var/lib/ambit
+            leaf=storage-qualification
+            dest="$dest/$leaf"
+          fi
+          src="$base/$leaf"
+          test -d "$src" && test ! -L "$src"
+          test ! -e /run/ambit-slurm-observer/owner.json
+          test ! -e /run/ambit-slurm-observer/s
+          test -z "$(find "$src" -type f -mtime -10 -print -quit)"
+          test -z "$(find "$src" ! -type d ! -type f ! -type l -print -quit)"
+          test "$(findmnt -no FSTYPE -T /nfshome | cut -c1-3)" = nfs
+          mkdir "$dest"
+          archive="$dest/$leaf.tar.gz"
+          df -B1 "$src"
+          tar --numeric-owner --acls --xattrs -czf "$archive" -C "$base" "$leaf"
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum --check "$archive.sha256"
+          tar --numeric-owner --acls --xattrs -dzf "$archive" -C "$base" "$leaf"
+          /usr/bin/python3 - "$src" "$archive" <<'PY'
+          import os, sys, tarfile
+          from pathlib import Path
+          root, archive = map(Path, sys.argv[1:])
+          with tarfile.open(archive) as tar:
+              names = {m.name for m in tar if m.isfile() or m.islnk()}
+          files = [p for p in root.rglob('*') if not p.is_symlink() and p.is_file()]
+          assert names == {str(p.relative_to(root.parent)) for p in files} and files
+          for proc in Path('/proc').glob('[0-9]*/fd'):
+              for fd in proc.glob('*'):
+                  try:
+                      target = Path(os.readlink(fd))
+                  except FileNotFoundError:
+                      continue
+                  if root in target.parents:
+                      raise RuntimeError(f'open diagnostic file: {target}')
+          for path in files:
+              path.unlink()
+          print(f'{len(files)} archived regular files reclaimed')
+          PY
+          df -B1 "$src"
+      register: preservation
+    - ansible.builtin.debug:
+        var: preservation.stdout_lines
