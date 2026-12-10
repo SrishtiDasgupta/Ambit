@@ -29,6 +29,8 @@ def describe_attempt(root: Path) -> dict:
         if row.get("error"):
             errors[host] = row["error"]
         for case in (row.get("controller") or {}).get("cases", []):
+            if case.get("error"):
+                errors[host] = case["error"]
             for record in (case, case.get("staging", {}), case.get("members_job", {})):
                 if record.get("job_id"):
                     job_ids.add(str(record["job_id"]))
@@ -84,6 +86,8 @@ def publish() -> None:
               "The qualification fixture ran one independent, non-MPI application log per rank. Job "
               "`16459` recorded the successful fixture opens on all four ranks and omitted the deliberate ENOENT on rank 3. "
               "[Fixture qualification](../../stage_h/e4/qualification/summary.md)", "",
+              "The GR4J comparison passes when the independent checker rejects the assigned stale member "
+              "and accepts the other three members.", "",
               "| Assigned route | Role | Job IDs | Status | Darshan rank logs usable |",
               "|---|---|---|---|---:|"]
     for row in data:
@@ -109,6 +113,12 @@ def publish() -> None:
                        "an idle hook whose local release folder contained the plugin alone. "
                        "The E4 launcher can temporarily use a fully staged and verified F2.1 hook with "
                        "the same plugin bytes and restore the original idle hook after capture."])
+        if any("16527" in attempt["jobs"] for attempt in failures):
+            report.extend(["", "GR4J cache job `16527` closed on all four workers. Its staging step "
+                           "rejected the root-owned operator directory, which the fixture had also selected "
+                           "for scientific data. The member job was never submitted. E4 assigns a separate "
+                           "user-owned node-local data directory for later attempts. "
+                           "[Staging stderr](gr4j-s2b-1/cache.stderr.log.gz)"])
     noaa = [row for row in data if row["plan"]["route"] == "noaa-s1"
             and not row["plan"]["smoke"] and row["status"] == "passed"]
     noaa_smokes = [row for row in data if row["plan"]["route"] == "noaa-s1"
@@ -178,7 +188,12 @@ def publish() -> None:
                        f"open on {kernel}/{len(forcing)} ranks. The independent receipts identify "
                        f"{len(stale)} stale members using the forcing digest and missing evaluation dates. "
                        "The Darshan pathname and counters do not identify the host-local backing object "
-                       "or establish which dates the member's file contained."])
+                       "or establish which dates the member's file contained.", "",
+                       "| Job | Node | Rank | AMBIT successful-open record | Forcing checker |",
+                       "|---|---|---:|---|---|"])
+        for rank in stale:
+            ids = ", ".join(str(item["record"]) for item in rank["ambit"]["records"] if item["result"] >= 0)
+            report.append(f"| {rank['job']} | {rank['host']} | {rank['rank']} | {ids or '—'} | {rank['forcing_error']} |")
     report.extend(["", "Each verified rank row preserves the Darshan file counters, the frozen V2 "
                    "successful application-open projection, and the native AMBIT records with their "
                    "open result and host-local file object metadata. A missing Darshan observation remains "

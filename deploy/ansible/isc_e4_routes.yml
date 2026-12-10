@@ -86,11 +86,20 @@
       delegate_to: localhost
       become: false
     - ansible.builtin.set_fact:
+        scope_directories: >-
+          {{ ((result.stdout | from_json).scopes | default({})).values()
+             | map(attribute='replay_location') | list }}
+      when: result.rc == 0
+    - ansible.builtin.set_fact:
         members: >-
           {{ ['replay'] if inventory_hostname == 'white-lion-login' else
              ['replay','notices'] if plan.route == 'noaa-s1' else
-             ((result.stdout | from_json).scopes.values() | map(attribute='replay_location') | list) }}
-      when: result.rc == 0 and (result.stdout | from_json).error is not defined
+             (scope_directories | map('regex_replace', '$', '/replay') | list) +
+             (scope_directories | map('regex_replace', '$', '/notices') | list) }}
+      when: >-
+        result.rc == 0 and
+        ((result.stdout | from_json).error is not defined or
+         (plan.route == 'gr4j-s2b' and scope_directories | length > 0))
     - ansible.builtin.command:
         argv: '{{ ["/usr/bin/tar", "-czf", remote + "/evidence.tar.gz", "-C", remote] + members }}'
       when: members is defined and members | length > 0

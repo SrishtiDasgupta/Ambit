@@ -128,6 +128,13 @@ def review(root: Path) -> dict:
                                 proxy_source_sha256=native_archive.pins["network-connect/events.raw"],
                                 darshan_failed_open_errno_available=False, darshan_network_origin_available=False,
                                 darshan_alternative_path_open=rendered["input_footprint"]["other_open_paths"] if rendered else None)
+            else:
+                stale = host == verdict["stale_node"]
+                truth = verdict["node_truth"][host]
+                member_verdict = verdict["science"]["members"][independent["member"]]
+                if (independent["raw_sha256"] != truth["sha256"]
+                        or bool(independent.get("forcing_error")) != stale or member_verdict["passed"] == stale):
+                    raise ValueError(f"rank {rank}: GR4J forcing and checker disagree with the fixed assignment")
             report.append(dict(host=host, rank=rank, job=job, expected_path=expected,
                                ambit=dict(records=opens, alternative_successful_opens=alternative, source_sha256=pin),
                                darshan=rendered, v2_other_successful_paths=[row["path"] for row in alternative],
@@ -138,7 +145,9 @@ def review(root: Path) -> dict:
                 ranks=report, all_darshan_modules_observed=all(
                     row["darshan"] and row["darshan"]["module_has_records"] and
                     not row["darshan"]["completeness_warnings"] for row in report),
-                inputs={p.name: sha(p) for p in root.iterdir() if p.suffix in (".json", ".gz")})
+                inputs={p.name: sha(p) for p in sorted(root.iterdir())
+                        if p.name == "plan.json" or p.name == "scientific.tar.gz"
+                        or p.name.startswith("white-lion-") and p.suffix in (".json", ".gz")})
 
 
 if __name__ == "__main__":

@@ -48,6 +48,8 @@ def prepare(route: str, member: int, export: Path, attempt: int = 1) -> dict:
         driver = once(driver, "#!/usr/bin/bash\\nset -eu", "#!/usr/bin/bash\\n#SBATCH --exclusive\\nset -eu")
         payload["fixed_driver"] = once(driver, 'exec "$@"', ENROLL)
     else:
+        control = once(control, 'LOCAL_ROOT = Path("/var/tmp")/RUN',
+                       'LOCAL_ROOT = Path("/var/tmp")/("e4-science-"+RUN)')
         control = once(control, "            for mount in mounts:", f"            mounts += ('{LIBRARY}:/e4-libdarshan.so:ro',)\n            for mount in mounts:")
         control = once(control, 'worker_argv=["/usr/bin/python3"', f'worker_argv=[{ENV_ARGS}"/usr/bin/python3"')
         control = once(control, 'exec "$@"', ENROLL)
