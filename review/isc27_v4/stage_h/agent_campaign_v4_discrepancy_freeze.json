@@ -1,0 +1,12 @@
+{
+  "analysis_only": true,
+  "artifact": "agent_campaign_v4.md",
+  "artifact_sha256": "91c735685a170371269998ddaea01ec6059907f95d5d5387e8e49c15edd7e10d",
+  "cluster_actions_for_amendment": 0,
+  "frozen_utc": "2026-12-10T12:08:27+00:00",
+  "section_hash_scope": "Exact UTF-8 bytes from the section heading up to the following draft assignment manifest paragraph",
+  "section_heading": "## Declared-versus-executed discrepancies",
+  "section_sha256": "0adccb9ac5bdd8de0b7182ad399f0eeb9ddbbffa21bf421edc5db4336b28fb90",
+  "status": "frozen_before_campaign_result_inspection_or_analysis",
+  "trial_results_inspected_for_amendment": 0
+}
