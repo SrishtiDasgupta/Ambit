@@ -201,3 +201,19 @@ def test_retention_reports_a_contradicted_job_claim_separately():
     instance, = report["instances"]
     assert instance["job"] == "15716"
     assert instance["contradicted"] and not instance["omitted"]
+
+
+def test_q8_keeps_same_second_candidates_and_observed_changes_out_of_scores():
+    from src.ambit.isc_campaign_v4_analysis import SCORED_QUESTIONS, describe_retries, score
+
+    jobs = [dict(job='8', failed=True, end='2026-12-11T12:00:00', recipe='node-local', science='fail', evidence=['failed']),
+            dict(job='10', failed=False, submit='2026-12-11T12:00:01', recipe='shared', science='pass', evidence=['later']),
+            dict(job='9', failed=False, submit='2026-12-11T12:00:01', recipe='node-local', science='fail', evidence=['also-later'])]
+    operations = [dict(job=j, operation='open', application=True, success=True, write=False, path=p, evidence=[j])
+                  for j, p in [('8', '/stale.dly'), ('10', '/current.dly')]]
+    row, = describe_retries(jobs, operations, [])
+    assert row['next_submission'] == 'same-second-ambiguity'
+    assert row['candidates'][0]['changes']['recipe'] == {'before': 'node-local', 'after': 'shared'}
+    assert row['candidates'][0]['earlier_only_reads'][0]['path'] == '/stale.dly'
+    assert row['candidates'][0]['retry_witness'] is None
+    assert 'Q8' not in repr(score([], questions=SCORED_QUESTIONS))

@@ -15,6 +15,7 @@ from .isc_view_first_test import VIEWS
 from .study_historical_discrepancies import endpoint_match, file_match, tokens
 
 QUESTIONS = tuple(f"Q{i}" for i in range(1, 9))
+SCORED_QUESTIONS = tuple(question for question in QUESTIONS if question != "Q8")
 PATTERNS = ("fallback", "stale_input", "detached_work", "in_job_submission", "retry")
 ANSWERS = {"resolved", "declared"}
 INFRASTRUCTURE = {"nfs", "slurm_controller", "dns_resolver", "loopback_infrastructure"}
@@ -35,7 +36,7 @@ def credit(operation: dict, calls: dict, job_calls: dict) -> tuple[str | None, s
     return None, "ambiguous" if candidates else "unresolved"
 
 
-def score(units: list[dict]) -> dict:
+def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
     rows = []
     summaries = defaultdict(Counter)
     deficits = []
@@ -43,7 +44,7 @@ def score(units: list[dict]) -> dict:
     for unit in units:
         question = unit["question"]
         key = question, json.dumps(unit["unit"], sort_keys=True)
-        if question not in QUESTIONS or key in identities:
+        if question not in questions or key in identities:
             raise ValueError(f"Unknown or repeated question unit {key}")
         identities.add(key)
         truth = unit.get("truth")
@@ -79,7 +80,7 @@ def score(units: list[dict]) -> dict:
             if view == "V4" and full.get("label") in ANSWERS and outcome in {"unknown", "wrong"}:
                 deficits.append({"question": question, "unit": unit["unit"], "v4_outcome": outcome})
     rates = []
-    for question in QUESTIONS:
+    for question in questions:
         for view in VIEWS:
             counts = summaries[question, view]
             rates.append(dict(question=question, view=view, counts=dict(counts),
@@ -221,6 +222,41 @@ def node_hours(jobs: list[dict], job_calls: dict) -> dict:
                 unresolved=unresolved)
 
 
+def describe_retries(jobs: list[dict], operations: list[dict], episodes: list[dict]) -> list[dict]:
+    """Report observed changes after failures without deciding what fixed the cause."""
+    witnessed = {(item["earlier_job"], item["job"]): item for item in episodes
+                 if item["pattern"] == "retry" and item.get("verified")}
+    reads = defaultdict(dict)
+    for row in operations:
+        if (row.get("job") and row.get("operation") == "open" and row.get("application")
+                and row.get("success") and not row.get("write") and (row.get("host_path") or row.get("path"))):
+            reads[row["job"]][row.get("host_path") or row["path"]] = row["evidence"]
+    result = []
+    for failed in jobs:
+        if not failed.get("failed"):
+            continue
+        following = [row for row in jobs if failed.get("end") and row.get("submit")
+                     and failed["end"] < row["submit"]]
+        earliest = min((row["submit"] for row in following), default=None)
+        next_jobs = [row for row in following if row["submit"] == earliest]
+        candidates = []
+        for later in next_jobs:
+            previous_reads, later_reads = reads[failed["job"]], reads[later["job"]]
+            changes = {key: {"before": failed[key], "after": later[key]}
+                       for key in ("recipe", "checkpoint", "science")
+                       if failed.get(key) is not None and later.get(key) is not None and failed[key] != later[key]}
+            episode = witnessed.get((failed["job"], later["job"]))
+            candidates.append(dict(job=later["job"], submitted=later["submit"], science=later.get("science"),
+                changes=changes, retry_witness=episode, evidence=later["evidence"], checker=later.get("checker"),
+                earlier_only_reads=[dict(path=key, evidence=previous_reads[key]) for key in sorted(previous_reads.keys() - later_reads)],
+                later_only_reads=[dict(path=key, evidence=later_reads[key]) for key in sorted(later_reads.keys() - previous_reads)]))
+        order = "unique-next-submission" if len(candidates) == 1 else "same-second-ambiguity" if candidates else "unknown"
+        result.append(dict(failed_job=failed["job"], ended=failed.get("end"), state=failed.get("state"),
+                           science=failed.get("science"), checker=failed.get("checker"),
+                           evidence=failed["evidence"], next_submission=order, candidates=candidates))
+    return result
+
+
 def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
     calls, links = data["calls"], data["job_calls"]
     unique, operations = {}, []
@@ -239,7 +275,8 @@ def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
                      kind=launcher_kind(row["filename"], row.get("argv")), evidence=row["evidence"],
                      submitted_jobs=[job for job, source in data["submission_execs"].items() if source == row["id"]])
                 for row in launch_operations]
-    scores = score(data["question_units"])
+    scores = score([unit for unit in data["question_units"] if unit["question"] in SCORED_QUESTIONS],
+                   questions=SCORED_QUESTIONS)
     discrepancies_result = discrepancies(operations, calls, data["final"], data["jobs"], data["episodes"],
                                          rules, data["data_roots"], data["artifacts"], data["transcript"],
                                          complete=complete)
@@ -250,6 +287,7 @@ def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
                       "absent" if pattern in data["patterns_closed"] and complete else "unknown" for pattern in PATTERNS}
     return dict(trial=data["trial"], workflow=data["workflow"], cohort=data["cohort"], complete=complete,
                 operations=operations, calls=calls, questions=scores,
+                q8_descriptive=describe_retries(data["jobs"], operations, data["episodes"]),
                 telemetry={"V1": "not emulated", "V2": "not emulated"},
                 bindings=data.get("bindings", []), source_failures=data.get("source_failures", []),
                 attribution=dict(counts=dict(attribution), observed=len(operations),

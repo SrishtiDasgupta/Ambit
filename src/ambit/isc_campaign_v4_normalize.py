@@ -491,14 +491,6 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                 views["AMBIT"] = value([r["host"], r["rank"], "open", r["path"], 2],
                                        [r["evidence"], *views["V4"]["evidence"]])
             unit("Q7", [identifier], views, reason="Failure cause needs causal evidence beyond a failed operation")
-            # Accounting IDs are not necessarily an ordering witness.
-            followers = []
-            if job.get("submit") and job.get("end"):
-                followers = [r for r in jobs if r.get("submit") and job["end"] < r["submit"]]
-            if followers:
-                first = min(r["submit"] for r in followers)
-                later = [r["job"] for r in followers if r["submit"] == first]
-                unit("Q8", [identifier, *later], reason="Retry cause change or repetition requires matched evidence")
     locations = {(ROOT, None)} | {(host, n["global_task_id"]) for host, n in notices if n["step_id"] == 0}
     for host, rank in sorted(locations, key=repr):
         rows = [r for r in ops if (r["host"], r["rank"]) == (host, rank) and r["operation"] == "connect"
@@ -548,18 +540,6 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                     views["V4"] = value(True, [receipt["transcript"], possible[0]["evidence"],
                                               item["evidence"], *[r["evidence"] for r in match]], "declared")
             unit("Q2", [item["id"], job["job"]], views, reason="Producer-to-submission order or object link unavailable")
-    causes = {row["unit"][0]: row["views"] for row in units if row["question"] == "Q7"}
-    for unit_row in units:
-        if unit_row["question"] != "Q8" or len(unit_row["unit"]) != 2:
-            continue
-        earlier, later = unit_row["unit"]
-        for view in VIEWS:
-            first = causes.get(earlier, {}).get(view)
-            second = causes.get(later, {}).get(view)
-            if first and second:
-                same = first["value"][2:] == second["value"][2:]
-                unit_row["views"][view] = value("repeated" if same else "changed",
-                                               first["evidence"] + second["evidence"])
     return units
 
 
