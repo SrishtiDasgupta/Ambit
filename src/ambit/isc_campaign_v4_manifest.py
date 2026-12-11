@@ -223,6 +223,32 @@ def build_manifest(root: Path) -> dict:
         except (OSError, ValueError, KeyError, TarError) as exc:
             issue("native", item, str(exc))
 
+    proxy = {}
+    if trial.get("proxy_evidence_required"):
+        for host in sorted(set(trial.get("hosts", []))):
+            folder = f"proxy/{host}"
+            try:
+                first = read(relative_path(root, f"{folder}/begin.json"))
+                last = read(relative_path(root, f"{folder}/end.json"))
+                policy_pin = last.get("policy_sha256")
+                if (any(row.get("host") != host or row.get("issues") for row in (first, last))
+                        or not last.get("policy_stable") or first.get("boot") != last.get("boot")
+                        or last.get("captured_realtime_ns", 0) < first.get("captured_realtime_ns", 0)
+                        or first.get("policy_sha256") != policy_pin):
+                    raise ValueError("Proxy service, policy or window did not verify")
+                for phase in ("begin", "end"):
+                    if digest(relative_path(root, f"{folder}/{phase}-squid.conf")) != policy_pin:
+                        raise ValueError("Proxy policy bytes differ from the operator receipt")
+                access = last["access_log"]
+                log = relative_path(root, f"{folder}/access.log")
+                if digest(log) != access["sha256"] or log.stat().st_size != access["end"] - access["begin"]:
+                    raise ValueError("Proxy access log differs from the operator receipt")
+                proxy[host] = dict(status="retained", policy=f"{folder}/end-squid.conf",
+                                   access_log=f"{folder}/access.log", witness=f"{folder}/end.json")
+            except (OSError, ValueError, KeyError) as error:
+                issue("proxy", host, str(error))
+                proxy[host] = dict(status="unverified")
+
     files = {}
     for path in sorted(root.rglob("*")):
         name = path.relative_to(root).as_posix()
@@ -230,8 +256,11 @@ def build_manifest(root: Path) -> dict:
             files[name] = dict(sha256=digest(path), size=path.stat().st_size)
         elif path.is_symlink():
             issue("artifact", name, "Symlink cannot be sealed")
-    return dict(schema=SCHEMA, trial=trial.get("id"), status="incomplete" if unmatched else "complete",
-                unmatched=unmatched, files=files, calls=receipts, jobs=jobs, archives=list(streams.values()))
+    result = dict(schema=SCHEMA, trial=trial.get("id"), status="incomplete" if unmatched else "complete",
+                  unmatched=unmatched, files=files, calls=receipts, jobs=jobs, archives=list(streams.values()))
+    if proxy:
+        result["proxy"] = proxy
+    return result
 
 
 def main() -> None:

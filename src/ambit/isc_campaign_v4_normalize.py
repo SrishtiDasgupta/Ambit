@@ -8,6 +8,7 @@ import re
 from tarfile import TarError
 
 from .isc_campaign_v4_analysis import VIEWS
+from .isc_campaign_proxy_evidence import access_rows
 from .isc_campaign_v4_manifest import accounting, relative_path
 from .isc_campaign_v4_recipes import digest, read
 from .isc_e1_native import binding_for, submission_witnesses
@@ -584,9 +585,12 @@ def normalize(root: Path, manifest: dict) -> dict:
     episodes = list(workflow_episodes(root, manifest, jobs, operations, calls, links, transcript, final))
     episodes.extend(dict(pattern="in_job_submission", call=links.get(job, [None])[0], job=job, verified=True,
                          records=[op["evidence"]]) for job, (scope, op) in creators.items() if scope is not None)
+    proxy = {host: dict(item, **access_rows(relative_path(root, item["access_log"]).read_bytes()))
+             if item["status"] == "retained" else item for host, item in manifest.get("proxy", {}).items()}
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
                 calls=calls, final=final, transcript=transcript, jobs=jobs, operations=operations, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
                 patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
+                proxy_evidence=proxy,
                 question_units=make_units(root, manifest, calls, jobs, operations, notices, links, creators))

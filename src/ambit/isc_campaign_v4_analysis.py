@@ -288,6 +288,7 @@ def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
     return dict(trial=data["trial"], workflow=data["workflow"], cohort=data["cohort"], complete=complete,
                 operations=operations, calls=calls, questions=scores,
                 q8_descriptive=describe_retries(data["jobs"], operations, data["episodes"]),
+                proxy_evidence=data.get("proxy_evidence", {}),
                 telemetry={"V1": "not emulated", "V2": "not emulated"},
                 bindings=data.get("bindings", []), source_failures=data.get("source_failures", []),
                 attribution=dict(counts=dict(attribution), observed=len(operations),

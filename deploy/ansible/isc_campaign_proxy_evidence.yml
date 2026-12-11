@@ -1,0 +1,37 @@
+---
+- name: Retain the trial-local view of the worker HTTPS proxy
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    service_root: '/var/tmp/isc-campaign-proxy-{{ proxy_trial }}'
+    output: '{{ proxy_evidence_output }}/proxy/{{ inventory_hostname }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - proxy_trial is match('^[a-z0-9][a-z0-9-]{0,62}$')
+          - proxy_phase in ['begin', 'end']
+          - inventory_hostname in ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+    - ansible.builtin.command:
+        argv: [/bin/mkdir, -m, '0700', '{{ service_root }}']
+      when: proxy_phase == 'begin'
+    - ansible.builtin.copy:
+        src: '{{ repo }}/src/ambit/isc_campaign_proxy_evidence.py'
+        dest: '{{ service_root }}/export.py'
+        owner: root
+        mode: '0400'
+      when: proxy_phase == 'begin'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3, -I, -S, -B, '{{ service_root }}/export.py', '{{ service_root }}/evidence', '{{ proxy_phase }}']
+    - ansible.builtin.find:
+        paths: '{{ service_root }}/evidence'
+        file_type: file
+      register: bundle
+    - ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ output }}/{{ item.path | basename }}'
+        flat: true
+      loop: '{{ bundle.files }}'
+      loop_control:
+        label: '{{ item.path | basename }}'
