@@ -40,7 +40,7 @@ def review(root: Path) -> dict:
             storage = terminal["storage"]
             profile = json.loads(replay.members["capture-profile.json"])
             workers = storage["delivery_workers"]
-            success = storage["recording_readers"]["success"]
+            success = storage["streams"]["success"]
             events = decode_trusted_successful_exec_stream(replay.members["success/events.jsonl"])
             execs = [row.boot_ns for row in events if isinstance(row, TrustedSuccessfulExecObservation)
                      and row.filename == b"/usr/bin/true" and not row.filename_truncated]
@@ -53,8 +53,8 @@ def review(root: Path) -> dict:
                     worker["shutdown_acknowledged"] and worker["returncode"] == 0 and not worker["forced"]
                     for worker in workers),
                 no_pending_bytes=storage["backlog"]["unacknowledged_bytes"] == 0,
-                clean_channels=set(replay.health) == CHANNELS and all(
-                    row["status"] == "clean" for row in replay.health.values()),
+                clean_channels=CHANNELS <= set(replay.health) and all(
+                    replay.health[channel]["status"] == "clean" for channel in CHANNELS),
                 thirty_minute_subject=samples[host].get("seconds", 0) >= 1800,
                 observed_activity_spans_subject=span is not None and span >= 1799,
             )

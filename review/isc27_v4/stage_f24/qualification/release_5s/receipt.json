@@ -1,0 +1,8 @@
+{
+  "admission_replay_byte_identical": true,
+  "admission_replay_sha256": "c34c0aef0a6eccd884673db791b56c78af229d26b0c0c126b3f65fdaca0b25df",
+  "admission_rows": 1337,
+  "analysis_freeze_sha256": "825ac052168504268289869caf621aa44c7faf3eeceaaabb4af7e14d4e75943b",
+  "candidate_sha256": "dc2c14f51251cf9631d0692eb515cee01b80a647f560fcf5c3c5a5ef512c68fc",
+  "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645"
+}

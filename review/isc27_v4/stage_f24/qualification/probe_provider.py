@@ -43,7 +43,7 @@ def run(root: Path, hermes: Path) -> dict:
                        base_url=f"https://{PROVIDER}/v1", api_key=key,
                        enabled_toolsets=["terminal"], quiet_mode=True, skip_memory=True, skip_context_files=True,
                        skip_background_review=True, run_budget_seconds=90, max_tokens=1024,
-                       request_overrides={"temperature": 0, "top_p": 1}, session_id=session)
+                       request_overrides={"temperature": 0, "top_p": 1, "tool_choice": "none"}, session_id=session)
     with recorder.provider_wire(journal), patch.object(
             model_tools, "handle_function_call", side_effect=RuntimeError("Probe cannot dispatch tools")) as dispatch:
         outcome = agent.run_conversation("Reply with the single word qualified. Use no tools.", task_id=session)

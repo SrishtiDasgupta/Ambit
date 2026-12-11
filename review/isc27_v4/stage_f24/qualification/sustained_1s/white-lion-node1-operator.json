@@ -1,0 +1,27 @@
+{
+    "ansible_job_id": "j992795983182.1886695",
+    "changed": true,
+    "cmd": [
+        "/usr/bin/python3.10",
+        "-I",
+        "-S",
+        "-B",
+        "/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py"
+    ],
+    "delta": "0:32:22.251454",
+    "end": "2026-12-11 10:57:23.230344",
+    "failed": false,
+    "failed_when_result": false,
+    "finished": true,
+    "msg": "",
+    "rc": 0,
+    "results_file": "/root/.ansible_async/j992795983182.1886695",
+    "start": "2026-12-11 10:25:00.978890",
+    "started": true,
+    "stderr": "",
+    "stderr_lines": [],
+    "stdout": "{\"host\": \"white-lion-node1\", \"status\": \"retained\", \"qualification\": \"/var/tmp/isc-campaign-shell-f23f24sustain2/qualification.json\"}",
+    "stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"status\": \"retained\", \"qualification\": \"/var/tmp/isc-campaign-shell-f23f24sustain2/qualification.json\"}"
+    ]
+}

@@ -157,6 +157,14 @@ def review(root: Path, gate_root: Path, tag: str) -> dict:
                                   closed=sum(r["worker_archive_closed"] for r in rows))
                       for level, rows in sorted(waves.items())}
     gate["delay_all"] = delays(gate["rows"])
+    allocations = defaultdict(list)
+    for row in gate["rows"]:
+        if row.get("prolog_ms") is not None:
+            allocations[row["job"]].append(row["prolog_ms"])
+    gate["allocation_maximum_per_host_delay"] = {
+        "distribution": delays([{"prolog_ms": max(values)} for values in allocations.values()]),
+        "milliseconds_by_job": {job: max(values) for job, values in sorted(allocations.items())},
+    }
     science = science_review(root)["science"]
     scored = {workflow: projection(root, observation, workflow, [r for r in science if r["workflow"] == workflow])
               for workflow in sorted({r["workflow"] for r in science})}

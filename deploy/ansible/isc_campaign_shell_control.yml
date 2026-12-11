@@ -10,6 +10,7 @@
     run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
     local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
     worker_helper: '{{ qualification_worker_helper | default("src/ambit/isc_scope_e1_live.py") }}'
+    candidate_file: '{{ qualification_candidate | default("review/isc27_v4/" + observer_stage + "/candidate.json") }}'
   tasks:
     - ansible.builtin.assert:
         that:
@@ -45,7 +46,7 @@
         mode: '0444'
       loop:
         - {src: src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
-        - {src: 'review/isc27_v4/{{ observer_stage }}/candidate.json', leaf: candidate.json}
+        - {src: '{{ candidate_file }}', leaf: candidate.json}
         - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}

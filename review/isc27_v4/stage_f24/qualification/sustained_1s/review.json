@@ -1,0 +1,72 @@
+{
+  "hosts": {
+    "white-lion-login": {
+      "error": "\"filename 'replay/SHA256SUMS' not found\"",
+      "passed": false,
+      "sample": {
+        "host": "white-lion-login",
+        "job": null,
+        "role": "controller",
+        "seconds": 1825.0117933950387,
+        "target_worker_seconds": 1800,
+        "ticks": 7105
+      }
+    },
+    "white-lion-node1": {
+      "error": "\"filename 'job-16683/replay/SHA256SUMS' not found\"",
+      "passed": false,
+      "sample": {
+        "host": "white-lion-node1",
+        "job": "16683",
+        "role": "worker",
+        "seconds": 1800.002628287999,
+        "target_worker_seconds": 1800,
+        "ticks": 7106
+      }
+    },
+    "white-lion-node2": {
+      "error": "\"filename 'job-16683/replay/SHA256SUMS' not found\"",
+      "passed": false,
+      "sample": {
+        "host": "white-lion-node2",
+        "job": "16683",
+        "role": "worker",
+        "seconds": 1800.2070937149692,
+        "target_worker_seconds": 1800,
+        "ticks": 7104
+      }
+    },
+    "white-lion-node3": {
+      "error": "\"filename 'job-16683/replay/SHA256SUMS' not found\"",
+      "passed": false,
+      "sample": {
+        "host": "white-lion-node3",
+        "job": "16683",
+        "role": "worker",
+        "seconds": 1800.156250295986,
+        "target_worker_seconds": 1800,
+        "ticks": 7106
+      }
+    },
+    "white-lion-node4": {
+      "error": "\"filename 'job-16683/replay/SHA256SUMS' not found\"",
+      "passed": false,
+      "sample": {
+        "host": "white-lion-node4",
+        "job": "16683",
+        "role": "worker",
+        "seconds": 1800.1382380610448,
+        "target_worker_seconds": 1800,
+        "ticks": 7105
+      }
+    }
+  },
+  "job": "16683",
+  "passed": false,
+  "scheduler": {
+    "rc": 0,
+    "stderr": "",
+    "stdout": "16683|acq-f23f24sustain2-sustained|COMPLETED|0:0|white-lion-node[1-4]|billing=4,cpu=4,mem=512M,node=4|00:30:24|1824|/usr/bin/sbatch --parsable --nodes=4 --ntasks=4 --ntasks-per-node=1 --mem=128M --time=00:36:00 --nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4 --job-name=acq-f23f24sustain2-sustained --chdir=/nfshome/user_srishti/isc-campaign-shell-f23f24sustain2 --output=/nfshome/user_srishti/isc-campaign-shell-f23f24sustain2/%j.out --error=/nfshome/user_srishti/isc-campaign-shell-f23f24sustain2/%j.err --wrap /usr/bin/srun --ntasks-per-node=1 /usr/bin/python3 /nfshome/user_srishti/isc-campaign-shell-f23f24sustain2/publication-worker.py /nfshome/user_srishti/isc-campaign-shell-f23f24sustain2|2026-12-11T10:25:53|2026-12-11T10:25:53|2026-12-11T10:56:17\n16683.batch|batch|COMPLETED|0:0|white-lion-node1|cpu=1,mem=128M,node=1|00:30:24|1824||2026-12-11T10:25:53|2026-12-11T10:25:53|2026-12-11T10:56:17\n16683.extern|extern|COMPLETED|0:0|white-lion-node[1-4]|billing=4,cpu=4,mem=512M,node=4|00:30:24|1824||2026-12-11T10:25:53|2026-12-11T10:25:53|2026-12-11T10:56:17\n16683.0|python3|COMPLETED|0:0|white-lion-node[1-4]|cpu=4,mem=512M,node=4|00:30:00|1800|/usr/bin/srun --ntasks-per-node=1 /usr/bin/python3 /nfshome/user_srishti/isc-campaign-shell-f23f24sustain2/publication-worker.py /nfshome/user_srishti/isc-campaign-shell-f23f24sustain2|2026-12-11T10:26:17|2026-12-11T10:26:17|2026-12-11T10:56:17\n"
+  },
+  "scheduler_completed": true
+}

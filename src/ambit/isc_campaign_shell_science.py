@@ -69,13 +69,17 @@ def science_controls(root: Path, bundle: Path, *, redo_missing: bool = False,
             command = shlex.join(args)
             if phase == "restart":
                 command += ' "$(head -n1 ' + shlex.quote(str(work/"seed.id")) + ')"'
+            accounting = 'sacct -n -P -j "$job" -o JobIDRaw,State,ExitCode'
+            if include_gr4j_recovery:
+                # The tool result witnesses the printed ID. Keep accounting as a separate source.
+                accounting += ' > ' + shlex.quote(str(work / f"{phase}.sacct"))
             command = (
                 "job=$(" + command + ') || exit $?; job="${job%%;*}"; '
                 'case "$job" in *[!0-9]*|"") exit 65;; esac; '
                 'printf "%s\\n" "$job"; ' +
                 ('printf "%s\\n" "$job" > ' + shlex.quote(str(work/"seed.id")) + "; " if phase == "seed" else "") +
                 'while [ -n "$(squeue -h -j "$job" 2>/dev/null)" ]; do sleep 1; done; '
-                'sacct -n -P -j "$job" -o JobIDRaw,State,ExitCode'
+                + accounting
             )
             result.append((workflow+"-"+phase, command, {"timeout": 180}))
     return result

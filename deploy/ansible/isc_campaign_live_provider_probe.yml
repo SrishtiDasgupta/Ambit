@@ -27,7 +27,7 @@
         owner: user_srishti
         mode: '0400'
       loop:
-        - {src: temp/isc-f24-qualification/formal-controls.pyz, dest: controls.pyz}
+        - {src: '{{ live_probe_bundle }}', dest: controls.pyz}
         - {src: review/isc27_v4/stage_f24/qualification/probe_provider.py, dest: probe.py}
         - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes-pin.json}
         - {src: deploy/ansible/files/ambit_campaign_receipt/__init__.py, dest: plugin/__init__.py}

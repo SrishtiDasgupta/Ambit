@@ -1,0 +1,41 @@
+{
+    "ansible_job_id": "j700438123028.1952701",
+    "changed": true,
+    "cmd": [
+        "/usr/bin/python3.10",
+        "-I",
+        "-S",
+        "-B",
+        "/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py"
+    ],
+    "delta": "0:31:53.342936",
+    "end": "2026-12-11 10:56:54.137275",
+    "failed": false,
+    "failed_when_result": false,
+    "failed_when_suppressed_exception": "(traceback unavailable)",
+    "finished": true,
+    "msg": "non-zero return code",
+    "rc": 1,
+    "results_file": "/root/.ansible_async/j700438123028.1952701",
+    "start": "2026-12-11 10:25:00.794339",
+    "started": true,
+    "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py\", line 283, in <module>\n    main()\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py\", line 273, in main\n    result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/isc_scope_s1_live.py\", line 90, in controller\n    replay(root, report)\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/isc_scope_s1_live.py\", line 44, in replay\n    result = materialize_capture(capture, FilesystemArchive(Path(profile[\"storage\"][\"archive\"]), create=False),\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_capture_replay.py\", line 278, in materialize_capture\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_segment_storage.py\", line 892, in iter_archive_records\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_storage_io.py\", line 32, in read_bytes\n  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_storage_io.py\", line 21, in open_regular\nFileNotFoundError: [Errno 2] No such file or directory: 'terminal.json'",
+    "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py\", line 283, in <module>",
+        "    main()",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/operator.py\", line 273, in main",
+        "    result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/isc_scope_s1_live.py\", line 90, in controller",
+        "    replay(root, report)",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/isc_scope_s1_live.py\", line 44, in replay",
+        "    result = materialize_capture(capture, FilesystemArchive(Path(profile[\"storage\"][\"archive\"]), create=False),",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_capture_replay.py\", line 278, in materialize_capture",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_segment_storage.py\", line 892, in iter_archive_records",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_storage_io.py\", line 32, in read_bytes",
+        "  File \"/var/tmp/isc-campaign-shell-f23f24sustain2/runtime.pyz/src/ambit/observer_storage_io.py\", line 21, in open_regular",
+        "FileNotFoundError: [Errno 2] No such file or directory: 'terminal.json'"
+    ],
+    "stdout": "",
+    "stdout_lines": []
+}
