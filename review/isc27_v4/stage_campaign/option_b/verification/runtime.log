@@ -1,0 +1,43 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:20:57 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [Stage a private snapshot with a separate interpreter] ********************
+Friday 11 December 2026  20:20:58 +0100 (0:00:00.559)       0:00:00.566 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:20:58 +0100 (0:00:00.615)       0:00:01.182 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:21:00 +0100 (0:00:02.257)       0:00:03.440 ******* 
+changed: [white-lion-login]
+
+TASK [Exercise both package managers and verify the pin as the campaign UID] ***
+Friday 11 December 2026  20:21:03 +0100 (0:00:02.640)       0:00:06.080 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/verification/runtime.yml:47:7
+
+45         owner: root
+46         mode: '0444'
+47     - name: Exercise both package managers and verify the pin as the campaign UID
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": "cd /tmp\nrunuser -u user_srishti -- /nfshome/ambit-site-runtime/hermes/source/.venv/bin/python -IB /nfshome/ambit-site-runtime/runtime_verify.py\n", "delta": "0:00:02.310196", "end": "2026-12-11 19:21:06.404897", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 19:21:04.094701", "stderr": "Traceback (most recent call last):\n  File \"/nfshome/ambit-site-runtime/runtime_verify.py\", line 27, in <module>\n    verify()\n    ~~~~~~^^\n  File \"/nfshome/ambit-site-runtime/runtime_verify.py\", line 21, in verify\n    assert inventory() == Counter(map(tuple,pin['distributions']))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"/nfshome/ambit-site-runtime/runtime_verify.py\", line 27, in <module>", "    verify()", "    ~~~~~~^^", "  File \"/nfshome/ambit-site-runtime/runtime_verify.py\", line 21, in verify", "    assert inventory() == Counter(map(tuple,pin['distributions']))", "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "AssertionError"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:21:06 +0100 (0:00:02.869)       0:00:08.950 ******* 
+=============================================================================== 
+Exercise both package managers and verify the pin as the campaign UID --- 2.87s
+copy -------------------------------------------------------------------- 2.64s
+copy -------------------------------------------------------------------- 2.26s
+Stage a private snapshot with a separate interpreter -------------------- 0.62s
+file -------------------------------------------------------------------- 0.56s

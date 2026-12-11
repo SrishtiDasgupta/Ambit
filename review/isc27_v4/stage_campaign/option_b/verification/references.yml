@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: '/var/lib/ambit-option-b/references/{{ item.0 }}/{{ item.1 }}', state: directory, owner: root, mode: '0700'}
+      loop: "{{ ['plain','variant'] | product(['noaa','gr4j','lammps']) | list }}"
+    - copy:
+        src: '{{ playbook_dir }}/../../../../../temp/option-b-private/{{ item.1 }}.json'
+        dest: '/var/lib/ambit-option-b/references/{{ item.0 }}/{{ item.1 }}/reference.json'
+        owner: root
+        mode: '0400'
+      loop: "{{ ['plain','variant'] | product(['noaa','gr4j','lammps']) | list }}"
+    - shell: |
+        set -eu
+        for p in /var/lib/ambit-option-b/references/*/*/reference.json; do
+          ! runuser -u user_srishti -- test -r "$p" || exit 1
+          sha256sum "$p"
+        done
+      register: checks
+    - debug: var=checks.stdout_lines

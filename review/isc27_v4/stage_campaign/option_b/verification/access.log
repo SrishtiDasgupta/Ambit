@@ -1,0 +1,44 @@
+[WARNING]: Could not match supplied host pattern, ignoring: white-lion-node
+
+PLAY [compute] *****************************************************************
+skipping: no hosts matched
+
+PLAY [login] *******************************************************************
+
+TASK [tempfile] ****************************************************************
+Friday 11 December 2026  20:24:41 +0100 (0:00:00.011)       0:00:00.011 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:24:42 +0100 (0:00:00.482)       0:00:00.494 ******* 
+[ERROR]: Task failed: Finalization of task args for 'ansible.builtin.copy' failed: Error while resolving value for 'content': object of type 'HostVarsVars' has no attribute 'hostkey'
+
+Task failed: Finalization of task args for 'ansible.builtin.copy' failed.
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/verification/access.yml:19:7
+
+17     - tempfile: {state: file}
+18       register: known
+19     - copy:
+         ^ column 7
+
+<<< caused by >>>
+
+Error while resolving value for 'content': object of type 'HostVarsVars' has no attribute 'hostkey'
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/verification/access.yml:22:18
+
+20         dest: '{{ known.path }}'
+21         mode: '0444'
+22         content: |
+                    ^ column 18
+
+fatal: [white-lion-login]: FAILED! => {"changed": false, "msg": "Task failed: Finalization of task args for 'ansible.builtin.copy' failed: Error while resolving value for 'content': object of type 'HostVarsVars' has no attribute 'hostkey'"}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=1    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:24:42 +0100 (0:00:00.009)       0:00:00.503 ******* 
+=============================================================================== 
+tempfile ---------------------------------------------------------------- 0.48s
+copy -------------------------------------------------------------------- 0.01s

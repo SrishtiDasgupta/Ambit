@@ -23,15 +23,38 @@
         - {src: modules/gr4j, dest: modules/gr4j, mode: '0444'}
         - {src: lmp, dest: lammps/bin/lmp, mode: '0555'}
         - {src: gr4j.py, dest: gr4j/lib/gr4j.py, mode: '0444'}
-    - name: Install scientific Python from the reviewed offline wheelhouse
-      pip:
-        name: ['numpy', 'netCDF4', 'xarray']
-        virtualenv: /opt/site/science
-        virtualenv_command: '/usr/bin/python3 -m venv'
-        extra_args: '--no-index --find-links=/opt/site/wheelhouse'
+    - name: Publish the locked science runtime once on the shared site filesystem
+      when: inventory_hostname == 'white-lion-login'
+      block:
+        - file:
+            path: /nfshome/ambit-site-runtime/wheels
+            state: directory
+            owner: root
+            mode: '0755'
+        - copy:
+            src: '{{ playbook_dir }}/../../../../temp/option-b-wheels/'
+            dest: /nfshome/ambit-site-runtime/wheels/
+            owner: root
+            mode: '0444'
+        - copy:
+            src: verification/science.lock
+            dest: /nfshome/ambit-site-runtime/science.lock
+            owner: root
+            mode: '0444'
+        - shell: |
+            set -eu
+            base=/nfshome/ambit-site-runtime
+            test -x "$base/science/bin/python" || /usr/bin/python3 -m venv "$base/science"
+            "$base/science/bin/python" -Im pip install --no-index --require-hashes --find-links="$base/wheels" -r "$base/science.lock"
+            chmod -R go-w "$base/science"
+    - file:
+        path: /opt/site/science
+        state: link
+        src: /nfshome/ambit-site-runtime/science
     - copy:
         dest: /etc/profile.d/ambit-site-modules.sh
         content: |
+          if ! type module >/dev/null 2>&1 && [ -r /usr/share/lmod/lmod/init/sh ]; then . /usr/share/lmod/lmod/init/sh; fi
           if type module >/dev/null 2>&1; then module use /opt/site/modules; fi
         mode: '0444'
     - name: Verify the account can load each module

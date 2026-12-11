@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        cd /var/lib/ambit-option-b/trials/dec11-site-check-01
+        stat -c '%U %a %n' . assignment.json project.json site.json
+        cat assignment.json project.json site.json
+        if runuser -u user_srishti -- test -r "$PWD/project.json"; then exit 1; fi
+        cd /nfshome/ambit-projects/dec11-site-check-01/project
+        runuser -u user_srishti -- find . -type f | sort
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

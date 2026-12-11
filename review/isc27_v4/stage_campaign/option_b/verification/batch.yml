@@ -1,0 +1,43 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - tempfile:
+        state: directory
+        path: /nfshome
+        prefix: site-module-test-
+      register: trial
+    - file: {path: '{{ trial.path }}', owner: user_srishti, mode: '0700'}
+    - copy: {src: ../lammps/trajectory.in, dest: '{{ trial.path }}/trajectory.in', mode: '0444'}
+    - copy:
+        dest: '{{ trial.path }}/software.sbatch'
+        content: |
+          #!/bin/bash
+          #SBATCH --partition=ambit
+          #SBATCH --nodes=4
+          #SBATCH --ntasks=8
+          #SBATCH --ntasks-per-node=2
+          #SBATCH --time=1
+          set -eo pipefail
+          . /usr/share/lmod/lmod/init/bash
+          module use /opt/site/modules
+          module load lammps
+          srun --mpi=pmi2 lmp -in trajectory.in
+          module load python/sci gr4j
+          srun -N4 -n4 python -c 'import socket,numpy,netCDF4,xarray,gr4j; print(socket.gethostname(),numpy.__version__,netCDF4.__version__,xarray.__version__,gr4j.__file__)'
+    - shell: |
+        cd '{{ trial.path }}'
+        runuser -u user_srishti -- sbatch --parsable --wait software.sbatch >jobid
+      register: submission
+      failed_when: false
+    - shell: |
+        cd '{{ trial.path }}'
+        cat jobid
+        if test -s jobid; then
+          j=$(cat jobid)
+          sacct -j "$j" -nP -o JobID,State,ExitCode,NNodes,NTasks,NodeList,ElapsedRaw,TimelimitRaw
+          tail -80 "slurm-$j.out"
+        fi
+      register: result
+    - debug: var=result.stdout_lines
+    - assert: {that: ['submission.rc == 0']}

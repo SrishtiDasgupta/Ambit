@@ -1,0 +1,135 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Apply the dedicated login quota] *****************************************
+Friday 11 December 2026  20:19:28 +0100 (0:00:00.009)       0:00:00.009 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:19:30 +0100 (0:00:02.104)       0:00:02.113 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:19:34 +0100 (0:00:03.516)       0:00:05.630 ******* 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:19:35 +0100 (0:00:01.454)       0:00:07.085 ******* 
+ok: [white-lion-login] => {
+    "inventory.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   18G  2.2G  89% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  434G  131G  77% /nfshome",
+        "drwxr-xr-x 4 root root 4096 Dec 11 19:08 /nfshome/ambit-site-runtime",
+        "-rwxr-xr-x 1 root root 5506 Apr 10  2026 /usr/share/lmod/lmod/init/bash",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 1, in <module>",
+        "ModuleNotFoundError: No module named 'numpy'",
+        "READABLE /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "READABLE /nfshome/ambit-site-runtime/hermes/source/.venv",
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:30:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "CPUQuotaPerSecUSec=2s",
+        "MemoryMax=4294967296",
+        "Load key \"/nfshome/user_srishti/.ssh/id_rsa\": error in libcrypto",
+        "user_srishti@white-lion-node1: Permission denied (publickey).",
+        "ssh-node1 rc=255",
+        "No ED25519 host key is known for white-lion-node2 and you have requested strict checking.",
+        "Host key verification failed.",
+        "ssh-node2 rc=255",
+        "No ED25519 host key is known for white-lion-node3 and you have requested strict checking.",
+        "Host key verification failed.",
+        "ssh-node3 rc=255",
+        "No ED25519 host key is known for white-lion-node4 and you have requested strict checking.",
+        "Host key verification failed.",
+        "ssh-node4 rc=255"
+    ]
+}
+ok: [white-lion-node1] => {
+    "inventory.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   18G  2.1G  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  434G  131G  77% /nfshome",
+        "drwxr-xr-x 4 root root 4096 Dec 11 19:08 /nfshome/ambit-site-runtime",
+        "-rwxr-xr-x 1 root root 5506 Apr 10  2026 /usr/share/lmod/lmod/init/bash",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 1, in <module>",
+        "ModuleNotFoundError: No module named 'numpy'",
+        "READABLE /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "READABLE /nfshome/ambit-site-runtime/hermes/source/.venv"
+    ]
+}
+ok: [white-lion-node2] => {
+    "inventory.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   18G  2.1G  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  434G  131G  77% /nfshome",
+        "drwxr-xr-x 4 root root 4096 Dec 11 19:08 /nfshome/ambit-site-runtime",
+        "-rwxr-xr-x 1 root root 5506 Apr 10  2026 /usr/share/lmod/lmod/init/bash",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 1, in <module>",
+        "ModuleNotFoundError: No module named 'numpy'",
+        "READABLE /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "READABLE /nfshome/ambit-site-runtime/hermes/source/.venv"
+    ]
+}
+ok: [white-lion-node3] => {
+    "inventory.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   18G  2.0G  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  434G  131G  77% /nfshome",
+        "drwxr-xr-x 4 root root 4096 Dec 11 19:08 /nfshome/ambit-site-runtime",
+        "-rwxr-xr-x 1 root root 5506 Jun 11  2026 /usr/share/lmod/lmod/init/bash",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 1, in <module>",
+        "ModuleNotFoundError: No module named 'numpy'",
+        "READABLE /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "READABLE /nfshome/ambit-site-runtime/hermes/source/.venv"
+    ]
+}
+ok: [white-lion-node4] => {
+    "inventory.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   18G  2.1G  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  434G  131G  77% /nfshome",
+        "drwxr-xr-x 4 root root 4096 Dec 11 19:08 /nfshome/ambit-site-runtime",
+        "-rwxr-xr-x 1 root root 5506 Jun 11  2026 /usr/share/lmod/lmod/init/bash",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 1, in <module>",
+        "ModuleNotFoundError: No module named 'numpy'",
+        "READABLE /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "READABLE /nfshome/ambit-site-runtime/hermes/source/.venv"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:19:35 +0100 (0:00:00.041)       0:00:07.127 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 3.52s
+Apply the dedicated login quota ----------------------------------------- 2.10s
+shell ------------------------------------------------------------------- 1.45s
+debug ------------------------------------------------------------------- 0.04s

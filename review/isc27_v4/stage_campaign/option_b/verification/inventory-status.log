@@ -1,0 +1,33 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:28:29 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:28:29 +0100 (0:00:00.541)       0:00:00.548 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "-rw------- 1 root root 0 Dec 11 19:24 white-lion-login.errors",
+        "-rw------- 1 root root 0 Dec 11 19:24 white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node1.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node2.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node3.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node4.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node4.jsonl.gz.partial"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:28:29 +0100 (0:00:00.022)       0:00:00.571 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.54s
+debug ------------------------------------------------------------------- 0.02s

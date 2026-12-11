@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /nfshome/ambit-account-audit-20261211
+        ls -l *.gz* *.errors
+        for f in *.jsonl.gz; do
+          test -f "$f" || continue
+          gzip -t "$f" && sha256sum "$f"
+          zcat "$f" | wc -l
+        done
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,77 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:29:13 +0100 (0:00:00.009)       0:00:00.009 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:29:14 +0100 (0:00:01.112)       0:00:01.121 ******* 
+ok: [white-lion-login] => {
+    "progress.stdout_lines": [
+        "2026018 2026017     0     266 19.2 rpc_wait_bit_killable     /usr/bin/python3 /root/ambit-readable.py",
+        "2026020 2026018 39200065  266  2.0 pipe_read                 /usr/bin/python3 /root/ambit-readable.py",
+        "0 /nfshome/ambit-account-audit-20261211/white-lion-login.jsonl.gz.partial",
+        "/var/lib/ambit is not a mountpoint",
+        "3.8M\t/var/cache/apt/archives",
+        "121M\t/var/log/journal"
+    ]
+}
+ok: [white-lion-node1] => {
+    "progress.stdout_lines": [
+        "1944681 1944680     0     252 19.1 -                         /usr/bin/python3 /root/ambit-readable.py",
+        "1944683 1944681 39200065  252  1.9 pipe_read                 /usr/bin/python3 /root/ambit-readable.py",
+        "0 /nfshome/ambit-account-audit-20261211/white-lion-node1.jsonl.gz.partial",
+        "/var/lib/ambit is not a mountpoint",
+        "174M\t/var/cache/apt/archives",
+        "697M\t/var/log/journal"
+    ]
+}
+ok: [white-lion-node2] => {
+    "progress.stdout_lines": [
+        " 363497  363496     0     251 20.2 -                         /usr/bin/python3 /root/ambit-readable.py",
+        " 363499  363497 39200065  251  1.9 pipe_read                 /usr/bin/python3 /root/ambit-readable.py",
+        "0 /nfshome/ambit-account-audit-20261211/white-lion-node2.jsonl.gz.partial",
+        "/var/lib/ambit is not a mountpoint",
+        "174M\t/var/cache/apt/archives",
+        "649M\t/var/log/journal"
+    ]
+}
+ok: [white-lion-node3] => {
+    "progress.stdout_lines": [
+        " 265147  265146     0     252 19.6 rpc_wait_bit_killable     /usr/bin/python3 /root/ambit-readable.py",
+        " 265149  265147 39200065  252  2.0 pipe_read                 /usr/bin/python3 /root/ambit-readable.py",
+        "0 /nfshome/ambit-account-audit-20261211/white-lion-node3.jsonl.gz.partial",
+        "/var/lib/ambit is not a mountpoint",
+        "72K\t/var/cache/apt/archives",
+        "649M\t/var/log/journal"
+    ]
+}
+ok: [white-lion-node4] => {
+    "progress.stdout_lines": [
+        " 321464  321463     0     251 20.2 rpc_wait_bit_killable     /usr/bin/python3 /root/ambit-readable.py",
+        " 321466  321464 39200065  251  2.0 pipe_read                 /usr/bin/python3 /root/ambit-readable.py",
+        "0 /nfshome/ambit-account-audit-20261211/white-lion-node4.jsonl.gz.partial",
+        "/var/lib/ambit is not a mountpoint",
+        "72K\t/var/cache/apt/archives",
+        "657M\t/var/log/journal"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:29:14 +0100 (0:00:00.041)       0:00:01.163 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.11s
+debug ------------------------------------------------------------------- 0.04s

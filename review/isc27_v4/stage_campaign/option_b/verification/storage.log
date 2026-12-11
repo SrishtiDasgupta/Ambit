@@ -1,0 +1,72 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:27:11 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node1]
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:27:12 +0100 (0:00:00.770)       0:00:00.777 ******* 
+ok: [white-lion-login] => {
+    "storage.stdout_lines": [
+        "       Avail Mounted on",
+        "  2275610624 /",
+        "139578048512 /nfshome",
+        "permit the job to run longer than scheduled. Time resolution is one minute",
+        "and second values are rounded up to the next minute."
+    ]
+}
+ok: [white-lion-node1] => {
+    "storage.stdout_lines": [
+        "       Avail Mounted on",
+        "  2205523968 /",
+        "139578048512 /nfshome",
+        "permit the job to run longer than scheduled. Time resolution is one minute",
+        "and second values are rounded up to the next minute."
+    ]
+}
+ok: [white-lion-node2] => {
+    "storage.stdout_lines": [
+        "       Avail Mounted on",
+        "  2146967552 /",
+        "139578048512 /nfshome",
+        "permit the job to run longer than scheduled. Time resolution is one minute",
+        "and second values are rounded up to the next minute."
+    ]
+}
+ok: [white-lion-node3] => {
+    "storage.stdout_lines": [
+        "       Avail Mounted on",
+        "  2120773632 /",
+        "139578048512 /nfshome",
+        "permit the job to run longer than scheduled. Time resolution is one minute",
+        "and second values are rounded up to the next minute."
+    ]
+}
+ok: [white-lion-node4] => {
+    "storage.stdout_lines": [
+        "       Avail Mounted on",
+        "  2241839104 /",
+        "139578048512 /nfshome",
+        "permit the job to run longer than scheduled. Time resolution is one minute",
+        "and second values are rounded up to the next minute."
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:27:12 +0100 (0:00:00.040)       0:00:00.817 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.77s
+debug ------------------------------------------------------------------- 0.04s

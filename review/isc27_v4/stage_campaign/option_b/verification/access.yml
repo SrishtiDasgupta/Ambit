@@ -1,0 +1,36 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - command: cat /etc/ssh/ssh_host_ed25519_key.pub
+      register: hostkey
+      changed_when: false
+    - shell: /usr/sbin/sshd -T -C user=user_srishti,host=white-lion-login,addr=$(getent ahostsv4 white-lion-login | awk 'NR==1 {print $1}') | grep -E '^denyusers|^allowusers'
+      register: policy
+      changed_when: false
+      failed_when: false
+    - debug: var=policy.stdout_lines
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: file}
+      register: known
+    - copy:
+        dest: '{{ known.path }}'
+        mode: '0444'
+        content: |
+          {% for n in range(1,5) %}
+          white-lion-node{{ n }} {{ hostvars['white-lion-node' ~ n].hostkey.stdout }}
+          {% endfor %}
+    - shell: |
+        cd /tmp
+        runuser -u user_srishti -- ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o UserKnownHostsFile={{ known.path }} white-lion-node{{ item }} /usr/bin/id
+      loop: [1,2,3,4]
+      register: probes
+      failed_when: false
+      changed_when: false
+    - debug: {msg: 'node{{ item.item }} rc={{ item.rc }} {{ item.stderr }} {{ item.stdout }}'}
+      loop: '{{ probes.results }}'
+      loop_control: {label: '{{ item.item }}'}
+    - file: {path: '{{ known.path }}', state: absent}

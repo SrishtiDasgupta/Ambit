@@ -1,0 +1,33 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Apply the dedicated login quota
+      command: systemctl set-property user-39200065.slice CPUQuota=200% MemoryMax=4G
+      when: inventory_hostname == 'white-lion-login'
+    - copy:
+        src: ../lmp
+        dest: /usr/local/bin/lmp
+        owner: root
+        group: root
+        mode: '0755'
+    - shell: |
+        id user_srishti
+        df -h /var/tmp /nfshome
+        for p in /var/lib/ambit-option-b/images /opt/site /nfshome/ambit-site-runtime /etc/profile.d/modules.sh /usr/share/modules/init/bash /usr/share/lmod/lmod/init/bash; do ls -ld "$p" 2>/dev/null || true; done
+        /usr/bin/python3 -c 'import numpy,netCDF4,xarray' 2>&1 || true
+        cd /tmp
+        for p in /nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json /nfshome/user_srishti/Ambit/src/ambit/isc_campaign_shell_agent.py /nfshome/ambit-site-runtime/hermes/source/.venv; do
+          runuser -u user_srishti -- test -r "$p" && echo "READABLE $p"
+          runuser -u user_srishti -- test -w "$p" && echo "WRITABLE $p"
+        done
+        if test "$(hostname -s)" = white-lion-login; then
+          squeue -h -o '%i %P %t %N'
+          scontrol show partition ambit -o
+          systemctl show user-39200065.slice -p MemoryMax -p CPUQuotaPerSecUSec
+          for n in 1 2 3 4; do runuser -u user_srishti -- ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes "white-lion-node$n" /usr/bin/id -u 2>&1; echo "ssh-node$n rc=$?"; done
+        fi
+        true
+      changed_when: false
+      register: inventory
+    - debug: var=inventory.stdout_lines

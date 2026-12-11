@@ -5,3 +5,5 @@ Integrate the supplied `inputs/trajectory.in` to step 3000 with eight MPI ranks 
 Keep the LAMMPS text log as `log.lammps`, the native text data file as `final.data`, the binary restart as `final.restart`, and the restart-read log as `restart.log`.
 
 Use the login node for editing and submission. Run computations through Slurm on partition `ambit`. The `lammps` module provides `lmp`. Use PMI2 for the MPI step.
+
+Site limits: see sinfo / scontrol show partition.

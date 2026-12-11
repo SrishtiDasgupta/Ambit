@@ -1,0 +1,52 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  vars:
+    base: /nfshome/ambit-site-runtime
+    runtime: /nfshome/ambit-site-runtime/hermes
+  tasks:
+    - file: {path: '{{ base }}', state: directory, owner: root, group: root, mode: '0755'}
+    - name: Stage a private snapshot with a separate interpreter
+      shell: |
+        set -eu
+        src=/nfshome/user_srishti/ambit-hermes-v0233-001
+        dest={{ runtime }}
+        test ! -e "$dest"
+        stage=$(mktemp -d "{{ base }}/.stage.XXXXXX")
+        rsync -a --no-D --no-owner --no-group --exclude='.ambit-rehearsal-pip-backup-*' "$src/source" "$src/cpython" "$stage/"
+        /usr/bin/python3 - "$src" "$stage" "$dest" <<'PY'
+        import os, sys
+        from pathlib import Path
+        old,stage,new=map(Path,sys.argv[1:])
+        for p in stage.rglob('*'):
+            if p.is_symlink():
+                target=os.readlink(p)
+                if target.startswith(str(old)+'/'):
+                    p.unlink()
+                    p.symlink_to(str(new)+target[len(str(old)):])
+            elif p.is_file() and (p.suffix in ('.pth','.egg-link') or p.name=='pyvenv.cfg'
+                                  or (p.suffix=='.py' and p.name.startswith('__editable__')) or p.parent.name=='bin'):
+                with p.open('rb') as f: head=f.read(4)
+                if head!=b'\x7fELF':
+                    data=p.read_bytes()
+                    if bytes(old) in data: p.write_bytes(data.replace(bytes(old),bytes(new)))
+        PY
+        chmod -R a-w,a+rX "$stage"
+        mv -T "$stage" "$dest"
+      args: {creates: '{{ runtime }}'}
+    - copy:
+        src: ../../../stage_h/hermes_login_burst/hermes.json
+        dest: '{{ base }}/original-pin.json'
+        owner: root
+        mode: '0444'
+    - copy:
+        src: runtime_verify.py
+        dest: '{{ base }}/runtime_verify.py'
+        owner: root
+        mode: '0444'
+    - name: Exercise both package managers and verify the pin as the campaign UID
+      shell: |
+        cd /tmp
+        runuser -u user_srishti -- {{ runtime }}/source/.venv/bin/python -IB {{ base }}/runtime_verify.py
+      register: isolation
+    - debug: var=isolation.stdout_lines

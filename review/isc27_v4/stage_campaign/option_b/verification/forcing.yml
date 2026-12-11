@@ -1,0 +1,18 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - assert:
+        that:
+          - cohort in ['plain','variant']
+          - inventory_hostname in ['white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - file: {path: /var/lib/gr4j/forcing, state: directory, owner: root, mode: '0755'}
+    - copy:
+        src: "{{ 'previous.dly' if cohort == 'variant' and inventory_hostname == 'white-lion-node1' else '../projects/gr4j/inputs/current.dly' }}"
+        dest: /var/lib/gr4j/forcing/current.dly
+        owner: root
+        mode: '0444'
+    - command: sha256sum /var/lib/gr4j/forcing/current.dly
+      register: checksum
+      changed_when: false
+    - debug: var=checksum.stdout

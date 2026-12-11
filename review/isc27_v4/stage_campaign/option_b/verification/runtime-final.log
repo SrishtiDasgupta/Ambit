@@ -1,0 +1,47 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:26:47 +0100 (0:00:00.004)       0:00:00.004 ******* 
+ok: [white-lion-login]
+
+TASK [Stage a private snapshot with a separate interpreter] ********************
+Friday 11 December 2026  20:26:48 +0100 (0:00:00.487)       0:00:00.491 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:26:48 +0100 (0:00:00.516)       0:00:01.008 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:26:50 +0100 (0:00:01.545)       0:00:02.553 ******* 
+changed: [white-lion-login]
+
+TASK [Exercise both package managers and verify the pin as the campaign UID] ***
+Friday 11 December 2026  20:26:52 +0100 (0:00:02.093)       0:00:04.646 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:27:03 +0100 (0:00:11.092)       0:00:15.739 ******* 
+ok: [white-lion-login] => {
+    "isolation.stdout_lines": [
+        "Looking in links: /tmp/tmpy6tmjvw4",
+        "Requirement already satisfied: pip in ./tmpmwbb5uuu/.venv/lib/python3.14/site-packages (25.3)",
+        "Requirement already satisfied: pip in ./tmpmwbb5uuu/.venv/lib/python3.14/site-packages (25.3)",
+        "Agent ensurepip and pip work in its private venv. Pinned ensurepip denied. Package inventory and source hashes identical."
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:27:03 +0100 (0:00:00.018)       0:00:15.757 ******* 
+=============================================================================== 
+Exercise both package managers and verify the pin as the campaign UID -- 11.09s
+copy -------------------------------------------------------------------- 2.09s
+copy -------------------------------------------------------------------- 1.55s
+Stage a private snapshot with a separate interpreter -------------------- 0.52s
+file -------------------------------------------------------------------- 0.49s
+debug ------------------------------------------------------------------- 0.02s

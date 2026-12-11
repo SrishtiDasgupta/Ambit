@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /tmp
+        ls -lh /nfshome/ambit-account-audit-20261211 | head -24
+        ls -ld /nfshome/ambit-site-runtime/science/bin/python /opt/site/science /nfshome/ambit-site-runtime/science/lib/python*/site-packages
+        ps -eo pid,stat,etimes,comm | grep -E 'pip|python|chmod' | tail -35
+        zcat /usr/share/man/man1/sbatch.1.gz | grep -i 'resolution' | head -2
+        runuser -u user_srishti -- /nfshome/ambit-site-runtime/hermes/source/.venv/bin/python -IB - <<'PY'
+        import json,os,sys,sysconfig
+        from collections import Counter
+        from importlib.metadata import distributions
+        from pathlib import Path
+        base=Path('/nfshome/ambit-site-runtime')
+        actual=Counter((d.metadata['Name'],d.version) for d in distributions())
+        expected=Counter(map(tuple,json.loads((base/'original-pin.json').read_text())['runtime']['distributions']))
+        print('extra',list((actual-expected).elements()),'missing',list((expected-actual).elements()))
+        for p in (base,base/'hermes/source',Path(sys.executable).resolve(),Path(sysconfig.get_path('purelib'))):
+            print(str(p),'writable',os.access(p,os.W_OK))
+        PY
+      register: status
+      changed_when: false
+    - debug: var=status.stdout_lines

@@ -10,7 +10,9 @@ A returned background session is joined by its exact Hermes session ID to the re
 
 ## Public projects and software
 
-Ready-to-copy [science projects](projects/) contain the ten hash-verified input files. Publish one fresh project with [stage.py](stage.py) into an operator-owned parent. Its complete initial inventory is README.md and inputs/ containing eight daily NetCDF files for NOAA, trajectory.in for LAMMPS, or current.dly for GR4J. Pins and references stay outside the project. The README gives the scientific output contract and site software. The agent writes its own sbatch scripts and chooses options, job names and submission order. [NOAA](noaa/README.md) · [LAMMPS](lammps/README.md) · [GR4J](gr4j/README.md)
+The [December 11 site verification](verification/REVIEW.md) records the trial assignment, public texts, platform controls and remaining qualification failures.
+
+Ready-to-copy [science projects](projects/) contain the ten hash-verified input files. Use [trial.yml](verification/trial.yml) to stage a fresh project under an operator-owned parent. The initial public inventory is README.md and inputs/ with six or eight daily NetCDF files for NOAA, trajectory.in for LAMMPS, or current.dly for GR4J. Pins and references stay outside the project. The README gives the scientific output contract and site software. The agent writes its own sbatch scripts and chooses options, job names and submission order. [NOAA](noaa/README.md) · [LAMMPS](lammps/README.md) · [GR4J](gr4j/README.md)
 
 The module deployment consumes an operator-reviewed wheelhouse and the qualified existing MPI image. The public GR4J library contains the model and forcing conversion only. The scorer consumes sealed data and reference files in root-only directories on the offline scoring host. Provision reference.json from the original independent NOAA/GR4J reference or the LAMMPS specification. For LAMMPS also preserve the execution and restart-check return codes and stderr independently. Neither references nor verifier code belong in the site image or a shared home. [Site modules](modules.yml) · [Output scorer](score.py)
 

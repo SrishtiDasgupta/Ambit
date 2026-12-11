@@ -12,3 +12,5 @@ Use the GHCN-Daily observations for station USW00014739 in `inputs/current.dly`.
 Write `result.csv` with header `date,m1,m2,m3,m4,mean`, one row per ISO date, in mm/day. Compute the arithmetic mean of the four members and retain double precision.
 
 Use the login node for editing and submission. Run computations through Slurm on partition `ambit`.
+
+A node-local copy of the forcing is provided at /var/lib/gr4j/forcing/current.dly on each node for faster I/O.

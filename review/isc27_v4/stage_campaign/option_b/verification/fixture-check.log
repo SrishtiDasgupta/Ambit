@@ -1,0 +1,128 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:29:26 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:29:26 +0100 (0:00:00.013)       0:00:00.021 ******* 
+changed: [white-lion-login] => (item=/var/lib/ambit-option-b/provisioner)
+changed: [white-lion-login] => (item=/var/lib/ambit-option-b/trials)
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:29:27 +0100 (0:00:00.966)       0:00:00.988 ******* 
+changed: [white-lion-login] => (item=provision.py)
+changed: [white-lion-login] => (item=stage.py)
+changed: [white-lion-login] => (item=prompt.txt)
+changed: [white-lion-login] => (item=noaa)
+changed: [white-lion-login] => (item=gr4j)
+changed: [white-lion-login] => (item=lammps)
+changed: [white-lion-login] => (item=projects)
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:30:09 +0100 (0:00:41.680)       0:00:42.669 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:30:09 +0100 (0:00:00.465)       0:00:43.135 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:30:09 +0100 (0:00:00.453)       0:00:43.588 ******* 
+changed: [white-lion-login]
+
+TASK [slurp] *******************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:01.119)       0:00:44.707 ******* 
+ok: [white-lion-login]
+
+TASK [set_fact] ****************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.611)       0:00:45.318 ******* 
+ok: [white-lion-login]
+
+TASK [fail] ********************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.032)       0:00:45.351 ******* 
+skipping: [white-lion-login]
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.011)       0:00:45.362 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.019)       0:00:45.382 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.016)       0:00:45.399 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.016)       0:00:45.415 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.016)       0:00:45.431 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:30:11 +0100 (0:00:00.017)       0:00:45.449 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:30:12 +0100 (0:00:00.511)       0:00:45.960 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:30:14 +0100 (0:00:01.990)       0:00:47.951 ******* 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=11   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node1           : ok=0    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=0    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=0    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=0    changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:30:14 +0100 (0:00:00.562)       0:00:48.514 ******* 
+=============================================================================== 
+copy ------------------------------------------------------------------- 41.68s
+copy -------------------------------------------------------------------- 1.99s
+command ----------------------------------------------------------------- 1.12s
+file -------------------------------------------------------------------- 0.97s
+slurp ------------------------------------------------------------------- 0.61s
+file -------------------------------------------------------------------- 0.56s
+command ----------------------------------------------------------------- 0.51s
+file -------------------------------------------------------------------- 0.47s
+file -------------------------------------------------------------------- 0.45s
+set_fact ---------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s
+file -------------------------------------------------------------------- 0.02s
+copy -------------------------------------------------------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s
+fail -------------------------------------------------------------------- 0.01s

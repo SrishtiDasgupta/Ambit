@@ -1,0 +1,95 @@
+
+PLAY [Measure observer and shared-storage headroom before campaign dispatch] ***
+
+TASK [Require the full site inventory for the between-trial check] *************
+Friday 11 December 2026  20:28:18 +0100 (0:00:00.006)       0:00:00.006 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Measure space, inode availability and observer ownership] ****************
+Friday 11 December 2026  20:28:18 +0100 (0:00:00.040)       0:00:00.047 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [Report each host and preserve its status in the Ansible log] *************
+Friday 11 December 2026  20:28:21 +0100 (0:00:02.756)       0:00:02.803 ******* 
+ok: [white-lion-login] => {
+    "msg": "{\"host\": \"white-lion-login\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2275643392, \"minimum_bytes\": 2147483648, \"margin_bytes\": 128159744, \"free_inodes\": 2225790, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node1] => {
+    "msg": "{\"host\": \"white-lion-node1\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2205560832, \"minimum_bytes\": 2147483648, \"margin_bytes\": 58077184, \"free_inodes\": 2308749, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node2] => {
+    "msg": "{\"host\": \"white-lion-node2\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2146996224, \"minimum_bytes\": 2147483648, \"margin_bytes\": -487424, \"free_inodes\": 2307299, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node3] => {
+    "msg": "{\"host\": \"white-lion-node3\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2120802304, \"minimum_bytes\": 2147483648, \"margin_bytes\": -26681344, \"free_inodes\": 2354194, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node4] => {
+    "msg": "{\"host\": \"white-lion-node4\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2241867776, \"minimum_bytes\": 2147483648, \"margin_bytes\": 94384128, \"free_inodes\": 2313298, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+
+TASK [Require space and idle observer custody on the selected campaign hosts] ***
+Friday 11 December 2026  20:28:21 +0100 (0:00:00.044)       0:00:02.848 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+[ERROR]: Task failed: Action failed: {"host": "white-lion-node2", "observer": {"path": "/var/lib/ambit", "available_bytes": 2146996224, "minimum_bytes": 2147483648, "margin_bytes": -487424, "free_inodes": 2307299, "passes": false}, "shared": {"path": "/nfshome", "available_bytes": 139578048512, "minimum_bytes": 10737418240, "margin_bytes": 128840630272, "free_inodes": 38025847, "passes": true}, "observer_active": false}
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/campaign_storage_preflight.yml:51:7
+
+49       ansible.builtin.debug:
+50         msg: '{{ disk.stdout }}'
+51     - name: Require space and idle observer custody on the selected campaign hosts
+         ^ column 7
+
+fatal: [white-lion-node2]: FAILED! => {
+    "assertion": "reading.observer.passes",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "{\"host\": \"white-lion-node2\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2146996224, \"minimum_bytes\": 2147483648, \"margin_bytes\": -487424, \"free_inodes\": 2307299, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+[ERROR]: Task failed: Action failed: {"host": "white-lion-node3", "observer": {"path": "/var/lib/ambit", "available_bytes": 2120802304, "minimum_bytes": 2147483648, "margin_bytes": -26681344, "free_inodes": 2354194, "passes": false}, "shared": {"path": "/nfshome", "available_bytes": 139578048512, "minimum_bytes": 10737418240, "margin_bytes": 128840630272, "free_inodes": 38025847, "passes": true}, "observer_active": false}
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/campaign_storage_preflight.yml:51:7
+
+49       ansible.builtin.debug:
+50         msg: '{{ disk.stdout }}'
+51     - name: Require space and idle observer custody on the selected campaign hosts
+         ^ column 7
+
+fatal: [white-lion-node3]: FAILED! => {
+    "assertion": "reading.observer.passes",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "{\"host\": \"white-lion-node3\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2120802304, \"minimum_bytes\": 2147483648, \"margin_bytes\": -26681344, \"free_inodes\": 2354194, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 139578048512, \"minimum_bytes\": 10737418240, \"margin_bytes\": 128840630272, \"free_inodes\": 38025847, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:28:21 +0100 (0:00:00.032)       0:00:02.881 ******* 
+=============================================================================== 
+Measure space, inode availability and observer ownership ---------------- 2.76s
+Report each host and preserve its status in the Ansible log ------------- 0.04s
+Require the full site inventory for the between-trial check ------------- 0.04s
+Require space and idle observer custody on the selected campaign hosts --- 0.03s

@@ -1,0 +1,53 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:24:55 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:24:58 +0100 (0:00:02.898)       0:00:02.906 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:25:00 +0100 (0:00:02.164)       0:00:05.070 ******* 
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:25:02 +0100 (0:00:02.039)       0:00:07.110 ******* 
+ok: [white-lion-node1] => {
+    "audit.ansible_job_id": "j409627312448.1944673"
+}
+ok: [white-lion-node2] => {
+    "audit.ansible_job_id": "j379289921470.363487"
+}
+ok: [white-lion-node3] => {
+    "audit.ansible_job_id": "j901521497245.265139"
+}
+ok: [white-lion-node4] => {
+    "audit.ansible_job_id": "j576914962729.321456"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:25:02 +0100 (0:00:00.030)       0:00:07.141 ******* 
+=============================================================================== 
+file -------------------------------------------------------------------- 2.90s
+copy -------------------------------------------------------------------- 2.16s
+shell ------------------------------------------------------------------- 2.04s
+debug ------------------------------------------------------------------- 0.03s

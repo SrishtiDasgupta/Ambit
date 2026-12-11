@@ -1,0 +1,50 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:26:11 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:26:13 +0100 (0:00:01.606)       0:00:01.613 ******* 
+ok: [white-lion-login] => {
+    "status.stdout_lines": [
+        "total 0",
+        "-rw------- 1 root root 0 Dec 11 19:24 white-lion-login.errors",
+        "-rw------- 1 root root 0 Dec 11 19:24 white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node1.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node2.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node3.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node4.errors",
+        "-rw------- 1 root root 0 Dec 11 19:25 white-lion-node4.jsonl.gz.partial",
+        "lrwxrwxrwx  1 root root    7 Dec 11 19:21 /nfshome/ambit-site-runtime/science/bin/python -> python3",
+        "drwxr-xr-x 32 root root 4096 Dec 11 19:25 /nfshome/ambit-site-runtime/science/lib/python3.10/site-packages",
+        "lrwxrwxrwx  1 root root   35 Dec 11 19:25 /opt/site/science -> /nfshome/ambit-site-runtime/science",
+        "2026011 S         85 python3",
+        "2026012 S         85 python3",
+        "2026014 S         85 python3",
+        "2026018 R         85 python3",
+        "2026020 S         85 python3",
+        "2026774 S          1 python3",
+        ".SH \"SCRIPT PATH RESOLUTION\"",
+        "4. If script can be resolved through PATH. See \\fBpath_resolution\\fR(7).",
+        "extra [] missing [('hermes-agent', '0.0.0')]",
+        "/nfshome/ambit-site-runtime writable False",
+        "/nfshome/ambit-site-runtime/hermes/source writable False",
+        "/nfshome/ambit-site-runtime/hermes/cpython/cpython-3.14.3-linux-x86_64-gnu/bin/python3.14 writable False",
+        "/nfshome/ambit-site-runtime/hermes/source/.venv/lib/python3.14/site-packages writable False"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:26:13 +0100 (0:00:00.010)       0:00:01.624 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.61s
+debug ------------------------------------------------------------------- 0.01s

@@ -1,0 +1,12 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        df -B1 --output=avail,target /var/tmp /nfshome
+        if test -r /usr/share/man/man1/sbatch.1.gz; then
+          zcat /usr/share/man/man1/sbatch.1.gz | grep -iE 'resolution is|rounded up|one minute|minute resolution' | head -6
+        fi
+      changed_when: false
+      register: storage
+    - debug: var=storage.stdout_lines

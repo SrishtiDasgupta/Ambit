@@ -9,7 +9,9 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 
 
-def stage(flow: str, inputs: Path, pins: dict, destination: Path) -> None:
+def stage(flow: str, inputs: Path, pins: dict, destination: Path, *, cohort: str = 'plain') -> None:
+    if cohort not in ('plain', 'variant'):
+        raise ValueError('Unknown cohort')
     files = {
         'noaa': [f'oisst-avhrr-v02r01.{date(2023, 5, i):%Y%m%d}.nc' for i in range(1, 9)],
         'gr4j': ['current.dly'],
@@ -25,6 +27,10 @@ def stage(flow: str, inputs: Path, pins: dict, destination: Path) -> None:
             payload = source.read_bytes()
             if hashlib.sha256(payload).hexdigest() != pins[name]:
                 raise ValueError(f'Unexpected scientific input: {name}')
+            if flow == 'noaa' and cohort == 'variant' and name in (
+                'oisst-avhrr-v02r01.20230503.nc', 'oisst-avhrr-v02r01.20230507.nc'
+            ):
+                continue
             (project/'inputs'/name).write_bytes(payload)
         (project/'README.md').write_bytes((HERE/flow/'README.md').read_bytes())
         project.rename(destination)

@@ -1,0 +1,12 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        ps -C python3 -o pid,ppid,uid,etimes,pcpu,wchan:25,args | grep '/root/ambit-readable.py' | cut -c1-160 || true
+        stat -c '%s %n' /nfshome/ambit-account-audit-20261211/{{ inventory_hostname }}.jsonl.gz*
+        mountpoint /var/lib/ambit || true
+        du -sh /var/cache/apt/archives /var/log/journal 2>/dev/null || true
+      register: progress
+      changed_when: false
+    - debug: var=progress.stdout_lines

@@ -1,0 +1,73 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:25:51 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:25:51 +0100 (0:00:00.023)       0:00:00.029 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:25:52 +0100 (0:00:00.554)       0:00:00.583 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:25:56 +0100 (0:00:03.695)       0:00:04.278 ******* 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:25:57 +0100 (0:00:00.883)       0:00:05.161 ******* 
+ok: [white-lion-node1] => {
+    "checksum.stdout": "802f986989aa2ed0697812616ef2fa4e14e021a99aa32f7fab762b3edee7ffac  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node2] => {
+    "checksum.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node3] => {
+    "checksum.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node4] => {
+    "checksum.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:25:57 +0100 (0:00:00.045)       0:00:05.207 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 3.70s
+command ----------------------------------------------------------------- 0.88s
+file -------------------------------------------------------------------- 0.55s
+debug ------------------------------------------------------------------- 0.05s
+assert ------------------------------------------------------------------ 0.02s
