@@ -1,0 +1,51 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:45:24 +0100 (0:00:00.009)       0:00:00.009 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:45:27 +0100 (0:00:02.907)       0:00:02.916 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:45:45 +0100 (0:00:18.073)       0:00:20.990 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"host\": \"white-lion-login\", \"complete\": false, \"rows\": 1455592, \"matching_readable_files\": 55, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}], [\"/var/tmp/isc-t6-tools-v02\", {\"count\": 2, \"example\": \"/var/tmp/isc-t6-tools-v02/isc_scope_s1_live.py\"}], [\"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21\", {\"count\": 3, \"example\": \"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21/isc_scope_s1_live.py\"}], [\"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4\", {\"count\": 3, \"example\": \"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-hermes-login-burst-smoke-02\", {\"count\": 1, \"example\": \"/var/tmp/isc-hermes-login-burst-smoke-02/isc_scope_e1_live.py\"}], [\"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21\", {\"count\": 3, \"example\": \"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-e3c-10-3\", {\"count\": 2, \"example\": \"/var/tmp/isc-e3c-10-3/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-e3c-50-2\", {\"count\": 2, \"example\": \"/var/tmp/isc-e3c-50-2/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-e3c-100-3\", {\"count\": 2, \"example\": \"/var/tmp/isc-e3c-100-3/isc_scope_s1_live.py\"}], [\"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21\", {\"count\": 3, \"example\": \"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21/isc_scope_s1_live.py\"}], [\"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3\", {\"count\": 3, \"example\": \"/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-e3c-10-2\", {\"count\": 2, \"example\": \"/var/tmp/isc-e3c-10-2/isc_scope_s1_live.py\"}]]}"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"host\": \"white-lion-node1\", \"complete\": false, \"rows\": 2140486, \"matching_readable_files\": 3, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}], [\"/var/tmp/isc-t6-tools-v01\", {\"count\": 2, \"example\": \"/var/tmp/isc-t6-tools-v01/isc_scope_s1_live.py\"}]]}"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"host\": \"white-lion-node2\", \"complete\": false, \"rows\": 2065892, \"matching_readable_files\": 5, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}], [\"/var/tmp/isc-t6-tools-v02\", {\"count\": 2, \"example\": \"/var/tmp/isc-t6-tools-v02/isc_scope_s1_live.py\"}], [\"/var/tmp/isc-t6-tools-v01\", {\"count\": 2, \"example\": \"/var/tmp/isc-t6-tools-v01/isc_scope_s1_live.py\"}]]}"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"host\": \"white-lion-node3\", \"complete\": false, \"rows\": 2118748, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"host\": \"white-lion-node4\", \"complete\": false, \"rows\": 2211174, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:45:45 +0100 (0:00:00.042)       0:00:21.032 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 18.07s
+copy -------------------------------------------------------------------- 2.91s
+debug ------------------------------------------------------------------- 0.04s

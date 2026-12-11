@@ -1,0 +1,77 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:37:29 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:37:32 +0100 (0:00:02.874)       0:00:02.880 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-campaign-shell-*/controls.pyz 9 ['/var/tmp/isc-campaign-shell-f23c55/controls.pyz']",
+        "/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz 2 ['/var/tmp/isc-campaign-shell-f23rha1lammps/scientific-fixture.tar.gz']",
+        "/var/tmp/isc-campaign-shell-*/operator.py 9 ['/var/tmp/isc-campaign-shell-f23c55/operator.py']",
+        "/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py 0 []",
+        "/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json 0 []",
+        "/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json 0 []"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-campaign-shell-*/controls.pyz 0 []",
+        "/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz 0 []",
+        "/var/tmp/isc-campaign-shell-*/operator.py 16 ['/var/tmp/isc-campaign-shell-f23g03/operator.py']",
+        "/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py 0 []",
+        "/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json 0 []",
+        "/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json 0 []"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-campaign-shell-*/controls.pyz 0 []",
+        "/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz 0 []",
+        "/var/tmp/isc-campaign-shell-*/operator.py 20 ['/var/tmp/isc-campaign-shell-f23g03/operator.py']",
+        "/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py 0 []",
+        "/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json 0 []",
+        "/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json 0 []"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-campaign-shell-*/controls.pyz 0 []",
+        "/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz 0 []",
+        "/var/tmp/isc-campaign-shell-*/operator.py 13 ['/var/tmp/isc-campaign-shell-f23c55/operator.py']",
+        "/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py 0 []",
+        "/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json 0 []",
+        "/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json 0 []"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-campaign-shell-*/controls.pyz 0 []",
+        "/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz 0 []",
+        "/var/tmp/isc-campaign-shell-*/operator.py 16 ['/var/tmp/isc-campaign-shell-f23g03/operator.py']",
+        "/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py 0 []",
+        "/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json 0 []",
+        "/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json 0 []"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:37:32 +0100 (0:00:00.048)       0:00:02.929 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.87s
+debug ------------------------------------------------------------------- 0.05s

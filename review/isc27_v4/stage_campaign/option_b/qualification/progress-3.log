@@ -1,0 +1,42 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:54:53 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:54:54 +0100 (0:00:00.769)       0:00:00.776 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "16758 RUNNING 0:28 4:00 white-lion-node[1-4]",
+        "16753|COMPLETED|00:00:22|00:01:00",
+        "16754|COMPLETED|00:00:22|00:10:00",
+        "16755|FAILED|00:00:01|00:20:00",
+        "16756|COMPLETED|00:07:07|00:20:00",
+        "16757|COMPLETED|00:07:05|00:20:00",
+        "16758|RUNNING|00:00:28|00:04:00",
+        "-rw------- 1 root root 117440512 Dec 11 19:54 /nfshome/ambit-account-audit-20261211/white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root 153616384 Dec 11 19:54 /nfshome/ambit-account-audit-20261211/white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root 136314880 Dec 11 19:54 /nfshome/ambit-account-audit-20261211/white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root 134742016 Dec 11 19:54 /nfshome/ambit-account-audit-20261211/white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root 124780544 Dec 11 19:54 /nfshome/ambit-account-audit-20261211/white-lion-node4.jsonl.gz.partial",
+        "-rw------- 1 root root  63963136 Dec 11 19:54 /nfshome/ambit-account-postarchive-20261211/white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root  81002496 Dec 11 19:54 /nfshome/ambit-account-postarchive-20261211/white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root  74448896 Dec 11 19:54 /nfshome/ambit-account-postarchive-20261211/white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root  80740352 Dec 11 19:54 /nfshome/ambit-account-postarchive-20261211/white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root  77856768 Dec 11 19:54 /nfshome/ambit-account-postarchive-20261211/white-lion-node4.jsonl.gz.partial",
+        "-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 11 19:40 /nfshome/lammps-size-test-412seqq_/plain1/trajectory.500.restart",
+        "-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 11 19:47 /nfshome/lammps-size-test-412seqq_/plain2/trajectory.500.restart"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:54:54 +0100 (0:00:00.021)       0:00:00.798 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.77s
+debug ------------------------------------------------------------------- 0.02s

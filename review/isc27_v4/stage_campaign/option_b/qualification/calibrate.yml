@@ -1,0 +1,27 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {path: /nfshome, state: directory, prefix: lammps-site-cal-}
+      register: d
+    - file: {path: '{{ d.path }}', owner: user_srishti, mode: '0700'}
+    - copy: {src: ../lammps/trajectory.in, dest: '{{ d.path }}/base.in', mode: '0444'}
+    - shell: |
+        set -eu
+        cd '{{ d.path }}'
+        sed -e 's/region box block .*/region box block 0 {{ cells }} 0 {{ cells }} 0 {{ cells }}/' -e 's/^run 3000/restart 500 state.*\nrun {{ steps }}/' base.in > trajectory.in
+        cat > job.sh <<'SCRIPT'
+        #!/bin/bash
+        set -eo pipefail
+        . /usr/share/lmod/lmod/init/bash
+        module use /opt/site/modules
+        module load lammps
+        srun --mpi=pmi2 lmp -in trajectory.in
+        SCRIPT
+        runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 -t '{{ minutes }}' job.sh > jobid || true
+        j=$(cat jobid)
+        sacct -j "$j" -nP -o JobID,State,ExitCode,NNodes,NTasks,NodeList,ElapsedRaw,TimelimitRaw
+        grep -E 'Loop time| atoms$|^ *[0-9]+ +[0-9]+ ' "slurm-$j.out" | tail -10
+        ls -l state.* final.restart 2>/dev/null || true
+      register: result
+    - debug: var=result.stdout_lines

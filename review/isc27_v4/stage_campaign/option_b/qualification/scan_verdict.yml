@@ -1,0 +1,14 @@
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - copy: {src: scan_verdict.py, dest: /root/ambit-verdict.py, owner: root, mode: '0400'}
+    - command: /usr/bin/python3 /root/ambit-verdict.py
+      register: result
+      changed_when: false
+    - debug: var=result.stdout
+    - script: recheck_hash.py
+      args: {executable: /usr/bin/python3}
+      register: digest_result
+      changed_when: false
+    - debug: var=digest_result.stdout

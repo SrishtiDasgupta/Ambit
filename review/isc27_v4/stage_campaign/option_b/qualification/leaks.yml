@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - copy: {src: leak_summary.py, dest: /root/ambit-inventory-summary.py, owner: root, mode: '0400'}
+    - shell: |
+        cd /tmp
+        runuser -u user_srishti -- find /nfshome/user_srishti/Ambit -maxdepth 2 -type d 2>/dev/null | head -35
+        ls -ld /nfshome/ambit-* /nfshome/isc-* 2>/dev/null | awk '$1 !~ /^d[rwx-]{3}------/ {print $1,$3,$9}' | head -60
+        /usr/bin/python3 /root/ambit-inventory-summary.py /nfshome/ambit-account-postarchive-20261211
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

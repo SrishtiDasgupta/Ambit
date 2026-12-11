@@ -1,0 +1,17 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        squeue -h -p ambit -o '%i %T %M %l %N'
+        sacct -nPX -S today -u user_srishti -o JobID,State,Elapsed,Timelimit | tail -6
+        ls -l /nfshome/ambit-account-{audit,postarchive}-20261211/*.gz* 2>/dev/null || true
+        for p in /nfshome/ambit-account-postarchive-20261211/*.errors; do tail -c 230 "$p"; done
+        for p in /nfshome/lammps-size-test-*/{plain1,plain2,variant}/jobid; do
+          test -f "$p" || continue
+          ls -l "$(dirname "$p")"/trajectory.*.restart 2>/dev/null | tail -1
+        done
+      args: {executable: /bin/bash}
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

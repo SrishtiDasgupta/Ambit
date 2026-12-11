@@ -1,0 +1,42 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:24:30 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:24:31 +0100 (0:00:01.265)       0:00:01.272 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "[(('/opt/ambit-workflow-script-qualification', 0), 6), (('/opt/ambit/workflow-pair', 0), 80), (('/var/tmp', 0), 1), (('/nfshome/user_srishti', 39200065), 3), (('/nfshome/ambit-worker-profiles-20261121-001', 0), 4), (('/nfshome/ambit-worker-profiles-20261121-002', 0), 4)]"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "[(('/opt/ambit-workflow-script-qualification', 0), 2), (('/nfshome/user_srishti', 39200065), 3), (('/nfshome/ambit-worker-profiles-20261121-001', 0), 4), (('/nfshome/ambit-worker-profiles-20261121-002', 0), 4)]"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "[(('/opt/ambit-workflow-script-qualification', 0), 2), (('/nfshome/user_srishti', 39200065), 3), (('/nfshome/ambit-worker-profiles-20261121-001', 0), 4), (('/nfshome/ambit-worker-profiles-20261121-002', 0), 4)]"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "[(('/opt/ambit-workflow-script-qualification', 0), 4), (('/nfshome/user_srishti', 39200065), 3), (('/nfshome/ambit-worker-profiles-20261121-001', 0), 4), (('/nfshome/ambit-worker-profiles-20261121-002', 0), 4)]"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "[(('/opt/ambit-workflow-script-qualification', 0), 6), (('/opt/ambit/workflow-pair', 0), 80), (('/nfshome/user_srishti', 39200065), 3), (('/nfshome/ambit-worker-profiles-20261121-001', 0), 4), (('/nfshome/ambit-worker-profiles-20261121-002', 0), 4)]"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:24:31 +0100 (0:00:00.045)       0:00:01.317 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.27s
+debug ------------------------------------------------------------------- 0.05s

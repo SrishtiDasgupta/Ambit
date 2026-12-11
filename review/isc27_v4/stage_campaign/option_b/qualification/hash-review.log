@@ -1,0 +1,60 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:48:31 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:48:34 +0100 (0:00:02.872)       0:00:02.881 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:48:36 +0100 (0:00:02.057)       0:00:04.939 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:48:38 +0100 (0:00:02.047)       0:00:06.986 ******* 
+ok: [white-lion-login] => {
+    "result.ansible_job_id": "j608751284610.2029917"
+}
+ok: [white-lion-node1] => {
+    "result.ansible_job_id": "j638182008432.1946882"
+}
+ok: [white-lion-node2] => {
+    "result.ansible_job_id": "j30676127744.365395"
+}
+ok: [white-lion-node3] => {
+    "result.ansible_job_id": "j448463222224.267053"
+}
+ok: [white-lion-node4] => {
+    "result.ansible_job_id": "j493037433934.323367"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:48:38 +0100 (0:00:00.034)       0:00:07.021 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.87s
+copy -------------------------------------------------------------------- 2.06s
+shell ------------------------------------------------------------------- 2.05s
+debug ------------------------------------------------------------------- 0.03s

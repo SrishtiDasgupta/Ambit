@@ -1,0 +1,37 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:13:02 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:13:03 +0100 (0:00:01.044)       0:00:01.051 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "software.eessi.io [('self_nested', 3), ('self_regular', 3), ('subtree_dir', 12038859), ('subtree_nested', 56402), ('subtree_regular', 73149300)]",
+        "catalogs retained 5445",
+        "cvmfs-config.cern.ch [('self_nested', 0), ('self_regular', 810), ('subtree_dir', 0), ('subtree_nested', 0), ('subtree_regular', 0)]",
+        "{\"repo\": \"cvmfs-config.cern.ch\", \"revision\": \"45\", \"root_hash\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\", \"catalogs\": 1, \"entries_including_mountpoints\": 1089, \"study_filename_hits\": 0}",
+        "white-lion-login.errors rors\": [[\"/shared/.ambit-egress-9490r6g4\", 13], [\"/proc/572012/task/572012/net\", 22], [\"/proc/572012/net\", 22], [\"/proc/1856812/task/1856812/net\", 22], [\"/proc/1856812/net\", 22]]}",
+        "",
+        "white-lion-node1.errors ",
+        "white-lion-node2.errors roup_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 465383, \"unsearchable_directories\": 4963, \"errors\": [[\"/shared/.ambit-egress-9490r6g4\", 13]]}",
+        "",
+        "white-lion-node3.errors roup_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 461708, \"unsearchable_directories\": 4091, \"errors\": [[\"/shared/.ambit-egress-9490r6g4\", 13]]}",
+        "",
+        "white-lion-node4.errors roup_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 463637, \"unsearchable_directories\": 4365, \"errors\": [[\"/shared/.ambit-egress-9490r6g4\", 13]]}",
+        "",
+        "closed local inventories []"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:13:03 +0100 (0:00:00.022)       0:00:01.073 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.04s
+debug ------------------------------------------------------------------- 0.02s

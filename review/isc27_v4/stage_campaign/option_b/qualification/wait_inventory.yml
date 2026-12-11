@@ -1,0 +1,31 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Monitor account audit from its output files
+      shell: |
+        python3 - <<'PY'
+        import json,time
+        from pathlib import Path
+        root=Path('/nfshome/ambit-account-postarchive-20261211')
+        for attempt in range(360):
+            complete=list(root.glob('white-lion*.jsonl.gz'))
+            hashed=[p for p in root.glob('*.hash-review.json') if p.stat().st_size]
+            catalogs=list((root/'catalogs').glob('*/closure.json'))
+            if len(complete)==5 and len(hashed)==5 and len(catalogs)==2:
+                break
+            for host in ['login','node1','node2','node3','node4']:
+                path=root/('white-lion-'+host+'.errors')
+                if path.exists() and path.stat().st_size:
+                    raw=path.read_text()
+                    if raw.startswith('Traceback') or json.loads(raw).get('errors'):
+                        raise SystemExit(raw[-700:])
+            err=root/'catalog-stderr'
+            if err.exists() and 'Traceback' in err.read_text():
+                raise SystemExit(err.read_text()[-700:])
+            time.sleep(10)
+        else:
+            raise SystemExit('Inventory monitoring timeout')
+        print('Five local inventories, five hash reviews, two catalog closures')
+        PY
+      changed_when: false

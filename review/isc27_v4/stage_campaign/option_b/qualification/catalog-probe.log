@@ -1,0 +1,124 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:05:24 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:05:25 +0100 (0:00:00.476)       0:00:00.484 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18450493440 2150551552  90% /",
+        "   1283 Ssl  do_sigtimedwait        automount",
+        "2027982 S    pipe_read              cvmfs2",
+        "2027984 Sl   pipe_read              cvmfs2",
+        "2027988 S    pipe_read              cvmfs2",
+        "2027992 Sl   futex_wait_queue_me    cvmfs2",
+        "2031359 S    pipe_read              cvmfs2",
+        "2031361 Sl   futex_wait_queue_me    cvmfs2",
+        "/cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch fuse",
+        "/cvmfs/software.eessi.io fuse",
+        "Current cache size is 90MB (94454142 Bytes), pinned: 0MB (252928 Bytes)",
+        "-rw------- 1 cvmfs cvmfs 226304 Dec  7 23:44 ce/85f5a13252ad36435ca6102298ea9edd7a22dd",
+        "-rw------- 1 cvmfs cvmfs  26624 Dec 11 17:41 df/55297833742cbfa7aae655d534626607c6e704",
+        "[(0, 'path', 'TEXT', 0, None, 1), (1, 'sha1', 'TEXT', 0, None, 0), (2, 'size', 'INTEGER', 0, None, 0)]",
+        "[('/versions/2023.06', '89498682ea2d57155c7af75b72b1905a0b102281', 92160), ('/versions/2025.06', '1434b0345fccbedb9e27cad4f84f2fcb005a2e84', 249856), ('/versions/2026.06', '9ee409a15006528add8f5a5328fb7722cadb4fec', 168960)]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 16154898432 4446146560  79% /",
+        "   1231 Ssl  do_sigtimedwait        automount",
+        "1945616 S    pipe_read              cvmfs2",
+        "1945618 Sl   pipe_read              cvmfs2",
+        "1945622 S    pipe_read              cvmfs2",
+        "1945626 Sl   futex_wait_queue_me    cvmfs2",
+        "1947889 S    pipe_read              cvmfs2",
+        "1947891 Sl   futex_wait_queue_me    cvmfs2",
+        "/cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch fuse",
+        "/cvmfs/software.eessi.io fuse",
+        "Current cache size is 92MB (97400190 Bytes), pinned: 0MB (252928 Bytes)",
+        "-rw------- 1 cvmfs cvmfs 226304 Dec 11 19:35 ce/85f5a13252ad36435ca6102298ea9edd7a22dd",
+        "-rw------- 1 cvmfs cvmfs  26624 Dec 11 19:35 df/55297833742cbfa7aae655d534626607c6e704",
+        "[(0, 'path', 'TEXT', 0, None, 1), (1, 'sha1', 'TEXT', 0, None, 0), (2, 'size', 'INTEGER', 0, None, 0)]",
+        "[('/versions/2023.06', '89498682ea2d57155c7af75b72b1905a0b102281', 92160), ('/versions/2025.06', '1434b0345fccbedb9e27cad4f84f2fcb005a2e84', 249856), ('/versions/2026.06', '9ee409a15006528add8f5a5328fb7722cadb4fec', 168960)]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 16092442624 4508602368  79% /",
+        "   1179 Ssl  do_sigtimedwait        automount",
+        " 364282 S    pipe_read              cvmfs2",
+        " 364284 Sl   pipe_read              cvmfs2",
+        " 364288 S    pipe_read              cvmfs2",
+        " 364292 Sl   futex_wait_queue_me    cvmfs2",
+        " 366294 S    pipe_read              cvmfs2",
+        " 366296 Sl   futex_wait_queue_me    cvmfs2",
+        "/cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch fuse",
+        "/cvmfs/software.eessi.io fuse",
+        "Current cache size is 93MB (98266494 Bytes), pinned: 0MB (252928 Bytes)",
+        "-rw------- 1 cvmfs cvmfs 226304 Dec 11 19:35 ce/85f5a13252ad36435ca6102298ea9edd7a22dd",
+        "-rw------- 1 cvmfs cvmfs  26624 Dec 11 19:35 df/55297833742cbfa7aae655d534626607c6e704",
+        "[(0, 'path', 'TEXT', 0, None, 1), (1, 'sha1', 'TEXT', 0, None, 0), (2, 'size', 'INTEGER', 0, None, 0)]",
+        "[('/versions/2023.06', '89498682ea2d57155c7af75b72b1905a0b102281', 92160), ('/versions/2025.06', '1434b0345fccbedb9e27cad4f84f2fcb005a2e84', 249856), ('/versions/2026.06', '9ee409a15006528add8f5a5328fb7722cadb4fec', 168960)]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 14066143232 6534901760  69% /",
+        "   1190 Ssl  do_sigtimedwait        automount",
+        " 265952 S    pipe_read              cvmfs2",
+        " 265954 Sl   pipe_read              cvmfs2",
+        " 265958 S    pipe_read              cvmfs2",
+        " 265962 Sl   futex_wait_queue_me    cvmfs2",
+        " 267950 S    pipe_read              cvmfs2",
+        " 267952 Sl   futex_wait_queue_me    cvmfs2",
+        "/cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch fuse",
+        "/cvmfs/software.eessi.io fuse",
+        "Current cache size is 95MB (100607358 Bytes), pinned: 0MB (252928 Bytes)",
+        "-rw------- 1 cvmfs cvmfs 226304 Dec  7 12:43 ce/85f5a13252ad36435ca6102298ea9edd7a22dd",
+        "-rw------- 1 cvmfs cvmfs  26624 Dec 11 19:35 df/55297833742cbfa7aae655d534626607c6e704",
+        "[(0, 'path', 'TEXT', 0, None, 1), (1, 'sha1', 'TEXT', 0, None, 0), (2, 'size', 'INTEGER', 0, None, 0)]",
+        "[('/versions/2023.06', '89498682ea2d57155c7af75b72b1905a0b102281', 92160), ('/versions/2025.06', '1434b0345fccbedb9e27cad4f84f2fcb005a2e84', 249856), ('/versions/2026.06', '9ee409a15006528add8f5a5328fb7722cadb4fec', 168960)]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20601044992         0 100% /",
+        "   1190 Ssl  do_sigtimedwait        automount",
+        "/cvmfs autofs",
+        "Could not access instance 'cvmfs-config.cern.ch' active in /var/lib/cvmfs/shared (111 - Connection refused)",
+        "-rw------- 1 cvmfs cvmfs 226304 Dec  7 12:43 ce/85f5a13252ad36435ca6102298ea9edd7a22dd",
+        "-rw------- 1 cvmfs cvmfs  26624 Dec 11 19:35 df/55297833742cbfa7aae655d534626607c6e704",
+        "[(0, 'path', 'TEXT', 0, None, 1), (1, 'sha1', 'TEXT', 0, None, 0), (2, 'size', 'INTEGER', 0, None, 0)]",
+        "[('/versions/2023.06', '89498682ea2d57155c7af75b72b1905a0b102281', 92160), ('/versions/2025.06', '1434b0345fccbedb9e27cad4f84f2fcb005a2e84', 249856), ('/versions/2026.06', '9ee409a15006528add8f5a5328fb7722cadb4fec', 168960)]"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:05:25 +0100 (0:00:00.059)       0:00:00.544 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 0.48s
+debug ------------------------------------------------------------------- 0.06s

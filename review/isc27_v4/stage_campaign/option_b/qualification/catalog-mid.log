@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:11:51 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:11:52 +0100 (0:00:00.722)       0:00:00.729 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "3",
+        "{\"repo\": \"cvmfs-config.cern.ch\", \"revision\": \"45\", \"root_hash\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\", \"catalogs\": 1, \"entries_including_mountpoints\": 1089, \"study_filename_hits\": 0}3724",
+        "-rw------- 1 root root 1310720 Dec 11 20:11 white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root 1048576 Dec 11 20:11 white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root  786432 Dec 11 20:11 white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root 1310720 Dec 11 20:11 white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root 1310720 Dec 11 20:11 white-lion-node4.jsonl.gz.partial"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:11:52 +0100 (0:00:00.025)       0:00:00.754 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.72s
+debug ------------------------------------------------------------------- 0.03s

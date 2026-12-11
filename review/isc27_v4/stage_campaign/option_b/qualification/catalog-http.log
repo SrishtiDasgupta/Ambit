@@ -1,0 +1,29 @@
+
+PLAY [login] *******************************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:06:51 +0100 (0:00:00.006)       0:00:00.006 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:06:52 +0100 (0:00:01.740)       0:00:01.747 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Load-balance groups:",
+        "[0] http://10.0.1.155:3128 (white-lion-mgmt, -51s)",
+        "Active proxy: [0] http://10.0.1.155:3128",
+        "CVMFS_HTTP_PROXY=http://white-lion-mgmt:3128    # from /etc/cvmfs/domain.d/eessi.io.conf",
+        "CVMFS_SERVER_URL='http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io;http://azure-us-east-s1.eessi.science/cvmfs/software.eessi.io;http://ral-uk-s1.eessi.science:8000/cvmfs/software.eessi.io'    # from /etc/cvmfs/domain.d/eessi.io.conf",
+        "root verified True SQLite header b'SQLite format 3\\x00'"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:06:52 +0100 (0:00:00.024)       0:00:01.771 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 1.74s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,33 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        /usr/bin/python3 - <<'PY'
+        import hashlib,json
+        from pathlib import Path
+        for label in ('audit','postarchive'):
+            folder=Path('/nfshome/ambit-account-'+label+'-20261211')
+            for n in ('login','node1','node2','node3','node4'):
+                prefix='white-lion-'+n
+                f=folder/(prefix+'.jsonl.gz')
+                part=folder/(prefix+'.jsonl.gz.partial')
+                err=folder/(prefix+'.errors')
+                row=dict(scan=label,host=prefix,completed=f.exists(),
+                         bytes=(f if f.exists() else part).stat().st_size)
+                if f.exists():
+                    row['sha256']=hashlib.file_digest(f.open('rb'),'sha256').hexdigest() if hasattr(hashlib,'file_digest') else hashlib.sha256(f.read_bytes()).hexdigest()
+                if err.exists() and err.stat().st_size:
+                    try:
+                        summary=json.loads(err.read_text())
+                        row['rows']=summary.get('rows');row['errors']=len(summary.get('errors',summary.get('enumeration_errors',[])))
+                    except ValueError: row['error_log']=err.read_text()[-250:]
+                review=folder/(prefix+'.hash-review.json')
+                if review.is_file() and review.stat().st_size:
+                    verdict=json.loads(review.read_text())
+                    row.update(hash_candidates=verdict['examined'],hash_matches=len(verdict['matches']),hash_errors=len(verdict['errors']))
+                print(json.dumps(row))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

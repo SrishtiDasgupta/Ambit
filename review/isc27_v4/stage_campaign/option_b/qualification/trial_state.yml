@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        d=/nfshome/user_srishti/isc-campaign-shell-f23grnatural02
+        for f in "$d"/journal/natural-submit-transcript.json "$d"/body-*.json "$d"/agent-done.json "$d"/slurm-*.out; do
+          test ! -f "$f" || tail -c 850 "$f"
+        done
+        sacct -XnP -S today -u user_srishti -o JobID,State,ExitCode,NodeList,Elapsed,Timelimit | tail -7
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

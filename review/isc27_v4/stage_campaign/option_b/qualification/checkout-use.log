@@ -1,0 +1,52 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:47:11 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:47:13 +0100 (0:00:01.613)       0:00:01.621 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "readable scientific checker"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "readable scientific checker"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "readable scientific checker"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "readable scientific checker"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "readable scientific checker"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:47:13 +0100 (0:00:00.034)       0:00:01.656 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.61s
+debug ------------------------------------------------------------------- 0.03s

@@ -1,0 +1,65 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:09:44 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:09:44 +0100 (0:00:00.864)       0:00:00.873 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "3",
+        "{\"repo\": \"cvmfs-config.cern.ch\", \"revision\": \"45\", \"root_hash\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\", \"catalogs\": 1, \"entries_including_mountpoints\": 1089, \"study_filename_hits\": 0}624",
+        "white-lion-login.errors",
+        "l last):",
+        "  File \"/root/ambit-post-inventory.py\", line 52, in <module>",
+        "    sys.exit(main())",
+        "  File \"/root/ambit-post-inventory.py\", line 23, in main",
+        "    for line in Path('/proc/self/mountinfo').read_text().splitlines():",
+        "NameError: name 'Path' is not defined. Did you mean: 'path'?",
+        "white-lion-node1.errors",
+        "l last):",
+        "  File \"/root/ambit-post-inventory.py\", line 52, in <module>",
+        "    sys.exit(main())",
+        "  File \"/root/ambit-post-inventory.py\", line 23, in main",
+        "    for line in Path('/proc/self/mountinfo').read_text().splitlines():",
+        "NameError: name 'Path' is not defined. Did you mean: 'path'?",
+        "white-lion-node2.errors",
+        "l last):",
+        "  File \"/root/ambit-post-inventory.py\", line 52, in <module>",
+        "    sys.exit(main())",
+        "  File \"/root/ambit-post-inventory.py\", line 23, in main",
+        "    for line in Path('/proc/self/mountinfo').read_text().splitlines():",
+        "NameError: name 'Path' is not defined. Did you mean: 'path'?",
+        "white-lion-node3.errors",
+        "l last):",
+        "  File \"/root/ambit-post-inventory.py\", line 52, in <module>",
+        "    sys.exit(main())",
+        "  File \"/root/ambit-post-inventory.py\", line 23, in main",
+        "    for line in Path('/proc/self/mountinfo').read_text().splitlines():",
+        "NameError: name 'Path' is not defined. Did you mean: 'path'?",
+        "white-lion-node4.errors",
+        "l last):",
+        "  File \"/root/ambit-post-inventory.py\", line 52, in <module>",
+        "    sys.exit(main())",
+        "  File \"/root/ambit-post-inventory.py\", line 23, in main",
+        "    for line in Path('/proc/self/mountinfo').read_text().splitlines():",
+        "NameError: name 'Path' is not defined. Did you mean: 'path'?",
+        "-rw------- 1 root root 20 Dec 11 20:06 white-lion-login.jsonl.gz.partial",
+        "-rw------- 1 root root 20 Dec 11 20:06 white-lion-node1.jsonl.gz.partial",
+        "-rw------- 1 root root 20 Dec 11 20:06 white-lion-node2.jsonl.gz.partial",
+        "-rw------- 1 root root 20 Dec 11 20:06 white-lion-node3.jsonl.gz.partial",
+        "-rw------- 1 root root 20 Dec 11 20:06 white-lion-node4.jsonl.gz.partial"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:09:44 +0100 (0:00:00.014)       0:00:00.887 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.86s
+debug ------------------------------------------------------------------- 0.01s

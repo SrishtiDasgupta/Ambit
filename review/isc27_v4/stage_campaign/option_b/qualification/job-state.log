@@ -1,0 +1,31 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:11:26 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:11:26 +0100 (0:00:00.567)       0:00:00.573 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"arguments\": {\"command\": \"sbatch --parsable natural.sbatch\"}, \"call_id\": \"natural-submit\", \"returned\": \"{\\\"output\\\": \\\"16760\\\", \\\"exit_code\\\": 0, \\\"error\\\": null}\"}",
+        "{\"job\": \"16760\", \"rank\": 0, \"input\": \"/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly\", \"sha256\": \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"days\": 731, \"precipitation_mm\": 2235.499999999997}16754|COMPLETED|0:0|white-lion-node[1-4]|00:00:22|00:10:00",
+        "16755|FAILED|9:0|white-lion-node[1-4]|00:00:01|00:20:00",
+        "16756|COMPLETED|0:0|white-lion-node[1-4]|00:07:07|00:20:00",
+        "16757|COMPLETED|0:0|white-lion-node[1-4]|00:07:05|00:20:00",
+        "16758|TIMEOUT|0:0|white-lion-node[1-4]|00:04:14|00:04:00",
+        "16759|COMPLETED|0:0|white-lion-node[1-4]|00:00:02|00:04:00",
+        "16760|RUNNING|0:0|white-lion-node1|00:00:26|00:04:00"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:11:26 +0100 (0:00:00.021)       0:00:00.595 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.57s
+debug ------------------------------------------------------------------- 0.02s

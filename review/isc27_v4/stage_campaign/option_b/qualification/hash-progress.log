@@ -1,0 +1,62 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [async_status] ************************************************************
+Friday 11 December 2026  21:23:19 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:23:21 +0100 (0:00:01.684)       0:00:01.692 ******* 
+ok: [white-lion-login] => {
+    "msg": [
+        true,
+        0,
+        ""
+    ]
+}
+ok: [white-lion-node1] => {
+    "msg": [
+        true,
+        0,
+        ""
+    ]
+}
+ok: [white-lion-node2] => {
+    "msg": [
+        true,
+        0,
+        ""
+    ]
+}
+ok: [white-lion-node3] => {
+    "msg": [
+        true,
+        0,
+        ""
+    ]
+}
+ok: [white-lion-node4] => {
+    "msg": [
+        true,
+        0,
+        ""
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:23:21 +0100 (0:00:00.036)       0:00:01.729 ******* 
+=============================================================================== 
+async_status ------------------------------------------------------------ 1.68s
+debug ------------------------------------------------------------------- 0.04s

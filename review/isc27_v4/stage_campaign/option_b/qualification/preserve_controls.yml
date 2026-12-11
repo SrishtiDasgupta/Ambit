@@ -1,0 +1,31 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        /usr/bin/python3 - <<'PY'
+        import json,os,stat
+        from pathlib import Path
+        base=Path('/nfshome')
+        archive=base/'ambit-old-trials-20261211'
+        mode=archive.lstat()
+        assert stat.S_ISDIR(mode.st_mode) and not mode.st_mode & 0o077 and mode.st_uid==0
+        for pattern in ('site-module-test-*','lammps-site-cal-*','lammps-size-test-*','lammps-restart-check-*'):
+            for p in base.glob(pattern):
+                if not p.is_dir() or p.is_symlink(): continue
+                q=archive/p.name
+                if q.exists() or q.is_symlink(): raise FileExistsError(q)
+                st=p.stat()
+                p.rename(q)
+                assert (st.st_dev,st.st_ino)==(q.stat().st_dev,q.stat().st_ino)
+                print(json.dumps(dict(name=p.name,inode=st.st_ino)))
+        PY
+      register: result
+    - debug: var=result.stdout_lines
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /opt/ambit-controller, state: directory, owner: root, mode: '0700'}

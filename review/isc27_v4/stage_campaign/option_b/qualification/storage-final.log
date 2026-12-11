@@ -1,0 +1,56 @@
+
+PLAY [Measure observer and shared-storage headroom before campaign dispatch] ***
+
+TASK [Require the full site inventory for the between-trial check] *************
+Friday 11 December 2026  22:04:19 +0100 (0:00:00.008)       0:00:00.008 ******* 
+[ERROR]: Task failed: Action failed: Assertion failed
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/campaign_storage_preflight.yml:10:7
+
+ 8     shared_free_minimum: 1073741824
+ 9   tasks:
+10     - name: Require the full site inventory for the between-trial check
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {
+    "assertion": "ansible_play_hosts_all | sort == expected | sort",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+fatal: [white-lion-node1]: FAILED! => {
+    "assertion": "ansible_play_hosts_all | sort == expected | sort",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+fatal: [white-lion-node2]: FAILED! => {
+    "assertion": "ansible_play_hosts_all | sort == expected | sort",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+fatal: [white-lion-node3]: FAILED! => {
+    "assertion": "ansible_play_hosts_all | sort == expected | sort",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+fatal: [white-lion-node4]: FAILED! => {
+    "assertion": "ansible_play_hosts_all | sort == expected | sort",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:04:19 +0100 (0:00:00.041)       0:00:00.050 ******* 
+=============================================================================== 
+Require the full site inventory for the between-trial check ------------- 0.04s

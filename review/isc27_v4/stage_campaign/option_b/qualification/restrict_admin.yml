@@ -1,0 +1,48 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import os,stat
+        from pathlib import Path
+        import subprocess
+        for directory in ('/opt/ambit/admin-build-inputs','/tmp/isc-f24-live-provider.2x9t_pdp'):
+            p=Path(directory)
+            meta=p.lstat()
+            assert stat.S_ISDIR(meta.st_mode)
+            active=[]
+            for proc in Path('/proc').glob('[0-9]*'):
+                try:
+                    paths=[proc/'cwd',proc/'exe',*(proc/'fd').iterdir()]
+                except OSError:
+                    continue
+                for item in paths:
+                    try:
+                        target=os.readlink(item)
+                    except OSError:
+                        continue
+                    if target==directory or target.startswith(directory+'/'):
+                        active.append(proc.name)
+                        break
+            if active:
+                print(directory,'held open by',active)
+                continue
+            if meta.st_uid and directory.startswith('/tmp/isc-f24-live-provider.'):
+                archive=Path('/tmp/ambit-old-controls-20261211')
+                archive.mkdir(mode=0o700,exist_ok=True)
+                a=archive.lstat()
+                assert stat.S_ISDIR(a.st_mode) and a.st_uid==0 and a.st_mode & 0o077==0
+                dest=archive/p.name
+                assert not os.path.lexists(dest)
+                p.rename(dest)
+                assert (meta.st_dev,meta.st_ino)==(dest.stat().st_dev,dest.stat().st_ino)
+                print(directory,'archived under',archive)
+                continue
+            assert meta.st_uid==0
+            p.chmod(0o700)
+            assert subprocess.run(['runuser','-u','user_srishti','--','test','-x',directory]).returncode==1
+            print(directory,oct(stat.S_IMODE(meta.st_mode)),'->',oct(stat.S_IMODE(p.stat().st_mode)))
+        PY
+      register: result
+    - debug: var=result.stdout_lines

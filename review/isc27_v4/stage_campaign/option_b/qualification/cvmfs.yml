@@ -1,0 +1,16 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        findmnt -rn -t fuse.cvmfs -o TARGET,SOURCE,FSTYPE
+        command -v cvmfs_talk cvmfs_config cvmfs_server cvmfs_swissknife
+        cvmfs_config status
+        r=$(findmnt -rn -t fuse.cvmfs -o TARGET | head -1)
+        if test -n "$r"; then
+          cvmfs_talk -i "$(basename "$r")" help | grep -Ei 'cleanup|cache size|catalog|revision'
+          cvmfs_talk -i "$(basename "$r")" cache size
+        fi
+        df -B1 /
+      register: result
+    - debug: var=result.stdout_lines

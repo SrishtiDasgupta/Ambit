@@ -1,0 +1,58 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:11:09 +0100 (0:00:00.010)       0:00:00.010 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:11:09 +0100 (0:00:00.662)       0:00:00.672 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "controller.log ",
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:11:09 +0100 (0:00:00.034)       0:00:00.707 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.66s
+debug ------------------------------------------------------------------- 0.03s

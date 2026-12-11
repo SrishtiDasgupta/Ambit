@@ -1,0 +1,15 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        ls -l /nfshome/ambit-account-audit-20261211/"$(hostname -s)".*
+        du -sh /var/cache/apt/archives /var/lib/apt/lists /var/log/journal
+        if test "$(hostname -s)" = white-lion-login; then
+          squeue -h -o '%i %u %P %T %N'
+          find /nfshome/user_srishti -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+        fi
+      changed_when: false
+      register: snapshot
+    - debug: var=snapshot.stdout_lines

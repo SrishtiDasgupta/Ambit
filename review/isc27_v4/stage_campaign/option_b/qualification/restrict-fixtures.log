@@ -1,0 +1,42 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [script] ******************************************************************
+Friday 11 December 2026  21:25:28 +0100 (0:00:00.009)       0:00:00.009 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:25:29 +0100 (0:00:01.545)       0:00:01.554 ******* 
+ok: [white-lion-login] => {
+    "msg": "Reviewed 95 historical fixture paths"
+}
+ok: [white-lion-node1] => {
+    "msg": "Reviewed 10 historical fixture paths"
+}
+ok: [white-lion-node2] => {
+    "msg": "Reviewed 10 historical fixture paths"
+}
+ok: [white-lion-node3] => {
+    "msg": "Reviewed 12 historical fixture paths"
+}
+ok: [white-lion-node4] => {
+    "msg": "Reviewed 94 historical fixture paths"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:25:29 +0100 (0:00:00.045)       0:00:01.600 ******* 
+=============================================================================== 
+script ------------------------------------------------------------------ 1.55s
+debug ------------------------------------------------------------------- 0.05s

@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - raw: |
+        cvmfs_talk -i software.eessi.io proxy info
+        cvmfs_config showconfig software.eessi.io | grep -E '^CVMFS_(HTTP_PROXY|SERVER_URL)='
+        /usr/bin/python3 - <<'PY'
+        import hashlib,urllib.request,zlib,os
+        d='/cvmfs/software.eessi.io'
+        h=os.getxattr(d,'user.root_hash').decode()
+        base=os.getxattr(d,'user.host').decode().rstrip('/')
+        try:
+            blob=urllib.request.urlopen(base+'/data/'+h[:2]+'/'+h[2:]+'C',timeout=6).read()
+            print('root verified',hashlib.sha1(blob).hexdigest()==h,'SQLite header',zlib.decompress(blob)[:16])
+        except OSError as err:
+            print(type(err).__name__,str(err))
+        PY
+      register: result
+    - debug: var=result.stdout_lines

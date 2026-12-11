@@ -1,0 +1,72 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:02:36 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:02:36 +0100 (0:00:00.321)       0:00:00.329 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "/usr/bin/cvmfs_talk",
+        "cvmfs-config.cern.ch mounted on /cvmfs/cvmfs-config.cern.ch with pid 2027992",
+        "software.eessi.io mounted on /cvmfs/software.eessi.io with pid 2028053",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20490182656 110862336 100% /"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "/usr/bin/cvmfs_talk",
+        "cvmfs-config.cern.ch mounted on /cvmfs/cvmfs-config.cern.ch with pid 1945626",
+        "software.eessi.io mounted on /cvmfs/software.eessi.io with pid 1945687",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 19524489216 1076555776  95% /"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "/usr/bin/cvmfs_talk",
+        "cvmfs-config.cern.ch mounted on /cvmfs/cvmfs-config.cern.ch with pid 364292",
+        "software.eessi.io mounted on /cvmfs/software.eessi.io with pid 364354",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 19456962560 1144082432  95% /"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "/usr/bin/cvmfs_talk",
+        "cvmfs-config.cern.ch mounted on /cvmfs/cvmfs-config.cern.ch with pid 265962",
+        "software.eessi.io mounted on /cvmfs/software.eessi.io with pid 266023",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 19789197312 811847680  97% /"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "/usr/bin/cvmfs_talk",
+        "cvmfs-config.cern.ch mounted on /cvmfs/cvmfs-config.cern.ch with pid 322265",
+        "software.eessi.io mounted on /cvmfs/software.eessi.io with pid 322326",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20601126912         0 100% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:02:36 +0100 (0:00:00.039)       0:00:00.368 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 0.32s
+debug ------------------------------------------------------------------- 0.04s

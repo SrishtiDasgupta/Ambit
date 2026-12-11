@@ -1,0 +1,81 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:46:06 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:46:08 +0100 (0:00:02.168)       0:00:02.176 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:46:09 +0100 (0:00:00.678)       0:00:02.854 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-t6-tools-v02",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4",
+        "/var/tmp/isc-hermes-login-burst-smoke-02",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21",
+        "/var/tmp/isc-e3c-10-3",
+        "/var/tmp/isc-e3c-50-2",
+        "/var/tmp/isc-e3c-100-3",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3",
+        "/var/tmp/isc-e3c-10-2",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-e4-f21",
+        "/var/tmp/isc-e3c-2-1-q1",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r4",
+        "/var/tmp/isc-e3c-100-1",
+        "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r2",
+        "/var/tmp/isc-t6-tools-v01",
+        "/var/tmp/isc-e3c-50-1",
+        "/var/tmp/isc-hermes-login-burst-smoke-04",
+        "/var/tmp/isc-hermes-login-burst-smoke-03",
+        "/var/tmp/isc-e3c-50-3",
+        "/var/tmp/isc-e3c-10-1",
+        "/var/tmp/isc-hermes-login-burst-f21-smoke-01",
+        "/var/tmp/isc-e3c-100-2"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-t6-tools-v01"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "/var/tmp/isc-t6-tools-v02",
+        "/var/tmp/isc-t6-tools-v01"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": []
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": []
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:46:09 +0100 (0:00:00.034)       0:00:02.888 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.17s
+command ----------------------------------------------------------------- 0.68s
+debug ------------------------------------------------------------------- 0.03s

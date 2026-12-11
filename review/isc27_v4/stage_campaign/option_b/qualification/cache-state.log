@@ -1,0 +1,54 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:07:59 +0100 (0:00:00.009)       0:00:00.009 ******* 
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:08:00 +0100 (0:00:01.212)       0:00:01.222 ******* 
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "101\t/var/lib/cvmfs/shared",
+        "11\t/var/lib/cvmfs/shared/ac",
+        "11\t/var/lib/cvmfs/shared/77",
+        "7\t/var/lib/cvmfs/shared/d0",
+        "6\t/var/lib/cvmfs/shared/a3",
+        "4\t/var/lib/cvmfs/shared/2c",
+        "4\t/var/lib/cvmfs/shared/14",
+        "3\t/var/lib/cvmfs/shared/aa",
+        "3\t/var/lib/cvmfs/shared/86",
+        "  umount",
+        "",
+        "  wipecache",
+        "",
+        "  killall [-r(reset fuse) ] [-s(reset stuck fuse)]",
+        "",
+        "  bugreport [timeout_in_sec_per_command (default = 90)]",
+        "CernVM File System consistency checker, version 2.13.3",
+        "",
+        "This tool checks a cvmfs cache directory for consistency.",
+        "If necessary, the managed cache db is removed so that",
+        "it will be rebuilt on next mount.",
+        "",
+        "Usage: cvmfs_fsck [-v] [-p] [-f] [-j #threads] <cache directory>",
+        "Options:",
+        "  -v verbose output",
+        "  -p try to fix automatically",
+        "  -f force rebuild of managed cache db on next mount",
+        "  -j number of concurrent integrity check worker threads",
+        "",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18065420288 2535624704  88% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:08:00 +0100 (0:00:00.025)       0:00:01.247 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 1.21s
+debug ------------------------------------------------------------------- 0.03s

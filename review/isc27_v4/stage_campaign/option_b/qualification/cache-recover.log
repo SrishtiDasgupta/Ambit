@@ -1,0 +1,86 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:03:15 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:03:21 +0100 (0:00:06.523)       0:00:06.531 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Current cache size is 2022MB (2120737212 Bytes), pinned: 2022MB (2120732672 Bytes)",
+        "Not fully cleaned (there might be pinned chunks)",
+        "Current cache size is 2022MB (2120736126 Bytes), pinned: 2022MB (2120732672 Bytes)",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20491677696 109367296 100% /",
+        "/cvmfs /etc/auto.cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch cvmfs2 fuse",
+        "/cvmfs/software.eessi.io cvmfs2 fuse"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "Current cache size is 3287MB (3447493709 Bytes), pinned: 2628MB (2756019200 Bytes)",
+        "Not fully cleaned (there might be pinned chunks)",
+        "Current cache size is 2628MB (2756019200 Bytes), pinned: 2628MB (2756019200 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18910777344 1690267648  92% /",
+        "/cvmfs /etc/auto.cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch cvmfs2 fuse",
+        "/cvmfs/software.eessi.io cvmfs2 fuse"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "Current cache size is 3250MB (3408413479 Bytes), pinned: 2324MB (2437321728 Bytes)",
+        "Not fully cleaned (there might be pinned chunks)",
+        "Current cache size is 2324MB (2437321728 Bytes), pinned: 2324MB (2437321728 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 19034402816 1566642176  93% /",
+        "/cvmfs /etc/auto.cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch cvmfs2 fuse",
+        "/cvmfs/software.eessi.io cvmfs2 fuse"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "Current cache size is 5516MB (5784878702 Bytes), pinned: 2209MB (2316683264 Bytes)",
+        "Not fully cleaned (there might be pinned chunks)",
+        "Current cache size is 2209MB (2316683264 Bytes), pinned: 2209MB (2316683264 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 19264970752 1336074240  94% /",
+        "/cvmfs /etc/auto.cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch cvmfs2 fuse",
+        "/cvmfs/software.eessi.io cvmfs2 fuse"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Current cache size is 2123MB (2226656700 Bytes), pinned: 2123MB (2226652160 Bytes)",
+        "Could not access instance 'software.eessi.io' active in /var/lib/cvmfs/shared (111 - Connection refused)",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20601126912         0 100% /",
+        "/cvmfs /etc/auto.cvmfs autofs",
+        "/cvmfs/cvmfs-config.cern.ch cvmfs2 fuse",
+        "/cvmfs/software.eessi.io cvmfs2 fuse"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:03:21 +0100 (0:00:00.047)       0:00:06.578 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 6.52s
+debug ------------------------------------------------------------------- 0.05s

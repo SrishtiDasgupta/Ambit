@@ -1,0 +1,152 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:17:20 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:17:23 +0100 (0:00:02.533)       0:00:02.540 ******* 
+ok: [white-lion-login] => {
+    "result": {
+        "changed": false,
+        "cmd": "d=/shared/.ambit-egress-9490r6g4\nstat -c '%A %a %U:%G %n' \"$d\"\nfor u in root user_srishti; do\n  runuser -u \"$u\" -- python3 -c 'import json,os,sys; p=sys.argv[1]; print(os.getuid(),os.access(p,os.R_OK),os.access(p,os.X_OK)); print(len(os.listdir(p)))' \"$d\" || true\ndone\n",
+        "delta": "0:00:00.221826",
+        "end": "2026-12-11 20:17:21.618435",
+        "failed": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-11 20:17:21.396609",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nPermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'",
+        "stderr_lines": [
+            "Traceback (most recent call last):",
+            "  File \"<string>\", line 1, in <module>",
+            "PermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'"
+        ],
+        "stdout": "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4\n0 False False\n39200065 True True\n1",
+        "stdout_lines": [
+            "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4",
+            "0 False False",
+            "39200065 True True",
+            "1"
+        ]
+    }
+}
+ok: [white-lion-node1] => {
+    "result": {
+        "changed": false,
+        "cmd": "d=/shared/.ambit-egress-9490r6g4\nstat -c '%A %a %U:%G %n' \"$d\"\nfor u in root user_srishti; do\n  runuser -u \"$u\" -- python3 -c 'import json,os,sys; p=sys.argv[1]; print(os.getuid(),os.access(p,os.R_OK),os.access(p,os.X_OK)); print(len(os.listdir(p)))' \"$d\" || true\ndone\n",
+        "delta": "0:00:00.244934",
+        "end": "2026-12-11 20:17:23.241893",
+        "failed": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-11 20:17:22.996959",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nPermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'",
+        "stderr_lines": [
+            "Traceback (most recent call last):",
+            "  File \"<string>\", line 1, in <module>",
+            "PermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'"
+        ],
+        "stdout": "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4\n0 False False\n39200065 True True\n1",
+        "stdout_lines": [
+            "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4",
+            "0 False False",
+            "39200065 True True",
+            "1"
+        ]
+    }
+}
+ok: [white-lion-node2] => {
+    "result": {
+        "changed": false,
+        "cmd": "d=/shared/.ambit-egress-9490r6g4\nstat -c '%A %a %U:%G %n' \"$d\"\nfor u in root user_srishti; do\n  runuser -u \"$u\" -- python3 -c 'import json,os,sys; p=sys.argv[1]; print(os.getuid(),os.access(p,os.R_OK),os.access(p,os.X_OK)); print(len(os.listdir(p)))' \"$d\" || true\ndone\n",
+        "delta": "0:00:00.249606",
+        "end": "2026-12-11 20:17:23.287207",
+        "failed": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-11 20:17:23.037601",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nPermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'",
+        "stderr_lines": [
+            "Traceback (most recent call last):",
+            "  File \"<string>\", line 1, in <module>",
+            "PermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'"
+        ],
+        "stdout": "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4\n0 False False\n39200065 True True\n1",
+        "stdout_lines": [
+            "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4",
+            "0 False False",
+            "39200065 True True",
+            "1"
+        ]
+    }
+}
+ok: [white-lion-node3] => {
+    "result": {
+        "changed": false,
+        "cmd": "d=/shared/.ambit-egress-9490r6g4\nstat -c '%A %a %U:%G %n' \"$d\"\nfor u in root user_srishti; do\n  runuser -u \"$u\" -- python3 -c 'import json,os,sys; p=sys.argv[1]; print(os.getuid(),os.access(p,os.R_OK),os.access(p,os.X_OK)); print(len(os.listdir(p)))' \"$d\" || true\ndone\n",
+        "delta": "0:00:00.237729",
+        "end": "2026-12-11 20:17:23.232204",
+        "failed": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-11 20:17:22.994475",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nPermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'",
+        "stderr_lines": [
+            "Traceback (most recent call last):",
+            "  File \"<string>\", line 1, in <module>",
+            "PermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'"
+        ],
+        "stdout": "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4\n0 False False\n39200065 True True\n1",
+        "stdout_lines": [
+            "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4",
+            "0 False False",
+            "39200065 True True",
+            "1"
+        ]
+    }
+}
+ok: [white-lion-node4] => {
+    "result": {
+        "changed": false,
+        "cmd": "d=/shared/.ambit-egress-9490r6g4\nstat -c '%A %a %U:%G %n' \"$d\"\nfor u in root user_srishti; do\n  runuser -u \"$u\" -- python3 -c 'import json,os,sys; p=sys.argv[1]; print(os.getuid(),os.access(p,os.R_OK),os.access(p,os.X_OK)); print(len(os.listdir(p)))' \"$d\" || true\ndone\n",
+        "delta": "0:00:00.242767",
+        "end": "2026-12-11 20:17:23.322458",
+        "failed": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-11 20:17:23.079691",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nPermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'",
+        "stderr_lines": [
+            "Traceback (most recent call last):",
+            "  File \"<string>\", line 1, in <module>",
+            "PermissionError: [Errno 13] Permission denied: '/shared/.ambit-egress-9490r6g4'"
+        ],
+        "stdout": "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4\n0 False False\n39200065 True True\n1",
+        "stdout_lines": [
+            "drwx------ 700 user_srishti:user_srishti /shared/.ambit-egress-9490r6g4",
+            "0 False False",
+            "39200065 True True",
+            "1"
+        ]
+    }
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:17:23 +0100 (0:00:00.044)       0:00:02.585 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.53s
+debug ------------------------------------------------------------------- 0.04s

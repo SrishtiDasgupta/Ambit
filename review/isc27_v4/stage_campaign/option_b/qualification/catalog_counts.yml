@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import hashlib, json, sqlite3, zlib, tempfile
+        from pathlib import Path
+        root=Path('/nfshome/ambit-account-postarchive-20261211')
+        for repo,oid in [('software.eessi.io','df55297833742cbfa7aae655d534626607c6e704'),('cvmfs-config.cern.ch','ce85f5a13252ad36435ca6102298ea9edd7a22dd')]:
+            cat=root/'catalogs'/repo
+            with tempfile.NamedTemporaryFile(dir=cat) as f:
+                f.write(zlib.decompress((cat/(oid+'.C')).read_bytes()));f.flush()
+                db=sqlite3.connect('file:'+f.name+'?mode=ro&immutable=1',uri=True)
+                print(repo,db.execute("select * from statistics where counter in ('subtree_nested','self_nested','self_regular','subtree_regular','subtree_dir')").fetchall())
+            closure=cat/'closure.json'
+            if closure.exists():print(closure.read_text())
+            else: print('catalogs retained',len(list(cat.glob('*.C'))))
+        for p in sorted(root.glob('white-lion*.errors')):
+            print(p.name,p.read_text()[-180:])
+        print('closed local inventories',[f.name for f in root.glob('*.jsonl.gz')])
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

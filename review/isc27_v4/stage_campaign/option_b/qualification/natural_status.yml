@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        squeue -h -p ambit -o '%i %T %M %N'
+        d=/var/tmp/isc-campaign-shell-f23grnatural02
+        test ! -f "$d/controller.log" || tail -c 1000 "$d/controller.log"
+        w=/nfshome/user_srishti/isc-campaign-shell-f23grnatural02
+        test ! -e "$w/controller-placement.json" || cat "$w/controller-placement.json"
+        scontrol show partition ambit -o
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

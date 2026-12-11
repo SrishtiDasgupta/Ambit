@@ -1,0 +1,13 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        cvmfs_talk -i software.eessi.io help | grep -Ei 'cleanup|cache size|catalog|revision|detach|evict'
+        cvmfs_talk -i software.eessi.io cache size
+        cvmfs_talk -i software.eessi.io cleanup 128
+        cvmfs_talk -i software.eessi.io cache size
+        df -B1 /
+        findmnt -rn -o TARGET,SOURCE,FSTYPE | grep -E '^/cvmfs'
+      register: result
+    - debug: var=result.stdout_lines

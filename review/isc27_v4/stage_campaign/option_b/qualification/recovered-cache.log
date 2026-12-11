@@ -1,0 +1,78 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:04:28 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:05:09 +0100 (0:00:41.058)       0:00:41.067 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "OK",
+        "Current cache size is 90MB (94454142 Bytes), pinned: 0MB (252928 Bytes)",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20311199744 289845248  99% /",
+        "software.eessi.io [('revision', '34648'), ('root_hash', 'df55297833742cbfa7aae655d534626607c6e704'), ('host', 'http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io')]",
+        "cvmfs-config.cern.ch [('revision', '45'), ('root_hash', 'ce85f5a13252ad36435ca6102298ea9edd7a22dd'), ('host', 'http://cvmfs-stratum-one.cern.ch/cvmfs/cvmfs-config.cern.ch')]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "OK",
+        "Current cache size is 92MB (97400190 Bytes), pinned: 0MB (252928 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18583584768 2017460224  91% /",
+        "software.eessi.io [('revision', '34648'), ('root_hash', 'df55297833742cbfa7aae655d534626607c6e704'), ('host', 'http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io')]",
+        "cvmfs-config.cern.ch [('revision', '45'), ('root_hash', 'ce85f5a13252ad36435ca6102298ea9edd7a22dd'), ('host', 'http://cvmfs-stratum-one.cern.ch/cvmfs/cvmfs-config.cern.ch')]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "OK",
+        "Current cache size is 93MB (98266494 Bytes), pinned: 0MB (252928 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18198884352 2402160640  89% /",
+        "software.eessi.io [('revision', '34648'), ('root_hash', 'df55297833742cbfa7aae655d534626607c6e704'), ('host', 'http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io')]",
+        "cvmfs-config.cern.ch [('revision', '45'), ('root_hash', 'ce85f5a13252ad36435ca6102298ea9edd7a22dd'), ('host', 'http://cvmfs-stratum-one.cern.ch/cvmfs/cvmfs-config.cern.ch')]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "OK",
+        "Current cache size is 95MB (100607358 Bytes), pinned: 0MB (252928 Bytes)",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 16115367936 4485677056  79% /",
+        "software.eessi.io [('revision', '34648'), ('root_hash', 'df55297833742cbfa7aae655d534626607c6e704'), ('host', 'http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io')]",
+        "cvmfs-config.cern.ch [('revision', '45'), ('root_hash', 'ce85f5a13252ad36435ca6102298ea9edd7a22dd'), ('host', 'http://cvmfs-stratum-one.cern.ch/cvmfs/cvmfs-config.cern.ch')]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Could not access instance 'software.eessi.io' active in /var/lib/cvmfs/shared (111 - Connection refused)",
+        "Could not access instance 'cvmfs-config.cern.ch' active in /var/lib/cvmfs/shared (111 - Connection refused)",
+        "Could not access instance 'software.eessi.io' active in /var/lib/cvmfs/shared (111 - Connection refused)",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20601044992         0 100% /",
+        "software.eessi.io [Errno 2] No such file or directory: '/cvmfs/software.eessi.io'",
+        "cvmfs-config.cern.ch [Errno 2] No such file or directory: '/cvmfs/cvmfs-config.cern.ch'"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:05:09 +0100 (0:00:00.045)       0:00:41.112 ******* 
+=============================================================================== 
+raw -------------------------------------------------------------------- 41.06s
+debug ------------------------------------------------------------------- 0.05s

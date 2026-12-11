@@ -1,0 +1,29 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:06:27 +0100 (0:00:00.004)       0:00:00.004 ******* 
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:06:29 +0100 (0:00:02.117)       0:00:02.121 ******* 
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "OK",
+        "Current cache size is 95MB (100104574 Bytes), pinned: 0MB (252928 Bytes)",
+        "Filesystem       1B-blocks        Used Available Use% Mounted on",
+        "/dev/vda1      20617822208 20007849984 593195008  98% /",
+        "software.eessi.io [('revision', '34648'), ('root_hash', 'df55297833742cbfa7aae655d534626607c6e704'), ('host', 'http://aws-eu-central-s1.eessi.science/cvmfs/software.eessi.io')]",
+        "cvmfs-config.cern.ch [('revision', '45'), ('root_hash', 'ce85f5a13252ad36435ca6102298ea9edd7a22dd'), ('host', 'http://cvmfs-stratum-one.cern.ch/cvmfs/cvmfs-config.cern.ch')]"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:06:29 +0100 (0:00:00.025)       0:00:02.147 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 2.12s
+debug ------------------------------------------------------------------- 0.03s

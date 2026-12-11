@@ -1,6 +1,6 @@
 # Option B review candidate
 
-**Hold for review.** Rehearsal 2 is planned for Saturday 12 December, 12:00 Europe/Berlin, conditional on qualification. No trial is scheduled automatically. The three historical cases and their immutable exports stay under [rehearsal](../rehearsal/review_a1/README.md).
+**Hold for review.** The [enlarged LAMMPS and natural-job qualification](qualification/REVIEW.md) supersedes the earlier sizing and storage results. Rehearsal 2 is planned for Saturday 12 December, 12:00 Europe/Berlin, conditional on qualification. No trial is scheduled automatically. The three historical cases and their immutable exports stay under [rehearsal](../rehearsal/review_a1/README.md).
 
 ## Measurement changes
 

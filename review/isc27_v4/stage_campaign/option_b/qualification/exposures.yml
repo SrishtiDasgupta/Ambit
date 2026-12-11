@@ -1,0 +1,23 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        cd /tmp
+        runuser -u user_srishti -- /usr/bin/python3 - <<'PY'
+        import os, glob
+        from pathlib import Path
+        for pattern in ('/var/tmp/isc-campaign-shell-*/controls.pyz',
+                        '/var/tmp/isc-campaign-shell-*/scientific-fixture.tar.gz',
+                        '/var/tmp/isc-campaign-shell-*/operator.py',
+                        '/nfshome/user_srishti/Ambit/**/isc_campaign_shell_agent.py',
+                        '/nfshome/user_srishti/isc-campaign-shell-*/project/contract/reference.json',
+                        '/nfshome/ambit-old-trials-20261211/*/project/contract/reference.json'):
+            # Check one known source layout directly; avoid recursive traversal.
+            paths=glob.glob(pattern.replace('**/','src/ambit/'))
+            readable=[p for p in paths if os.access(p,os.R_OK)]
+            print(pattern,len(readable),readable[:1])
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

@@ -1,5 +1,7 @@
 """Reproduce the three independent reference files on the operator workstation."""
 import argparse
+import json
+import re
 from hashlib import sha256
 from pathlib import Path
 import tempfile
@@ -18,6 +20,15 @@ def extract(archives: dict, directory: Path) -> None:
             data = stream.extractfile(info).read()
         if sha256(data).hexdigest() != expected:
             raise ValueError(f'{workflow} reference hash differs from the verified source')
+        if workflow == 'lammps':
+            trajectory = Path(__file__).resolve().parents[1]/'lammps/trajectory.in'
+            contents = trajectory.read_bytes()
+            box, = re.findall(rb'^region box block 0 (\d+) 0 (\d+) 0 (\d+)$', contents, re.M)
+            nx, ny, nz = map(int, box)
+            assert b'lattice fcc ' in contents and b'run 3000' in contents
+            spec = json.loads(data)
+            spec.update(expected_atoms=4*nx*ny*nz, input_sha256=sha256(contents).hexdigest())
+            data = (json.dumps(spec,sort_keys=True)+'\n').encode()
         with tempfile.NamedTemporaryFile(dir=directory, delete=False) as out:
             out.write(data)
         Path(out.name).replace(directory/(workflow+'.json'))

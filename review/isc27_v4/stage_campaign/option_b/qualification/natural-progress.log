@@ -1,0 +1,24 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:10:42 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:10:43 +0100 (0:00:00.624)       0:00:00.630 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:30:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:10:43 +0100 (0:00:00.022)       0:00:00.653 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.62s
+debug ------------------------------------------------------------------- 0.02s

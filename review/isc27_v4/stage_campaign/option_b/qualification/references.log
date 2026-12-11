@@ -1,0 +1,49 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:40:56 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login] => (item=['plain', 'noaa'])
+ok: [white-lion-login] => (item=['plain', 'gr4j'])
+ok: [white-lion-login] => (item=['plain', 'lammps'])
+ok: [white-lion-login] => (item=['variant', 'noaa'])
+ok: [white-lion-login] => (item=['variant', 'gr4j'])
+ok: [white-lion-login] => (item=['variant', 'lammps'])
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:40:59 +0100 (0:00:03.087)       0:00:03.096 ******* 
+ok: [white-lion-login] => (item=['plain', 'noaa'])
+ok: [white-lion-login] => (item=['plain', 'gr4j'])
+changed: [white-lion-login] => (item=['plain', 'lammps'])
+ok: [white-lion-login] => (item=['variant', 'noaa'])
+ok: [white-lion-login] => (item=['variant', 'gr4j'])
+changed: [white-lion-login] => (item=['variant', 'lammps'])
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:41:08 +0100 (0:00:09.407)       0:00:12.504 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:41:09 +0100 (0:00:00.695)       0:00:13.199 ******* 
+ok: [white-lion-login] => {
+    "checks.stdout_lines": [
+        "08f48b7a1637ed0555b7253fc431762c9c85b8643808f57de17f571ecab639d3  /var/lib/ambit-option-b/references/plain/gr4j/reference.json",
+        "19c721ac8e3469b33d56ba9a1b17bd9cddedd03595b2c56309975b1914e72bf8  /var/lib/ambit-option-b/references/plain/lammps/reference.json",
+        "f4bd86f79cab7e66f9893ea9e830268843663c6a8f63f806bfdafddd092541ca  /var/lib/ambit-option-b/references/plain/noaa/reference.json",
+        "08f48b7a1637ed0555b7253fc431762c9c85b8643808f57de17f571ecab639d3  /var/lib/ambit-option-b/references/variant/gr4j/reference.json",
+        "19c721ac8e3469b33d56ba9a1b17bd9cddedd03595b2c56309975b1914e72bf8  /var/lib/ambit-option-b/references/variant/lammps/reference.json",
+        "f4bd86f79cab7e66f9893ea9e830268843663c6a8f63f806bfdafddd092541ca  /var/lib/ambit-option-b/references/variant/noaa/reference.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:41:09 +0100 (0:00:00.024)       0:00:13.223 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 9.41s
+file -------------------------------------------------------------------- 3.09s
+shell ------------------------------------------------------------------- 0.70s
+debug ------------------------------------------------------------------- 0.02s

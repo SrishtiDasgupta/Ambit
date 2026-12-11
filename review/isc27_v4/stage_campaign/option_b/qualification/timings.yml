@@ -1,0 +1,41 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        cfg=$(scontrol show partition ambit -o)
+        printf '%s\n' "$cfg"
+        echo "$cfg" | grep -q 'AllowAccounts=ambit-campaign '
+        echo "$cfg" | grep -Eq 'DefaultTime=(NONE|00:20:00) '
+        echo "$cfg" | grep -Eq 'MaxTime=00:(20|30):00 '
+      changed_when: false
+    - tempfile: {path: /nfshome, state: directory, prefix: lammps-size-test-}
+      register: trial
+    - copy: {src: ../lammps/trajectory.in, dest: '{{ trial.path }}/trajectory.in', mode: '0444'}
+    - copy:
+        dest: '{{ trial.path }}/batch.sh'
+        content: |
+          #!/bin/bash
+          set -eo pipefail
+          . /usr/share/lmod/lmod/init/bash
+          module use /opt/site/modules
+          module load lammps
+          srun --mpi=pmi2 lmp -in trajectory.in
+    - file: {path: '{{ trial.path }}', mode: '0755'}
+    - block:
+        - include_tasks: measure.yml
+          loop: ['plain1','plain2','variant']
+          loop_control: {loop_var: measurement}
+      always:
+        - name: Restore ambit from the site configuration when the timing controls finish
+          shell: |
+            set -eu
+            test -z "$(squeue -h -p ambit)"
+            grep -q '^PartitionName=ambit .*MaxTime=00:30:00' /etc/slurm/slurm.conf
+            scontrol reconfigure
+        - command: scontrol show partition ambit -o
+          register: restored
+        - debug: var=restored.stdout
+        - assert: {that: ["'DefaultTime=NONE ' in restored.stdout", "'MaxTime=00:30:00 ' in restored.stdout"]}

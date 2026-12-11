@@ -1,0 +1,37 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        srcdir=$(find /nfshome -maxdepth 3 -path '/nfshome/lammps-size-test-*/variant/trajectory.500.restart' -printf '%h\n')
+        test "$(echo "$srcdir" | wc -l)" = 1
+        test -f "$srcdir/trajectory.500.restart"
+        check=$(mktemp -d /nfshome/lammps-restart-check-XXXXXXXX)
+        chown user_srishti "$check"
+        cd "$check"
+        cp "$srcdir/trajectory.500.restart" state.restart
+        chmod 0444 state.restart
+        sha256sum state.restart "$srcdir/trajectory.500.restart"
+        cat > verify.in <<'SCIENCE'
+        units lj
+        atom_style atomic
+        processors 4 2 1
+        read_restart state.restart
+        thermo_style custom step atoms temp etotal
+        run 0
+        SCIENCE
+        cat > verify.sh <<'SCRIPT'
+        #!/bin/bash
+        set -eo pipefail
+        . /usr/share/lmod/lmod/init/bash
+        module use /opt/site/modules
+        module load lammps
+        srun --mpi=pmi2 lmp -in verify.in
+        SCRIPT
+        job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 -t 4 verify.sh)
+        sacct -j "$job" -nP -o JobID,State,ExitCode,NNodes,NTasks,NodeList,ElapsedRaw
+        grep -E '500000 atoms|Loop time|^ *500 +500000' "slurm-$job.out"
+        grep -Eq '^ *500 +500000' "slurm-$job.out"
+      register: result
+    - debug: var=result.stdout_lines

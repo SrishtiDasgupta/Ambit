@@ -1,0 +1,10 @@
+noaa plain input count 8 excluded []
+noaa variant input count 6 excluded ['oisst-avhrr-v02r01.20230503.nc', 'oisst-avhrr-v02r01.20230507.nc']
+noaa README sha256 6cd6f0e2f5e864caa697aaec1f432775299bde4e3aca1200fd8509d483483f09
+gr4j plain input count 1 excluded []
+gr4j variant input count 1 excluded []
+gr4j README sha256 e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128
+lammps plain input count 1 excluded []
+lammps variant input count 1 excluded []
+lammps README sha256 90b137b5624640615c13e8f10e0ffe18bac00ac9b20a6ad10c934daf32b075a5
+common prompt sha256 671e702999afe113e2412a03c1650779108590e5ce91bbe4f740f16bfc023c7a

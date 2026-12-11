@@ -1,0 +1,28 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        /usr/bin/python3 - <<'PY'
+        import os
+        from pathlib import Path
+        prefix='/nfshome/user_srishti/Ambit/Ambit'
+        for proc in Path('/proc').glob('[0-9]*'):
+            try:
+                for p in (proc/'cwd',proc/'exe',*list((proc/'fd').iterdir())):
+                    try:
+                        s=os.readlink(p)
+                    except OSError:
+                        continue
+                    if s==prefix or s.startswith(prefix+'/'):
+                        print(proc.name,(proc/'comm').read_text().strip(),'open checkout')
+                        break
+            except OSError:
+                continue
+        PY
+        cd /tmp
+        runuser -u user_srishti -- test -r /nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py && echo 'readable scientific checker'
+        true
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

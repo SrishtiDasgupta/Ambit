@@ -1,0 +1,232 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:38:52 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [tempfile] ****************************************************************
+Friday 11 December 2026  20:38:52 +0100 (0:00:00.602)       0:00:00.609 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:38:53 +0100 (0:00:00.543)       0:00:01.152 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:38:55 +0100 (0:00:02.073)       0:00:03.226 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:38:57 +0100 (0:00:01.959)       0:00:05.186 ******* 
+changed: [white-lion-login]
+
+TASK [include_tasks] ***********************************************************
+Friday 11 December 2026  20:38:58 +0100 (0:00:00.631)       0:00:05.817 ******* 
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=plain1)
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=plain2)
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=variant)
+
+TASK [set_fact] ****************************************************************
+Friday 11 December 2026  20:38:58 +0100 (0:00:00.032)       0:00:05.849 ******* 
+ok: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:38:58 +0100 (0:00:00.012)       0:00:05.862 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:38:58 +0100 (0:00:00.569)       0:00:06.432 ******* 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:38:59 +0100 (0:00:00.628)       0:00:07.061 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:46:40 +0100 (0:07:41.233)       0:07:48.295 ******* 
+ok: [white-lion-login] => {
+    "measured.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:20:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:20:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b  trajectory.in",
+        "16756|COMPLETED|0:0|4||white-lion-node[1-4]|427|20",
+        "16756.batch|COMPLETED|0:0|1|1|white-lion-node1|427|",
+        "16756.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|427|",
+        "16756.0|COMPLETED|0:0|4|8|white-lion-node[1-4]|427|",
+        "      2200      500000   0.69694731    -5.6652423      1.0454189     -4.6198235      0.75556064   ",
+        "      2300      500000   0.69761721    -5.666253       1.0464237     -4.6198293      0.75046157   ",
+        "      2400      500000   0.69789779    -5.6666858      1.0468446     -4.6198412      0.74965729   ",
+        "      2500      500000   0.69825463    -5.6672077      1.0473798     -4.6198278      0.74787493   ",
+        "      2600      500000   0.6974363     -5.6660509      1.0461524     -4.6198986      0.74986431   ",
+        "      2700      500000   0.69745099    -5.6660005      1.0461744     -4.6198261      0.75377577   ",
+        "      2800      500000   0.69787852    -5.6666623      1.0468157     -4.6198466      0.74859065   ",
+        "      2900      500000   0.69783207    -5.6666677      1.046746      -4.6199217      0.74931258   ",
+        "      3000      500000   0.69798191    -5.6668101      1.0469708     -4.6198393      0.75232396   ",
+        "Loop time of 425.199 on 8 procs for 3000 steps with 500000 atoms",
+        "Ave neighs/atom = 37.501634",
+        "Neighbor list builds = 429",
+        "Dangerous builds = 0",
+        "System init for write_restart ...",
+        "Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule",
+        "System init for write_data ...",
+        "Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule",
+        "Total wall time: 0:07:06",
+        "aa8eca448d0437ea63b710d44779e8aadc3e7a9419cab04c0d79e1d69ee56132  trajectory.1000.restart",
+        "b402fd015097a98adc213b7d2d573f0813fd8370b0198584c7a2f74455dbb900  trajectory.1500.restart",
+        "69775b0b7dccf6f04099e485651992ff3d697b4fe1bccbc90d59540923231254  trajectory.2000.restart",
+        "716b84fb37f9faa963949243ac349e0bbb32510dffbd8350c329a99b44a45922  trajectory.2500.restart",
+        "f27f20f6809dfa1e1117ba7bca4479849828de8f38beaaa101851af76dea2152  trajectory.3000.restart",
+        "c96b3fdbf9a164ad651dde68677fdb9d835c95309767abe6cb4473cc11516487  trajectory.500.restart"
+    ]
+}
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:46:40 +0100 (0:00:00.022)       0:07:48.318 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [set_fact] ****************************************************************
+Friday 11 December 2026  20:46:40 +0100 (0:00:00.010)       0:07:48.329 ******* 
+ok: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:46:40 +0100 (0:00:00.009)       0:07:48.338 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:46:41 +0100 (0:00:00.613)       0:07:48.952 ******* 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:46:41 +0100 (0:00:00.497)       0:07:49.449 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:54:22 +0100 (0:07:41.069)       0:15:30.518 ******* 
+ok: [white-lion-login] => {
+    "measured.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:20:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:20:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b  trajectory.in",
+        "16757|COMPLETED|0:0|4||white-lion-node[1-4]|425|20",
+        "16757.batch|COMPLETED|0:0|1|1|white-lion-node1|425|",
+        "16757.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|425|",
+        "16757.0|COMPLETED|0:0|4|8|white-lion-node[1-4]|425|",
+        "      2200      500000   0.69694731    -5.6652423      1.0454189     -4.6198235      0.75556064   ",
+        "      2300      500000   0.69761721    -5.666253       1.0464237     -4.6198293      0.75046157   ",
+        "      2400      500000   0.69789779    -5.6666858      1.0468446     -4.6198412      0.74965729   ",
+        "      2500      500000   0.69825463    -5.6672077      1.0473798     -4.6198278      0.74787493   ",
+        "      2600      500000   0.6974363     -5.6660509      1.0461524     -4.6198986      0.74986431   ",
+        "      2700      500000   0.69745099    -5.6660005      1.0461744     -4.6198261      0.75377577   ",
+        "      2800      500000   0.69787852    -5.6666623      1.0468157     -4.6198466      0.74859065   ",
+        "      2900      500000   0.69783207    -5.6666677      1.046746      -4.6199217      0.74931258   ",
+        "      3000      500000   0.69798191    -5.6668101      1.0469708     -4.6198393      0.75232396   ",
+        "Loop time of 422.535 on 8 procs for 3000 steps with 500000 atoms",
+        "Ave neighs/atom = 37.501634",
+        "Neighbor list builds = 429",
+        "Dangerous builds = 0",
+        "System init for write_restart ...",
+        "Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule",
+        "System init for write_data ...",
+        "Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule",
+        "Total wall time: 0:07:04",
+        "aa8eca448d0437ea63b710d44779e8aadc3e7a9419cab04c0d79e1d69ee56132  trajectory.1000.restart",
+        "b402fd015097a98adc213b7d2d573f0813fd8370b0198584c7a2f74455dbb900  trajectory.1500.restart",
+        "69775b0b7dccf6f04099e485651992ff3d697b4fe1bccbc90d59540923231254  trajectory.2000.restart",
+        "716b84fb37f9faa963949243ac349e0bbb32510dffbd8350c329a99b44a45922  trajectory.2500.restart",
+        "f27f20f6809dfa1e1117ba7bca4479849828de8f38beaaa101851af76dea2152  trajectory.3000.restart",
+        "c96b3fdbf9a164ad651dde68677fdb9d835c95309767abe6cb4473cc11516487  trajectory.500.restart"
+    ]
+}
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:54:22 +0100 (0:00:00.019)       0:15:30.538 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [set_fact] ****************************************************************
+Friday 11 December 2026  20:54:22 +0100 (0:00:00.011)       0:15:30.550 ******* 
+ok: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:54:22 +0100 (0:00:00.010)       0:15:30.560 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:54:23 +0100 (0:00:00.490)       0:15:31.051 ******* 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:54:23 +0100 (0:00:00.526)       0:15:31.577 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:58:51 +0100 (0:04:27.931)       0:19:59.509 ******* 
+ok: [white-lion-login] => {
+    "measured.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:04:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:04:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b  trajectory.in",
+        "16758|TIMEOUT|0:0|4||white-lion-node[1-4]|254|4",
+        "16758.batch|CANCELLED|0:15|1|1|white-lion-node1|255|",
+        "16758.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|256|",
+        "16758.0|CANCELLED|0:15|4|8|white-lion-node[1-4]|256|",
+        "LAMMPS (30 Sep 2026)",
+        "[2026-12-11T19:58:40.020] error: *** JOB 16758 ON white-lion-node1 CANCELLED AT 2026-12-11T19:58:40 DUE TO TIME LIMIT ***",
+        "[2026-12-11T19:58:40.021] error: *** STEP 16758.0 ON white-lion-node1 CANCELLED AT 2026-12-11T19:58:40 DUE TO TIME LIMIT ***",
+        "aa8eca448d0437ea63b710d44779e8aadc3e7a9419cab04c0d79e1d69ee56132  trajectory.1000.restart",
+        "b402fd015097a98adc213b7d2d573f0813fd8370b0198584c7a2f74455dbb900  trajectory.1500.restart",
+        "c96b3fdbf9a164ad651dde68677fdb9d835c95309767abe6cb4473cc11516487  trajectory.500.restart"
+    ]
+}
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  20:58:51 +0100 (0:00:00.023)       0:19:59.532 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:58:51 +0100 (0:00:00.013)       0:19:59.545 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:58:52 +0100 (0:00:00.552)       0:20:00.098 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:58:52 +0100 (0:00:00.534)       0:20:00.632 ******* 
+ok: [white-lion-login] => {
+    "restored.stdout": "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:04:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:30:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=29   changed=15   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:58:52 +0100 (0:00:00.021)       0:20:00.654 ******* 
+=============================================================================== 
+shell ----------------------------------------------------------------- 461.23s
+shell ----------------------------------------------------------------- 461.07s
+shell ----------------------------------------------------------------- 267.93s
+copy -------------------------------------------------------------------- 2.07s
+copy -------------------------------------------------------------------- 1.96s
+file -------------------------------------------------------------------- 0.63s
+file -------------------------------------------------------------------- 0.63s
+command ----------------------------------------------------------------- 0.61s
+shell ------------------------------------------------------------------- 0.60s
+command ----------------------------------------------------------------- 0.57s
+command ----------------------------------------------------------------- 0.55s
+tempfile ---------------------------------------------------------------- 0.54s
+command ----------------------------------------------------------------- 0.53s
+file -------------------------------------------------------------------- 0.53s
+file -------------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.49s
+include_tasks ----------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

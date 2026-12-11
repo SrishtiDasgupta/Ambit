@@ -1,0 +1,172 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:00:33 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:00:35 +0100 (0:00:01.093)       0:00:01.101 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  20490051584    110993408 100% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 469006024704 136579121152  78% /nfshome",
+        "11446421316 /var/log/lastlog",
+        "296701886 /var/log/sssd/sssd_gcs-devcloud.hpc.lrz.de.log",
+        "88330446 /var/log/sssd/ldap_child.log",
+        "67108864 /var/log/journal/80e48294be5147b9ac3fb170b48e39c5/system.journal",
+        "58720256 /var/log/journal/80e48294be5147b9ac3fb170b48e39c5/user-1000.journal",
+        "Archived and active journals take up 128.0M in the file system.",
+        "total 65508",
+        "-rw-rw-r--  1 root      utmp            11446421316 Dec 11 20:00 lastlog",
+        "-rw-r-----  1 syslog    adm                21585607 Dec 11 20:00 syslog",
+        "-rw-r-----  1 syslog    adm                16601932 Dec 11 20:00 auth.log",
+        "-rw-r-----  1 syslog    adm                12889714 Dec  6 00:00 syslog.1",
+        "-rw-r-----  1 syslog    adm                 6216537 Dec  5 23:59 auth.log.1",
+        "-rw-r-----  1 syslog    adm                 2758174 Nov 29 00:00 syslog.2.gz",
+        "-rw-r-----  1 syslog    adm                 1452692 Nov 22 00:00 syslog.3.gz",
+        "-rw-rw-r--  1 root      utmp                1147392 Dec  8 21:44 wtmp.1",
+        "-rw-r-----  1 syslog    adm                  776158 Nov 28 23:17 auth.log.2.gz",
+        "-rw-r-----  1 syslog    adm                  669933 Nov 21 23:44 auth.log.3.gz",
+        "-rw-r-----  1 syslog    adm                  587537 Dec 11 19:59 kern.log",
+        "-rw-r-----  1 syslog    adm                  509454 Nov 15 00:00 syslog.4.gz",
+        "-rw-r-----  1 syslog    adm                  262581 Nov 18 17:17 cloud-init.log",
+        "-rw-rw-r--  1 root      utmp                 249984 Dec 11 20:00 wtmp",
+        "-rw-r-----  1 root      adm                  235987 Nov 18 17:17 cloud-init-output.log",
+        "-rw-r-----  1 syslog    adm                  233261 Nov 14 23:59 auth.log.4.gz",
+        "-rw-------  1 root      root                 104872 Apr 10  2026 ipaclient-install.log"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  19524325376   1076719616  95% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 469006024704 136579121152  78% /nfshome",
+        "11446403212 /var/log/lastlog",
+        "58720256 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000.journal",
+        "58720256 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system.journal",
+        "Archived and active journals take up 696.0M in the file system.",
+        "total 30432",
+        "-rw-rw-r--  1 root      utmp            11446403212 Dec 11 20:00 lastlog",
+        "-rw-r-----  1 syslog    adm                13709062 Dec 11 20:00 syslog",
+        "-rw-r-----  1 syslog    adm                10898441 Dec 11 20:00 auth.log",
+        "-rw-r-----  1 syslog    adm                 2008178 Dec  6 00:00 syslog.1",
+        "-rw-r-----  1 syslog    adm                 1404603 Dec  5 23:59 auth.log.1",
+        "-rw-rw-r--  1 root      utmp                1036416 Dec 11 20:00 wtmp",
+        "-rw-r-----  1 syslog    adm                  437690 Dec  7 22:09 cloud-init.log",
+        "-rw-r-----  1 syslog    adm                  333519 Dec 11 19:59 kern.log",
+        "-rw-r-----  1 root      adm                  245444 Dec  7 22:09 cloud-init-output.log",
+        "-rw-------  1 root      root                 104338 Apr 10  2026 ipaclient-install.log",
+        "-rw-r-----  1 syslog    adm                   99030 Dec  5 23:59 kern.log.1",
+        "-rw-r--r--  1 root      root                  95246 Dec  8 06:21 dpkg.log",
+        "-rw-r--r--  1 root      root                  88969 Nov 30 06:08 dpkg.log.1",
+        "-rw-r-----  1 root      adm                   51231 Dec  5 12:12 dmesg.0",
+        "-rw-r-----  1 root      adm                   51226 Dec  7 22:09 dmesg",
+        "-rw-r--r--  1 root      root                  47612 Apr 30  2026 dpkg.log.8.gz",
+        "-rw-r-----  1 syslog    adm                   47488 Nov 22 00:00 syslog.3.gz"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  19456897024   1144147968  95% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 469006024704 136579121152  78% /nfshome",
+        "11446403212 /var/log/lastlog",
+        "41943040 /var/log/journal/8bab764135db457bbb4f102f406a761a/user-1000.journal",
+        "41943040 /var/log/journal/8bab764135db457bbb4f102f406a761a/system.journal",
+        "Archived and active journals take up 656.0M in the file system.",
+        "total 26472",
+        "-rw-rw-r--  1 root      utmp            11446403212 Dec 11 20:00 lastlog",
+        "-rw-r-----  1 syslog    adm                11954792 Dec 11 20:00 syslog",
+        "-rw-r-----  1 syslog    adm                 9507763 Dec 11 20:00 auth.log",
+        "-rw-r-----  1 syslog    adm                 1624648 Dec  6 00:00 syslog.1",
+        "-rw-r-----  1 syslog    adm                  996342 Dec  5 23:59 auth.log.1",
+        "-rw-rw-r--  1 root      utmp                 972288 Dec 11 20:00 wtmp",
+        "-rw-r-----  1 syslog    adm                  379162 Dec  7 22:12 cloud-init.log",
+        "-rw-r-----  1 syslog    adm                  334613 Dec 11 19:59 kern.log",
+        "-rw-r-----  1 root      adm                  242291 Dec  7 22:12 cloud-init-output.log",
+        "-rw-------  1 root      root                 104292 Apr 10  2026 ipaclient-install.log",
+        "-rw-r-----  1 syslog    adm                   97233 Dec  5 23:31 kern.log.1",
+        "-rw-r--r--  1 root      root                  95321 Dec  8 06:41 dpkg.log",
+        "-rw-r--r--  1 root      root                  88818 Nov 27 06:12 dpkg.log.1",
+        "-rw-r-----  1 root      adm                   51235 Dec  7 22:12 dmesg",
+        "-rw-r-----  1 root      adm                   51223 Dec  5 12:19 dmesg.0",
+        "-rw-r--r--  1 root      root                  47611 Apr 30  2026 dpkg.log.8.gz",
+        "-rw-r-----  1 root      adm                   42187 Sep 23 06:51 dmesg.4.gz"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  19788976128    812068864  97% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 469006024704 136579121152  78% /nfshome",
+        "92274688 /var/log/journal/689e84a35a474371b41940effc94fe0d/user-1000.journal",
+        "83886080 /var/log/journal/689e84a35a474371b41940effc94fe0d/system.journal",
+        "Archived and active journals take up 648.1M in the file system.",
+        "total 20536",
+        "-rw-rw-r--  1 root      utmp            18697052 Dec 11 20:00 lastlog",
+        "-rw-r-----  1 syslog    adm              8788100 Dec 11 20:00 syslog",
+        "-rw-r-----  1 syslog    adm              6988370 Dec 11 20:00 auth.log",
+        "-rw-r-----  1 syslog    adm              1504825 Dec  6 00:00 syslog.1",
+        "-rw-r-----  1 syslog    adm               925442 Dec  5 23:59 auth.log.1",
+        "-rw-rw-r--  1 root      utmp              854016 Dec 11 20:00 wtmp",
+        "-rw-r-----  1 syslog    adm               441720 Dec  7 22:15 cloud-init.log",
+        "-rw-r-----  1 root      adm               253272 Dec  7 22:15 cloud-init-output.log",
+        "-rw-r-----  1 syslog    adm               232205 Dec 11 19:59 kern.log",
+        "-rw-------  1 root      root              103710 Jun 10  2026 ipaclient-install.log",
+        "-rw-r--r--  1 root      root               89000 Nov 27 06:08 dpkg.log.1",
+        "-rw-r-----  1 syslog    adm                85462 Dec  5 20:57 kern.log.1",
+        "-rw-r--r--  1 root      root               63057 Dec  8 06:43 dpkg.log",
+        "-rw-r-----  1 syslog    adm                59244 Nov 15 00:00 syslog.4.gz",
+        "-rw-r-----  1 syslog    adm                57680 Nov 14 23:59 auth.log.4.gz",
+        "-rw-r-----  1 root      adm                51235 Dec  7 22:15 dmesg",
+        "-rw-r-----  1 root      adm                50659 Dec  5 12:23 dmesg.0"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  20601131008            0 100% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 469006024704 136579121152  78% /nfshome",
+        "67108864 /var/log/journal/6531fab401554741b3d40f04d99c9374/user-1000.journal",
+        "67108864 /var/log/journal/6531fab401554741b3d40f04d99c9374/system.journal",
+        "Archived and active journals take up 656.0M in the file system.",
+        "total 28308",
+        "-rw-rw-r--  1 root      utmp            18697052 Dec 11 20:00 lastlog",
+        "-rw-r-----  1 syslog    adm              8585216 Dec 11 20:00 syslog",
+        "-rw-r-----  1 syslog    adm              6850892 Dec 11 20:00 auth.log",
+        "-rw-r-----  1 syslog    adm              4485365 Dec  6 00:00 syslog.1",
+        "-rw-r-----  1 syslog    adm              2437542 Dec  6 00:00 auth.log.1",
+        "-rw-r-----  1 syslog    adm              2011245 Nov 29 00:00 syslog.2.gz",
+        "-rw-rw-r--  1 root      utmp             1127424 Dec  8 21:44 wtmp.1",
+        "-rw-r-----  1 syslog    adm               649100 Nov 22 00:00 syslog.3.gz",
+        "-rw-r-----  1 syslog    adm               418733 Nov 28 23:56 auth.log.2.gz",
+        "-rw-r-----  1 syslog    adm               382181 Dec  7 22:17 cloud-init.log",
+        "-rw-r-----  1 syslog    adm               309630 Nov 21 23:56 auth.log.3.gz",
+        "-rw-r-----  1 syslog    adm               254298 Dec 11 19:59 kern.log",
+        "-rw-r-----  1 root      adm               250228 Dec  7 22:17 cloud-init-output.log",
+        "-rw-r-----  1 syslog    adm               152832 Dec  5 23:31 kern.log.1",
+        "-rw-rw-r--  1 root      utmp              125568 Dec 11 20:00 wtmp",
+        "-rw-------  1 root      root              103658 Jun 10  2026 ipaclient-install.log",
+        "-rw-r--r--  1 root      root              100614 Nov 28 06:29 dpkg.log.1"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:00:35 +0100 (0:00:00.045)       0:00:01.146 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 1.09s
+debug ------------------------------------------------------------------- 0.05s

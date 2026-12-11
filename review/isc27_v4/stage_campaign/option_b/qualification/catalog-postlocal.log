@@ -1,0 +1,38 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:21:43 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:21:44 +0100 (0:00:01.147)       0:00:01.155 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "software.eessi.io [('self_nested', 3), ('self_regular', 3), ('subtree_dir', 12038859), ('subtree_nested', 56402), ('subtree_regular', 73149300)]",
+        "catalogs retained 17318",
+        "cvmfs-config.cern.ch [('self_nested', 0), ('self_regular', 810), ('subtree_dir', 0), ('subtree_nested', 0), ('subtree_regular', 0)]",
+        "{\"repo\": \"cvmfs-config.cern.ch\", \"revision\": \"45\", \"root_hash\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\", \"catalogs\": 1, \"entries_including_mountpoints\": 1089, \"study_filename_hits\": 0}",
+        "white-lion-login.errors \": 4163, \"volatile_proc_errors\": [[\"/proc/1856812/net\", 22], [\"/proc/1856812/task/1856812/net\", 22], [\"/proc/572012/net\", 22], [\"/proc/572012/task/572012/net\", 22]], \"errors\": []}",
+        "",
+        "white-lion-node1.errors ser_id=0,group_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 464160, \"unsearchable_directories\": 4007, \"volatile_proc_errors\": [], \"errors\": []}",
+        "",
+        "white-lion-node2.errors ser_id=0,group_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 463494, \"unsearchable_directories\": 3920, \"volatile_proc_errors\": [], \"errors\": []}",
+        "",
+        "white-lion-node3.errors ser_id=0,group_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 460169, \"unsearchable_directories\": 3053, \"volatile_proc_errors\": [], \"errors\": []}",
+        "",
+        "white-lion-node4.errors ser_id=0,group_id=0,default_permissions,allow_other\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 461863, \"unsearchable_directories\": 3332, \"volatile_proc_errors\": [], \"errors\": []}",
+        "",
+        "closed local inventories ['white-lion-login.jsonl.gz', 'white-lion-node3.jsonl.gz', 'white-lion-node4.jsonl.gz', 'white-lion-node1.jsonl.gz', 'white-lion-node2.jsonl.gz']"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:21:44 +0100 (0:00:00.019)       0:00:01.174 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.15s
+debug ------------------------------------------------------------------- 0.02s

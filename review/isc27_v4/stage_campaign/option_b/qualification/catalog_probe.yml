@@ -1,0 +1,22 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        df -B1 /
+        ps -eo pid,stat,wchan:22,comm | grep -E 'cvmfs|umount|automount' | head -15
+        findmnt -rn -o TARGET,FSTYPE | grep -E '^/cvmfs'
+        timeout 3 cvmfs_talk -i cvmfs-config.cern.ch cache size || true
+        cd /var/lib/cvmfs/shared
+        ls -l df/55297833742cbfa7aae655d534626607c6e704* ce/85f5a13252ad36435ca6102298ea9edd7a22dd* 2>/dev/null || true
+        /usr/bin/python3 - <<'PY'
+        import sqlite3
+        from pathlib import Path
+        p=Path('df/55297833742cbfa7aae655d534626607c6e704')
+        if p.is_file():
+            db=sqlite3.connect('file:'+str(p)+'?mode=ro&immutable=1',uri=True)
+            print(db.execute("pragma table_info(nested_catalogs)").fetchall())
+            print(db.execute("select * from nested_catalogs limit 3").fetchall())
+        PY
+      register: result
+    - debug: var=result.stdout_lines

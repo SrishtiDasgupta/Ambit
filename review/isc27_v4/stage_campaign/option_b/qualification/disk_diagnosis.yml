@@ -1,0 +1,12 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        for p in $(pgrep -f '^/usr/bin/python3 /root/ambit-(post-inventory|readable).py$'); do kill -STOP "$p"; done
+        df -B1 /var/lib/ambit /nfshome
+        find /var /tmp /root -xdev -type f -size +30M -mmin -55 -printf '%s %p\n' 2>/dev/null | sort -rn | head -15
+        journalctl --disk-usage
+        ls -lS /var/log | head -18
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,83 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:36:20 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [tempfile] ****************************************************************
+Friday 11 December 2026  20:36:21 +0100 (0:00:00.689)       0:00:00.696 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:36:21 +0100 (0:00:00.526)       0:00:01.223 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  20:36:23 +0100 (0:00:02.252)       0:00:03.475 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:36:25 +0100 (0:00:02.059)       0:00:05.534 ******* 
+changed: [white-lion-login]
+
+TASK [include_tasks] ***********************************************************
+Friday 11 December 2026  20:36:26 +0100 (0:00:00.515)       0:00:06.050 ******* 
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=plain1)
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=plain2)
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml for white-lion-login => (item=variant)
+
+TASK [set_fact] ****************************************************************
+Friday 11 December 2026  20:36:26 +0100 (0:00:00.018)       0:00:06.068 ******* 
+ok: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:36:26 +0100 (0:00:00.010)       0:00:06.078 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  20:36:26 +0100 (0:00:00.445)       0:00:06.523 ******* 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:36:27 +0100 (0:00:00.495)       0:00:07.019 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/measure.yml:4:3
+
+2 - command: scontrol update PartitionName=ambit MaxTime={{ limit }} DefaultTime={{ limit }}
+3 - file: {path: '{{ trial.path }}/{{ measurement }}', state: directory, owner: user_srishti, mode: '0700'}
+4 - shell: |
+    ^ column 3
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": "set -eu\ncd '/nfshome/lammps-size-test-1se55ghm/plain1'\nscontrol show partition ambit -o\nsha256sum ../trajectory.in\nrunuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 ../batch.sh > jobid || true\nj=$(cat jobid)\ntest -n \"$j\"\nsacct -j \"$j\" -nP -o JobID,State,ExitCode,NNodes,NTasks,NodeList,ElapsedRaw,TimelimitRaw\ngrep -E 'Loop time|^ *[0-9]+ +[0-9]+ ' \"slurm-$j.out\" | tail -10 || true\nsha256sum trajectory.*.restart\n", "delta": "0:00:10.159058", "end": "2026-12-11 19:36:37.931368", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 19:36:27.772310", "stderr": "sha256sum: 'trajectory.*.restart': No such file or directory", "stderr_lines": ["sha256sum: 'trajectory.*.restart': No such file or directory"], "stdout": "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:20:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:20:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32\n7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b  ../trajectory.in\n16755|FAILED|9:0|4||white-lion-node[1-4]|1|20\n16755.batch|FAILED|9:0|1|1|white-lion-node1|1|\n16755.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|1|\n16755.0|CANCELLED by 0|0:9|4|8|white-lion-node[1-4]|0|", "stdout_lines": ["PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:20:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:20:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32", "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b  ../trajectory.in", "16755|FAILED|9:0|4||white-lion-node[1-4]|1|20", "16755.batch|FAILED|9:0|1|1|white-lion-node1|1|", "16755.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|1|", "16755.0|CANCELLED by 0|0:9|4|8|white-lion-node[1-4]|0|"]}
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  20:36:37 +0100 (0:00:10.635)       0:00:17.654 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/timings.yml:32:11
+
+30           loop_control: {loop_var: measurement}
+31       always:
+32         - command: scontrol update PartitionName=ambit MaxTime=00:30:00 DefaultTime=NONE
+             ^ column 11
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": ["scontrol", "update", "PartitionName=ambit", "MaxTime=00:30:00", "DefaultTime=NONE"], "delta": "0:00:00.016590", "end": "2026-12-11 19:36:38.416475", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 19:36:38.399885", "stderr": "scontrol: error: Invalid input DefaultTime=NONE", "stderr_lines": ["scontrol: error: Invalid input DefaultTime=NONE"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=11   changed=6    unreachable=0    failed=2    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:36:38 +0100 (0:00:00.472)       0:00:18.126 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------ 10.64s
+copy -------------------------------------------------------------------- 2.25s
+copy -------------------------------------------------------------------- 2.06s
+shell ------------------------------------------------------------------- 0.69s
+tempfile ---------------------------------------------------------------- 0.53s
+file -------------------------------------------------------------------- 0.52s
+file -------------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.47s
+command ----------------------------------------------------------------- 0.45s
+include_tasks ----------------------------------------------------------- 0.02s
+set_fact ---------------------------------------------------------------- 0.01s

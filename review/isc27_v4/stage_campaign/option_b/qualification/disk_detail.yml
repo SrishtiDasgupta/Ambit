@@ -1,0 +1,11 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        du -xm --max-depth=2 /var/lib | sort -rn | head -18
+        find /var/lib /var/tmp /opt /home -xdev -type f -cmin -55 -size +8M -printf '%b %p\n' 2>/dev/null | sort -rn | head -16
+        du -xm --max-depth=1 /var/tmp | sort -rn | head -10
+        df -B1 /
+      register: result
+    - debug: var=result.stdout_lines

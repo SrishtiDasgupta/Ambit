@@ -1,0 +1,22 @@
+- set_fact: {limit: "{{ '00:04:00' if measurement == 'variant' else '00:20:00' }}"}
+- command: scontrol update PartitionName=ambit MaxTime={{ limit }} DefaultTime={{ limit }}
+- file: {path: '{{ trial.path }}/{{ measurement }}', state: directory, owner: user_srishti, mode: '0700'}
+- shell: |
+    set -eu
+    cd '{{ trial.path }}/{{ measurement }}'
+    scontrol show partition ambit -o
+    cp ../trajectory.in trajectory.in
+    chmod 0444 trajectory.in
+    sha256sum trajectory.in
+    runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 ../batch.sh > jobid || true
+    j=$(cat jobid)
+    test -n "$j"
+    sacct -j "$j" -nP -o JobID,State,ExitCode,NNodes,NTasks,NodeList,ElapsedRaw,TimelimitRaw
+    grep -E 'Loop time|^ *[0-9]+ +[0-9]+ ' "slurm-$j.out" | tail -10 || true
+    tail -8 "slurm-$j.out"
+    sha256sum trajectory.*.restart
+  register: measured
+- debug: var=measured.stdout_lines
+- assert:
+    that:
+      - "('TIMEOUT' in measured.stdout) if measurement == 'variant' else ('3000 steps with 500000 atoms' in measured.stdout and 'COMPLETED|0:0' in measured.stdout)"

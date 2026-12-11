@@ -1,0 +1,21 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json,os,socket
+        from collections import Counter
+        from pathlib import Path
+        root=Path('/nfshome/ambit-account-postarchive-20261211')
+        data=json.loads((root/(socket.gethostname()+'.hash-current.json')).read_bytes())
+        groups=Counter()
+        for d in data:
+            p=Path(d['path'])
+            n=4 if str(p).startswith('/opt/ambit/') else 3
+            groups[(str(Path(*p.parts[:n])),p.stat().st_uid)]+=1
+        print(list(groups.items()))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout

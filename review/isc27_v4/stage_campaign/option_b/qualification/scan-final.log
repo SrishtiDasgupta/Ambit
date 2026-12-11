@@ -1,0 +1,79 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  21:25:30 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  21:25:32 +0100 (0:00:02.524)       0:00:02.531 ******* 
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:25:36 +0100 (0:00:04.022)       0:00:06.554 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"host\": \"white-lion-login\", \"complete\": true, \"rows\": 511422, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"host\": \"white-lion-node1\", \"complete\": true, \"rows\": 464160, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"host\": \"white-lion-node2\", \"complete\": true, \"rows\": 463494, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"host\": \"white-lion-node3\", \"complete\": true, \"rows\": 460169, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"host\": \"white-lion-node4\", \"complete\": true, \"rows\": 461863, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+
+TASK [script] ******************************************************************
+Friday 11 December 2026  21:25:36 +0100 (0:00:00.047)       0:00:06.601 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:25:38 +0100 (0:00:01.387)       0:00:07.989 ******* 
+ok: [white-lion-login] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 3, \"examples\": [{\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node1] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 3, \"examples\": [{\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node2] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 3, \"examples\": [{\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node3] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 3, \"examples\": [{\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node4] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 3, \"examples\": [{\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:25:38 +0100 (0:00:00.034)       0:00:08.023 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 4.02s
+copy -------------------------------------------------------------------- 2.52s
+script ------------------------------------------------------------------ 1.39s
+debug ------------------------------------------------------------------- 0.05s
+debug ------------------------------------------------------------------- 0.03s

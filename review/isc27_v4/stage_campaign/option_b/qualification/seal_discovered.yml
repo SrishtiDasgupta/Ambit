@@ -1,0 +1,8 @@
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - copy: {src: seal_discovered.py, dest: /root/ambit-seal-discovered.py, mode: '0400'}
+    - command: /usr/bin/python3 /root/ambit-seal-discovered.py
+      register: result
+    - debug: var=result.stdout_lines

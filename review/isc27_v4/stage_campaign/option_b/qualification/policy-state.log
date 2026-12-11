@@ -1,0 +1,33 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:44:33 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:44:34 +0100 (0:00:00.630)       0:00:00.637 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "ReconfigFlags           = (null)",
+        "SLURM_CONF              = /etc/slurm/slurm.conf",
+        "PartitionName=ambit Nodes=white-lion-node[1-4] Default=NO AllowAccounts=ambit-campaign MaxTime=00:30:00 State=UP",
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=00:20:00 DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:20:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "16756 RUNNING 5:33 20:00 white-lion-node[1-4]",
+        "srun: error: white-lion-node3: tasks 4-5: Killed",
+        "srun: error: white-lion-node4: tasks 6-7: Killed",
+        "srun: error: white-lion-node2: tasks 2-3: Killed",
+        "srun: Force Terminated StepId=16755.0",
+        "LAMMPS (30 Sep 2026)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:44:34 +0100 (0:00:00.020)       0:00:00.658 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.63s
+debug ------------------------------------------------------------------- 0.02s

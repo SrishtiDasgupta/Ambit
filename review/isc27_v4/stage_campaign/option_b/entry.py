@@ -19,6 +19,8 @@ def trusted(path: Path) -> None:
 
 
 def main(root: Path, provider_fd: int) -> None:
+    from placement import placement
+    placement()
     from tools.environments import local
     from tools import process_registry
     root = root.absolute()

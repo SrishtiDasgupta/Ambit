@@ -1,0 +1,29 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:12:36 +0100 (0:00:00.005)       0:00:00.005 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:12:37 +0100 (0:00:00.666)       0:00:00.672 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "qualification.json s_are_durable\": false, \"queued_bytes\": 0, \"reader_failed\": false, \"retained_tail_bytes\": 0, \"schema_version\": \"ambit.observer-pipe-buffer/v0.1\"}, \"publication_mode\": \"background-local-commit\", \"publication_queue_limit\": 2, \"schema_version\": \"ambit.observer-storage-pressure/v0.1\", \"seal_count\": 9, \"segment_write_batches\": 37}, \"storage_terminal_sha256\": \"de9e0008455ab97787a07366beb456e99551a118dfa24571e970155d82b44122\", \"stream_id\": \"52480496cc4962c17c78ab11648804f94416122ce9cfa7b77ac5a491316169f3\"}}}, \"workflow_attribution\": \"not-established\"}}",
+        "controller.log ",
+        "agent-done.json {\"calls\": 2}",
+        "",
+        "controller-placement.json {\"pid\": 2033675, \"uid\": 39200065, \"group\": \"/user.slice/user-39200065.slice/isc-campaign-shell-f23grnatural02\", \"cpu_max\": [\"200000\", \"100000\"], \"memory_max\": 4294967296}",
+        "['authority', 'watcher-white-lion-node1.ready', 'watcher-white-lion-node2.ready', 'watcher-white-lion-node3.ready', 'watcher-white-lion-node4.ready']"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:12:37 +0100 (0:00:00.016)       0:00:00.689 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.67s
+debug ------------------------------------------------------------------- 0.02s

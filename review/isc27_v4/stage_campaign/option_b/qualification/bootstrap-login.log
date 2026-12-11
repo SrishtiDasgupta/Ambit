@@ -1,0 +1,39 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  21:06:23 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:06:23 +0100 (0:00:00.010)       0:00:00.016 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:06:27 +0100 (0:00:03.819)       0:00:03.836 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "before 2150535168",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_universe_binary-amd64_Packages 6b8cc68643d18250ab297c4f6d427a8778b1d1534e1a3033fff0f221fa20a419",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_universe_binary-amd64_Packages 6b8cc68643d18250ab297c4f6d427a8778b1d1534e1a3033fff0f221fa20a419",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_restricted_binary-amd64_Packages 128e934c2015154f479bd6cdbfeab569f2d1d1c9ca9e23acbbf36972a3996cb3",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_restricted_binary-amd64_Packages db345613230651252528db40cc51833868a597037b74998ffdf4eca9fa7d4ddf",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_universe_i18n_Translation-en 732c96993c158ddca7f76b13adbc39a8459cbdd78025db49cd5c60e573b91cb4",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_universe_i18n_Translation-en 732c96993c158ddca7f76b13adbc39a8459cbdd78025db49cd5c60e573b91cb4",
+        "after 2419126272"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:06:27 +0100 (0:00:00.023)       0:00:03.860 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 3.82s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

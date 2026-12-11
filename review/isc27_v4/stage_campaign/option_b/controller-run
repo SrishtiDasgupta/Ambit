@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec /usr/bin/systemd-run --wait --collect --pipe --quiet --slice=user-39200065.slice --uid=user_srishti --property=NoNewPrivileges=yes /nfshome/ambit-site-runtime/hermes/source/.venv/bin/python -IB "$@"

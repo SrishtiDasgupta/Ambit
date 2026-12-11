@@ -1,0 +1,79 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  21:24:03 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  21:24:04 +0100 (0:00:01.489)       0:00:01.497 ******* 
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:24:08 +0100 (0:00:03.723)       0:00:05.221 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"host\": \"white-lion-login\", \"complete\": true, \"rows\": 511422, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"host\": \"white-lion-node1\", \"complete\": true, \"rows\": 464160, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"host\": \"white-lion-node2\", \"complete\": true, \"rows\": 463494, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"host\": \"white-lion-node3\", \"complete\": true, \"rows\": 460169, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"host\": \"white-lion-node4\", \"complete\": true, \"rows\": 461863, \"matching_readable_files\": 1, \"locations\": [[\"/nfshome/user_srishti/Ambit\", {\"count\": 1, \"example\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\"}]]}"
+}
+
+TASK [script] ******************************************************************
+Friday 11 December 2026  21:24:08 +0100 (0:00:00.056)       0:00:05.277 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:24:10 +0100 (0:00:01.395)       0:00:06.673 ******* 
+ok: [white-lion-login] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 98, \"examples\": [{\"path\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/restart-validation.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node1] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 13, \"examples\": [{\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/restart-validation.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}]}\r\n"
+}
+ok: [white-lion-node2] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 13, \"examples\": [{\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/restart-validation.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py\", \"identity\": \"lammps_task_oracle.py\", \"sha256\": \"2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68\"}]}\r\n"
+}
+ok: [white-lion-node3] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 15, \"examples\": [{\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/restart-validation.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-002/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+ok: [white-lion-node4] => {
+    "digest_result.stdout": "{\"readable_matching_files\": 97, \"examples\": [{\"path\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/restart-validation.in\", \"identity\": \"lammps/contract/validate.in\", \"sha256\": \"91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15\"}, {\"path\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/input.lammps\", \"identity\": \"lammps/contract/seed.in\", \"sha256\": \"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8\"}]}\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:24:10 +0100 (0:00:00.041)       0:00:06.714 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 3.72s
+copy -------------------------------------------------------------------- 1.49s
+script ------------------------------------------------------------------ 1.40s
+debug ------------------------------------------------------------------- 0.06s
+debug ------------------------------------------------------------------- 0.04s

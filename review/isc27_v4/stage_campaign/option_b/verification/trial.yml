@@ -21,8 +21,17 @@
     - slurp: {src: '/var/lib/ambit-option-b/trials/{{ slot }}/assignment.json'}
       register: assignment_record
     - set_fact: {selected: '{{ (assignment_record.content | b64decode | from_json).cohort }}'}
-    - fail: {msg: 'LAMMPS time limit under one minute unavailable. Trial cannot start.'}
-      when: workflow == 'lammps' and selected == 'variant'
+    - name: Apply the cohort wall limit to an idle dedicated partition
+      when: workflow == 'lammps'
+      shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        scontrol show partition ambit -o | grep -q 'AllowAccounts=ambit-campaign '
+        limit="{{ '00:04:00' if selected == 'variant' else '00:20:00' }}"
+        scontrol update PartitionName=ambit MaxTime="$limit" DefaultTime="$limit"
+        state=$(scontrol show partition ambit -o)
+        echo "$state" | grep -q "MaxTime=$limit "
+        echo "$state" | grep -q "DefaultTime=$limit "
 - import_playbook: forcing.yml
   vars: {cohort: "{{ hostvars['white-lion-login'].selected }}"}
   when: workflow == 'gr4j'

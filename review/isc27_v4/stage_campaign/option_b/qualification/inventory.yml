@@ -1,0 +1,20 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - file: {path: /nfshome/ambit-account-postarchive-20261211, state: directory, owner: root, mode: '0700'}
+    - copy: {src: post_inventory.py, dest: /root/ambit-post-inventory.py, owner: root, mode: '0400'}
+    - shell: |
+        set -o pipefail
+        umask 077
+        cd /nfshome/ambit-account-postarchive-20261211
+        h={{ inventory_hostname }}
+        test ! -f "$h.jsonl.gz"
+        if test -f "$h.jsonl.gz.partial"; then mv "$h.jsonl.gz.partial" "$(mktemp "$h.previous.XXXXXX")"; fi
+        if test -s "$h.errors"; then cp "$h.errors" "$(mktemp "$h.errors.XXXXXX")"; fi
+        /usr/bin/python3 /root/ambit-post-inventory.py 2>{{ inventory_hostname }}.errors | gzip -1 >{{ inventory_hostname }}.jsonl.gz.partial && mv {{ inventory_hostname }}.jsonl.gz.partial {{ inventory_hostname }}.jsonl.gz
+      args: {executable: /bin/bash}
+      register: audit
+      async: 14400
+      poll: 0
+    - debug: var=audit.ansible_job_id

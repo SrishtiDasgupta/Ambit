@@ -1,0 +1,23 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        /usr/bin/python3 - <<'PY'
+        import json,time,os
+        from pathlib import Path
+        tag='isc-campaign-shell-f23grnatural02'
+        root=Path('/var/tmp')/tag
+        for f in (root/'qualification.json',root/'controller.log',Path('/nfshome/user_srishti')/tag/'agent-done.json',Path('/nfshome/user_srishti')/tag/'controller-placement.json'):
+            if f.is_file(): print(f.name,f.read_text()[-550:])
+        for p in Path('/root/.ansible_async').glob('*'):
+            if p.stat().st_mtime<time.time()-900: continue
+            try:r=json.loads(p.read_bytes())
+            except ValueError: continue
+            if tag in str(r.get('cmd','')): print(p.name,r.get('rc'),r.get('stderr','')[-650:])
+        a=Path('/nfshome/ambit-isc-admission')/tag
+        if a.exists():print(sorted(p.name for p in a.iterdir())[:15])
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

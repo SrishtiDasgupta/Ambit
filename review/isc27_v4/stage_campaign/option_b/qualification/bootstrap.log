@@ -1,0 +1,90 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  21:05:53 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [raw] *********************************************************************
+Friday 11 December 2026  21:05:53 +0100 (0:00:00.017)       0:00:00.023 ******* 
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:06:01 +0100 (0:00:08.148)       0:00:08.172 ******* 
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "before 0",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_universe_binary-amd64_Packages 6b8cc68643d18250ab297c4f6d427a8778b1d1534e1a3033fff0f221fa20a419",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_universe_binary-amd64_Packages 6b8cc68643d18250ab297c4f6d427a8778b1d1534e1a3033fff0f221fa20a419",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_restricted_binary-amd64_Packages d20b18a3b67efb98b931de071dea3e700d1f8a27d325bdc27e765c5f949c3161",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_restricted_binary-amd64_Packages db345613230651252528db40cc51833868a597037b74998ffdf4eca9fa7d4ddf",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_universe_i18n_Translation-en 732c96993c158ddca7f76b13adbc39a8459cbdd78025db49cd5c60e573b91cb4",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_universe_i18n_Translation-en 732c96993c158ddca7f76b13adbc39a8459cbdd78025db49cd5c60e573b91cb4",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_restricted_i18n_Translation-en 4cd2fda1dc3431088ada81b4ad7528dd5d64e190f0527dcb3d55b678ed88817b",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_restricted_i18n_Translation-en 8751ed93a23cdbb33dc603ecc56062506083a462da18e0762e084c0a6e465624",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_main_binary-amd64_Packages efa36f7c81e42726c02cd2f95ec651fe866af0d3e5f885095652fec60fb8c9d0",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_main_binary-amd64_Packages d92745e8c34a8503e593cf0b25c8f0955b7d3002998fd715fe32221c9dd3967b",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_main_i18n_Translation-en c4d59dc1317ae52931936d36dec1b892fb7d72e2bc5edaa5ca4f41f78b7ec3dd",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_main_i18n_Translation-en 94c344f0528491a8d997d1ffc8d2c4db0805081895858fbfd2d0e3d9f19adffb",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_universe_binary-amd64_Packages 2e34e7cdbf8a88af46ae97a5a6c04aab4c57fba5de3a74bc247140392842efe7",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_main_binary-amd64_Packages 12ce0797a6ed39a1fee1321985976c6b78872a8fe4c7ef2fb712f2364c9839a3",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_universe_binary-amd64_Packages 8f4a19311172052f6941bab63c1e18265acf7cc3013375bb3c7133b9c97e4b5b",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_universe_i18n_Translation-en 92e96d8a9399a7988c847f11cb31aa54e822422e9246fd454d96b3f932546e4d",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_main_i18n_Translation-en da1fd11a4333838516edc497adff11fa3a0d820f37d1943f3842debfadd696be",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_universe_i18n_Translation-en 85670db32767a829ab6f19141e55438a30b20b5783222d91d30756b77422ad81",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_universe_cnf_Commands-amd64 425c508e22729d0e51e77ad0790738fc33b49a17ea682d3b1b89f852a9fd0529",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_universe_cnf_Commands-amd64 425c508e22729d0e51e77ad0790738fc33b49a17ea682d3b1b89f852a9fd0529",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_multiverse_binary-amd64_Packages 3493e180d952143ec601e4c833e54de709473bd636b6a3f6bb94e367e56f4abf",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_restricted_binary-amd64_Packages b40bcc8340f4a2295e3daa158b7c50001642e843b3559907402c1b0da2d2459b",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_multiverse_binary-amd64_Packages 90f7530a8531e0f6b6b6e2d1a6392d82fdc4856d77d6ee67c9b40a6e8b838e0c",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_multiverse_binary-amd64_Packages 9f473300102dab570f9ce0c76f5a8c3eef2198ec6c8efce6e4ef53d621866077",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_multiverse_i18n_Translation-en 40236ce2c2838a45da6045449aa1b7e05943db1ed1de65ba02578caade2cf087",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_main_binary-amd64_Packages b1ff365f2ad07d8d76d099461be490e214cc43d3c2fa3a398fb2b2d3546939d1",
+        "preserved archive.ubuntu.com_ubuntu_dists_jammy_InRelease c14060cd8c6d625874dfcb9523a35a395bf4865c28b6b6a82569ef326fe92dc6",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_InRelease c14060cd8c6d625874dfcb9523a35a395bf4865c28b6b6a82569ef326fe92dc6",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_restricted_i18n_Translation-en d3b34063b7e12225a8d84804b0570c9f4e0d7b3c1a068ec9a051a15857fc2ee8",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_universe_cnf_Commands-amd64 ca9a2b62636bf931f331fd91bc1bae53d9ee67885f519d0b5e32aca79932def8",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_universe_cnf_Commands-amd64 7eccef475c3daf745a6b0e3fb3ca645327fca440f8889a29f7104fcf4f73b684",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_multiverse_i18n_Translation-en 38a75acff9028fa0c4d52e70e626080c86fdb5fce262da732c2be46493214b22",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_multiverse_i18n_Translation-en d87530a957619d3d778544cb5f71fddb4fa8adec19e76165ea28c74bc27e6e13",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_universe_binary-amd64_Packages 453ca3266fe8f0f1d2f0b30e3ac0eb992dbaa3ae58eb789fb3177454fc290c54",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_main_i18n_Translation-en c22419a48d7af941e96d00fc3422260cf1c01de46e9df419761042148fe4af4d",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_InRelease 51a31271b61454718c9b8f47e30556055065fb387e6cc6c279f64c54f70a7489",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_InRelease 5d0083074010f7d9722e289ccc204b3dcd813edc85476df85f985da868d915f2",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_InRelease 5372df0cacb277c074deab0a4d775a60dd75f7bac587dab43b93853eea6bcaa8",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_main_cnf_Commands-amd64 d1c041d2c93d90a9e8a4a7f33d2376390c57f55099ce3ccbc81c3d6df8cabb0b",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_main_cnf_Commands-amd64 e8af8186e6959d7be3877e169585e24a6f91c3c00e07127dfd97458bd8a9ab16",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_main_cnf_Commands-amd64 c118797fb34a01a61c5e1181d91d9da1e13f2c794126b04c23568cdb1dca888c",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_universe_i18n_Translation-en 43f65fd167467f06525615705a19c11b10ea999038493a07f92b13dd0ab5e509",
+        "preserved cvmrepo.s3.cern.ch_cvmrepo_apt_dists_jammy-prod_main_binary-amd64_Packages 867513d0c66a7fdc0f0427af42752f73a099f5a399884a0e9cb13fbdd6e4b43c",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_multiverse_cnf_Commands-amd64 8d2f757678b12d3752002d8bdd320d10b1b11652f4b2751763be059caedd965c",
+        "preserved ppa.launchpadcontent.net_apptainer_ppa_ubuntu_dists_jammy_InRelease 64315318ac8d29e7a2fc28e2b8a82bfe8b802a5435ff2c83dd4f3a5cc8039ec2",
+        "preserved cvmrepo.s3.cern.ch_cvmrepo_apt_dists_jammy-prod_InRelease 4f4a3aefcd29d8459aa57800590c86608973399f8ac5baf0b5ce5e917bec8025",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_restricted_cnf_Commands-amd64 5ac6a559129ef4648a1054724479635b7d682ead7ecdb4295a9d43656fea9eb7",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_restricted_cnf_Commands-amd64 9822f4c5f731f99855c9b60140b19d4dc42dda289dd39636dd26a315dc0eebf1",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-updates_multiverse_cnf_Commands-amd64 540f659251b6615eab9ec3bc28bbe871ab3fa606e3103d943de6d7d65066d34b",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy_restricted_cnf_Commands-amd64 06533990cd9e2a2e3dffdb39c5b268512dc674cbc2fd23a42a5fe0a54201ca74",
+        "preserved security.ubuntu.com_ubuntu_dists_jammy-security_multiverse_cnf_Commands-amd64 62a69cbd4ddfdd09eef3c4168821e9c6587bb4dd62eab144b4f63c642ddd4d10",
+        "preserved ppa.launchpadcontent.net_apptainer_ppa_ubuntu_dists_jammy_main_binary-amd64_Packages 5d00d56cfd3226b0e6089af3bdeb7460edb5701296d0a06d808abddbbaccd09a",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_universe_cnf_Commands-amd64 aabc517193d02daf8607adff9b0556268bdffe434549e98c2a40a1d04c095338",
+        "preserved ppa.launchpadcontent.net_apptainer_ppa_ubuntu_dists_jammy_main_i18n_Translation-en c217182744264bebb4f290434ea8a3e16a93e2d28f64115d5d112bdf146e954d",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_main_cnf_Commands-amd64 3a57bb105c6ae194853d697725f7ec330e6ab6bd56ded6798e5d919ff7a857ee",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_restricted_cnf_Commands-amd64 ea617d2b5ac37c1f685e3d86b31784df8544c5c52a10cd8e17a903bc32fcd011",
+        "preserved nova.clouds.archive.ubuntu.com_ubuntu_dists_jammy-backports_multiverse_cnf_Commands-amd64 d201f675c10cbef9692a5422cc8ca49fc20ebb2691fc230d3d91f279cf614648",
+        "after 407265280"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:06:01 +0100 (0:00:00.023)       0:00:08.195 ******* 
+=============================================================================== 
+raw --------------------------------------------------------------------- 8.15s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s

@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        scontrol show config | grep -E '^ReconfigFlags|^SLURM_CONF'
+        grep -hiE '^PartitionName=(DEFAULT|ambit) ' /etc/slurm/slurm.conf /etc/slurm/*.conf 2>/dev/null | sort -u
+        scontrol show partition ambit -o
+        squeue -h -p ambit -o '%i %T %M %l %N'
+        for f in /nfshome/lammps-size-test-*/plain1/slurm-*.out; do tail -c 850 "$f" | tail -4; done
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,24 @@
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - raw: |
+        set -eu
+        # Both superseded inventory readers are stopped, and can hold readdir FDs.
+        for p in $(pgrep -f '^/usr/bin/python3 /root/ambit-(post-inventory|readable).py$' || true); do kill -KILL "$p" || true; done
+        sleep 1
+        findmnt -rn -o TARGET,FSTYPE | grep -q '^/cvmfs/software.eessi.io fuse$' && umount /cvmfs/software.eessi.io || true
+        # Accessing the root alone reattaches only the signed top-level catalog.
+        stat /cvmfs/software.eessi.io/.cvmfspublished >/dev/null 2>&1 || true
+        cvmfs_talk -i software.eessi.io cleanup 96 || cvmfs_talk -i cvmfs-config.cern.ch cleanup 96 || true
+        cvmfs_talk -i software.eessi.io cache size || true
+        df -B1 /
+        /usr/bin/python3 - <<'PY'
+        import os
+        for repo in ('software.eessi.io','cvmfs-config.cern.ch'):
+            try:
+                print(repo,[(k,os.getxattr('/cvmfs/'+repo,'user.'+k).decode()) for k in ('revision','root_hash','host')])
+            except OSError as e: print(repo,e)
+        PY
+      register: result
+    - debug: var=result.stdout_lines

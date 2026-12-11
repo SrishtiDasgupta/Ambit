@@ -1,0 +1,19 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /nfshome/ambit-account-postarchive-20261211
+        for repo in catalogs/*; do
+          test -d "$repo" || continue
+          ls "$repo" | wc -l
+          cat "$repo/closure.json" 2>/dev/null || true
+        done
+        tail -c 1000 catalog-stderr
+        for f in white-lion-*.errors; do
+          if test -s "$f"; then echo "$f"; tail -c 280 "$f"; fi
+        done
+        ls -l *.jsonl.gz *.jsonl.gz.partial *.hash-review.json 2>/dev/null || true
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

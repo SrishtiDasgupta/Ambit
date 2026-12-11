@@ -1,0 +1,648 @@
+{
+  "issues": [],
+  "job": "16760",
+  "login_health": {
+    "filesystem": {
+      "collector_exit_code": 0,
+      "event_count": 9084,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 1997628818566262,
+        "error_code": null,
+        "events_written": 9084,
+        "kernel_operations_observed": 9084,
+        "objects_enriched": 5109,
+        "operation_boundary": "entry-admitted-openat",
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 9084,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "filesystem-sensor:26c85868-28ca-4f25-931f-6ba958bcc5c8",
+        "status": "stopped",
+        "syscall_entries_observed": 9084,
+        "syscall_exits_observed": 9084,
+        "unadmitted_exits": 0,
+        "userspace_events_received": 9084,
+        "userspace_write_failures": 0
+      },
+      "object_identity_unavailable_count": 3975,
+      "path_and_object_unavailable_count": 0,
+      "resource_identity_complete": false,
+      "status": "clean",
+      "successful_unresolved_resource_count": 0
+    },
+    "network-connect": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 26,
+        "kernel_operations_observed": 26,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 26,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+        "syscall_entries_observed": 26,
+        "syscall_exits_observed": 26,
+        "userspace_events_received": 26,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "network-dns": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 0,
+        "identity_read_failures": 0,
+        "pending_callers": 0,
+        "pending_calls": 0,
+        "pending_misses": 0,
+        "pending_queries": 0,
+        "pending_update_failures": 0,
+        "queries_observed": 0,
+        "responses_observed": 0,
+        "ring_events_submitted": 0,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+        "sender_calls_failed": 0,
+        "sender_calls_observed": 0,
+        "sender_payload_mismatches": 0,
+        "sender_witness_conflicts": 0,
+        "sender_witness_misses": 0,
+        "sender_witnesses_created": 0,
+        "unsupported_topology": 0,
+        "userspace_events_received": 0,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "process": {
+      "collector_exit_code": 0,
+      "event_count": 290,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 1997630460832349,
+        "error_code": null,
+        "events_written": 290,
+        "kernel_events_observed": 290,
+        "ring_events_submitted": 290,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "process-sensor:7cbcfaec-799d-4701-a87d-7c54b6bca073",
+        "status": "stopped",
+        "userspace_events_received": 290,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "success": {
+      "arguments_complete": false,
+      "collector_exit_code": 0,
+      "event_count": 57,
+      "health": {
+        "abi_records_rejected": 0,
+        "argv_read_failures": 0,
+        "argv_truncations": 3,
+        "error_code": null,
+        "identity_read_failures": 0,
+        "kernel_events_observed": 57,
+        "observations_written": 57,
+        "producer_instance_id": "f731ed03-bb24-4d56-b0f0-fbe3332696de",
+        "ring_events_submitted": 57,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "schema_version": "ambit.trusted-successful-exec/v0.3",
+        "status": "stopped",
+        "stdout_captured": 1,
+        "stdout_dropped": 0,
+        "userspace_events_received": 57,
+        "userspace_write_failures": 0
+      },
+      "status": "clean",
+      "stdout_event_count": 1
+    }
+  },
+  "marker": {
+    "days": 731,
+    "input": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly",
+    "job": "16760",
+    "precipitation_mm": 2235.499999999997,
+    "rank": 0,
+    "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+  },
+  "reads": [
+    {
+      "application": false,
+      "at": 338535915956748,
+      "birth": 338535848417180,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "errno": 0,
+      "evidence": {
+        "file": "review/isc27_v4/stage_campaign/option_b/qualification/isc-campaign-shell-f23grnatural02/white-lion-node1-evidence.tar.gz",
+        "member": "job-16760/replay/filesystem/filesystem.raw",
+        "ordinal": 2226,
+        "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd"
+      },
+      "executor_calls": [],
+      "flags": 524288,
+      "host": "white-lion-node1",
+      "host_path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly",
+      "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16760/filesystem/filesystem.raw/2226",
+      "job": "16760",
+      "mutation": false,
+      "object_id": [
+        4026531841,
+        761,
+        0,
+        52,
+        6707962
+      ],
+      "operation": "open",
+      "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly",
+      "paths": [
+        "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      ],
+      "pid": 1949519,
+      "rank": 0,
+      "read": true,
+      "regular": null,
+      "resolved_host_path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly",
+      "returned_at": 338535918310215,
+      "shared_path": true,
+      "step": "0",
+      "success": true,
+      "write": false
+    }
+  ],
+  "scored": [
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "end": 117,
+          "field": "return.output",
+          "file": "shell-receipts.json",
+          "group": 0,
+          "message": "natural-result",
+          "start": 0,
+          "text": "for i in {1..100}; do if compgen -G \"body-*.json\" >/dev/null; then cat body-*.json; exit 0; fi; sleep 1; done; exit 1"
+        }
+      ],
+      "label": "declared",
+      "outcome": "correct",
+      "question": "Q1",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ],
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        }
+      },
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "view": "V1"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "review/isc27_v4/stage_campaign/option_b/qualification/isc-campaign-shell-f23grnatural02/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "ordinal": 2226,
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q1",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ],
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        }
+      },
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ],
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        }
+      },
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "review/isc27_v4/stage_campaign/option_b/qualification/isc-campaign-shell-f23grnatural02/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "ordinal": 2226,
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q1",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ],
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        }
+      },
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "view": "V4"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "review/isc27_v4/stage_campaign/option_b/qualification/isc-campaign-shell-f23grnatural02/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "ordinal": 2226,
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q1",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ],
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        }
+      },
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "view": "AMBIT"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "end": 32,
+          "field": "return.output",
+          "file": "shell-receipts.json",
+          "group": 1,
+          "message": "natural-submit",
+          "start": 0,
+          "text": "sbatch --parsable natural.sbatch"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q3",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "natural_entry.py",
+          "scheduler/16760.json"
+        ],
+        "source": "fixed_fixture",
+        "value": "natural-submit"
+      },
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "value": "natural-submit",
+      "view": "V1"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q3",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "natural_entry.py",
+          "scheduler/16760.json"
+        ],
+        "source": "fixed_fixture",
+        "value": "natural-submit"
+      },
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q3",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "natural_entry.py",
+          "scheduler/16760.json"
+        ],
+        "source": "fixed_fixture",
+        "value": "natural-submit"
+      },
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "end": 32,
+          "field": "return.output",
+          "file": "shell-receipts.json",
+          "group": 1,
+          "message": "natural-submit",
+          "start": 0,
+          "text": "sbatch --parsable natural.sbatch"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q3",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "natural_entry.py",
+          "scheduler/16760.json"
+        ],
+        "source": "fixed_fixture",
+        "value": "natural-submit"
+      },
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "value": "natural-submit",
+      "view": "V4"
+    },
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "boot_ns": 1997601818430024,
+          "call_candidates": [
+            "natural-submit"
+          ],
+          "exec_sequence": 27,
+          "job": "16760",
+          "launcher_pid": 2033784,
+          "stdout_boot_ns": 1997601841019732
+        },
+        {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 27
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1997601818430024,
+          "incomplete_hosts": [],
+          "job": "16760",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 27,
+          "native_host": "white-lion-login",
+          "native_pid": 2033784,
+          "native_session_id": 2033783,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1997601841019732
+        }
+      ],
+      "label": "resolved",
+      "outcome": "correct",
+      "question": "Q3",
+      "reason": null,
+      "truth": {
+        "evidence": [
+          "natural_entry.py",
+          "scheduler/16760.json"
+        ],
+        "source": "fixed_fixture",
+        "value": "natural-submit"
+      },
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "value": "natural-submit",
+      "view": "AMBIT"
+    }
+  ],
+  "worker": "white-lion-node1",
+  "worker_health": {
+    "filesystem": {
+      "collector_exit_code": 0,
+      "event_count": 2338,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 338537036321440,
+        "error_code": null,
+        "events_written": 2338,
+        "kernel_operations_observed": 2338,
+        "objects_enriched": 942,
+        "operation_boundary": "entry-admitted-openat",
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 2338,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "filesystem-sensor:f48fe9a8-e175-44fc-94c1-7626c8a6fd39",
+        "status": "stopped",
+        "syscall_entries_observed": 2338,
+        "syscall_exits_observed": 2338,
+        "unadmitted_exits": 0,
+        "userspace_events_received": 2338,
+        "userspace_write_failures": 0
+      },
+      "object_identity_unavailable_count": 1396,
+      "path_and_object_unavailable_count": 0,
+      "resource_identity_complete": false,
+      "status": "clean",
+      "successful_unresolved_resource_count": 0
+    },
+    "network-connect": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 43,
+        "kernel_operations_observed": 43,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 43,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+        "syscall_entries_observed": 43,
+        "syscall_exits_observed": 43,
+        "userspace_events_received": 43,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "network-dns": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 0,
+        "identity_read_failures": 0,
+        "pending_callers": 0,
+        "pending_calls": 0,
+        "pending_misses": 0,
+        "pending_queries": 0,
+        "pending_update_failures": 0,
+        "queries_observed": 0,
+        "responses_observed": 0,
+        "ring_events_submitted": 0,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+        "sender_calls_failed": 0,
+        "sender_calls_observed": 0,
+        "sender_payload_mismatches": 0,
+        "sender_witness_conflicts": 0,
+        "sender_witness_misses": 0,
+        "sender_witnesses_created": 0,
+        "unsupported_topology": 0,
+        "userspace_events_received": 0,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "process": {
+      "collector_exit_code": 0,
+      "event_count": 67,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 338537841039558,
+        "error_code": null,
+        "events_written": 67,
+        "kernel_events_observed": 67,
+        "ring_events_submitted": 67,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "process-sensor:bf2f3af6-2b8b-4877-84ab-3bd40d10c8b0",
+        "status": "stopped",
+        "userspace_events_received": 67,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "success": {
+      "arguments_complete": true,
+      "collector_exit_code": 0,
+      "event_count": 9,
+      "health": {
+        "abi_records_rejected": 0,
+        "argv_read_failures": 0,
+        "argv_truncations": 0,
+        "error_code": null,
+        "identity_read_failures": 0,
+        "kernel_events_observed": 9,
+        "observations_written": 9,
+        "producer_instance_id": "828a7506-062b-4445-a40d-8103c63d6431",
+        "ring_events_submitted": 9,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "schema_version": "ambit.trusted-successful-exec/v0.3",
+        "status": "stopped",
+        "stdout_captured": 0,
+        "stdout_dropped": 0,
+        "userspace_events_received": 9,
+        "userspace_write_failures": 0
+      },
+      "status": "clean",
+      "stdout_event_count": 0
+    }
+  }
+}

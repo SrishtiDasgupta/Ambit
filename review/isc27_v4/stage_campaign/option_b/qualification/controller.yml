@@ -1,0 +1,26 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /opt/ambit-controller, state: directory, owner: root, mode: '0755'}
+    - copy: {src: ../controller-run, dest: /usr/local/sbin/ambit-controller-run, owner: root, mode: '0500'}
+    - copy: {src: ../placement.py, dest: /opt/ambit-controller/placement.py, owner: root, mode: '0444'}
+    - copy:
+        dest: /opt/ambit-controller/verify.py
+        mode: '0444'
+        content: |
+          import json, os, sys, tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as d:
+              os.environ.update(HERMES_HOME=d, HOME=d, HF_HUB_OFFLINE='1')
+              sys.path[:0] = ['/opt/ambit-controller','/nfshome/ambit-site-runtime/hermes/source']
+              from placement import placement
+              from run_agent import AIAgent
+              agent = AIAgent(platform='cron', model='openai/gpt-oss-120b', provider='custom',
+                  api_mode='chat_completions',base_url='http://127.0.0.1:1/v1',api_key='offline',
+                  enabled_toolsets=['terminal'],quiet_mode=True,skip_memory=True,
+                  skip_context_files=True,skip_background_review=True)
+              print(json.dumps(dict(**placement(), controller=type(agent).__name__, python=sys.executable)))
+    - command: /usr/local/sbin/ambit-controller-run /opt/ambit-controller/verify.py
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,24 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        df -B1 /; df -i /
+        du -x -m --max-depth=1 / 2>/dev/null | sort -rn | head -15
+        du -x -m --max-depth=1 /var /var/lib /var/tmp /root /tmp /opt 2>/dev/null | sort -rn | head -28
+        /usr/bin/python3 - <<'PY'
+        import os,stat
+        from pathlib import Path
+        for proc in Path('/proc').glob('[0-9]*'):
+            try:
+                for p in (proc/'fd').iterdir():
+                    try:
+                        s=p.stat()
+                        if stat.S_ISREG(s.st_mode) and not s.st_nlink and s.st_blocks*512>8*2**20:
+                            print('unlinked',proc.name,(proc/'comm').read_text().strip(),s.st_blocks*512,os.readlink(p))
+                    except OSError: pass
+            except OSError: pass
+        PY
+        find / -xdev -mmin -50 -type f -size +40M -printf '%b %s %p\n' 2>/dev/null | sort -rn | head -15
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,16 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    workers:
+      white-lion-login: j608751284610.2029917
+      white-lion-node1: j638182008432.1946882
+      white-lion-node2: j30676127744.365395
+      white-lion-node3: j448463222224.267053
+      white-lion-node4: j493037433934.323367
+  tasks:
+    - async_status:
+        jid: "{{ workers[inventory_hostname] }}"
+      register: status
+      failed_when: false
+    - debug: msg="{{ [status.finished, status.rc|default('running'), status.stderr|default('')] }}"

@@ -1,0 +1,19 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - copy: {src: hash_review.py, dest: /root/ambit-hash-review.py, mode: '0400'}
+    - copy: {src: private-hashes.json, dest: /root/ambit-private-hashes.json, mode: '0400'}
+    - shell: |
+        set -eu
+        test ! -f /nfshome/ambit-account-postarchive-20261211/{{ inventory_hostname }}.hash-review.json
+        for i in $(seq 1 1440); do
+          test ! -e /nfshome/ambit-account-postarchive-20261211/{{ inventory_hostname }}.jsonl.gz || break
+          sleep 5
+        done
+        umask 077
+        /usr/bin/python3 /root/ambit-hash-review.py
+      async: 14400
+      poll: 0
+      register: result
+    - debug: var=result.ansible_job_id

@@ -1,0 +1,23 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        set -eu
+        test ! -e /run/ambit-slurm-observer/owner.json
+        /usr/bin/python3 - <<'PY'
+        import os,stat
+        from pathlib import Path
+        count=0
+        for p in Path('/var/tmp').iterdir():
+            s=p.lstat()
+            if not stat.S_ISDIR(s.st_mode) or s.st_uid!=0: continue
+            operator = p.name.startswith('isc-campaign-shell-') and (p/'operator.py').is_file()
+            historical = p.name.startswith(('arm-b208-', 'pilot-', 'isc-e2b-', 'isc-e3-', 'isc-f23-'))
+            if operator or historical and any((p/n).is_file() for n in ('isc_scope_s1_live.py','isc_scope_e1_live.py','scientific-fixture.tar.gz')):
+                os.chmod(p,0o700)
+                count+=1
+        print('historical capture directories sealed',count)
+        PY
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,23 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:22:39 +0100 (0:00:00.006)       0:00:00.006 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/qualification/restrict_admin.yml:5:7
+
+3   gather_facts: false
+4   tasks:
+5     - shell: |
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": "python3 - <<'PY'\nimport os,stat\nfrom pathlib import Path\nimport subprocess\nfor directory in ('/opt/ambit/admin-build-inputs','/tmp/isc-f24-live-provider.2x9t_pdp'):\n    p=Path(directory)\n    meta=p.lstat()\n    assert stat.S_ISDIR(meta.st_mode) and meta.st_uid == 0\n    active=[]\n    for proc in Path('/proc').glob('[0-9]*'):\n        try:\n            paths=[proc/'cwd',proc/'exe',*(proc/'fd').iterdir()]\n        except OSError:\n            continue\n        for item in paths:\n            try:\n                target=os.readlink(item)\n            except OSError:\n                continue\n            if target==directory or target.startswith(directory+'/'):\n                active.append(proc.name)\n                break\n    if active:\n        print(directory,'held open by',active)\n        continue\n    p.chmod(0o700)\n    assert subprocess.run(['runuser','-u','user_srishti','--','test','-x',directory]).returncode==1\n    print(directory,oct(stat.S_IMODE(meta.st_mode)),'->',oct(stat.S_IMODE(p.stat().st_mode)))\nPY\n", "delta": "0:00:00.217077", "end": "2026-12-11 20:22:40.569576", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 20:22:40.352499", "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 7, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<stdin>\", line 7, in <module>", "AssertionError"], "stdout": "/opt/ambit/admin-build-inputs 0o755 -> 0o700", "stdout_lines": ["/opt/ambit/admin-build-inputs 0o755 -> 0o700"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:22:40 +0100 (0:00:00.744)       0:00:00.751 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.74s

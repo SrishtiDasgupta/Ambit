@@ -1,0 +1,52 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  21:14:13 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  21:14:15 +0100 (0:00:01.745)       0:00:01.754 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "historical capture directories sealed 363"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "historical capture directories sealed 341"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "historical capture directories sealed 293"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "historical capture directories sealed 28"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "historical capture directories sealed 237"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  21:14:15 +0100 (0:00:00.041)       0:00:01.796 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.75s
+debug ------------------------------------------------------------------- 0.04s

@@ -75,6 +75,8 @@
           import os, sys
           from pathlib import Path
           python, root = sys.argv[1:]
+          if {{ (qualification_controller_slice | default(false) | bool) | ternary("True","False") }}:
+              python = "/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python"
           bundle = Path(__file__).with_name("controls.pyz")
           fixture = bundle.with_name("scientific-fixture.tar.gz")
           fixture_args = [str(fixture) if fixture.is_file() else "", {{ (qualification_subset | default('all')) | to_json }}]
@@ -99,8 +101,16 @@
             - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes-pin.json}
             - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/policy.json', dest: policy.json}
             - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/launch.json', dest: launch.json}
+    - ansible.builtin.copy:
+        src: files/isc_option_b_slice_operator.sh
+        dest: '{{ remote }}/slice-operator'
+        owner: root
+        mode: '0500'
+      when: qualification_controller_slice | default(false) | bool and inventory_hostname == 'white-lion-login'
     - ansible.builtin.command:
-        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
+        argv: "{{ (['/usr/bin/unshare','--mount','--propagation','private','--',remote + '/slice-operator'] if
+                   qualification_controller_slice | default(false) | bool and inventory_hostname == 'white-lion-login'
+                   else ['/usr/bin/python3.10','-I','-S','-B']) + [remote + '/operator.py'] }}"
       register: run
       async: '{{ 2550 if (qualification_subset | default("all")) in ["sustained", "qualification", "rehearsal"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
       poll: 5

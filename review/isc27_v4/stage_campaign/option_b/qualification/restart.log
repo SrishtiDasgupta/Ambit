@@ -1,0 +1,32 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:59:00 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:59:46 +0100 (0:00:45.584)       0:00:45.591 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "c96b3fdbf9a164ad651dde68677fdb9d835c95309767abe6cb4473cc11516487  state.restart",
+        "c96b3fdbf9a164ad651dde68677fdb9d835c95309767abe6cb4473cc11516487  /nfshome/lammps-size-test-412seqq_/variant/trajectory.500.restart",
+        "16759|COMPLETED|0:0|4||white-lion-node[1-4]|2",
+        "16759.batch|COMPLETED|0:0|1|1|white-lion-node1|2",
+        "16759.extern|COMPLETED|0:0|4|4|white-lion-node[1-4]|2",
+        "16759.0|COMPLETED|0:0|4|8|white-lion-node[1-4]|1",
+        "  500000 atoms",
+        "       500      500000   0.73126599    -4.6218311    ",
+        "Loop time of 0.00038076 on 8 procs for 0 steps with 500000 atoms"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:59:46 +0100 (0:00:00.020)       0:00:45.612 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------ 45.58s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,12 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - raw: |
+        du -sm /var/lib/cvmfs/shared /var/lib/cvmfs/shared/quarantaine 2>/dev/null || true
+        du -sm /var/lib/cvmfs/shared/* | sort -rn | head -8
+        cvmfs_config -h 2>&1 | grep -A5 -Ei 'wipecache|umount'
+        cvmfs_fsck -h 2>&1 | head -25
+        df -B1 /
+      register: result
+    - debug: var=result.stdout_lines

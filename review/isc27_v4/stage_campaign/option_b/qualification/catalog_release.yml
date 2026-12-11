@@ -1,0 +1,19 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - raw: |
+        set -eu
+        /usr/bin/python3 - <<'PY'
+        import os
+        for repo in ('software.eessi.io','cvmfs-config.cern.ch'):
+            root='/cvmfs/'+repo
+            print(repo,[(k,os.getxattr(root,k).decode(errors='replace')) for k in os.listxattr(root)
+                       if k in ('user.revision','user.root_hash','user.fqrn','user.host','user.version','user.catalog_revision','user.repo_tag')])
+        PY
+        umount /cvmfs/software.eessi.io
+        cvmfs_talk -i cvmfs-config.cern.ch cleanup 128
+        cvmfs_talk -i cvmfs-config.cern.ch cache size
+        df -B1 /
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,8 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - script: restrict_fixtures.py
+      args: {executable: /usr/bin/python3}
+      register: result
+    - debug: msg="Reviewed {{ result.stdout_lines | length }} historical fixture paths"

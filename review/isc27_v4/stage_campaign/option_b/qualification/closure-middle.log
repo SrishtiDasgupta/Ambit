@@ -1,0 +1,33 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  20:52:12 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  20:52:13 +0100 (0:00:00.739)       0:00:00.747 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"scan\": \"audit\", \"host\": \"white-lion-login\", \"completed\": false, \"bytes\": 98304000}",
+        "{\"scan\": \"audit\", \"host\": \"white-lion-node1\", \"completed\": false, \"bytes\": 127139840}",
+        "{\"scan\": \"audit\", \"host\": \"white-lion-node2\", \"completed\": false, \"bytes\": 117702656}",
+        "{\"scan\": \"audit\", \"host\": \"white-lion-node3\", \"completed\": false, \"bytes\": 113770496}",
+        "{\"scan\": \"audit\", \"host\": \"white-lion-node4\", \"completed\": false, \"bytes\": 102498304}",
+        "{\"scan\": \"postarchive\", \"host\": \"white-lion-login\", \"completed\": false, \"bytes\": 50331648}",
+        "{\"scan\": \"postarchive\", \"host\": \"white-lion-node1\", \"completed\": false, \"bytes\": 67633152}",
+        "{\"scan\": \"postarchive\", \"host\": \"white-lion-node2\", \"completed\": false, \"bytes\": 62652416}",
+        "{\"scan\": \"postarchive\", \"host\": \"white-lion-node3\", \"completed\": false, \"bytes\": 67108864}",
+        "{\"scan\": \"postarchive\", \"host\": \"white-lion-node4\", \"completed\": false, \"bytes\": 65536000}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  20:52:13 +0100 (0:00:00.021)       0:00:00.768 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.74s
+debug ------------------------------------------------------------------- 0.02s

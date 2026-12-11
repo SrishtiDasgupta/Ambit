@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /nfshome/user_srishti
+        for d in .ambit-testbed-recovery .ambit-nfs-fh-* ambit-test-tmp tmp-recovery-* hpc_scratch output projects; do
+          test -d "$d" || continue
+          echo "$d"
+          find "$d" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' | sort | head -15
+        done
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

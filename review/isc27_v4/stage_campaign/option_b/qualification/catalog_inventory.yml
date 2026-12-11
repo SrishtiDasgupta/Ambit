@@ -1,0 +1,10 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - copy: {src: catalog_inventory.py, dest: /root/ambit-catalog-inventory.py, mode: '0400'}
+    - shell: /usr/bin/python3 /root/ambit-catalog-inventory.py > /nfshome/ambit-account-postarchive-20261211/catalog-stdout 2>/nfshome/ambit-account-postarchive-20261211/catalog-stderr
+      async: 14400
+      poll: 0
+      register: result
+    - debug: var=result.ansible_job_id

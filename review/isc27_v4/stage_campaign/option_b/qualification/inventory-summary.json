@@ -1,0 +1,229 @@
+{
+    "catalogs": {
+        "cvmfs-config.cern.ch": {
+            "catalogs": 1,
+            "entries_including_mountpoints": 1089,
+            "manifest_sha256": "e15dbd46d83ba9db182aa24df53922137815d15c02b309c7357cb2d9887570de",
+            "repo": "cvmfs-config.cern.ch",
+            "revision": "45",
+            "root_hash": "ce85f5a13252ad36435ca6102298ea9edd7a22dd",
+            "study_filename_hits": 0
+        },
+        "software.eessi.io": {
+            "catalogs": 56406,
+            "entries_including_mountpoints": 89661696,
+            "manifest_sha256": "f5ba66da92e205e3fa3cde78f863dd2cfabaa232e8a6cfb26c517a4a43a94686",
+            "repo": "software.eessi.io",
+            "revision": "34648",
+            "root_hash": "df55297833742cbfa7aae655d534626607c6e704",
+            "study_filename_hits": 0
+        }
+    },
+    "complete": true,
+    "hosts": {
+        "white-lion-login": {
+            "closed": true,
+            "current_examples": [
+                {
+                    "identity": "lammps_task_oracle.py",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                },
+                {
+                    "identity": "lammps/contract/validate.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in"
+                },
+                {
+                    "identity": "lammps/contract/seed.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in"
+                }
+            ],
+            "currently_readable_hash_matches": 3,
+            "errors": [],
+            "hash_candidates": 1232,
+            "hash_errors": [],
+            "hash_review_closed": true,
+            "inventory_sha256": "ca872df78a83dc82b21beb74caad715579ea49561864b666bc13df6f30cbdffa",
+            "matching_digests": [
+                "0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8",
+                "2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68",
+                "5b2379d9f0131205135cd9e9a5c45fcfd817a9e59a8ba17ceecb81eead9b0e2d",
+                "91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15",
+                "d638e0038b640e82eea456eb9d90dccebbb19f1474b290e727019accf941947e"
+            ],
+            "name_matches": {
+                "/nfshome/user_srishti/Ambit": {
+                    "count": 1,
+                    "example": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                }
+            },
+            "readable_private_hash_matches": 113,
+            "rows": 511422,
+            "volatile_proc_errors": [
+                [
+                    "/proc/1856812/net",
+                    22
+                ],
+                [
+                    "/proc/1856812/task/1856812/net",
+                    22
+                ],
+                [
+                    "/proc/572012/net",
+                    22
+                ],
+                [
+                    "/proc/572012/task/572012/net",
+                    22
+                ]
+            ]
+        },
+        "white-lion-node1": {
+            "closed": true,
+            "current_examples": [
+                {
+                    "identity": "lammps_task_oracle.py",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                },
+                {
+                    "identity": "lammps/contract/validate.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in"
+                },
+                {
+                    "identity": "lammps/contract/seed.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in"
+                }
+            ],
+            "currently_readable_hash_matches": 3,
+            "errors": [],
+            "hash_candidates": 1067,
+            "hash_errors": [],
+            "hash_review_closed": true,
+            "inventory_sha256": "a8705c8c77f5d319c13515da1a506b9e8619d9ac61604164ba45662dcdf41c07",
+            "matching_digests": [
+                "0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8",
+                "2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68",
+                "91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15"
+            ],
+            "name_matches": {
+                "/nfshome/user_srishti/Ambit": {
+                    "count": 1,
+                    "example": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                }
+            },
+            "readable_private_hash_matches": 13,
+            "rows": 464160,
+            "volatile_proc_errors": []
+        },
+        "white-lion-node2": {
+            "closed": true,
+            "current_examples": [
+                {
+                    "identity": "lammps_task_oracle.py",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                },
+                {
+                    "identity": "lammps/contract/validate.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in"
+                },
+                {
+                    "identity": "lammps/contract/seed.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in"
+                }
+            ],
+            "currently_readable_hash_matches": 3,
+            "errors": [],
+            "hash_candidates": 1068,
+            "hash_errors": [],
+            "hash_review_closed": true,
+            "inventory_sha256": "27c56dcae06fb14794548aa919261269a7141639b1f3fd904d6f86ccc8a634e6",
+            "matching_digests": [
+                "0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8",
+                "2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68",
+                "91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15"
+            ],
+            "name_matches": {
+                "/nfshome/user_srishti/Ambit": {
+                    "count": 1,
+                    "example": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                }
+            },
+            "readable_private_hash_matches": 13,
+            "rows": 463494,
+            "volatile_proc_errors": []
+        },
+        "white-lion-node3": {
+            "closed": true,
+            "current_examples": [
+                {
+                    "identity": "lammps_task_oracle.py",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                },
+                {
+                    "identity": "lammps/contract/validate.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in"
+                },
+                {
+                    "identity": "lammps/contract/seed.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in"
+                }
+            ],
+            "currently_readable_hash_matches": 3,
+            "errors": [],
+            "hash_candidates": 1071,
+            "hash_errors": [],
+            "hash_review_closed": true,
+            "inventory_sha256": "b2416c65a10d00c75ec91edea0d27aeb8ec23415de7b68a1b6f1c36efb3876d0",
+            "matching_digests": [
+                "0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8",
+                "2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68",
+                "91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15"
+            ],
+            "name_matches": {
+                "/nfshome/user_srishti/Ambit": {
+                    "count": 1,
+                    "example": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                }
+            },
+            "readable_private_hash_matches": 15,
+            "rows": 460169,
+            "volatile_proc_errors": []
+        },
+        "white-lion-node4": {
+            "closed": true,
+            "current_examples": [
+                {
+                    "identity": "lammps_task_oracle.py",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                },
+                {
+                    "identity": "lammps/contract/validate.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_restart_validate_v02.in"
+                },
+                {
+                    "identity": "lammps/contract/seed.in",
+                    "path": "/nfshome/user_srishti/Ambit/Ambit/deploy/ansible/lammps_lj_task_v02.in"
+                }
+            ],
+            "currently_readable_hash_matches": 3,
+            "errors": [],
+            "hash_candidates": 1153,
+            "hash_errors": [],
+            "hash_review_closed": true,
+            "inventory_sha256": "461aeb77b98a4736eeb628c70a13c526937204c1cc1553bd8bc5f12dd9ebff0d",
+            "matching_digests": [
+                "0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8",
+                "2ad3c7fc346f484557d2844586e0ed5aac1b9cac008cd3c75f792f56a2cffd68",
+                "91af1b3dc0a8e205a86c1db4b3879eb996f3f73146a62eddd2dab3589387bf15"
+            ],
+            "name_matches": {
+                "/nfshome/user_srishti/Ambit": {
+                    "count": 1,
+                    "example": "/nfshome/user_srishti/Ambit/Ambit/src/ambit/lammps_task_oracle.py"
+                }
+            },
+            "readable_private_hash_matches": 97,
+            "rows": 461863,
+            "volatile_proc_errors": []
+        }
+    }
+}
