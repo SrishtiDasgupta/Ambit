@@ -1,0 +1,30 @@
+- import_playbook: ../option_b/verification/trial.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    public: '/nfshome/ambit-projects/{{ slot }}'
+  tasks:
+    - file: {path: '{{ public }}/{{ item }}', state: directory, owner: user_srishti, mode: '0700'}
+      loop: [home,shell-state]
+    - tempfile: {path: /opt, state: directory, prefix: campaign-shell-check-}
+      register: checkdir
+    - block:
+        - file: {path: '{{ checkdir.path }}', mode: '0755'}
+        - copy: {src: ../option_b/terminal-shell, dest: '{{ checkdir.path }}/terminal-shell', mode: '0555'}
+        - copy: {content: "{{ slot }}\n", dest: '{{ checkdir.path }}/public-slot', mode: '0444'}
+        - name: Verify the scheduled workload terminal can enter its isolated site root
+          command:
+            chdir: '{{ public }}/project'
+            argv:
+              - /usr/sbin/runuser
+              - -u
+              - user_srishti
+              - '--'
+              - '{{ checkdir.path }}/terminal-shell'
+              - -c
+              - 'test -r README.md && test -x /usr/bin/sbatch && test ! -r /nfshome/user_srishti/.config/ambit/blablador.key'
+          changed_when: false
+      always:
+        - file: {path: '{{ checkdir.path }}', state: absent}

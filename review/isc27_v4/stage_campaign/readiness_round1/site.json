@@ -1,4 +1,8 @@
 {
+  "accounting_store_flags": [
+    "job_env",
+    "job_script"
+  ],
   "common": {
     "/nfshome/ambit-site-runtime/science.lock": "270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce",
     "/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
@@ -8,7 +12,7 @@
     "/opt/site/modules/lammps": "a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393",
     "/opt/site/modules/python/sci": "b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55",
     "/var/lib/ambit-readiness/capture.json": "902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610",
-    "/var/lib/ambit-readiness/site.py": "58fa49f42a5da1f208060fc2088d36ef432f6d3f00bbdeb47bd2005f63bb49b2"
+    "/var/lib/ambit-readiness/site.py": "9a22de3a3ad677612f4c0f0ef169b55f2f24ddf5ce539650cf65be40bf5712c9"
   },
   "login": {
     "/etc/ambit-campaign-login-squid.conf": "99110764156ea74df7073c1eb2622efd8953cdf8520b95f7e47dd901eb84fb44",

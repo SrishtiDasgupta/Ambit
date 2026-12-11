@@ -1,0 +1,16 @@
+- hosts: head:login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        hostname
+        systemctl is-active slurmctld || true
+        readlink -f /etc/slurm/slurm.conf
+        grep -Ei '^(AccountingStoreFlags|SlurmctldHost|Include)' /etc/slurm/slurm.conf || true
+        scontrol show config | grep -Ei 'AccountingStoreFlags|SlurmctldHost|AccountingStorageType'
+        squeue -h -p ambit
+      changed_when: false
+      register: state
+    - debug: var=state.stdout_lines
+- import_playbook: ../../../../deploy/ansible/campaign_storage_preflight.yml
+  vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}

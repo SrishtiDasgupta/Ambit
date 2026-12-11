@@ -1,0 +1,33 @@
+- hosts: head
+  gather_facts: false
+  become: true
+  tasks:
+    - command: systemctl is-active slurmctld
+      changed_when: false
+    - command: scontrol show config
+      changed_when: false
+      register: cfg
+    - assert:
+        that:
+          - cfg.stdout is search('(?im)^AccountingStoreFlags\s*=\s*(\(null\)|job_script,job_env|job_env,job_script)\s*$')
+    - lineinfile:
+        path: /etc/slurm/slurm.conf
+        regexp: '(?i)^\s*AccountingStoreFlags\s*='
+        line: AccountingStoreFlags=job_script,job_env
+        backup: true
+    - command: scontrol reconfigure
+    - shell: scontrol show config | grep '^AccountingStoreFlags'
+      register: effective
+      changed_when: false
+      retries: 12
+      delay: 2
+      until: "'job_script' in effective.stdout and 'job_env' in effective.stdout"
+    - debug: var=effective.stdout
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - script: control.py
+      args: {executable: /usr/bin/python3}
+      register: proof
+    - debug: var=proof.stdout_lines

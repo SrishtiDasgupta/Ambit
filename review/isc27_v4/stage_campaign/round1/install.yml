@@ -1,0 +1,13 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - copy: {src: '../readiness_round1/{{ item }}', dest: '/var/lib/ambit-readiness/{{ item }}', owner: root, mode: '0400'}
+      loop: [site.py,site.json]
+    - copy: {src: ../readiness_round1/site.json, dest: '{{ item }}', owner: root, mode: '0400'}
+      when: inventory_hostname == 'white-lion-login'
+      loop:
+        - /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json
+        - /nfshome/ambit-live-round1/readiness/site.json
+- import_playbook: ../readiness_round1/verify_site.yml

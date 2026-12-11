@@ -29,6 +29,11 @@ def check(profile):
         for path,expected in json.loads((root/'reader-freeze.json').read_bytes())['sources'].items():
             if digest(root/path)!=expected:
                 raise ValueError(path)
+        config = command('scontrol','show','config').splitlines()
+        flags, = [line.partition('=')[2].strip() for line in config
+                  if line.partition('=')[0].strip() == 'AccountingStoreFlags']
+        if sorted(flags.lower().split(',')) != profile['accounting_store_flags']:
+            raise ValueError(f'Slurm AccountingStoreFlags mismatch: {flags}')
         part=command('scontrol','show','partition','ambit','-o').split()
         if not set(profile['partition']).issubset(part) or command('squeue','-h','-p','ambit'):
             raise ValueError('Campaign placement or queue differs')
