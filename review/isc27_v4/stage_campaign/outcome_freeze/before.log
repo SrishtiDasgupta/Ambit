@@ -1,0 +1,35 @@
+/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_background_outcome_requires_every_final_status ______________
+
+tmp_path = PosixPath('/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/pytest-of-di54nuv/pytest-1840/test_background_outcome_requir0')
+
+    def test_background_outcome_requires_every_final_status(tmp_path):
+        import pytest
+        ident = dict(tool_call_id='call', api_request_id='req')
+        groups = tmp_path/'receipts.json'
+        for launch, finals, expected in (
+            (0, [0, 0], 'success'), (0, [0, 17], 'failed'), (3, [0, 0], 'failed'),
+            (0, [0, None], 'unresolved'), (1, [17, None], 'unresolved'),
+        ):
+            records = [dict(ident, event='hermes-return', tool='terminal',
+                            args={'background': True}, result={'session_id':'b','pid':12,'exit_code':launch})]
+            for sid,pid,code in zip(('a','b'),(11,12),finals):
+                records.append(dict(ident,event='executor',role='background',pid=pid,session_id=sid))
+                if code is not None:
+                    records.append(dict(ident,event='session-exit',session_id=sid,exit_code=code))
+            groups.write_text(json.dumps(group_receipts(records)))
+>           assert read_groups(groups)[0]['call']['status'] == expected
+E           AssertionError: assert 'success' == 'failed'
+E             
+E             - failed
+E             + success
+
+tests/ambit/test_isc_campaign_shell_index.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ambit/test_isc_campaign_shell_index.py::test_background_outcome_requires_every_final_status
+1 failed, 3 deselected in 0.35s

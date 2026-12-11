@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Background outcome reader and capture replay, 11 December 2026
+
+The reader joins the background launch acknowledgment to every witnessed session terminal. The saved smoke returns failure with exit 17. The main regression remains 130 correct, zero wrong and 30 unknown. Independent semantic replay passed all ten enabled streams across login and job 16762. [Reader freeze, semantic audit and post-campaign plan](../../review/isc27_v4/stage_campaign/outcome_freeze/REVIEW.md).
+
 ## Round 1 readiness controls, 11 December 2026
 
 Login and job 16762 recorded the zero-port UDP control and closed all ten active streams. The live harness retained exit 17 for a background session whose launch acknowledgment was zero. The frozen call index reads the launch acknowledgment for that response shape. The readiness package records the site checks, both reset directions and the prospective inclusion rules. [Controls and release](../../review/isc27_v4/stage_campaign/readiness_round1/README.md).

@@ -12,7 +12,7 @@ from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
 from .isc_campaign_proxy_evidence import access_rows
-from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view
+from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view, index_groups
 from .isc_campaign_v4_manifest import accounting, relative_path
 from .isc_campaign_v4_recipes import digest, read
 from .isc_e1_native import binding_for, submission_witnesses
@@ -77,9 +77,10 @@ def value(item, records: list, label="resolved") -> dict:
 def call_inventory(root: Path, manifest: dict) -> tuple[dict, list, dict | None]:
     calls, transcript = {}, []
     groups = retained(root, manifest, SHELL_RECEIPTS, [])
+    current, _ = index_groups(groups)
     for identifier, item in manifest["calls"].items():
         if item.get("format") == "hermes-shell":
-            calls[identifier] = call_view(groups, item, identifier)
+            calls[identifier] = call_view(groups, current[identifier], identifier)
             transcript.append(calls[identifier]["transcript"])
             continue
         base = item["path"]

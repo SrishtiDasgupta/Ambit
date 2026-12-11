@@ -1,0 +1,358 @@
+{
+  "white-lion-login": {
+    "job": "login",
+    "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
+    "seconds": 0.23225308395922184,
+    "archive_sha256": "160596f94adb48ef504bed4a973ab70c0e7a59907e3b3b952382c8b7618fdd13",
+    "audit": {
+      "schema_version": "ambit.observer-source-health/v0.1",
+      "sources": {
+        "process": {
+          "status": "clean",
+          "event_count": 529,
+          "health": {
+            "sensor_instance_id": "process-sensor:6f3fa44a-d52b-4ec7-8ac0-de10513db7b8",
+            "status": "stopped",
+            "boot_ns": 2003660469085354,
+            "kernel_events_observed": 529,
+            "ring_events_submitted": 529,
+            "ring_reservation_failures": 0,
+            "userspace_events_received": 529,
+            "abi_records_rejected": 0,
+            "events_written": 529,
+            "userspace_write_failures": 0,
+            "error_code": null
+          },
+          "collector_exit_code": 0
+        },
+        "success": {
+          "status": "clean",
+          "event_count": 126,
+          "health": {
+            "producer_instance_id": "e0b7fed5-c32a-4350-b1ad-0f41ce2c9b64",
+            "status": "stopped",
+            "kernel_events_observed": 126,
+            "ring_events_submitted": 126,
+            "ring_reservation_failures": 0,
+            "identity_read_failures": 0,
+            "userspace_events_received": 126,
+            "observations_written": 126,
+            "abi_records_rejected": 0,
+            "userspace_write_failures": 0,
+            "runtime_failures": 0,
+            "error_code": null,
+            "schema_version": "ambit.trusted-successful-exec/v0.3",
+            "argv_read_failures": 0,
+            "argv_truncations": 4,
+            "stdout_captured": 1,
+            "stdout_dropped": 0
+          },
+          "collector_exit_code": 0,
+          "arguments_complete": false,
+          "stdout_event_count": 1
+        },
+        "filesystem": {
+          "status": "clean",
+          "event_count": 12840,
+          "health": {
+            "sensor_instance_id": "filesystem-sensor:c625e51e-c8ee-48b6-9ab6-e7105e1da1bb",
+            "status": "stopped",
+            "boot_ns": 2003658998586246,
+            "syscall_entries_observed": 12840,
+            "objects_enriched": 6243,
+            "syscall_exits_observed": 12840,
+            "kernel_operations_observed": 12840,
+            "ring_events_submitted": 12840,
+            "ring_reservation_failures": 0,
+            "userspace_events_received": 12840,
+            "abi_records_rejected": 0,
+            "events_written": 12840,
+            "userspace_write_failures": 0,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "error_code": null,
+            "operation_boundary": "entry-admitted-openat",
+            "unadmitted_exits": 0
+          },
+          "collector_exit_code": 0,
+          "object_identity_unavailable_count": 6597,
+          "path_and_object_unavailable_count": 0,
+          "successful_unresolved_resource_count": 0,
+          "resource_identity_complete": false
+        },
+        "network-dns": {
+          "status": "clean",
+          "health": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 2,
+            "identity_read_failures": 0,
+            "pending_callers": 0,
+            "pending_calls": 0,
+            "pending_misses": 0,
+            "pending_queries": 0,
+            "pending_update_failures": 0,
+            "queries_observed": 1,
+            "responses_observed": 1,
+            "ring_events_submitted": 2,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+            "sender_calls_failed": 0,
+            "sender_calls_observed": 1,
+            "sender_payload_mismatches": 0,
+            "sender_witness_conflicts": 0,
+            "sender_witness_misses": 0,
+            "sender_witnesses_created": 1,
+            "unsupported_topology": 0,
+            "userspace_events_received": 2,
+            "userspace_write_failures": 0
+          },
+          "collector_exit_code": 0
+        },
+        "network-connect": {
+          "status": "clean",
+          "health": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 56,
+            "kernel_operations_observed": 56,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 56,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+            "syscall_entries_observed": 56,
+            "syscall_exits_observed": 56,
+            "userspace_events_received": 56,
+            "userspace_write_failures": 0
+          },
+          "collector_exit_code": 0
+        }
+      },
+      "all_sources_replayed": true,
+      "all_sources_clean": true,
+      "platform_qualified": false,
+      "measurement_complete": false,
+      "full_workflow_qualified": false,
+      "workflow_attribution": "not-established",
+      "source_selection": "benchmark-minus-transfer-v1",
+      "enabled_sources": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "disabled_sources": [
+        "network-transfer"
+      ],
+      "filesystem_output_health": {
+        "schema_version": "ambit.observer-filesystem-output-health/v0.1",
+        "clean": true,
+        "counters": {
+          "schema_version": "ambit.filesystem-async-output/v0.1",
+          "capacity_bytes": 67108864,
+          "accepted_bytes": 8628480,
+          "written_bytes": 8628480,
+          "maximum_queued_bytes": 65184,
+          "overflow_failures": 0,
+          "write_failed": 0,
+          "shutdown_timeouts": 0,
+          "poll_wait_calls": 0,
+          "poll_wait_nanoseconds": 0,
+          "poll_clock_errors": 0,
+          "shutdown_milliseconds": 5000,
+          "memory_bytes_are_durable": false
+        },
+        "memory_bytes_are_durable": false,
+        "measurement_complete": false,
+        "collector_stdout_sha256": "17c1685392e4343e2156c71a353440b1949bae26c4caf6acb006cbdf9c8dcfd9",
+        "collector_terminal_sha256": "7d6f3d12066274415d0a92f940ae38fef7cf27dff22b801f1c6c4d9c0af7e4d1"
+      },
+      "replay_manifest_sha256": "91ae232d5a08d53bb65941ed191467ec24848ed98b71be9f638f643e62ddfb9e",
+      "capture_manifest_sha256": "581c03e761f9265a2800b8945754aa76b5c4f8b76faa1c21e229834c9f7648f2",
+      "original_capture_lifecycle_complete": true,
+      "scientific_measurement": false
+    }
+  },
+  "white-lion-node1": {
+    "job": "16762",
+    "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
+    "seconds": 0.01988408388569951,
+    "archive_sha256": "6dd2b84a9067c3d55051799fbcd3a79e0b541ab251602e1ca2f6dc1f1c4bccc1",
+    "audit": {
+      "schema_version": "ambit.observer-source-health/v0.1",
+      "sources": {
+        "process": {
+          "status": "clean",
+          "event_count": 51,
+          "health": {
+            "sensor_instance_id": "process-sensor:d4dd2df1-701f-45b7-8dee-794a943636b9",
+            "status": "stopped",
+            "boot_ns": 344537077079452,
+            "kernel_events_observed": 51,
+            "ring_events_submitted": 51,
+            "ring_reservation_failures": 0,
+            "userspace_events_received": 51,
+            "abi_records_rejected": 0,
+            "events_written": 51,
+            "userspace_write_failures": 0,
+            "error_code": null
+          },
+          "collector_exit_code": 0
+        },
+        "success": {
+          "status": "clean",
+          "event_count": 10,
+          "health": {
+            "producer_instance_id": "c4098938-40fa-4cc4-865a-a6357092dc91",
+            "status": "stopped",
+            "kernel_events_observed": 10,
+            "ring_events_submitted": 10,
+            "ring_reservation_failures": 0,
+            "identity_read_failures": 0,
+            "userspace_events_received": 10,
+            "observations_written": 10,
+            "abi_records_rejected": 0,
+            "userspace_write_failures": 0,
+            "runtime_failures": 0,
+            "error_code": null,
+            "schema_version": "ambit.trusted-successful-exec/v0.3",
+            "argv_read_failures": 0,
+            "argv_truncations": 0,
+            "stdout_captured": 0,
+            "stdout_dropped": 0
+          },
+          "collector_exit_code": 0,
+          "arguments_complete": true,
+          "stdout_event_count": 0
+        },
+        "filesystem": {
+          "status": "clean",
+          "event_count": 614,
+          "health": {
+            "sensor_instance_id": "filesystem-sensor:d33e2544-feb3-4b22-ab4c-f7c9be0d5bd8",
+            "status": "stopped",
+            "boot_ns": 344536353910225,
+            "syscall_entries_observed": 614,
+            "objects_enriched": 358,
+            "syscall_exits_observed": 614,
+            "kernel_operations_observed": 614,
+            "ring_events_submitted": 614,
+            "ring_reservation_failures": 0,
+            "userspace_events_received": 614,
+            "abi_records_rejected": 0,
+            "events_written": 614,
+            "userspace_write_failures": 0,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "error_code": null,
+            "operation_boundary": "entry-admitted-openat",
+            "unadmitted_exits": 0
+          },
+          "collector_exit_code": 0,
+          "object_identity_unavailable_count": 256,
+          "path_and_object_unavailable_count": 0,
+          "successful_unresolved_resource_count": 0,
+          "resource_identity_complete": false
+        },
+        "network-dns": {
+          "status": "clean",
+          "health": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 2,
+            "identity_read_failures": 0,
+            "pending_callers": 0,
+            "pending_calls": 0,
+            "pending_misses": 0,
+            "pending_queries": 0,
+            "pending_update_failures": 0,
+            "queries_observed": 1,
+            "responses_observed": 1,
+            "ring_events_submitted": 2,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+            "sender_calls_failed": 0,
+            "sender_calls_observed": 1,
+            "sender_payload_mismatches": 0,
+            "sender_witness_conflicts": 0,
+            "sender_witness_misses": 0,
+            "sender_witnesses_created": 1,
+            "unsupported_topology": 0,
+            "userspace_events_received": 2,
+            "userspace_write_failures": 0
+          },
+          "collector_exit_code": 0
+        },
+        "network-connect": {
+          "status": "clean",
+          "health": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 19,
+            "kernel_operations_observed": 19,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 19,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+            "syscall_entries_observed": 19,
+            "syscall_exits_observed": 19,
+            "userspace_events_received": 19,
+            "userspace_write_failures": 0
+          },
+          "collector_exit_code": 0
+        }
+      },
+      "all_sources_replayed": true,
+      "all_sources_clean": true,
+      "platform_qualified": false,
+      "measurement_complete": false,
+      "full_workflow_qualified": false,
+      "workflow_attribution": "not-established",
+      "source_selection": "benchmark-minus-transfer-v1",
+      "enabled_sources": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "disabled_sources": [
+        "network-transfer"
+      ],
+      "filesystem_output_health": {
+        "schema_version": "ambit.observer-filesystem-output-health/v0.1",
+        "clean": true,
+        "counters": {
+          "schema_version": "ambit.filesystem-async-output/v0.1",
+          "capacity_bytes": 67108864,
+          "accepted_bytes": 412608,
+          "written_bytes": 412608,
+          "maximum_queued_bytes": 65184,
+          "overflow_failures": 0,
+          "write_failed": 0,
+          "shutdown_timeouts": 0,
+          "poll_wait_calls": 0,
+          "poll_wait_nanoseconds": 0,
+          "poll_clock_errors": 0,
+          "shutdown_milliseconds": 5000,
+          "memory_bytes_are_durable": false
+        },
+        "memory_bytes_are_durable": false,
+        "measurement_complete": false,
+        "collector_stdout_sha256": "812ae3c611e6fa369bd88ef8e34721f5266e786e8cd946851be2541ef1857a55",
+        "collector_terminal_sha256": "0538627d595a07cb3337df8a939c4986009df257a099abfbe2e23266fda5aab2"
+      },
+      "replay_manifest_sha256": "8f9fc2da859d7f836721288a577dc417d4d382d480e1c0c3e1223f2597a63873",
+      "capture_manifest_sha256": "2229295c7c3d14f8ac4d42f1282514e42ce3c0e4ed5a11d6b01addd12a1723ca",
+      "original_capture_lifecycle_complete": true,
+      "scientific_measurement": false
+    }
+  }
+}

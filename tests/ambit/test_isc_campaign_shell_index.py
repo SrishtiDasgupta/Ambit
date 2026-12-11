@@ -11,7 +11,8 @@ def test_multiple_executor_receipts_survive_natural_shell_projection(tmp_path):
     calls = group_receipts([
         dict(identity, event='dispatch', tool='terminal', boot_ns=1, args={'command': 'cat results'}),
         dict(identity, event='executor', pid=20, spawn_begin_ns=2, boot_ns=4, role='foreground'),
-        dict(identity, event='executor', pid=21, spawn_begin_ns=3, boot_ns=5, role='background'),
+        dict(identity, event='executor', pid=21, spawn_begin_ns=3, boot_ns=5, role='background', session_id='proc_a'),
+        dict(identity, event='session-exit', session_id='proc_a', exit_code=0),
         dict(identity, event='hermes-return', tool='terminal', boot_ns=7,
              result='{"output":"finished","exit_code":0}'),
     ])
@@ -53,3 +54,36 @@ def test_provider_transport_retains_response_bytes_and_hash(tmp_path, monkeypatc
     witness = json.loads((folder/'response.json').read_bytes())
     assert (folder/'response').read_bytes() == reply.content == raw
     assert witness['sha256'] == hashlib.sha256(raw).hexdigest() and witness['status'] == 200
+
+
+def test_background_outcome_requires_every_final_status(tmp_path):
+    ident = dict(tool_call_id='call', api_request_id='req')
+    groups = tmp_path/'receipts.json'
+    for launch, finals, expected in (
+        (0, [0, 0], 'success'), (0, [0, 17], 'failed'), (3, [0, 0], 'failed'),
+        (0, [0, None], 'unresolved'), (1, [17, None], 'unresolved'),
+    ):
+        records = [dict(ident, event='hermes-return', tool='terminal',
+                        args={'background': True}, result={'session_id':'b','pid':12,'exit_code':launch})]
+        for sid,pid,code in zip(('a','b'),(11,12),finals):
+            records.append(dict(ident,event='executor',role='background',pid=pid,session_id=sid))
+            if code is not None:
+                records.append(dict(ident,event='session-exit',session_id=sid,exit_code=code))
+        groups.write_text(json.dumps(group_receipts(records)))
+        assert read_groups(groups)[0]['call']['status'] == expected
+
+
+def test_unidentified_second_background_spawn_is_unknown(tmp_path):
+    identity = dict(api_request_id='req', tool_call_id='call')
+    records = [
+        dict(identity, event='executor', role='background', pid=10),
+        dict(identity, event='executor', role='background', pid=11),
+        dict(identity, event='hermes-return', tool='terminal',
+             result=dict(pid=11, session_id='proc_b', exit_code=0)),
+        dict(identity, event='session-exit', session_id='proc_b', exit_code=0),
+    ]
+    path = tmp_path/'receipts.json'
+    path.write_text(json.dumps(group_receipts(records)))
+    calls, issues = read_groups(path)
+    assert calls['call']['status'] == 'unresolved'
+    assert issues

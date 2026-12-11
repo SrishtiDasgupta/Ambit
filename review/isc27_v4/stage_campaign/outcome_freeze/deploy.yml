@@ -1,0 +1,46 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    operator: /nfshome/ambit-operator-95475e6f
+    here: '{{ operator }}/review/isc27_v4/stage_campaign/outcome_freeze'
+  tasks:
+    - file: {path: '{{ here }}', state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: '{{ playbook_dir }}/../../../../src/ambit/{{ item }}'
+        dest: '{{ operator }}/src/ambit/{{ item }}'
+        mode: '0400'
+      loop: [isc_campaign_shell_index.py, isc_campaign_v4_normalize.py]
+    - copy: {src: reader-freeze.json, dest: '{{ operator }}/reader-freeze.json', mode: '0400'}
+    - copy: {src: '{{ item }}', dest: '{{ here }}/{{ item }}', mode: '0400'}
+      loop: [reader-freeze.json, semantic.json, regression.json, smoke.json, tests.log, smoke.py]
+    - shell: |
+        set -eu
+        cd {{ operator }}
+        /usr/bin/python3.10 -B - <<'PY'
+        import hashlib,json
+        from pathlib import Path
+        from review.isc27_v4.stage_campaign.outcome_freeze.smoke import replay
+        d=json.loads(Path('reader-freeze.json').read_bytes())
+        here=Path('review/isc27_v4/stage_campaign/outcome_freeze')
+        for k,v in d['sources'].items():
+            assert hashlib.sha256(Path(k).read_bytes()).hexdigest()==v,k
+        for k,v in d['checks'].items():
+            assert hashlib.sha256((here/k).read_bytes()).hexdigest()==v,k
+        result=replay(Path('/nfshome/ambit-old-trials-20261211/isc-campaign-shell-f23udpready02'))
+        assert result==json.loads((here/'smoke.json').read_bytes())
+        print(json.dumps(dict(reader=d['sha256'],smoke=result['index'])))
+        PY
+      register: replay
+      changed_when: false
+    - debug: var=replay.stdout
+    - copy: {src: ../readiness_round1/site.json, dest: '{{ item }}', owner: root, mode: '0400'}
+      loop:
+        - '{{ operator }}/review/isc27_v4/stage_campaign/readiness_round1/site.json'
+        - /nfshome/ambit-live-round1/readiness/site.json
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - copy: {src: ../readiness_round1/site.json, dest: /var/lib/ambit-readiness/site.json, mode: '0400'}
+- import_playbook: ../readiness_round1/verify_site.yml

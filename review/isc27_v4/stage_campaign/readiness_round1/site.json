@@ -14,7 +14,7 @@
     "/etc/ambit-campaign-login-squid.conf": "99110764156ea74df7073c1eb2622efd8953cdf8520b95f7e47dd901eb84fb44",
     "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_receipts.py": "91f884585cef5d93cdff462cbe3900eb1186cc57a9b813e35ba42a1cf35ffca5",
     "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_site.py": "d18359a7dcec7d9055e17c719cb53562647931c6e5056c4efef05d4e6220459d",
-    "/nfshome/ambit-operator-95475e6f/reader-freeze.json": "44aab1882bb09a43b19a789fc0c9652ef78d3502f256941c78de070568cbab7f",
+    "/nfshome/ambit-operator-95475e6f/reader-freeze.json": "8648efc5d7af5acc9f74da9c0be7d46549ae119d7a97ee3ce91d6abfd9600052",
     "/nfshome/ambit-site-runtime/hermes/source/model_tools.py": "49c91ba31bcaea00732c58387b307e09aaf7e5057f428ae2eca443b93e14d7a7",
     "/nfshome/ambit-site-runtime/hermes/source/run_agent.py": "caa61ab009b075fd0996f240307f9d72ab6d4be5d3992e98dac6c37667be0586",
     "/nfshome/ambit-site-runtime/hermes/source/tools/terminal_tool.py": "5bf07a049ece0b5ed23bba9e592a87d4c2a81ac46e241447db02fb2ec9eb146a",

@@ -38,8 +38,58 @@ def classify(record: dict, executors: list[dict]) -> str:
     return 'unresolved'
 
 
+def background_outcome(returned: dict, records: list[dict], launch: str) -> tuple[str, dict]:
+    """Require one terminal disposition for every witnessed background session."""
+    payload = return_payload(returned)
+    workers = [r for r in records if r['event'] == 'executor' and r.get('role') == 'background']
+    returned_sid = payload.get('session_id')
+    terminals = [r for r in records if r['event'] in ('session-exit', 'session-exit-unobserved')]
+    if not workers and not terminals:
+        if returned.get('tool') != 'terminal':
+            return launch, {}
+        if not returned_sid:
+            requested = any(r.get('args', {}).get('background') is True for r in records
+                            if r['event'] in ('dispatch', 'hermes-return'))
+            if requested and launch == 'success':
+                return 'unresolved', {}
+            return launch, {}
+
+    sessions = set()
+    for worker in workers:
+        sid = worker.get('session_id')
+        # The frozen harness records the background PID on both the spawn and
+        # the return, and the session ID on the return and final disposition.
+        if not sid and type(worker.get('pid')) is int and worker['pid'] == payload.get('pid'):
+            sid = returned_sid
+        if not isinstance(sid, str) or not sid or sid in sessions:
+            return 'unresolved', {}
+        sessions.add(sid)
+    if returned_sid:
+        if not isinstance(returned_sid, str) or (workers and returned_sid not in sessions):
+            return 'unresolved', {}
+        sessions.add(returned_sid)
+    if not sessions or any(r.get('session_id') not in sessions for r in terminals):
+        return 'unresolved', {}
+
+    exits = {}
+    for sid in sorted(sessions):
+        finals = [r for r in terminals if r.get('session_id') == sid]
+        code = finals[0].get('exit_code') if len(finals) == 1 and finals[0]['event'] == 'session-exit' else None
+        exits[sid] = code if type(code) is int else None
+    if None in exits.values():
+        return 'unresolved', exits
+    if launch == 'unresolved' and returned_sid and payload.get('status') == 'running':
+        launch = 'success'
+    if launch != 'success':
+        return launch, exits
+    return ('failed' if any(exits.values()) or payload.get('exit_code') else 'success'), exits
+
+
 def read_groups(path: Path) -> tuple[dict, list[tuple[str, str]]]:
-    groups = json.loads(path.read_bytes())
+    return index_groups(json.loads(path.read_bytes()))
+
+
+def index_groups(groups: list[dict]) -> tuple[dict, list[tuple[str, str]]]:
     if not isinstance(groups, list):
         raise ValueError('natural shell receipt must be an array')
     repeated = Counter(row.get('tool_call_id') for row in groups if row.get('tool_call_id'))
@@ -61,18 +111,16 @@ def read_groups(path: Path) -> tuple[dict, list[tuple[str, str]]]:
         dispatches = [item for item in records if item.get('event') == 'dispatch']
         valid = all(item.get('api_request_id') == row['api_request_id'] and item.get('tool_call_id') == identifier for item in records)
         status = classify(completions[0], row.get('executors', [])) if valid and len(completions) == 1 and len(dispatches) <= 1 else 'unresolved'
+        exits = {}
         if valid and len(completions) == 1 and len(dispatches) <= 1:
-            initial = return_payload(completions[0])
-            sid = initial.get('session_id')
-            if sid and initial.get('exit_code') is None:
-                exits = [r for r in records if r['event'] == 'session-exit' and r.get('session_id') == sid]
-                code = exits[0].get('exit_code') if len(exits) == 1 else None
-                status = ('success' if code == 0 else 'failed') if type(code) is int else 'unresolved'
+            status, exits = background_outcome(completions[0], records, status)
         if status == 'unresolved':
             issues.append((identifier, 'Shell return, identity or dispatch could not be reconciled'))
         elif status == 'success' and completions[0].get('tool') == 'terminal' and not row.get('executors'):
             issues.append((identifier, 'Successful terminal call has no executor witness'))
         calls[identifier] = dict(path=SHELL_RECEIPTS, status=status, group=index, format='hermes-shell')
+        if exits:
+            calls[identifier]['background_exits'] = exits
     return calls, issues
 
 
@@ -97,4 +145,4 @@ def call_view(groups: list[dict], item: dict, identifier: str) -> dict:
                                     begin=row['spawn_begin_ns'], end=row['boot_ns']))
     return dict(command=command, pid=None, host=dispatched.get('host'), boot=dispatched.get('boot_id'),
                 dispatch_ns=dispatched.get('boot_ns'), returned_ns=returned.get('boot_ns'),
-                status=item['status'], stdout=value.get('output'), transcript=transcript, executor_windows=windows)
+                status=item['status'], background_exits=item.get('background_exits', {}), stdout=value.get('output'), transcript=transcript, executor_windows=windows)
