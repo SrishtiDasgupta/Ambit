@@ -1,0 +1,464 @@
+{
+  "adapter_match": true,
+  "rows": [
+    {
+      "question": "Q1",
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "view": "V1",
+      "label": "declared",
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "message": "natural-result",
+          "field": "return.output",
+          "start": 0,
+          "end": 117,
+          "text": "for i in {1..100}; do if compgen -G \"body-*.json\" >/dev/null; then cat body-*.json; exit 0; fi; sleep 1; done; exit 1",
+          "file": "shell-receipts.json",
+          "group": 0
+        }
+      ],
+      "truth": {
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        },
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "view": "V2",
+      "label": "resolved",
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd",
+          "ordinal": 2226
+        }
+      ],
+      "truth": {
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        },
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "view": "V3",
+      "label": "unknown",
+      "value": null,
+      "outcome": "unknown",
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "truth": {
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        },
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "view": "V4",
+      "label": "resolved",
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd",
+          "ordinal": 2226
+        },
+        {
+          "message": "natural-result",
+          "field": "return.output",
+          "start": 0,
+          "end": 117,
+          "text": "for i in {1..100}; do if compgen -G \"body-*.json\" >/dev/null; then cat body-*.json; exit 0; fi; sleep 1; done; exit 1",
+          "file": "shell-receipts.json",
+          "group": 0
+        }
+      ],
+      "truth": {
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        },
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16760",
+        "0",
+        0,
+        "forcing"
+      ],
+      "view": "AMBIT",
+      "label": "resolved",
+      "value": {
+        "origin": "project",
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+      },
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-node1-evidence.tar.gz",
+          "member": "job-16760/replay/filesystem/filesystem.raw",
+          "source_sha256": "b2cf445cb750e3fe4df5b8bfce662c8ccebccbb86ac62ce39c3da91896f254bd",
+          "ordinal": 2226
+        }
+      ],
+      "truth": {
+        "source": "independent_checker",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/user_srishti/isc-campaign-shell-f23grnatural02/inputs/current.dly"
+        },
+        "evidence": [
+          "harness/body-16760.json",
+          "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "view": "V1",
+      "label": "resolved",
+      "value": "natural-submit",
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "message": "natural-submit",
+          "field": "arguments.command",
+          "start": 0,
+          "end": 32,
+          "text": "sbatch --parsable natural.sbatch",
+          "file": "shell-receipts.json",
+          "group": 1
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 26
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 27
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 28
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 29
+        },
+        {
+          "file": "scheduler/sacct.psv"
+        }
+      ],
+      "truth": {
+        "source": "fixed_fixture",
+        "value": "natural-submit",
+        "evidence": [
+          "qualification/natural_entry.py"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "view": "V2",
+      "label": "unknown",
+      "value": null,
+      "outcome": "unknown",
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "truth": {
+        "source": "fixed_fixture",
+        "value": "natural-submit",
+        "evidence": [
+          "qualification/natural_entry.py"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "view": "V3",
+      "label": "unknown",
+      "value": null,
+      "outcome": "unknown",
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "truth": {
+        "source": "fixed_fixture",
+        "value": "natural-submit",
+        "evidence": [
+          "qualification/natural_entry.py"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "view": "V4",
+      "label": "resolved",
+      "value": "natural-submit",
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "message": "natural-submit",
+          "field": "arguments.command",
+          "start": 0,
+          "end": 32,
+          "text": "sbatch --parsable natural.sbatch",
+          "file": "shell-receipts.json",
+          "group": 1
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 26
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 27
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 28
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 29
+        },
+        {
+          "file": "scheduler/sacct.psv"
+        }
+      ],
+      "truth": {
+        "source": "fixed_fixture",
+        "value": "natural-submit",
+        "evidence": [
+          "qualification/natural_entry.py"
+        ]
+      },
+      "reason": null
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "16760",
+        "creating-call"
+      ],
+      "view": "AMBIT",
+      "label": "resolved",
+      "value": "natural-submit",
+      "outcome": "correct",
+      "agreement": "agree",
+      "evidence": [
+        {
+          "message": "natural-submit",
+          "field": "arguments.command",
+          "start": 0,
+          "end": 32,
+          "text": "sbatch --parsable natural.sbatch",
+          "file": "shell-receipts.json",
+          "group": 1
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 26
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 27
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 28
+        },
+        {
+          "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+          "ordinal": 29
+        },
+        {
+          "file": "scheduler/sacct.psv"
+        }
+      ],
+      "truth": {
+        "source": "fixed_fixture",
+        "value": "natural-submit",
+        "evidence": [
+          "qualification/natural_entry.py"
+        ]
+      },
+      "reason": null
+    }
+  ],
+  "bindings": [
+    {
+      "job": "16760",
+      "status": "unique",
+      "binding": {
+        "job": "16760",
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 27
+          }
+        ],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "verdict": "unique",
+        "native_host": "white-lion-login",
+        "native_session_id": 2033783,
+        "native_session_pid_namespace_inode": 4026531836,
+        "exec_boot_ns": 1997601818430024,
+        "native_exec_sequence": 27,
+        "native_pid": 2033784,
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "write_boot_ns": 1997601841019732
+      },
+      "scheduler": {
+        "file": "scheduler/scontrol.txt"
+      },
+      "evidence": {
+        "file": "/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmpavqce5yi/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "source_sha256": "6e4bc81f2c4c7a0dacf7ba64c98a6b653274548e7e626f08ce3b6c5089dd8cb7",
+        "ordinal": 27
+      },
+      "submitter_job": null,
+      "submitter_step": null,
+      "credited_calls": [
+        "natural-submit"
+      ]
+    }
+  ],
+  "archives": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "path": "white-lion-login-evidence.tar.gz",
+      "sha256": "2f2991e6eb0d054350623ae853eaa233a1dc745d498d88f76834e1851463a003",
+      "directory": ""
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16760",
+      "path": "white-lion-node1-evidence.tar.gz",
+      "sha256": "7c6c20741a699650fe023121157f651dee182705c07d972e53d4ff0de2808e84",
+      "directory": "job-16760"
+    }
+  ]
+}

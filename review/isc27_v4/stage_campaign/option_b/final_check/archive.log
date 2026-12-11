@@ -1,0 +1,81 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Require all five machines and an idle checkout] **************************
+Friday 11 December 2026  22:09:34 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  22:09:38 +0100 (0:00:03.317)       0:00:03.325 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:09:38 +0100 (0:00:00.585)       0:00:03.911 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:09:43 +0100 (0:00:04.353)       0:00:08.264 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:10:38 +0100 (0:00:55.064)       0:01:03.329 ******* 
+skipping: [white-lion-node1]
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "760758310523886b8761e3d20a07d72f518ea358ccefaafb43425b1e11f0b569  release.tar.gz",
+        "Preserved directory inode 6719106 in root-owned archive /nfshome/ambit-old-trials-20261211"
+    ]
+}
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:10:38 +0100 (0:00:00.030)       0:01:03.360 ******* 
+ok: [white-lion-login]
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/final_check/archive.yml:60:7
+
+58         - debug: var=result.stdout_lines
+59       when: inventory_hostname == 'white-lion-login'
+60     - shell: |
+         ^ column 7
+
+fatal: [white-lion-node3]: FAILED! => {"changed": false, "cmd": "set -eu\ncd /\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-old-trials-20261211\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-operator-95475e6f\ntest ! -e /nfshome/user_srishti/Ambit/Ambit\n", "delta": "0:00:00.058383", "end": "2026-12-11 21:10:38.731716", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 21:10:38.673333", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node4]: FAILED! => {"changed": false, "cmd": "set -eu\ncd /\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-old-trials-20261211\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-operator-95475e6f\ntest ! -e /nfshome/user_srishti/Ambit/Ambit\n", "delta": "0:00:00.061193", "end": "2026-12-11 21:10:38.775842", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 21:10:38.714649", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node2]: FAILED! => {"changed": false, "cmd": "set -eu\ncd /\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-old-trials-20261211\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-operator-95475e6f\ntest ! -e /nfshome/user_srishti/Ambit/Ambit\n", "delta": "0:00:00.099497", "end": "2026-12-11 21:10:38.777787", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 21:10:38.678290", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node1]: FAILED! => {"changed": false, "cmd": "set -eu\ncd /\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-old-trials-20261211\nrunuser -u user_srishti -- test ! -x /nfshome/ambit-operator-95475e6f\ntest ! -e /nfshome/user_srishti/Ambit/Ambit\n", "delta": "0:00:00.063324", "end": "2026-12-11 21:10:38.868481", "msg": "non-zero return code", "rc": 1, "start": "2026-12-11 21:10:38.805157", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=0    unreachable=0    failed=1    skipped=4    rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=0    unreachable=0    failed=1    skipped=4    rescued=0    ignored=0   
+white-lion-node3           : ok=1    changed=0    unreachable=0    failed=1    skipped=4    rescued=0    ignored=0   
+white-lion-node4           : ok=1    changed=0    unreachable=0    failed=1    skipped=4    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:10:38 +0100 (0:00:00.826)       0:01:04.186 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------ 55.06s
+copy -------------------------------------------------------------------- 4.35s
+Require all five machines and an idle checkout -------------------------- 3.32s
+shell ------------------------------------------------------------------- 0.83s
+file -------------------------------------------------------------------- 0.59s
+debug ------------------------------------------------------------------- 0.03s

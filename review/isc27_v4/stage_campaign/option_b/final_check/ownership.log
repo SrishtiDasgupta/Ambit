@@ -1,0 +1,35 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:15:20 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:15:21 +0100 (0:00:00.746)       0:00:00.753 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"device\": 50, \"inode\": 6719106, \"uid\": 39200065, \"gid\": 39200065, \"mode\": 509} archive owner 0 mode 0o700",
+        "usage: provision.py [-h] trial {gr4j,noaa,lammps} project",
+        "",
+        "Prepare the public project and retain its assignment and input hashes as root.",
+        "",
+        "positional arguments:",
+        "  trial",
+        "  {gr4j,noaa,lammps}",
+        "  project",
+        "",
+        "options:",
+        "  -h, --help          show this help message and exit"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:15:21 +0100 (0:00:00.008)       0:00:00.762 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.75s
+debug ------------------------------------------------------------------- 0.01s

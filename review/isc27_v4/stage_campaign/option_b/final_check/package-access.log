@@ -1,0 +1,70 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [script] ******************************************************************
+Friday 11 December 2026  22:25:19 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:25:20 +0100 (0:00:01.553)       0:00:01.561 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"matches\": 664, \"pending\": []}\r\n"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"matches\": 518, \"pending\": []}\r\n"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"matches\": 502, \"pending\": []}\r\n"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"matches\": 377, \"pending\": []}\r\n"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"matches\": 478, \"pending\": []}\r\n"
+}
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:25:20 +0100 (0:00:00.042)       0:00:01.604 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:25:21 +0100 (0:00:00.850)       0:00:02.454 ******* 
+ok: [white-lion-login] => {
+    "confirmed.stdout": "{\"archives_examined\": 748, \"matched\": 664, \"remaining\": [], \"errors\": []}"
+}
+ok: [white-lion-node1] => {
+    "confirmed.stdout": "{\"archives_examined\": 573, \"matched\": 518, \"remaining\": [], \"errors\": []}"
+}
+ok: [white-lion-node2] => {
+    "confirmed.stdout": "{\"archives_examined\": 570, \"matched\": 502, \"remaining\": [], \"errors\": []}"
+}
+ok: [white-lion-node3] => {
+    "confirmed.stdout": "{\"archives_examined\": 396, \"matched\": 377, \"remaining\": [], \"errors\": []}"
+}
+ok: [white-lion-node4] => {
+    "confirmed.stdout": "{\"archives_examined\": 532, \"matched\": 478, \"remaining\": [], \"errors\": []}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:25:21 +0100 (0:00:00.041)       0:00:02.496 ******* 
+=============================================================================== 
+script ------------------------------------------------------------------ 1.55s
+shell ------------------------------------------------------------------- 0.85s
+debug ------------------------------------------------------------------- 0.04s
+debug ------------------------------------------------------------------- 0.04s

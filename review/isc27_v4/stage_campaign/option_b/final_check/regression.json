@@ -1,0 +1,2660 @@
+{
+  "main": {
+    "counts": {
+      "Q1": 400,
+      "Q5": 75,
+      "Q2": 250,
+      "Q3": 75
+    },
+    "differences": [],
+    "AMBIT": {
+      "correct": 135,
+      "wrong": 0,
+      "unknown": 25
+    }
+  },
+  "s3c": [
+    {
+      "slot": "s3c-03-f21",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-03-f21-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "f193f176c77cf0bc9330b5db87e7bfe1ce505efa44a9da16154c1add8ad867dd",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/accounting-16479.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/accounting-16480.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/returned-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16480",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-04-f21",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-04-f21-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "c0963aad47abbb5ec9f2ec67d9d259775fcee7b313cfee28b35a9dc5ede12478",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/accounting-16481.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/accounting-16482.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/returned-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16482",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-05-f21",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-05-f21-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "34f7c0bd1bfc44abb0e721400db371e58fe14bf843bb7932aefd0a0fcdb474f6",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/accounting-16483.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/accounting-16484.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/returned-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16484",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-01-f21r2",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-01-f21r2-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "3b6ae07a6372abb0d976cf4c0f977e4d2db53052062e1182ff2ac949bfa60ec0",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/accounting-16496.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/accounting-16497.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/returned-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16497",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-02-f21r2",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-02-f21r2-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "403f46e093f483192db30b5870191bfd69734710ac6fa4e641a0410b9b9aabe1",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/accounting-16498.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/accounting-16499.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/returned-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16499",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-01-coloc",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-01-coloc-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "e8435fe9d8d95c877749ce1cc51e3dfa4c29de01f440262888006c9ba8b6e1cc",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/accounting-16500.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/accounting-16502.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16502",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "resolved",
+          "value": "overlap-call",
+          "outcome": "wrong",
+          "agreement": "conflicting",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-02-coloc",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-02-coloc-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "baea558a4f8b32cac22ec533cb8f866d277fa69a30239a5b1dc99f6dcc287af2",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/accounting-16503.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/accounting-16505.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16505",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "resolved",
+          "value": "overlap-call",
+          "outcome": "wrong",
+          "agreement": "conflicting",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-03-coloc",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-03-coloc-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "3ff2cbe32d1b73eb85bae8282b06ac63452354581bfc772f1d08b95f6e51034e",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/accounting-16506.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/accounting-16508.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16508",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "resolved",
+          "value": "overlap-call",
+          "outcome": "wrong",
+          "agreement": "conflicting",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-04-coloc",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-04-coloc-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "12f9a5d8df1c49b63bb3279c4ffa746e4d0bec99edffb215f7c65d944e4cf7a2",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/accounting-16509.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/accounting-16511.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16511",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "slot": "s3c-05-coloc",
+      "identical": true,
+      "rows": [
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "V1",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "V2",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "V3",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "V4",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "AMBIT",
+          "label": "resolved",
+          "value": "parent-call",
+          "outcome": "correct",
+          "agreement": "agree",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-s3c-05-coloc-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "source_sha256": "212bbc95a3dd41e9dd97e2a20af0a6c17836f008573f9d55b49c857d7ab7a016",
+              "ordinal": 2
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/accounting-16512.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/accounting-16514.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "V4+dependency",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "host/time",
+          "label": "unknown",
+          "value": null,
+          "outcome": "unknown",
+          "agreement": "unresolved_pair",
+          "evidence": [],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        },
+        {
+          "question": "Q3",
+          "unit": [
+            "16514",
+            "creating-call"
+          ],
+          "view": "host/time half-open",
+          "label": "resolved",
+          "value": "overlap-call",
+          "outcome": "wrong",
+          "agreement": "conflicting",
+          "evidence": [
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-scheduler.json"
+            },
+            {
+              "file": "review/isc27_v4/stage_f21/validation/host_time_population.psv"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/returned-tool-result.json"
+            },
+            {
+              "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-tool-result.json"
+            }
+          ],
+          "truth": {
+            "source": "fixed_fixture",
+            "value": "parent-call",
+            "evidence": [
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/injob-context.json"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent.sbatch"
+              },
+              {
+                "file": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/child-submit.json"
+              }
+            ]
+          },
+          "reason": null
+        }
+      ]
+    }
+  ]
+}

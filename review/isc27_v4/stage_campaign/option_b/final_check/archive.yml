@@ -1,0 +1,71 @@
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Require all five machines and an idle checkout
+      shell: |
+        python3 - <<'PY'
+        import os
+        from pathlib import Path
+        assert {{ ansible_play_hosts_all | length }} == 5
+        prefix='/nfshome/user_srishti/Ambit/Ambit'
+        for proc in Path('/proc').glob('[0-9]*'):
+            try:
+                entries=[proc/'cwd',proc/'exe',*list((proc/'fd').iterdir())]
+            except FileNotFoundError:
+                continue
+            for entry in entries:
+                try:
+                    name=os.readlink(entry)
+                except OSError:
+                    continue
+                if name==prefix or name.startswith(prefix+'/'):
+                    raise SystemExit('active checkout on PID '+proc.name)
+        PY
+      changed_when: false
+    - block:
+        - file: {path: /nfshome/ambit-operator-95475e6f, state: directory, owner: root, group: root, mode: '0700'}
+        - copy:
+            src: ../../../../../temp/option-b-final/operator.tar.gz
+            dest: /nfshome/ambit-operator-95475e6f/release.tar.gz
+            owner: root
+            mode: '0400'
+        - shell: |
+            set -eu
+            cd /nfshome/ambit-operator-95475e6f
+            sha256sum release.tar.gz
+            if ! test -f reader-freeze.json; then tar --no-same-owner -xzf release.tar.gz; fi
+            test -f src/ambit/isc_campaign_v4_normalize.py
+            python3 - <<'PY'
+            from pathlib import Path
+            import os,stat
+            src=Path('/nfshome/user_srishti/Ambit/Ambit')
+            parent=Path('/nfshome/ambit-old-trials-20261211')
+            meta=parent.lstat()
+            assert stat.S_ISDIR(meta.st_mode) and meta.st_uid==0 and meta.st_mode & 0o077==0
+            dst=parent/'user_srishti-working-checkout'
+            if src.is_dir():
+                assert not src.is_symlink() and (src/'.git').exists() and not os.path.lexists(dst)
+                before=src.lstat()
+                src.rename(dst)
+                after=dst.lstat()
+                assert (after.st_dev,after.st_ino)==(before.st_dev,before.st_ino)
+            assert not os.path.lexists(src) and (dst/'.git').exists()
+            print('Preserved directory inode',dst.stat().st_ino,'in root-owned archive',parent)
+            PY
+          register: result
+        - debug: var=result.stdout_lines
+      when: inventory_hostname == 'white-lion-login'
+    - shell: |
+        set -eu
+        cd /
+        runuser -u user_srishti -- test ! -x /nfshome/ambit-old-trials-20261211
+        runuser -u user_srishti -- test ! -x /nfshome/ambit-operator-95475e6f
+        test ! -e /nfshome/user_srishti/Ambit/Ambit
+      args: {executable: /bin/bash}
+      changed_when: false
+      register: access
+      retries: 20
+      delay: 5
+      until: access.rc == 0

@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json,os,stat
+        from pathlib import Path
+        root=Path('/nfshome/ambit-old-trials-20261211')
+        p=root/'user_srishti-working-checkout'
+        s=p.lstat()
+        assert s.st_ino==6719106 and stat.S_ISDIR(s.st_mode)
+        receipt=root/'checkout-restore-metadata.json'
+        if not receipt.exists():
+            assert s.st_uid!=0
+            with receipt.open('x') as out:
+                json.dump(dict(device=s.st_dev,inode=s.st_ino,uid=s.st_uid,gid=s.st_gid,mode=stat.S_IMODE(s.st_mode)),out)
+        os.chown(p,0,0)
+        p.chmod(0o700)
+        print(receipt.read_text(), 'archive owner',p.stat().st_uid,'mode',oct(stat.S_IMODE(p.stat().st_mode)))
+        PY
+        cd /nfshome/ambit-operator-95475e6f
+        test "$(id -u)" = 0 && python3 review/isc27_v4/stage_campaign/option_b/provision.py --help
+      register: result
+    - debug: var=result.stdout_lines

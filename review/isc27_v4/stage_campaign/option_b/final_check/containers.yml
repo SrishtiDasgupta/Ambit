@@ -1,0 +1,25 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import gzip,json,os,socket,stat
+        from collections import Counter
+        from pathlib import Path
+        root=Path('/nfshome/ambit-inventory-after-checkout-95475e6f')
+        counter=Counter()
+        examples={}
+        with gzip.open(root/(socket.gethostname()+'.inventory.gz'),'rt') as f:
+            for line in f:
+                p,_,mode,*_=json.loads(line)
+                if not stat.S_ISREG(mode) or not any(k in p.lower() for k in ('ambit','isc-', 'isc_', 'hermes')):continue
+                suffix=next((x for x in ('.tar.gz','.tgz','.tar','.pyz','.sif','.zip','.whl','/.git/config') if p.endswith(x)),None)
+                if suffix:
+                    counter[suffix]+=1
+                    if len(examples.setdefault(suffix,[]))<6: examples[suffix].append(p)
+        print(json.dumps({'counts':counter,'examples':examples}))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout

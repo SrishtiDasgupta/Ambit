@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Restore only the archived checkout after the campaign
+      command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+              import json,os
+              from pathlib import Path
+              source=Path('/nfshome/ambit-old-trials-20261211/user_srishti-working-checkout')
+              target=Path('/nfshome/user_srishti/Ambit/Ambit')
+              assert source.is_dir() and source.stat().st_ino==6719106
+              assert not target.parent.is_symlink() and not os.path.lexists(target)
+              metadata=json.loads((source.parent/'checkout-restore-metadata.json').read_bytes())
+              assert (source.stat().st_dev,source.stat().st_ino)==(metadata['device'],metadata['inode'])
+              os.chown(source,metadata['uid'],metadata['gid'])
+              os.chmod(source,metadata['mode'])
+              source.rename(target)
+              assert target.stat().st_ino==6719106 and (target/'.git').exists()

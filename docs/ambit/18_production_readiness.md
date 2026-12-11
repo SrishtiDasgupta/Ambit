@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Public-input reader and workload-account isolation, 11 December 2026
+
+The five host inventories and packaged-source access probes passed after isolating the working checkout and historical study files. The root-owned operator copy verified the README-based Q1 reader. It reproduced 135 correct, zero wrong and 25 unknown on the committed 25-scenario regression and the adapter's ten view judgments for job 16760. The two S3c admission baselines are reported separately. [Qualification and restoration](../../review/isc27_v4/stage_campaign/option_b/final_check/REVIEW.md).
+
 ## Campaign reader regression, 11 December 2026
 
 The offline campaign reader follows a verified nested submission into the unique call owning the parent job. LAMMPS input-script selection uses the primary application arguments, and Q1 comparison accepts witnessed bind aliases. The release includes the native output differences and the historical-question comparison for 25 scenarios and ten S3c controls. The capture format and observer release are unchanged. [Reader and regression evidence](../../review/isc27_v4/stage_campaign/scorer_v4/)

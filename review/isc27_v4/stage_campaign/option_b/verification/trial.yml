@@ -4,16 +4,13 @@
   gather_facts: false
   become: true
   vars:
-    release: /var/lib/ambit-option-b/provisioner
+    release: /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b
   tasks:
     - assert:
         that:
           - slot is match('^[a-zA-Z0-9_-]{1,60}$')
           - workflow in ['noaa','gr4j','lammps']
-    - file: {path: '{{ item }}', state: directory, owner: root, mode: '0700'}
-      loop: ['{{ release }}','/var/lib/ambit-option-b/trials']
-    - copy: {src: '../{{ item }}', dest: '{{ release }}/', owner: root}
-      loop: [provision.py, stage.py, prompt.txt, noaa, gr4j, lammps, projects]
+    - file: {path: '/var/lib/ambit-option-b/trials', state: directory, owner: root, mode: '0700'}
     - file: {path: '/nfshome/ambit-projects', state: directory, owner: root, mode: '0755'}
     - file: {path: '/nfshome/ambit-projects/{{ slot }}', state: directory, owner: root, mode: '0755'}
     - command:

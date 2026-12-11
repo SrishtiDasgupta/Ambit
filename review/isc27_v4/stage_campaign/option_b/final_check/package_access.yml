@@ -1,0 +1,27 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - script: restrict_packages.py
+      args: {executable: /usr/bin/python3}
+      register: result
+    - debug: var=result.stdout
+    - shell: |
+        python3 - <<'PY'
+        import json,os,pwd,socket
+        from pathlib import Path
+        root=Path('/nfshome/ambit-inventory-after-checkout-95475e6f')
+        host=socket.gethostname()
+        report=json.loads((root/(host+'.packages.json')).read_bytes())
+        u=pwd.getpwnam('user_srishti')
+        os.initgroups(u.pw_name,u.pw_gid)
+        os.setgid(u.pw_gid)
+        os.setuid(u.pw_uid)
+        remaining=[p for p,name in report['matches'] if os.access(p,os.R_OK)]
+        print(json.dumps(dict(archives_examined=report['checked'],matched=len(report['matches']),
+                              remaining=remaining,errors=report['errors'])))
+        assert not remaining and not report['errors']
+        PY
+      register: confirmed
+      changed_when: false
+    - debug: var=confirmed.stdout

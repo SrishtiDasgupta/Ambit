@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json
+        from collections import Counter
+        from pathlib import Path
+        root=Path('/nfshome/ambit-inventory-after-checkout-95475e6f')
+        for p in sorted(root.glob('*.packages.json')):
+            if not p.stat().st_size:
+                print(p.name,'running')
+                continue
+            d=json.loads(p.read_bytes())
+            print(p.name,'checked',d['checked'],'matches',len(d['matches']),'errors',d['errors'][:3])
+            print(Counter('/'.join(n.split('/')[:3]) for n,m in d['matches']).most_common(8))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

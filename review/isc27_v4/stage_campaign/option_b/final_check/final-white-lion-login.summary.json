@@ -1,0 +1,46 @@
+{
+  "host": "white-lion-login",
+  "scan": {
+    "host": "white-lion-login",
+    "uid": 39200065,
+    "groups": [
+      39200006,
+      39200065
+    ],
+    "external_catalog_mounts": [
+      "1070 31 0:47 / /cvmfs rw,relatime shared:500 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1283,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=18961",
+      "482 1070 0:51 / /cvmfs/cvmfs-config.cern.ch ro,nosuid,nodev,relatime shared:220 - fuse cvmfs2 ro,user_id=0,group_id=0,default_permissions,allow_other",
+      "537 1070 0:52 / /cvmfs/software.eessi.io ro,nosuid,nodev,relatime shared:359 - fuse cvmfs2 ro,user_id=0,group_id=0,default_permissions,allow_other"
+    ],
+    "namespace": "mnt:[4026531841]",
+    "rows": 480011,
+    "unsearchable_directories": 4135,
+    "volatile_proc_errors": [
+      [
+        "/proc/1856812/net",
+        22
+      ],
+      [
+        "/proc/1856812/task/1856812/net",
+        22
+      ],
+      [
+        "/proc/572012/net",
+        22
+      ],
+      [
+        "/proc/572012/task/572012/net",
+        22
+      ]
+    ],
+    "errors": []
+  },
+  "catalog_roots": {
+    "software.eessi.io": "df55297833742cbfa7aae655d534626607c6e704",
+    "cvmfs-config.cern.ch": "ce85f5a13252ad36435ca6102298ea9edd7a22dd"
+  },
+  "inventory_sha256": "e4526984d1d029af5cb43000208726d97ed6bdcb7e5521985bf7f06135466cab",
+  "digests": 1289,
+  "matches": [],
+  "errors": []
+}

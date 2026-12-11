@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/nfshome/ambit-inventory-after-checkout-95475e6f/{{ item }}.summary.json'
+        dest: '{{ playbook_dir }}/{{ item }}.summary.json'
+        flat: true
+      loop: "{{ audit_hosts | default(['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']) }}"

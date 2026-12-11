@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /nfshome/ambit-inventory-after-checkout-95475e6f
+        ls -l | cut -c1-160
+        for f in *.errors; do tail -c 130 "$f"; done
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

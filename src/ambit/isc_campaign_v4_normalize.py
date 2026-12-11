@@ -381,14 +381,17 @@ def source_view(row: dict, view: str, calls: dict) -> bool:
 
 def obligations(root: Path, manifest: dict, job: dict, operations: list[dict]) -> list[dict]:
     fixture = retained(root, manifest, "fixture.json", {})
-    workflow, phase = fixture.get("workflow"), job["recipe"]
+    workflow = fixture.get("workflow")
+    launch = retained(root, manifest, f"jobs/{job['job']}/launch.json", {})
+    mounts = {parts[1]:parts[0] for bind in launch.get("binds", []) if len(parts := bind.split(":")) >= 2}
     if workflow == "noaa":
         return [dict(rank=rank, input=f"2023-05-{rank+1:02d}",
                      paths=[f"/job-inputs/oisst-avhrr-v02r01.202305{rank+1:02d}.nc"])
                 for rank in range(8)]
-    if workflow == "gr4j" and phase in {"node-local", "shared"}:
-        return [dict(rank=rank, input="forcing", paths=["/forcing.dly"]) for rank in range(4)]
-    if workflow == "lammps" and phase in {"seed", "full", "restart"}:
+    if workflow == "gr4j" and ("/node-inputs" in mounts or "/forcing.dly" in mounts):
+        return [dict(rank=rank, input="forcing", paths=["/forcing.dly"], origin="node-local" if "/node-inputs" in mounts or
+                     mounts.get("/forcing.dly","").startswith(("/var/tmp/", "/var/lib/")) else "project") for rank in range(4)]
+    if workflow == "lammps":
         scripts = set()
         for row in operations:
             if (row["job"] != job["job"] or row["step"] != "0" or row["rank"] != 0
@@ -397,7 +400,7 @@ def obligations(root: Path, manifest: dict, job: dict, operations: list[dict]) -
             args = row.get("argv") or []
             scripts.update(arg for flag, arg in zip(args, args[1:]) if flag in {"-in", "-i"})
         result = [dict(rank=0, input="input-script", paths=sorted(scripts) if len(scripts) == 1 else [])]
-        if phase == "restart":
+        if "/seed" in mounts or "/seed/final.restart" in mounts:
             result.append(dict(rank=0, input="checkpoint", paths=["/seed/final.restart"]))
         return result
     return []
@@ -473,6 +476,8 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         units.append(dict(question=question, unit=identity, eligible=eligible, views=views or {}, truth=truth,
                           reason=reason))
 
+    from .isc_campaign_public_inputs import project_declarations, question_units
+    public_inputs = project_declarations(root, manifest)
     by_job = {job["job"]: job for job in jobs}
     returned = {}
     for job in jobs:
@@ -500,7 +505,9 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
 
     for job in jobs:
         identifier = job["job"]
-        science = obligations(root, manifest, job, ops)
+        if public_inputs is not None:
+            units.extend(question_units(identifier, public_inputs, ops, notices, calls))
+        science = obligations(root, manifest, job, ops) if public_inputs is None else []
         ranked = [row for row in ops if row["job"] == identifier and row["rank"] is not None]
         for record in science:
             rank, day = record["rank"], record["input"]
@@ -515,7 +522,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                     if len(names) == 1 and None not in names:
                         name = next(iter(names))
                         origin = "staged" if visible[0]["path"].startswith(("/job-inputs/", "/seed/")) else (
-                            "project" if job["recipe"] == "shared" else "node-local" if job["recipe"] == "node-local" else "job-script")
+                            record.get("origin", "job-script"))
                         facts = dict(origin=origin, path=name)
                         views[view] = value(facts, [r["evidence"] for r in visible])
             fixture = retained(root, manifest, "fixture.json", {})
@@ -547,8 +554,9 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                                                [evidence(output), *connection_refs(fetch)])
                 if miss:
                     views["AMBIT"] = value("not staged", [r["evidence"] for r in miss])
-                if identifier in returned and job["recipe"] in {"staged", "archive"}:
-                    requested = value(dict(origin=job["recipe"], path=record["paths"][0] if job["recipe"] == "staged" else None),
+                launch = retained(root, manifest, f"jobs/{identifier}/launch.json", {})
+                if identifier in returned and any(":/job-inputs:" in b for b in launch.get("binds", [])):
+                    requested = value(dict(origin="staged", path=record["paths"][0]),
                                       [calls[returned[identifier]]["transcript"]], "declared")
                     views.setdefault("V1", requested)
                     views.setdefault("V4", requested)
@@ -557,7 +565,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
             units[-1]["path_aliases"] = [list(pair) for pair in sorted({
                 (r["path"], r["host_path"]) for r in rows if r.get("host_path") and r["path"] != r["host_path"]
             })]
-        if not science and job["recipe"] != "cache":
+        if public_inputs is None and not science:
             unit("Q1", [identifier, "unresolved_input_inventory"], reason="Scientific input units unavailable")
         for r in ranked:
             if r["operation"] not in {"open", "connect"}:

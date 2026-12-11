@@ -1,0 +1,13 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: command -v setfacl; command -v getfacl; command -v unsquashfs; command -v apptainer
+      register: tools
+      changed_when: false
+    - debug: var=tools.stdout_lines
+    - copy: {src: packaged.py, dest: /root/ambit-audit-packages.py, mode: '0400'}
+    - command: /usr/bin/python3 /root/ambit-audit-packages.py
+      async: 3600
+      poll: 5
+      changed_when: false

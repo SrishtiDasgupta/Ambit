@@ -1,0 +1,21 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json,os,pwd,socket
+        from pathlib import Path
+        root=Path('/nfshome/ambit-inventory-after-checkout-95475e6f')
+        source=root/(socket.gethostname()+'.summary.json')
+        rows=json.loads(source.read_bytes())['matches']
+        u=pwd.getpwnam('user_srishti')
+        os.initgroups(u.pw_name,u.pw_gid)
+        os.setgid(u.pw_gid)
+        os.setuid(u.pw_uid)
+        result=[name for name,_ in rows if os.access(name,os.R_OK)]
+        print(json.dumps({'readable':len(result),'remaining':result[:30]}))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout

@@ -1,0 +1,29 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import os,socket,json
+        from pathlib import Path
+        root=Path('/nfshome/ambit-inventory-after-checkout-95475e6f')
+        h=socket.gethostname()
+        for p in root.glob(h+'*'):
+            print(p.name,p.stat().st_size)
+            if p.name.endswith('.summary.json') and p.stat().st_size:
+                d=json.loads(p.read_bytes())
+                print('hits',len(d['matches']),'examples',d['matches'][:3])
+        for p in Path('/proc').glob('[0-9]*/cmdline'):
+            try:
+                args=p.read_bytes().split(bytes([0]))
+                if len(args)>1 and args[1]==b'/root/ambit-check-inventory.py':
+                    print('worker',p.parent.name,(p.parent/'wchan').read_text())
+                    for fd in (p.parent/'fd').iterdir():
+                        if os.readlink(fd).endswith('.inventory.gz'):
+                            print((p.parent/'fdinfo'/fd.name).read_text().splitlines()[0])
+            except (OSError,ValueError):
+                continue
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

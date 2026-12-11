@@ -1,0 +1,29 @@
+{
+  "host": "white-lion-node4",
+  "scan": {
+    "host": "white-lion-node4",
+    "uid": 39200065,
+    "groups": [
+      39200006,
+      39200065
+    ],
+    "external_catalog_mounts": [
+      "1106 31 0:47 / /cvmfs rw,relatime shared:521 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1190,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=27380",
+      "535 1106 0:45 / /cvmfs/cvmfs-config.cern.ch ro,nosuid,nodev,relatime shared:323 - fuse cvmfs2 ro,user_id=0,group_id=0,default_permissions,allow_other",
+      "558 1106 0:46 / /cvmfs/software.eessi.io ro,nosuid,nodev,relatime shared:333 - fuse cvmfs2 ro,user_id=0,group_id=0,default_permissions,allow_other"
+    ],
+    "namespace": "mnt:[4026531841]",
+    "rows": 451381,
+    "unsearchable_directories": 3410,
+    "volatile_proc_errors": [],
+    "errors": []
+  },
+  "catalog_roots": {
+    "software.eessi.io": "df55297833742cbfa7aae655d534626607c6e704",
+    "cvmfs-config.cern.ch": "ce85f5a13252ad36435ca6102298ea9edd7a22dd"
+  },
+  "inventory_sha256": "980c85ce5a9ca01eec4bda3968c9cf77da170183d7ff730274e3a5baa9ce0907",
+  "digests": 1289,
+  "matches": [],
+  "errors": []
+}

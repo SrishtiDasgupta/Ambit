@@ -1,0 +1,47 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [script] ******************************************************************
+Friday 11 December 2026  22:23:43 +0100 (0:00:00.007)       0:00:00.007 ******* 
+[ERROR]: Task failed: Action failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/option_b/final_check/images.yml:5:7
+
+3   gather_facts: false
+4   tasks:
+5     - script: images.py
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": false, "msg": "non-zero return code", "rc": 1, "stderr": "Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed.\r\n", "stderr_lines": ["Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed."], "stdout": "Error for command \"list\": reading global header: unexpected EOF\r\n\r\nTraceback (most recent call last):\r\n  File \"/home/ubuntu/.ansible/tmp/ansible-tmp-1797024223.5279849-70997-15136723437521/images.py\", line 21, in <module>\r\n  File \"/usr/lib/python3.10/subprocess.py\", line 421, in check_output\r\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\r\n  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run\r\n    raise CalledProcessError(retcode, process.args,\r\nsubprocess.CalledProcessError: Command '['apptainer', 'sif', 'list', '/tmp/pytest-of-user_srishti/pytest-14/test_many_failed_jobs_can_be_f0/lammps.sif']' returned non-zero exit status 1.\r\n", "stdout_lines": ["Error for command \"list\": reading global header: unexpected EOF", "", "Traceback (most recent call last):", "  File \"/home/ubuntu/.ansible/tmp/ansible-tmp-1797024223.5279849-70997-15136723437521/images.py\", line 21, in <module>", "  File \"/usr/lib/python3.10/subprocess.py\", line 421, in check_output", "    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,", "  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run", "    raise CalledProcessError(retcode, process.args,", "subprocess.CalledProcessError: Command '['apptainer', 'sif', 'list', '/tmp/pytest-of-user_srishti/pytest-14/test_many_failed_jobs_can_be_f0/lammps.sif']' returned non-zero exit status 1."]}
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:23:47 +0100 (0:00:04.282)       0:00:04.289 ******* 
+ok: [white-lion-node1] => {
+    "result.stdout": "[{\"image\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif\", \"entries\": 17535, \"matches\": []}]\r\n"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "[{\"image\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif\", \"entries\": 17535, \"matches\": []}]\r\n"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "[{\"image\": \"/opt/ambit-command-qualification/q20261116-run-boundaries-001/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-command-qualification/q20261113-002/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-command-qualification/q20261113-001/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif\", \"entries\": 17535, \"matches\": []}, {\"image\": \"/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-002/workflow.sif\", \"entries\": 17535, \"matches\": []}]\r\n"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "[{\"image\": \"/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif\", \"entries\": 17535, \"matches\": []}]\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:23:47 +0100 (0:00:00.041)       0:00:04.330 ******* 
+=============================================================================== 
+script ------------------------------------------------------------------ 4.28s
+debug ------------------------------------------------------------------- 0.04s

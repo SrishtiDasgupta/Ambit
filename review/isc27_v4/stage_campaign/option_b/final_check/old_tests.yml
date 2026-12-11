@@ -1,0 +1,29 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import os,stat
+        from pathlib import Path
+        p=Path('/tmp/pytest-of-user_srishti')
+        archive=Path('/tmp/ambit-old-controls-20261211')
+        a=archive.lstat()
+        assert a.st_uid==0 and stat.S_ISDIR(a.st_mode) and not a.st_mode & 0o077
+        assert p.is_dir() and not p.is_symlink() and (p/'pytest-14/test_many_failed_jobs_can_be_f0/lammps.sif').is_file()
+        for proc in Path('/proc').glob('[0-9]*'):
+            try:
+                for entry in [proc/'cwd',proc/'exe',*(proc/'fd').iterdir()]:
+                    try: target=os.readlink(entry)
+                    except OSError: continue
+                    assert not (target==str(p) or target.startswith(str(p)+'/')),proc
+            except FileNotFoundError: continue
+        dest=archive/p.name
+        assert not os.path.lexists(dest)
+        inode=p.stat().st_ino
+        p.rename(dest)
+        assert dest.stat().st_ino==inode and not p.exists()
+        print('archived old test fixtures, inode',inode)
+        PY
+      register: result
+    - debug: var=result.stdout

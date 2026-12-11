@@ -1,0 +1,6 @@
+{
+  "src/ambit/isc_campaign_submission_guard.py": "f61a8f6c6d57f74beb1b170ff7bd3f48a2bd54f54425130aae8eb16bbf5967fc",
+  "src/ambit/isc_campaign_v4_normalize.py": "50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+  "review/isc27_v4/stage_campaign/scorer_v5_review/s3c.py": "d736273ecade3e62302f208d4cc9156ffa37d90c1d17ba2b1c7192e80052384f",
+  "review/isc27_v4/stage_campaign/scorer_v5_review/scenarios.py": "cbd348ea515e2e769e4a1aadbba03bc1cb6e0a986241bdd8bf89eff9317b3a22"
+}

@@ -1,0 +1,14 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        cd /
+        for p in /nfshome/user_srishti/Ambit/Ambit /nfshome/ambit-operator-95475e6f /nfshome/ambit-old-trials-20261211; do
+          stat -c '%F %u %a %i %n' "$p" || true
+          runuser -u user_srishti -- test -x "$p" && echo "user can traverse $p" || echo "user denied $p"
+        done
+        findmnt -T /nfshome/user_srishti/Ambit -o TARGET,SOURCE,FSTYPE
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

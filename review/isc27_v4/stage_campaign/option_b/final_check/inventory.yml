@@ -1,0 +1,28 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    audit: /nfshome/ambit-inventory-after-checkout-95475e6f
+  tasks:
+    - file: {path: '{{ audit }}', state: directory, owner: root, group: root, mode: '0700'}
+      run_once: true
+    - copy: {src: ../qualification/post_inventory.py, dest: /root/ambit-post-inventory.py, mode: '0400'}
+    - copy: {src: check_inventory.py, dest: /root/ambit-check-inventory.py, mode: '0400'}
+    - shell: |
+        set -euo pipefail
+        test ! -e /nfshome/user_srishti/Ambit/Ambit
+        cd {{ audit }}
+        umask 077
+        h={{ inventory_hostname }}
+        python3 /root/ambit-post-inventory.py 2>"$h.errors" | gzip -1 > "$h.inventory.gz.tmp"
+        mv "$h.inventory.gz.tmp" "$h.inventory.gz"
+        python3 /root/ambit-check-inventory.py "$h"
+      args: {executable: /bin/bash}
+      register: run
+      async: 3600
+      poll: 5
+    - fetch:
+        src: '{{ audit }}/{{ inventory_hostname }}.summary.json'
+        dest: "{{ playbook_dir }}/{{ audit_result_prefix | default('') }}{{ inventory_hostname }}.summary.json"
+        flat: true

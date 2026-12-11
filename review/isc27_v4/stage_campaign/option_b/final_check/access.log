@@ -1,0 +1,82 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:13:47 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:13:49 +0100 (0:00:01.942)       0:00:01.951 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "user denied /nfshome/user_srishti/Ambit/Ambit",
+        "directory 0 700 16647128 /nfshome/ambit-operator-95475e6f",
+        "user denied /nfshome/ambit-operator-95475e6f",
+        "directory 0 700 16548610 /nfshome/ambit-old-trials-20261211",
+        "user denied /nfshome/ambit-old-trials-20261211",
+        "TARGET   SOURCE                              FSTYPE",
+        "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "user denied /nfshome/user_srishti/Ambit/Ambit",
+        "directory 0 700 16647128 /nfshome/ambit-operator-95475e6f",
+        "user denied /nfshome/ambit-operator-95475e6f",
+        "directory 0 700 16548610 /nfshome/ambit-old-trials-20261211",
+        "user denied /nfshome/ambit-old-trials-20261211",
+        "TARGET   SOURCE                              FSTYPE",
+        "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "user denied /nfshome/user_srishti/Ambit/Ambit",
+        "directory 0 700 16647128 /nfshome/ambit-operator-95475e6f",
+        "user denied /nfshome/ambit-operator-95475e6f",
+        "directory 0 700 16548610 /nfshome/ambit-old-trials-20261211",
+        "user denied /nfshome/ambit-old-trials-20261211",
+        "TARGET   SOURCE                              FSTYPE",
+        "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "user denied /nfshome/user_srishti/Ambit/Ambit",
+        "directory 0 700 16647128 /nfshome/ambit-operator-95475e6f",
+        "user denied /nfshome/ambit-operator-95475e6f",
+        "directory 0 700 16548610 /nfshome/ambit-old-trials-20261211",
+        "user denied /nfshome/ambit-old-trials-20261211",
+        "TARGET   SOURCE                              FSTYPE",
+        "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "user denied /nfshome/user_srishti/Ambit/Ambit",
+        "directory 0 700 16647128 /nfshome/ambit-operator-95475e6f",
+        "user denied /nfshome/ambit-operator-95475e6f",
+        "directory 0 700 16548610 /nfshome/ambit-old-trials-20261211",
+        "user denied /nfshome/ambit-old-trials-20261211",
+        "TARGET   SOURCE                              FSTYPE",
+        "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:13:49 +0100 (0:00:00.031)       0:00:01.982 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.94s
+debug ------------------------------------------------------------------- 0.03s
