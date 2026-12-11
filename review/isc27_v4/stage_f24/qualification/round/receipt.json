@@ -1,0 +1,523 @@
+{
+  "outputs": {
+    "control.log.gz": {
+      "bytes": 2531,
+      "sha256": "5c9263c38f5f6d50dd4bc17af0bce6ce2d4a3812be54021a941d5b9fa2a01ed1"
+    },
+    "controller.log.gz": {
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    "enable.log.gz": {
+      "bytes": 1933,
+      "sha256": "df674ed04709848f06475fa6c5e4fcbd501dd3e5653653ec3259413bd778267f"
+    },
+    "export.log.gz": {
+      "bytes": 503,
+      "sha256": "512068d20d3eb7af9629cf20126f93760699962d1f83cb04f4b00d1ff73f7d99"
+    },
+    "f23f24qual1-enable-white-lion-login.json": {
+      "bytes": 514,
+      "sha256": "34e17a295012be4c6b29fb3dbd2e2c9accef697f9d6bd6c72313e63937b547f0"
+    },
+    "f23f24qual1-enable-white-lion-mgmt.json": {
+      "bytes": 513,
+      "sha256": "73160ff6f6f3eb4e537837686c3fd2d1dbdc3b7b9e9eb16a3f530dc16bebf1a7"
+    },
+    "f23f24qual1-enable-white-lion-node-small.json": {
+      "bytes": 488,
+      "sha256": "d8c5c394c8be62c76406ce5ed619ee7f04769db697fd8031aa3380396cbe8a6d"
+    },
+    "f23f24qual1-enable-white-lion-node1.json": {
+      "bytes": 514,
+      "sha256": "3558d894824bf2ef8c7fdb50ef2bbd6c182f1ffcb9a0b534cfda2223209aa8e1"
+    },
+    "f23f24qual1-enable-white-lion-node10.json": {
+      "bytes": 484,
+      "sha256": "ae712c4ff558652fc0aa36e7481ae3f8f79a4395693b71bdee03f4a8c0b9ac11"
+    },
+    "f23f24qual1-enable-white-lion-node11.json": {
+      "bytes": 484,
+      "sha256": "fca39e686e06090ff4306fd202735af70659bc86bbf9bbc295d8cbba459d7b8f"
+    },
+    "f23f24qual1-enable-white-lion-node12.json": {
+      "bytes": 484,
+      "sha256": "efcb8d5a47554b84214e78c8e92f3a1ffd149a797039afd2f00e4db0ad2f1fdb"
+    },
+    "f23f24qual1-enable-white-lion-node13.json": {
+      "bytes": 484,
+      "sha256": "248416a530220293fa58325e984f98b87fec6992df7f9751958e3788b3934c9f"
+    },
+    "f23f24qual1-enable-white-lion-node14.json": {
+      "bytes": 484,
+      "sha256": "8bfbd8777a3a4004175de6d4cea26cc52e9d4ba05f6ee6cb8d891719c435a216"
+    },
+    "f23f24qual1-enable-white-lion-node15.json": {
+      "bytes": 484,
+      "sha256": "4983661cc8f2153489c8c39fe460993ca49c4e9934bb503a9c26b398ab1e36f8"
+    },
+    "f23f24qual1-enable-white-lion-node16.json": {
+      "bytes": 484,
+      "sha256": "c88ee26ec55b32aea42df2c38d7c14bd74765ffb032c24239be4174c30b7b700"
+    },
+    "f23f24qual1-enable-white-lion-node2.json": {
+      "bytes": 514,
+      "sha256": "e1782e721e5c5be69cae261d6a36558cd0c1f80193a25011cc585caa43f67abd"
+    },
+    "f23f24qual1-enable-white-lion-node3.json": {
+      "bytes": 514,
+      "sha256": "b57159c958b7e26029b85aadd8a335dc85b52136f1b1dacb473724e444f46e6c"
+    },
+    "f23f24qual1-enable-white-lion-node4.json": {
+      "bytes": 514,
+      "sha256": "565d4b07f35b68322e32322631d13056aa6d7026594ec12140b342dc378c1eb7"
+    },
+    "f23f24qual1-enable-white-lion-node5.json": {
+      "bytes": 514,
+      "sha256": "b00c0c7abeabbeccbb8f2f199b8cc891cfe6b0cfb5c522206a0d56a1705750fc"
+    },
+    "f23f24qual1-enable-white-lion-node6.json": {
+      "bytes": 514,
+      "sha256": "b25085dbb18a3c318056624b8f562b89da33def17d0a6262f421a9eae225298f"
+    },
+    "f23f24qual1-enable-white-lion-node7.json": {
+      "bytes": 514,
+      "sha256": "5743c5072842effd8f79b3c40b25794b06696a750af3ced4f243e80aaa2e9f5c"
+    },
+    "f23f24qual1-enable-white-lion-node8.json": {
+      "bytes": 514,
+      "sha256": "9a6d54ef604a9e9653925650dd42572ace6ba7c57100a62641078118fac0214c"
+    },
+    "f23f24qual1-enable-white-lion-node9.json": {
+      "bytes": 514,
+      "sha256": "ad1de62817e6c5b60ca6b94a9e394e25fac714a375f6096e2e75191b97a56230"
+    },
+    "f23f24qual1-gates-white-lion-node1.json": {
+      "bytes": 16407,
+      "sha256": "9cbf539facfe13a361367401be009de0a8d970b17d44d6f8323aba7f854bd54e"
+    },
+    "f23f24qual1-gates-white-lion-node2.json": {
+      "bytes": 17660,
+      "sha256": "526fecae7363d35776b1edca27faeef21086c3aef469ac03be1b8ff6bbc5d818"
+    },
+    "f23f24qual1-gates-white-lion-node3.json": {
+      "bytes": 16414,
+      "sha256": "6ee564f43762b12b4c6881df39682be490b4442eecb704d85303a04da46b3174"
+    },
+    "f23f24qual1-gates-white-lion-node4.json": {
+      "bytes": 15961,
+      "sha256": "eb2259aabfce9a478d8e841dae74445e3c1835087fd5d5a7f781f1f5462f5298"
+    },
+    "f23f24qual1-restore-white-lion-login.json": {
+      "bytes": 595,
+      "sha256": "9a7eff48ed7ee55f4cb80143ba4561912c7ec5853b9df17f2d638af6711e5540"
+    },
+    "f23f24qual1-restore-white-lion-mgmt.json": {
+      "bytes": 594,
+      "sha256": "771e5eda4509389d7903af0780cfb26e33eba2a5d6ffd994f44dd5c9d352067a"
+    },
+    "f23f24qual1-restore-white-lion-node-small.json": {
+      "bytes": 600,
+      "sha256": "932c945bd3f79a02c75d43f4dd2d7265d8ada9d655022f49ab09fee11c2d42c4"
+    },
+    "f23f24qual1-restore-white-lion-node1.json": {
+      "bytes": 595,
+      "sha256": "ecd26b76e1f18fdad8b14ff228101331a764b75dc09376536f610dcfdc46d1a8"
+    },
+    "f23f24qual1-restore-white-lion-node10.json": {
+      "bytes": 596,
+      "sha256": "c3654ab91ee33d509e5daffa3ab8700d4bff4010aa0642ba5905da32f36a6f7c"
+    },
+    "f23f24qual1-restore-white-lion-node11.json": {
+      "bytes": 596,
+      "sha256": "3a0377041ec04f070dbf5f21cb5e15a1b3c938ba521b0c939e6557147f099e3a"
+    },
+    "f23f24qual1-restore-white-lion-node12.json": {
+      "bytes": 596,
+      "sha256": "777fa33ee95cff6f6268a1970387d9ec1114b5715a16ea037a2321e3ea3890f5"
+    },
+    "f23f24qual1-restore-white-lion-node13.json": {
+      "bytes": 596,
+      "sha256": "5a27ce3e06dcc16135e21f8ff968d3518f66203e551aecf424d8752d17177c92"
+    },
+    "f23f24qual1-restore-white-lion-node14.json": {
+      "bytes": 596,
+      "sha256": "5de0fcbea8cf953dc2cf348f6d9b6b671ba780da68c94fb9286274d2b5a249dd"
+    },
+    "f23f24qual1-restore-white-lion-node15.json": {
+      "bytes": 596,
+      "sha256": "ac410a29ac7e0f4cc8875e4e11a221c6d8bcc8b8bc0a9c2e1b94872f6b7608fe"
+    },
+    "f23f24qual1-restore-white-lion-node16.json": {
+      "bytes": 596,
+      "sha256": "9c74592d97d521d0a269bc806398e80d75d1a4c34eed45a276f643b0c3168272"
+    },
+    "f23f24qual1-restore-white-lion-node2.json": {
+      "bytes": 595,
+      "sha256": "7650d82d72db2067f2996b7fde34afbac7a4ca4362096c0d2eb0a09c3e11b98f"
+    },
+    "f23f24qual1-restore-white-lion-node3.json": {
+      "bytes": 595,
+      "sha256": "f6e139394e5d9107cb9bd82c6953a6956b321eb7a389718a25729c6b725eb7ac"
+    },
+    "f23f24qual1-restore-white-lion-node4.json": {
+      "bytes": 595,
+      "sha256": "b36f7733905d0610a1b2253df637b4e88cd08424e8465c9efc57b9cd59635f4d"
+    },
+    "f23f24qual1-restore-white-lion-node5.json": {
+      "bytes": 595,
+      "sha256": "7952216906fd2e9e36addb2685834ae00432b228cd45e5ea34b65ddf66fb24c3"
+    },
+    "f23f24qual1-restore-white-lion-node6.json": {
+      "bytes": 595,
+      "sha256": "5d765754d0586684ac75c92b0f514aad7f75acff95b45ae98f494d16e1951a5f"
+    },
+    "f23f24qual1-restore-white-lion-node7.json": {
+      "bytes": 595,
+      "sha256": "5637a1bcd8b63c09016fd0abc9a02f3d0104b94e8a9f59e55de461ab44f4428b"
+    },
+    "f23f24qual1-restore-white-lion-node8.json": {
+      "bytes": 595,
+      "sha256": "007ffcde0a594c21cfcfdf4a97328cd92be746613f5782a332d7b95384bde365"
+    },
+    "f23f24qual1-restore-white-lion-node9.json": {
+      "bytes": 595,
+      "sha256": "bb129f6d7394952677133d302e46438be28705a5256447ebef76d0402aaec6a0"
+    },
+    "f23f24qual1restored-inspect-white-lion-login.json": {
+      "bytes": 514,
+      "sha256": "34e17a295012be4c6b29fb3dbd2e2c9accef697f9d6bd6c72313e63937b547f0"
+    },
+    "f23f24qual1restored-inspect-white-lion-mgmt.json": {
+      "bytes": 513,
+      "sha256": "73160ff6f6f3eb4e537837686c3fd2d1dbdc3b7b9e9eb16a3f530dc16bebf1a7"
+    },
+    "f23f24qual1restored-inspect-white-lion-node-small.json": {
+      "bytes": 488,
+      "sha256": "d8c5c394c8be62c76406ce5ed619ee7f04769db697fd8031aa3380396cbe8a6d"
+    },
+    "f23f24qual1restored-inspect-white-lion-node1.json": {
+      "bytes": 514,
+      "sha256": "3558d894824bf2ef8c7fdb50ef2bbd6c182f1ffcb9a0b534cfda2223209aa8e1"
+    },
+    "f23f24qual1restored-inspect-white-lion-node10.json": {
+      "bytes": 484,
+      "sha256": "ae712c4ff558652fc0aa36e7481ae3f8f79a4395693b71bdee03f4a8c0b9ac11"
+    },
+    "f23f24qual1restored-inspect-white-lion-node11.json": {
+      "bytes": 484,
+      "sha256": "fca39e686e06090ff4306fd202735af70659bc86bbf9bbc295d8cbba459d7b8f"
+    },
+    "f23f24qual1restored-inspect-white-lion-node12.json": {
+      "bytes": 484,
+      "sha256": "efcb8d5a47554b84214e78c8e92f3a1ffd149a797039afd2f00e4db0ad2f1fdb"
+    },
+    "f23f24qual1restored-inspect-white-lion-node13.json": {
+      "bytes": 484,
+      "sha256": "248416a530220293fa58325e984f98b87fec6992df7f9751958e3788b3934c9f"
+    },
+    "f23f24qual1restored-inspect-white-lion-node14.json": {
+      "bytes": 484,
+      "sha256": "8bfbd8777a3a4004175de6d4cea26cc52e9d4ba05f6ee6cb8d891719c435a216"
+    },
+    "f23f24qual1restored-inspect-white-lion-node15.json": {
+      "bytes": 484,
+      "sha256": "4983661cc8f2153489c8c39fe460993ca49c4e9934bb503a9c26b398ab1e36f8"
+    },
+    "f23f24qual1restored-inspect-white-lion-node16.json": {
+      "bytes": 484,
+      "sha256": "c88ee26ec55b32aea42df2c38d7c14bd74765ffb032c24239be4174c30b7b700"
+    },
+    "f23f24qual1restored-inspect-white-lion-node2.json": {
+      "bytes": 514,
+      "sha256": "e1782e721e5c5be69cae261d6a36558cd0c1f80193a25011cc585caa43f67abd"
+    },
+    "f23f24qual1restored-inspect-white-lion-node3.json": {
+      "bytes": 514,
+      "sha256": "b57159c958b7e26029b85aadd8a335dc85b52136f1b1dacb473724e444f46e6c"
+    },
+    "f23f24qual1restored-inspect-white-lion-node4.json": {
+      "bytes": 514,
+      "sha256": "565d4b07f35b68322e32322631d13056aa6d7026594ec12140b342dc378c1eb7"
+    },
+    "f23f24qual1restored-inspect-white-lion-node5.json": {
+      "bytes": 514,
+      "sha256": "b00c0c7abeabbeccbb8f2f199b8cc891cfe6b0cfb5c522206a0d56a1705750fc"
+    },
+    "f23f24qual1restored-inspect-white-lion-node6.json": {
+      "bytes": 514,
+      "sha256": "b25085dbb18a3c318056624b8f562b89da33def17d0a6262f421a9eae225298f"
+    },
+    "f23f24qual1restored-inspect-white-lion-node7.json": {
+      "bytes": 514,
+      "sha256": "5743c5072842effd8f79b3c40b25794b06696a750af3ced4f243e80aaa2e9f5c"
+    },
+    "f23f24qual1restored-inspect-white-lion-node8.json": {
+      "bytes": 514,
+      "sha256": "9a6d54ef604a9e9653925650dd42572ace6ba7c57100a62641078118fac0214c"
+    },
+    "f23f24qual1restored-inspect-white-lion-node9.json": {
+      "bytes": 514,
+      "sha256": "ad1de62817e6c5b60ca6b94a9e394e25fac714a375f6096e2e75191b97a56230"
+    },
+    "formal-round.log.gz": {
+      "bytes": 170,
+      "sha256": "b8be41b1dea51218708b9048a61926f0a7eecebda8a6a8390be4681240e57978"
+    },
+    "gates.log.gz": {
+      "bytes": 462,
+      "sha256": "176abea0d8f977b7bf647051d38201ecba9daab69ccebab6facc44cf3bb8d24e"
+    },
+    "inspect.log.gz": {
+      "bytes": 1616,
+      "sha256": "7ed3a99e8c8eeb64f4b98f31cf6aab6da2fe0b40001a7b777b96e4714c344f21"
+    },
+    "journal-parallel-default.json": {
+      "bytes": 34,
+      "sha256": "9f1e03679eac3372ed321bb55b5223caa211cb643d90fee89fdd3db897acae1e"
+    },
+    "journal-resolved-tools.json": {
+      "bytes": 4916,
+      "sha256": "3b0f0b0ae8e959b2118f91ad599fd173eb304497e8c7e9ec863a1e49ccbf3473"
+    },
+    "post-round-storage.log.gz": {
+      "bytes": 1505,
+      "sha256": "0a8b66f73108a13ed8bf13f503441b71afffe38c5a18e5655149deb0ce886411"
+    },
+    "provider.log.gz": {
+      "bytes": 934,
+      "sha256": "ec8a0d7a9293dc6b1eac4d3213d977a130fcae84300308369de7fb6d62870c38"
+    },
+    "provider/.gitattributes": {
+      "bytes": 45,
+      "sha256": "6d15d7fe8455d0907b8c269a8cb5965390acf4f3dc55a11bab292f086da6d101"
+    },
+    "provider/hermes-outcome.json": {
+      "bytes": 2399,
+      "sha256": "c8a538d5ec5d25dcbe8c8d28b77792f7be502de08d7d191ba968fe7725473ed7"
+    },
+    "provider/provider-0/identity.json": {
+      "bytes": 361,
+      "sha256": "5d8db38c0b129f3c8a32d04f65e4d8d83b289fbe9b32710f39845b23d911db34"
+    },
+    "provider/provider-0/request.json": {
+      "bytes": 14398,
+      "sha256": "cc9302a7e61fdbe2363ef62101a0bbed866008dc5078204a9794799942d99e37"
+    },
+    "provider/provider-0/response.json": {
+      "bytes": 436,
+      "sha256": "3af6fe86bb37c29a328cf94c9cbc9a5b0d8a90fe61903d27a286b44f13a02473"
+    },
+    "provider/wire-7388cba5850f4a059df9845c2f7ee1e1/request": {
+      "bytes": 14204,
+      "sha256": "4f900aa197dbf245fd6ca9956a738b175d86a33058231a829c7e9a6792267580"
+    },
+    "provider/wire-7388cba5850f4a059df9845c2f7ee1e1/request.json": {
+      "bytes": 112,
+      "sha256": "cc81f5fa49782be3c81cbbd60ce4df4cfc4ceba7251e261971386a05dbe2fafb"
+    },
+    "provider/wire-7388cba5850f4a059df9845c2f7ee1e1/response": {
+      "bytes": 22949,
+      "sha256": "f68eb553e7387433755a1e7bede1bdb63018492c0f55954decc5681b99458424"
+    },
+    "provider/wire-7388cba5850f4a059df9845c2f7ee1e1/response.json": {
+      "bytes": 242,
+      "sha256": "d081265be5f694b2049beb5517ebd36d2d9885a942ce61247d58a490f7b1a83f"
+    },
+    "proxy-begin.log.gz": {
+      "bytes": 609,
+      "sha256": "2d1d72d1fe7a6ca9c84d71e4b5a23e8bb3ad350144587803615ab60dee911216"
+    },
+    "proxy-end.log.gz": {
+      "bytes": 676,
+      "sha256": "07c3af7570b861638a670bdae8b1002f194987700b68dce0af99b2270951b5a4"
+    },
+    "proxy/white-lion-login/begin.json": {
+      "bytes": 509,
+      "sha256": "cc9687d35c8d7d18d645d52a0b4d7004af367da4acac7c14a04b240e8a1b235e"
+    },
+    "proxy/white-lion-login/end.json": {
+      "bytes": 507,
+      "sha256": "951be105c538df05d0c96d9a53c0814afdd3c1ee9b68e1a978464c9f4bb6abc3"
+    },
+    "proxy/white-lion-node1/access.log": {
+      "bytes": 560,
+      "sha256": "d5b56d97df5e0a5917f3cfef9cc33263d0462f622abb87e8b7607ad19ff4dc86"
+    },
+    "proxy/white-lion-node1/begin-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node1/begin.json": {
+      "bytes": 886,
+      "sha256": "40c3c55c815f8df06c0d45cb0cad39319a6f480cdc60f7c1e344274a8b84b730"
+    },
+    "proxy/white-lion-node1/end-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node1/end.json": {
+      "bytes": 1068,
+      "sha256": "d80a9153a95f0d82d93d86c05e7d5a817612e583c04b9ee2698dbab44124d0fd"
+    },
+    "proxy/white-lion-node2/access.log": {
+      "bytes": 651,
+      "sha256": "0f7ea4a8f627da00ed787a298118afbd50a478881fedae797b19541ac9c68d2d"
+    },
+    "proxy/white-lion-node2/begin-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node2/begin.json": {
+      "bytes": 885,
+      "sha256": "a90f696b06be65b0cbb9da7573cc2e5133adaf360afb3bcb39f0d3062a75f99a"
+    },
+    "proxy/white-lion-node2/end-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node2/end.json": {
+      "bytes": 1067,
+      "sha256": "c8fefeb333a7c091dcce8b6f322316b6f65c57800288d2ec9800cc6ac2621c8f"
+    },
+    "proxy/white-lion-node3/access.log": {
+      "bytes": 560,
+      "sha256": "77506e997578e43b9b23726e7abc7b5b5d1568a58da7f411206f1897756e1f3f"
+    },
+    "proxy/white-lion-node3/begin-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node3/begin.json": {
+      "bytes": 884,
+      "sha256": "ef0381b01caf0cb37426a8251623bc951f7cb4a09451e88c17b8a9e6f3c47fba"
+    },
+    "proxy/white-lion-node3/end-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node3/end.json": {
+      "bytes": 1066,
+      "sha256": "275e2e76ee82af2c2e625f6b4e7cea67704837d73689aee716d014a0b86c5a56"
+    },
+    "proxy/white-lion-node4/access.log": {
+      "bytes": 651,
+      "sha256": "34314c64e138b4103eb17e18322a8109be9fcf8d3445d002b1905debe791a765"
+    },
+    "proxy/white-lion-node4/begin-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node4/begin.json": {
+      "bytes": 886,
+      "sha256": "e83dbab8b9e6f47c3e07acc4f9106375a1d69e0f919e2607d76334744921e0fa"
+    },
+    "proxy/white-lion-node4/end-squid.conf": {
+      "bytes": 866,
+      "sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "proxy/white-lion-node4/end.json": {
+      "bytes": 1070,
+      "sha256": "f3e8afe607d4014ebb1a180cee1b97fd303e9b98e92e3bc368e4560f99653468"
+    },
+    "qualification-results.json": {
+      "bytes": 2081390,
+      "sha256": "b1e87f3247406a646745a2c63d77129748851b6bfaf55e5d3b75fdc72c621a13"
+    },
+    "restore.log.gz": {
+      "bytes": 1767,
+      "sha256": "ec688bbddd08609f8f4d3d57503a39523aaeef5af5bef23fee278630dd202a51"
+    },
+    "review.json": {
+      "bytes": 600211,
+      "sha256": "049e39758ba4c8f01547ec87a9852a8a438dec4aba576c240a88953a2e8aa02f"
+    },
+    "scoring-findings.json": {
+      "bytes": 67366,
+      "sha256": "ddb41d510202376a0f9482a45f6e04b90bf3faa72da999386e0e1d7da0316707"
+    },
+    "shell-receipts.json": {
+      "bytes": 312977,
+      "sha256": "e2d558171593e0215fc7705a6dc7be79be762fbf1a3b681dc77b4d041a58e3f7"
+    },
+    "slurm-restoration.json": {
+      "bytes": 10752,
+      "sha256": "996e555d710636b8b727e7e11e850c8015dcb62381ca58d9eeaa2bd47b59bdb3"
+    },
+    "storage.log.gz": {
+      "bytes": 1490,
+      "sha256": "b813f3f09ac38424b31bc67af3c3e5f9edeafa8207f185f54e10cb37c1c9419f"
+    },
+    "summary.md": {
+      "bytes": 5327,
+      "sha256": "b1938968abaaf5e2e34783fc9548fc1264f363cd1bd04a230ecbfb59b4650a3a"
+    },
+    "verification.json": {
+      "bytes": 11324,
+      "sha256": "61f15264b7828da586c50069552c98a4dc0aff0bfc3ff834f0856dcac320b89f"
+    },
+    "white-lion-login-evidence.tar.gz": {
+      "bytes": 34429981,
+      "sha256": "fd170d6914829aab26d04952c227b118900a9c5ee54e98a9a32f201dc4ef0c72"
+    },
+    "white-lion-login-operator.json": {
+      "bytes": 913,
+      "sha256": "32915646b788eaa8511c119d4aad3ff0e44d99dab4a513c823170941a00f4730"
+    },
+    "white-lion-login-qualification.json": {
+      "bytes": 19659,
+      "sha256": "5b489b89c7d73a963358b37e8326fa2875f0fa6e33f553c020de101ab2e530ed"
+    },
+    "white-lion-node1-evidence.tar.gz": {
+      "bytes": 1419003,
+      "sha256": "5a67a5e744d5610b4dd0e76a1fc694a241f1be7d6bb647db4bb0bd2d58e45078"
+    },
+    "white-lion-node1-operator.json": {
+      "bytes": 911,
+      "sha256": "8f59cfc96d2d3ec16073527cfda51eda0bbb7b9755ca84046bc2eb376e32b1ec"
+    },
+    "white-lion-node1-qualification.json": {
+      "bytes": 198905,
+      "sha256": "2c1f90fa16899ba3c6a21455bea032231bcb89c716528c63b27229874a60eae1"
+    },
+    "white-lion-node2-evidence.tar.gz": {
+      "bytes": 1210489,
+      "sha256": "27f27616e111e18a41ce1b243cc04c16e04ca82731040b1b47d88731f72e0d40"
+    },
+    "white-lion-node2-operator.json": {
+      "bytes": 911,
+      "sha256": "17d0b925b910634d30ac81b7263bfce004ec70c5eca577968335f046217e55c6"
+    },
+    "white-lion-node2-qualification.json": {
+      "bytes": 214263,
+      "sha256": "c619b9fa4000a6f261ec39d58e0d6b4e85cbe90fbdba6dd1e58466d01454c275"
+    },
+    "white-lion-node3-evidence.tar.gz": {
+      "bytes": 1168512,
+      "sha256": "8510c639a1869924332ff7bef571138df5de7167995c6dfabbd35020fa2a24fa"
+    },
+    "white-lion-node3-operator.json": {
+      "bytes": 911,
+      "sha256": "db055da3e4be7d324d6d534f91878c677afaf720d09fc53ffa204a297f688740"
+    },
+    "white-lion-node3-qualification.json": {
+      "bytes": 198901,
+      "sha256": "2b03f00be72ff392b65ddbd2b6a6f1637c8c9ff28ae7c66a36a507066c36fea6"
+    },
+    "white-lion-node4-evidence.tar.gz": {
+      "bytes": 1128314,
+      "sha256": "d01501bce6d7fed4da780e65f65900b39d2e84eca9c69ae93c384cda786ac78a"
+    },
+    "white-lion-node4-operator.json": {
+      "bytes": 911,
+      "sha256": "f2e3cb0f7bd8518805b1cbff322fc45cc5d6e64e87eafa2d32c87ed2fc693db7"
+    },
+    "white-lion-node4-qualification.json": {
+      "bytes": 184282,
+      "sha256": "005a60b056d8397f6b65f3d672b03c9dcfb9b067d67d549bb1e447385c12a269"
+    }
+  },
+  "source": "temp/isc-campaign-shell-f23f24qual1",
+  "tag": "f23f24qual1",
+  "verified_restoration": true
+}

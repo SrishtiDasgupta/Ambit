@@ -1,0 +1,21 @@
+{
+    "host": "white-lion-mgmt",
+    "path": "/etc/slurm/slurm.conf",
+    "settings": {
+        "Epilog": [],
+        "ProctrackType": [
+            "proctrack/cgroup"
+        ],
+        "Prolog": [],
+        "PrologEpilogTimeout": [],
+        "PrologFlags": [
+            "Contain"
+        ],
+        "PrologTimeout": [],
+        "TaskPlugin": [
+            "task/affinity,task/cgroup"
+        ]
+    },
+    "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "state_exists": false
+}

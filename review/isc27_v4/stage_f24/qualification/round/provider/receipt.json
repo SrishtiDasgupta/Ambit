@@ -1,0 +1,32 @@
+{
+    "ansible_job_id": "j281342854654.1992697",
+    "changed": true,
+    "cmd": [
+        "/usr/sbin/runuser",
+        "-u",
+        "user_srishti",
+        "--",
+        "/nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python",
+        "-I",
+        "-B",
+        "/tmp/isc-f24-live-provider.2x9t_pdp/probe.py",
+        "/tmp/isc-f24-live-provider.2x9t_pdp",
+        "/nfshome/user_srishti/ambit-hermes-v0233-001/source"
+    ],
+    "delta": "0:00:42.196215",
+    "end": "2026-12-11 12:27:37.868703",
+    "failed": false,
+    "failed_when_result": false,
+    "finished": true,
+    "msg": "",
+    "rc": 0,
+    "results_file": "/root/.ansible_async/j281342854654.1992697",
+    "start": "2026-12-11 12:26:55.672488",
+    "started": true,
+    "stderr": "",
+    "stderr_lines": [],
+    "stdout": "{\"hook_responses\": 1, \"hooks\": 1, \"model\": \"01 - GPT-OSS-120b - an open model released by OpenAI in August 2025\", \"passed\": true, \"tools_dispatched\": 0, \"wire\": [{\"at_ns\": 1969797875349602, \"headers\": {\"content-type\": \"text/event-stream; charset=utf-8\", \"x-request-id\": \"ace49df1-05e6-4cc1-b8a3-70a470793ff1\"}, \"path\": \"wire-7388cba5850f4a059df9845c2f7ee1e1\", \"response_bytes\": 22949, \"sha256\": \"f68eb553e7387433755a1e7bede1bdb63018492c0f55954decc5681b99458424\", \"status\": 200}]}",
+    "stdout_lines": [
+        "{\"hook_responses\": 1, \"hooks\": 1, \"model\": \"01 - GPT-OSS-120b - an open model released by OpenAI in August 2025\", \"passed\": true, \"tools_dispatched\": 0, \"wire\": [{\"at_ns\": 1969797875349602, \"headers\": {\"content-type\": \"text/event-stream; charset=utf-8\", \"x-request-id\": \"ace49df1-05e6-4cc1-b8a3-70a470793ff1\"}, \"path\": \"wire-7388cba5850f4a059df9845c2f7ee1e1\", \"response_bytes\": 22949, \"sha256\": \"f68eb553e7387433755a1e7bede1bdb63018492c0f55954decc5681b99458424\", \"status\": 200}]}"
+    ]
+}

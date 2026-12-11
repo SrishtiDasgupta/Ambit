@@ -127,6 +127,28 @@ def delays(rows: list[dict]) -> dict:
                 min_s=min(values) if values else None, max_s=max(values) if values else None)
 
 
+def peak_concurrency(gate_root: Path, tag: str) -> dict:
+    events = defaultdict(list)
+    for path in sorted(gate_root.glob(f"{tag}-gates-white-lion-node*.json")):
+        retained = json.loads(path.read_bytes())
+        labels = {row["job"]: row["name"] for row in retained["requests"]}
+        for row in retained["receipts"]:
+            wave = re.search(r"-wave([123])-node[1-4]-", labels.get(row["job"], ""))
+            if wave and "started_ns" in row and "finished_ns" in row:
+                events[wave[1], row["host"], row["boot"]].extend(
+                    ((row["started_ns"], 1), (row["finished_ns"], -1)))
+    output = defaultdict(dict)
+    for (level, host, boot), edges in sorted(events.items()):
+        running = peak = 0
+        for _, change in sorted(edges):
+            running += change
+            peak = max(peak, running)
+        if host in output[level]:
+            raise ValueError(f"{host} changed boots within wave {level}")
+        output[level][host] = dict(boot=boot, peak=peak)
+    return output
+
+
 def proxy(root: Path) -> dict:
     result = {}
     for host in (LOGIN, *(f"white-lion-node{number}" for number in range(1, 5))):
@@ -156,6 +178,7 @@ def review(root: Path, gate_root: Path, tag: str) -> dict:
                                   ready=sum(r["status"] == "ready" for r in rows),
                                   closed=sum(r["worker_archive_closed"] for r in rows))
                       for level, rows in sorted(waves.items())}
+    gate["peak_overlapping_prologs"] = peak_concurrency(gate_root, tag)
     gate["delay_all"] = delays(gate["rows"])
     allocations = defaultdict(list)
     for row in gate["rows"]:
