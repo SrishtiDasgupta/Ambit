@@ -1,0 +1,62 @@
+---
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    assets: '{{ playbook_dir }}/files/isc_campaign_site'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.apt:
+        name: squid
+        state: present
+        policy_rc_d: 101
+        install_recommends: false
+        update_cache: false
+    - ansible.builtin.systemd_service:
+        name: squid.service
+        enabled: false
+        state: stopped
+    - ansible.builtin.copy:
+        src: '{{ assets }}/{{ item.src }}'
+        dest: '{{ item.dest }}'
+        owner: root
+        group: root
+        mode: '0644'
+      loop:
+        - {src: proxy-profile.sh, dest: /etc/profile.d/90-ambit-campaign-proxy.sh}
+        - {src: login-squid.conf, dest: /etc/ambit-campaign-login-squid.conf}
+        - {src: login-q4.nft, dest: /etc/ambit-campaign-login-q4.nft}
+        - {src: refresh-q4.py, dest: /usr/local/libexec/ambit-campaign-refresh-q4.py}
+        - {src: ambit-campaign-login-proxy.service, dest: /etc/systemd/system/ambit-campaign-login-proxy.service}
+        - {src: ambit-campaign-q4.service, dest: /etc/systemd/system/ambit-campaign-q4.service}
+        - {src: ambit-campaign-q4.timer, dest: /etc/systemd/system/ambit-campaign-q4.timer}
+    - ansible.builtin.systemd_service:
+        name: '{{ item }}'
+        daemon_reload: true
+        state: restarted
+        enabled: true
+      loop: [ambit-campaign-login-proxy.service, ambit-campaign-q4.timer]
+    - ansible.builtin.systemd_service:
+        name: ambit-campaign-q4.service
+        state: started
+    - ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 18381
+        timeout: 10
+    - ansible.builtin.shell: |
+        set -eu
+        test "$(id -u user_srishti)" = 39200065
+        /usr/sbin/runuser -u user_srishti -- /bin/bash -lc 'env | sort | grep -i "^\(http\|https\|no\)_proxy="'
+        dpkg-query -W -f='${Package} ${Version}\n' squid squid-common
+        sha256sum /etc/profile.d/90-ambit-campaign-proxy.sh /etc/ambit-campaign-login-squid.conf /etc/ambit-campaign-login-q4.nft /usr/local/libexec/ambit-campaign-refresh-q4.py
+        nft --stateless list table inet ambit_campaign_q4
+      register: configuration
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ configuration.stdout }}'
+        dest: '{{ output }}/login-policy.txt'
+        mode: '0600'
+      delegate_to: localhost
+      become: false

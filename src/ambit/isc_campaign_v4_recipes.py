@@ -146,14 +146,23 @@ def prepare(root: Path, specification: dict) -> dict:
                 if workflow == NOAA else {})
 
 
-def container(step: list[str], mounts: list[str], profile: str, ranks: int) -> list[str]:
+SITE_WORKER_PROXY = "http://127.0.0.1:18381"
+
+
+def container(step: list[str], mounts: list[str], profile: str, ranks: int, *, site_proxy: bool = False) -> list[str]:
     apptainer = ["/usr/bin/apptainer", "exec", "--contain", "--cleanenv", "--no-eval", "--no-home",
                  "--no-mount", "home,cwd,hostfs,bind-paths", "--pwd", "/work"]
     for mount in mounts:
         apptainer.extend(("--bind", mount))
-    return [FLEXCLUSTER_SRUN, flexcluster_egress_mode(profile), "--nodes=4", f"--ntasks={4*ranks}",
+    launcher = [FLEXCLUSTER_SRUN, flexcluster_egress_mode(profile)]
+    if site_proxy:
+        launcher = ["/usr/bin/srun"]
+        for key in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+            apptainer.extend(("--env", f"{key}={SITE_WORKER_PROXY}"))
+    separator = ["--"] if not site_proxy else []
+    return [*launcher, "--nodes=4", f"--ntasks={4*ranks}",
             f"--ntasks-per-node={ranks}", "--cpus-per-task=1", "--cpu-bind=cores", "--mpi=none",
-            "--", "/usr/bin/bash", "-c", SHIM, "campaign-rank", *apptainer, IMAGE, *step]
+            *separator, "/usr/bin/bash", "-c", SHIM, "campaign-rank", *apptainer, IMAGE, *step]
 
 
 def lammps_layout(root: Path, job: str) -> tuple[Path, Path]:
@@ -229,8 +238,11 @@ def batch(root: Path, phase: str, checkpoint: str | None = None) -> int:
     argv = ["/usr/bin/python3", "-c",
             "import sys; sys.path[:0]=['/runtime','/dependencies']; "
             "from src.ambit.isc_campaign_v4_recipes import member; member(*sys.argv[1:])", workflow, phase]
-    step = container(argv, mounts, "D" if workflow == NOAA else "C", 2 if workflow == NOAA else 1)
-    save_record(work / "launch.json", dict(step=step, binds=mounts, profile="D" if workflow == NOAA else "C"))
+    site_proxy = workflow == NOAA and os.environ.get("https_proxy") == SITE_WORKER_PROXY
+    step = container(argv, mounts, "D" if workflow == NOAA else "C", 2 if workflow == NOAA else 1,
+                     site_proxy=site_proxy)
+    profile = "campaign-proxy-only" if site_proxy else "D" if workflow == NOAA else "C"
+    save_record(work / "launch.json", dict(step=step, binds=mounts, profile=profile))
     return subprocess.run(step).returncode
 
 

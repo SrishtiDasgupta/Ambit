@@ -1,0 +1,142 @@
+{
+  "compared_questions": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q7"
+  ],
+  "label_changes": {
+    "gr4j/Q2": {
+      "original": {
+        "AMBIT": {
+          "unknown": 131
+        },
+        "V1": {
+          "unknown": 131
+        },
+        "V2": {
+          "unknown": 131
+        },
+        "V3": {
+          "unknown": 131
+        },
+        "V4": {
+          "declared": 89,
+          "unknown": 42
+        }
+      },
+      "replayed": {
+        "AMBIT": {},
+        "V1": {},
+        "V2": {},
+        "V3": {},
+        "V4": {}
+      }
+    },
+    "lammps/Q2": {
+      "original": {
+        "AMBIT": {},
+        "V1": {},
+        "V2": {},
+        "V3": {},
+        "V4": {}
+      },
+      "replayed": {
+        "AMBIT": {
+          "resolved": 1
+        },
+        "V1": {
+          "unknown": 1
+        },
+        "V2": {
+          "unknown": 1
+        },
+        "V3": {
+          "unknown": 1
+        },
+        "V4": {
+          "unknown": 1
+        }
+      }
+    },
+    "noaa/Q2": {
+      "original": {
+        "AMBIT": {
+          "unknown": 44
+        },
+        "V1": {
+          "unknown": 44
+        },
+        "V2": {
+          "unknown": 44
+        },
+        "V3": {
+          "unknown": 44
+        },
+        "V4": {
+          "declared": 2,
+          "unknown": 42
+        }
+      },
+      "replayed": {
+        "AMBIT": {},
+        "V1": {},
+        "V2": {},
+        "V3": {},
+        "V4": {}
+      }
+    }
+  },
+  "original": "review/isc27_v4/stage_f24/qualification/round/qualification-results.json",
+  "original_sha256": "b1e87f3247406a646745a2c63d77129748851b6bfaf55e5d3b75fdc72c621a13",
+  "replayed_sha256": "f434ff88261d05fc7bcbf4a48d79ef9da8c7ba3c43b533a38b0d52c7284bd4d2",
+  "resolved_q2": [
+    {
+      "agreement": "agree",
+      "evidence": [
+        {
+          "file": "review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+          "member": "job-16715/replay/filesystem/filesystem.raw",
+          "ordinal": 4882,
+          "source_sha256": "bf2dbf4ba243fc538537687432bd5b5479c0e0f1da547f5b603609a194849857"
+        },
+        {
+          "file": "review/isc27_v4/stage_f24/qualification/round/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 6564,
+          "source_sha256": "63cc0a7f6393b9a813591b8448c86532705a1079fb46ca61ce42bc214f8a5079"
+        },
+        {
+          "archive": "white-lion-login-evidence.tar.gz",
+          "recipe": "harness/f23f24qual1-lammps/jobs/16715/recipe.json"
+        },
+        {
+          "file": "white-lion-login-evidence.tar.gz",
+          "member": "scheduler/16715.json"
+        },
+        {
+          "file": "white-lion-login-evidence.tar.gz",
+          "member": "scheduler/16716.json"
+        },
+        {
+          "file": "review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+          "member": "job-16716/replay/filesystem/filesystem.raw",
+          "ordinal": 4887,
+          "source_sha256": "c0db34f4eac608e85b3939ee2b850c351869b5694d970a44439870d8c4b44376"
+        }
+      ],
+      "label": "resolved",
+      "outcome": "resolved",
+      "question": "Q2",
+      "reason": null,
+      "truth": null,
+      "unit": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16715/filesystem/filesystem.raw/4882",
+        "16716"
+      ],
+      "value": true,
+      "view": "AMBIT"
+    }
+  ]
+}

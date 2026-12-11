@@ -91,6 +91,13 @@ def write_record(path: Path, row: dict) -> None:
         file.write("\n")
 
 
+def selects_job(config: dict, job: str, name: str, array_job: str = "") -> bool:
+    if config.get("name_independent") is True:
+        excluded = config["excluded_jobs"]
+        return job not in excluded and array_job not in excluded
+    return name.startswith(config["job_name_prefix"])
+
+
 def main(state: Path, mode: str) -> None:
     clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
     start = clock()
@@ -102,15 +109,16 @@ def main(state: Path, mode: str) -> None:
     host = socket.gethostname()
     if host not in config["hosts"] or int(uid) != config["uid"]:
         return
-    expected = os.environ.get("SLURM_JOB_NAME")
-    if not expected:
+    independent = config.get("name_independent") is True
+    expected = os.environ.get("SLURM_JOB_NAME", "")
+    if not expected and not independent:
         # Some node prologs omit JobName. Use the live scheduler to select
         # qualification jobs. This query is inside the total time budget.
         reply = subprocess.run(["/usr/bin/scontrol", "-o", "show", "job", job],
                                capture_output=True, text=True, timeout=.6, check=False)
         matched = re.search(r"(?:^|\s)JobName=(\S+)", reply.stdout)
         expected = matched[1] if matched else ""
-    if not expected.startswith(config["job_name_prefix"]):
+    if not selects_job(config, job, expected, os.environ.get("SLURM_ARRAY_JOB_ID", "")):
         return
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     allocation = Allocation(host, boot, job, int(uid))
@@ -118,7 +126,7 @@ def main(state: Path, mode: str) -> None:
     write_record(state/"requests"/(job+".json"), dict(asdict(allocation), started_ns=start,
                  cgroup_present_at_entry=group is not None, step_extern_present=(
                      (CGROUPS/f"job_{job}"/"step_extern").is_dir()), cgroup_id=group, name=expected))
-    if mode == "probe" or expected.endswith("-probe"):
+    if mode == "probe" or not independent and expected.endswith("-probe"):
         result = dict(asdict(allocation), status="probe", started_ns=start, finished_ns=clock(),
                       cgroup_id=group)
     else:

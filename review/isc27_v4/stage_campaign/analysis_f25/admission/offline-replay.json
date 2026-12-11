@@ -1,0 +1,69 @@
+{
+  "bytes_equal": true,
+  "checked_rows": 1337,
+  "compared_rows": 931,
+  "original": "review/isc27_v4/stage_f24/qualification/release_5s/admission_replay.json",
+  "sha256": "c34c0aef0a6eccd884673db791b56c78af229d26b0c0c126b3f65fdaca0b25df",
+  "totals": [
+    {
+      "equal": true,
+      "family": "E1 control",
+      "rows": 5,
+      "status": "compared"
+    },
+    {
+      "equal": null,
+      "family": "E2b",
+      "rows": 392,
+      "status": "OFF, no E1 observation expected"
+    },
+    {
+      "equal": true,
+      "family": "E2b",
+      "rows": 180,
+      "status": "compared"
+    },
+    {
+      "equal": true,
+      "family": "E3 canary",
+      "rows": 9,
+      "status": "compared"
+    },
+    {
+      "equal": true,
+      "family": "E4 counterfactual",
+      "rows": 2,
+      "status": "synthetic matching scheduler cross-checks; actual rejection retained"
+    },
+    {
+      "equal": true,
+      "family": "scenario",
+      "rows": 348,
+      "status": "compared"
+    },
+    {
+      "equal": null,
+      "family": "scenario",
+      "rows": 4,
+      "status": "flag retained without independent live scheduler row"
+    },
+    {
+      "equal": true,
+      "family": "storm",
+      "rows": 387,
+      "status": "compared"
+    },
+    {
+      "equal": null,
+      "family": "storm",
+      "rows": 2,
+      "status": "no recorded admission decisions"
+    },
+    {
+      "equal": null,
+      "family": "transitive canary",
+      "rows": 8,
+      "status": "original observer decision retained; full independent scheduler snapshot unavailable"
+    }
+  ]
+}

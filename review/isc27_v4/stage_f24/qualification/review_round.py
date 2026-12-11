@@ -81,6 +81,7 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
             job_rows.append(dict(account, hosts=hosts, science=result, recipe=unit["recipe"],
                                  failed=not account["state"].startswith("COMPLETED") or result == "fail",
                                  stderr=f"{folder}/{job}.stderr", checkpoint=recipe.get("checkpoint"),
+                                 checkpoint_result=checker.get("checkpoint_result"),
                                  checker=unit["source"], evidence=[{"file": login.name, "member": f"scheduler/{job}.json"}]))
             for host in hosts:
                 if rows[host]["status"] != "closed":

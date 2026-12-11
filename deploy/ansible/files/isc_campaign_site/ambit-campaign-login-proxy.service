@@ -1,0 +1,13 @@
+[Unit]
+Description=Loopback HTTPS proxy for White Lion campaign login
+
+[Service]
+Type=simple
+User=proxy
+Group=proxy
+RuntimeDirectory=ambit-campaign-login-proxy
+LogsDirectory=ambit-campaign-login-proxy
+ExecStart=/usr/sbin/squid --foreground -f /etc/ambit-campaign-login-squid.conf
+
+[Install]
+WantedBy=multi-user.target

@@ -25,14 +25,16 @@ payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=
     return shlex.join(["/usr/bin/python3", "-I", "-B", str(witness), str(root)])
 
 
-def cases(root: Path) -> list:
+def cases(root: Path, *, arbitrary_names: bool = False) -> list:
     tag = root.name.removeprefix("isc-campaign-shell-")
     first = first_operation(root)
 
     def submit(name, node, script):
+        job_name = "ordinary-" + name if arbitrary_names else "acq-" + tag + "-" + name
+        directory = "/var/tmp" if arbitrary_names and name == "short" else str(root)
         return shlex.join(["/usr/bin/sbatch", "--parsable", "--requeue", "--nodes=1",
                            "--ntasks=1", "--mem=128M", "--time=00:03:00", f"--nodelist=white-lion-node{node}",
-                           "--job-name=acq-" + tag + "-" + name, "--chdir=" + str(root),
+                           "--job-name=" + job_name, "--chdir=" + directory,
                            "--output=" + str(root/"%j.out"), "--error=" + str(root/"%j.err"),
                            "--wrap", script])
 
@@ -47,6 +49,8 @@ def cases(root: Path) -> list:
     ]
     rows = []
     for name, script in variants:
+        if arbitrary_names and name == "delayed":
+            continue
         command = (
             "j=$(" + script + ') || exit $?; j="${j%%;*}"; '
             'case "$j" in *[!0-9]*|"") exit 65;; esac; printf "%s\\n" "$j"; '

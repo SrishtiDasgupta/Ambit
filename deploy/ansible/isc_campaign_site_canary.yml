@@ -1,0 +1,57 @@
+---
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.shell: |
+        set -eu
+        test -z "$(squeue -h -w white-lion-node1 -t RUNNING,CONFIGURING,COMPLETING -o '%i')"
+        mktemp -d /nfshome/ambit-campaign-site-probe.XXXXXXXX
+      register: stage
+    - ansible.builtin.file:
+        path: '{{ stage.stdout }}'
+        mode: '0755'
+    - ansible.builtin.copy:
+        src: '{{ playbook_dir }}/{{ item.src }}'
+        dest: '{{ stage.stdout }}/{{ item.dest }}'
+        mode: '0444'
+      loop:
+        - {src: files/isc_campaign_site/site-canary.sh, dest: canary.sh}
+        - {src: ../../src/ambit/isc_noaa_oisst_workflow.py, dest: noaa.py}
+    - ansible.builtin.shell: |
+        set -eu
+        start=$(date +%s)
+        /usr/sbin/runuser -u user_srishti -- /bin/bash -lc '
+          set -eu
+          curl --silent --show-error --max-time 15 --output /dev/null --write-out "login_proxy_http=%{http_code}\n" https://www.ncei.noaa.gov/
+          curl --silent --show-error --max-time 15 --output /dev/null --write-out "model_http=%{http_code} model_peer=%{remote_ip}\n" https://api.blablador.fz-juelich.de/v1/models
+        '
+        journalctl -k --since="@$start" --grep=AMBIT_LOGIN_Q4 --no-pager -o cat
+        tail -n 8 /var/log/ambit-campaign-login-proxy/access.log
+      register: login_check
+      changed_when: false
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mktemp, -d,
+               /nfshome/user_srishti/ambit-campaign-v4-trials/.site-canary.XXXXXXXX]
+      register: work
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /bin/bash, -lc,
+               'exec /usr/bin/sbatch --wait --parsable --partition=batch --nodelist=white-lion-node1 --nodes=1 --ntasks=1 --time=00:03:00 --job-name=ambit-proxy-inheritance --chdir="$1" --output="$1/batch.log" "$2/canary.sh" "$2/noaa.py"',
+               bash, '{{ work.stdout }}', '{{ stage.stdout }}']
+      register: job
+      failed_when: false
+    - ansible.builtin.fetch:
+        src: '{{ work.stdout }}/batch.log'
+        dest: '{{ output }}/batch.log'
+        flat: true
+        fail_on_missing: false
+    - ansible.builtin.copy:
+        content: '{{ {"login": login_check.stdout_lines, "job": job, "workspace": work.stdout} | to_nice_json }}'
+        dest: '{{ output }}/site-canary.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.assert:
+        that: job.rc == 0

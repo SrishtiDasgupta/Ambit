@@ -15,7 +15,8 @@
     - ansible.builtin.assert:
         that:
           - qualification_tag is match('^[a-z0-9]+$')
-          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification', 'sustained']
+          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification', 'sustained', 'name-independent']
+          - (qualification_subset | default('all')) != 'name-independent' or observer_stage == 'stage_f24'
           - (qualification_subset | default('all')) != 'sustained' or observer_stage == 'stage_f24'
           - (qualification_subset | default('all')) != 'sustained' or qualification_worker_helper is defined
           - (qualification_subset | default('all')) != 'science-recovery' or (qualification_fixture is defined and observer_stage in ['stage_f23', 'stage_f24'])

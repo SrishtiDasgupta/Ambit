@@ -1,0 +1,372 @@
+{
+  "slurm": {
+    "white-lion-login": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-mgmt": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node-small": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node1": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node10": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node11": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node12": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node13": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node14": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node15": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node16": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "8e34066493730384b8dc48cc95ebb0e2aaf0e70e01b599ee475dfa890730d456"
+      },
+      "original": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "restored": {
+        "prolog_flags": [],
+        "sha256": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node2": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node3": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node4": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node5": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node6": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node7": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node8": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    },
+    "white-lion-node9": {
+      "active": {
+        "prolog_flags": [
+          "RunInJob,DeferBatch"
+        ],
+        "sha256": "fc60f15decf7755213551459b4311128615c3020e8d0dd134a7eb02660736036"
+      },
+      "original": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "restored": {
+        "prolog_flags": [
+          "Contain"
+        ],
+        "sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+      },
+      "verified_restore": true
+    }
+  },
+  "verified_restoration": true
+}

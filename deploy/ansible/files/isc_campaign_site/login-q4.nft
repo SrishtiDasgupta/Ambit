@@ -1,0 +1,20 @@
+add table inet ambit_campaign_q4
+delete table inet ambit_campaign_q4
+table inet ambit_campaign_q4 {
+    set model_api_v4 {
+        type ipv4_addr
+    }
+    set model_api_v6 {
+        type ipv6_addr
+    }
+    chain output {
+        type filter hook output priority -5; policy accept;
+        meta skuid 39200065 ct state new meta l4proto { tcp, udp } jump observe
+    }
+    chain observe {
+        ip daddr @model_api_v4 tcp dport 443 return
+        ip6 daddr @model_api_v6 tcp dport 443 return
+        counter
+        limit rate 50/second burst 100 packets log prefix "AMBIT_LOGIN_Q4 " flags skuid
+    }
+}

@@ -95,6 +95,10 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
                 plugins=dict(enabled=["ambit-campaign-receipt"], isolation="in_process"),
                 agent=dict(api_max_retries=3, auto_recovery_cycles=0, max_turns="none")))
     os.environ.update(HERMES_HOME=str(home), TERMINAL_ENV="local", TERMINAL_CWD=str(work))
+    proxy = "http://127.0.0.1:18381"
+    bypass = f"{os.environ.get('NO_PROXY') or os.environ.get('no_proxy') or 'localhost,127.0.0.1,::1'},{PROVIDER}"
+    os.environ.update(HTTP_PROXY=proxy, HTTPS_PROXY=proxy, http_proxy=proxy, https_proxy=proxy,
+                      NO_PROXY=bypass, no_proxy=bypass)
     ACTIVE = SessionLog(journal)
     import model_tools
     from run_agent import AIAgent

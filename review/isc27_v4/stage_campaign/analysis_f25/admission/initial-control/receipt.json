@@ -1,0 +1,359 @@
+{
+  "outputs": {
+    "control.log.gz": {
+      "bytes": 1719,
+      "sha256": "710c402bbc80769cfdf807c2499dab393ec79ae55c3ee47e0d4aef0745a73bc9"
+    },
+    "controller.log.gz": {
+      "bytes": 20,
+      "sha256": "f1b651238a58fe290baec6c5e32f3bdb1943dd2bd582f02569231f7a757c7837"
+    },
+    "enable.log.gz": {
+      "bytes": 1982,
+      "sha256": "c867ccbca2a3fbbcf157dfb4b62907821dc2b43e0deff7c8acb4237a1d5436e4"
+    },
+    "export.log.gz": {
+      "bytes": 499,
+      "sha256": "c8e1a212810b9f91344e138c64d8815e20a17cdd1b335ede02e9c6929400955c"
+    },
+    "f23f25names-enable-white-lion-login.json": {
+      "bytes": 514,
+      "sha256": "34e17a295012be4c6b29fb3dbd2e2c9accef697f9d6bd6c72313e63937b547f0"
+    },
+    "f23f25names-enable-white-lion-mgmt.json": {
+      "bytes": 513,
+      "sha256": "73160ff6f6f3eb4e537837686c3fd2d1dbdc3b7b9e9eb16a3f530dc16bebf1a7"
+    },
+    "f23f25names-enable-white-lion-node-small.json": {
+      "bytes": 488,
+      "sha256": "d8c5c394c8be62c76406ce5ed619ee7f04769db697fd8031aa3380396cbe8a6d"
+    },
+    "f23f25names-enable-white-lion-node1.json": {
+      "bytes": 514,
+      "sha256": "3558d894824bf2ef8c7fdb50ef2bbd6c182f1ffcb9a0b534cfda2223209aa8e1"
+    },
+    "f23f25names-enable-white-lion-node10.json": {
+      "bytes": 484,
+      "sha256": "ae712c4ff558652fc0aa36e7481ae3f8f79a4395693b71bdee03f4a8c0b9ac11"
+    },
+    "f23f25names-enable-white-lion-node11.json": {
+      "bytes": 484,
+      "sha256": "fca39e686e06090ff4306fd202735af70659bc86bbf9bbc295d8cbba459d7b8f"
+    },
+    "f23f25names-enable-white-lion-node12.json": {
+      "bytes": 484,
+      "sha256": "efcb8d5a47554b84214e78c8e92f3a1ffd149a797039afd2f00e4db0ad2f1fdb"
+    },
+    "f23f25names-enable-white-lion-node13.json": {
+      "bytes": 484,
+      "sha256": "248416a530220293fa58325e984f98b87fec6992df7f9751958e3788b3934c9f"
+    },
+    "f23f25names-enable-white-lion-node14.json": {
+      "bytes": 484,
+      "sha256": "8bfbd8777a3a4004175de6d4cea26cc52e9d4ba05f6ee6cb8d891719c435a216"
+    },
+    "f23f25names-enable-white-lion-node15.json": {
+      "bytes": 484,
+      "sha256": "4983661cc8f2153489c8c39fe460993ca49c4e9934bb503a9c26b398ab1e36f8"
+    },
+    "f23f25names-enable-white-lion-node16.json": {
+      "bytes": 484,
+      "sha256": "c88ee26ec55b32aea42df2c38d7c14bd74765ffb032c24239be4174c30b7b700"
+    },
+    "f23f25names-enable-white-lion-node2.json": {
+      "bytes": 514,
+      "sha256": "e1782e721e5c5be69cae261d6a36558cd0c1f80193a25011cc585caa43f67abd"
+    },
+    "f23f25names-enable-white-lion-node3.json": {
+      "bytes": 514,
+      "sha256": "b57159c958b7e26029b85aadd8a335dc85b52136f1b1dacb473724e444f46e6c"
+    },
+    "f23f25names-enable-white-lion-node4.json": {
+      "bytes": 514,
+      "sha256": "565d4b07f35b68322e32322631d13056aa6d7026594ec12140b342dc378c1eb7"
+    },
+    "f23f25names-enable-white-lion-node5.json": {
+      "bytes": 514,
+      "sha256": "b00c0c7abeabbeccbb8f2f199b8cc891cfe6b0cfb5c522206a0d56a1705750fc"
+    },
+    "f23f25names-enable-white-lion-node6.json": {
+      "bytes": 514,
+      "sha256": "b25085dbb18a3c318056624b8f562b89da33def17d0a6262f421a9eae225298f"
+    },
+    "f23f25names-enable-white-lion-node7.json": {
+      "bytes": 514,
+      "sha256": "5743c5072842effd8f79b3c40b25794b06696a750af3ced4f243e80aaa2e9f5c"
+    },
+    "f23f25names-enable-white-lion-node8.json": {
+      "bytes": 514,
+      "sha256": "9a6d54ef604a9e9653925650dd42572ace6ba7c57100a62641078118fac0214c"
+    },
+    "f23f25names-enable-white-lion-node9.json": {
+      "bytes": 514,
+      "sha256": "ad1de62817e6c5b60ca6b94a9e394e25fac714a375f6096e2e75191b97a56230"
+    },
+    "f23f25names-gates-white-lion-node1.json": {
+      "bytes": 1677,
+      "sha256": "865c1601fcd2bd0e5b00eab77ce2f1de605fce79c007d3a4083150e120fc5c94"
+    },
+    "f23f25names-gates-white-lion-node2.json": {
+      "bytes": 2902,
+      "sha256": "dcf390da6d4455d8cd29f2d7ab52a1ef1fd2716a95113b2ee63263d423d1b528"
+    },
+    "f23f25names-gates-white-lion-node3.json": {
+      "bytes": 1677,
+      "sha256": "f164bed534ac840ad62c9836f63b77494dd936beb8248644a36b43081248e443"
+    },
+    "f23f25names-gates-white-lion-node4.json": {
+      "bytes": 440,
+      "sha256": "219b94379515993533533c5d57bd3a352ccc8df90d7b63781d4f74be383957ff"
+    },
+    "f23f25names-restore-white-lion-login.json": {
+      "bytes": 595,
+      "sha256": "b5567051bc32c7513d698ffad887e115874fc43c94b9bd93e11955e9f820f407"
+    },
+    "f23f25names-restore-white-lion-mgmt.json": {
+      "bytes": 594,
+      "sha256": "77c72e2da2289f6114dfa2c207b3bbd642b974086754b4f38f81da3ee7b2d14c"
+    },
+    "f23f25names-restore-white-lion-node-small.json": {
+      "bytes": 600,
+      "sha256": "5b02709218766416aed78dc0310b95f398c61ae7a4a5b1de8161374993b41a7c"
+    },
+    "f23f25names-restore-white-lion-node1.json": {
+      "bytes": 595,
+      "sha256": "e927103024c7a73d09308c4da951e0299f25d9eb10896de1cd9bd05012d425ae"
+    },
+    "f23f25names-restore-white-lion-node10.json": {
+      "bytes": 596,
+      "sha256": "22fc12058d10d51c0bb0e67776e0cd02e95ce229f47b32de5729f2398d7f3848"
+    },
+    "f23f25names-restore-white-lion-node11.json": {
+      "bytes": 596,
+      "sha256": "5ff2ba91adf811a49fdeb328371ab98ef91cbdd8a0d50f1865cb41abaa7b4275"
+    },
+    "f23f25names-restore-white-lion-node12.json": {
+      "bytes": 596,
+      "sha256": "381e7e168d876c086f3fde0bc786fdcedc090297d291b19d5d4271ca6c90351e"
+    },
+    "f23f25names-restore-white-lion-node13.json": {
+      "bytes": 596,
+      "sha256": "e69574adafdec5bbd63763217628b17af889f0beca45d5867dfcc5dc00c2c9ea"
+    },
+    "f23f25names-restore-white-lion-node14.json": {
+      "bytes": 596,
+      "sha256": "c34148f1699ee0afb0028f892be99b53acbd3a9616989d1c173b44db75bcaf71"
+    },
+    "f23f25names-restore-white-lion-node15.json": {
+      "bytes": 596,
+      "sha256": "bcbee382fc26b2c3aa73fd5237734a94d533faddd2933baa4301d8ecd4067ea5"
+    },
+    "f23f25names-restore-white-lion-node16.json": {
+      "bytes": 596,
+      "sha256": "6653e9a5634147b78b7933643da2e5f66ea822dcb5976fb57cb81a5dd0734ea4"
+    },
+    "f23f25names-restore-white-lion-node2.json": {
+      "bytes": 595,
+      "sha256": "4e01442e325b5af0dcc64df3a704e790a77dbfe912b09f75957a402b9dc7a1de"
+    },
+    "f23f25names-restore-white-lion-node3.json": {
+      "bytes": 595,
+      "sha256": "f05c5c0ef9cde9759a9138ebb735f2e6fcb23dce6f3aafac4df837c9c459d262"
+    },
+    "f23f25names-restore-white-lion-node4.json": {
+      "bytes": 595,
+      "sha256": "fa83b0cf25526ebfc517e25e6875a576e1a8555fe0d7235737aaf2bd874c5a2d"
+    },
+    "f23f25names-restore-white-lion-node5.json": {
+      "bytes": 595,
+      "sha256": "e32ef23c346b56df532ae104b9940aaa4f50cd0a69cc31508163862ab6bb3fca"
+    },
+    "f23f25names-restore-white-lion-node6.json": {
+      "bytes": 595,
+      "sha256": "b047b5918aba5936981b0cb295aa0fefb0b54e548327b2a8808dc221fae9b3e4"
+    },
+    "f23f25names-restore-white-lion-node7.json": {
+      "bytes": 595,
+      "sha256": "d3104cdff6c13124e315069bff5a2a548d1d5416a4fb2186ef829868422c1b98"
+    },
+    "f23f25names-restore-white-lion-node8.json": {
+      "bytes": 595,
+      "sha256": "ea30831d0e37b59b7aa4bf1f1e692d95185907148d91ba4ffc523ba0d3c1a5b8"
+    },
+    "f23f25names-restore-white-lion-node9.json": {
+      "bytes": 595,
+      "sha256": "2525e76e6c4453d5048407eddb0b44a4ecedf45bf22072d1cd26c62524192dce"
+    },
+    "f23f25namesrestored-inspect-white-lion-login.json": {
+      "bytes": 514,
+      "sha256": "34e17a295012be4c6b29fb3dbd2e2c9accef697f9d6bd6c72313e63937b547f0"
+    },
+    "f23f25namesrestored-inspect-white-lion-mgmt.json": {
+      "bytes": 513,
+      "sha256": "73160ff6f6f3eb4e537837686c3fd2d1dbdc3b7b9e9eb16a3f530dc16bebf1a7"
+    },
+    "f23f25namesrestored-inspect-white-lion-node-small.json": {
+      "bytes": 488,
+      "sha256": "d8c5c394c8be62c76406ce5ed619ee7f04769db697fd8031aa3380396cbe8a6d"
+    },
+    "f23f25namesrestored-inspect-white-lion-node1.json": {
+      "bytes": 514,
+      "sha256": "3558d894824bf2ef8c7fdb50ef2bbd6c182f1ffcb9a0b534cfda2223209aa8e1"
+    },
+    "f23f25namesrestored-inspect-white-lion-node10.json": {
+      "bytes": 484,
+      "sha256": "ae712c4ff558652fc0aa36e7481ae3f8f79a4395693b71bdee03f4a8c0b9ac11"
+    },
+    "f23f25namesrestored-inspect-white-lion-node11.json": {
+      "bytes": 484,
+      "sha256": "fca39e686e06090ff4306fd202735af70659bc86bbf9bbc295d8cbba459d7b8f"
+    },
+    "f23f25namesrestored-inspect-white-lion-node12.json": {
+      "bytes": 484,
+      "sha256": "efcb8d5a47554b84214e78c8e92f3a1ffd149a797039afd2f00e4db0ad2f1fdb"
+    },
+    "f23f25namesrestored-inspect-white-lion-node13.json": {
+      "bytes": 484,
+      "sha256": "248416a530220293fa58325e984f98b87fec6992df7f9751958e3788b3934c9f"
+    },
+    "f23f25namesrestored-inspect-white-lion-node14.json": {
+      "bytes": 484,
+      "sha256": "8bfbd8777a3a4004175de6d4cea26cc52e9d4ba05f6ee6cb8d891719c435a216"
+    },
+    "f23f25namesrestored-inspect-white-lion-node15.json": {
+      "bytes": 484,
+      "sha256": "4983661cc8f2153489c8c39fe460993ca49c4e9934bb503a9c26b398ab1e36f8"
+    },
+    "f23f25namesrestored-inspect-white-lion-node16.json": {
+      "bytes": 484,
+      "sha256": "c88ee26ec55b32aea42df2c38d7c14bd74765ffb032c24239be4174c30b7b700"
+    },
+    "f23f25namesrestored-inspect-white-lion-node2.json": {
+      "bytes": 514,
+      "sha256": "e1782e721e5c5be69cae261d6a36558cd0c1f80193a25011cc585caa43f67abd"
+    },
+    "f23f25namesrestored-inspect-white-lion-node3.json": {
+      "bytes": 514,
+      "sha256": "b57159c958b7e26029b85aadd8a335dc85b52136f1b1dacb473724e444f46e6c"
+    },
+    "f23f25namesrestored-inspect-white-lion-node4.json": {
+      "bytes": 514,
+      "sha256": "565d4b07f35b68322e32322631d13056aa6d7026594ec12140b342dc378c1eb7"
+    },
+    "f23f25namesrestored-inspect-white-lion-node5.json": {
+      "bytes": 514,
+      "sha256": "b00c0c7abeabbeccbb8f2f199b8cc891cfe6b0cfb5c522206a0d56a1705750fc"
+    },
+    "f23f25namesrestored-inspect-white-lion-node6.json": {
+      "bytes": 514,
+      "sha256": "b25085dbb18a3c318056624b8f562b89da33def17d0a6262f421a9eae225298f"
+    },
+    "f23f25namesrestored-inspect-white-lion-node7.json": {
+      "bytes": 514,
+      "sha256": "5743c5072842effd8f79b3c40b25794b06696a750af3ced4f243e80aaa2e9f5c"
+    },
+    "f23f25namesrestored-inspect-white-lion-node8.json": {
+      "bytes": 514,
+      "sha256": "9a6d54ef604a9e9653925650dd42572ace6ba7c57100a62641078118fac0214c"
+    },
+    "f23f25namesrestored-inspect-white-lion-node9.json": {
+      "bytes": 514,
+      "sha256": "ad1de62817e6c5b60ca6b94a9e394e25fac714a375f6096e2e75191b97a56230"
+    },
+    "gates.log.gz": {
+      "bytes": 457,
+      "sha256": "95b9c777944119ebccb732fd5576c5d666c92a1b4893ba444c8bba28a6a0b2f7"
+    },
+    "inspect.log.gz": {
+      "bytes": 1684,
+      "sha256": "6c59c69d60c087e4873215ef32345a7936e9cbbc37c14b0a8b753204a5b0c406"
+    },
+    "journal-parallel-default.json": {
+      "bytes": 34,
+      "sha256": "9f1e03679eac3372ed321bb55b5223caa211cb643d90fee89fdd3db897acae1e"
+    },
+    "journal-resolved-tools.json": {
+      "bytes": 4916,
+      "sha256": "3b0f0b0ae8e959b2118f91ad599fd173eb304497e8c7e9ec863a1e49ccbf3473"
+    },
+    "restore.log.gz": {
+      "bytes": 1818,
+      "sha256": "e8fe4883c3b3655494dde55ecf29ce7d5f1578784e97729dd89aaaa5a5b56e5d"
+    },
+    "shell-receipts.json": {
+      "bytes": 40155,
+      "sha256": "5bab84902d01bc232e4f439b136a5f55988772cd9c37c9762616dd3f93b321ce"
+    },
+    "slurm-restoration.json": {
+      "bytes": 10752,
+      "sha256": "c3dae9942b47949a274cb41047318356dce796d4b2207eb7ca45bbc024c471f4"
+    },
+    "storage.log.gz": {
+      "bytes": 1493,
+      "sha256": "dcd16ddab679c8f0ea38fb3809f1446ef5a3e9780836509558f4cc7c1c6c0159"
+    },
+    "white-lion-login-evidence.tar.gz": {
+      "bytes": 1086107,
+      "sha256": "7010d68d675cad3eda9372dc0c97af7ee61cf620c1812867684a1a947d3ba85c"
+    },
+    "white-lion-login-operator.json": {
+      "bytes": 913,
+      "sha256": "5423477873c007159a2ef24af50356d6cfa774e00df36f0340c9cf411569d3b0"
+    },
+    "white-lion-login-qualification.json": {
+      "bytes": 19637,
+      "sha256": "191eafe6e81304e1c7d1408f5a135b98b022bf6f2cc4e672d8648b8088ce2477"
+    },
+    "white-lion-node1-evidence.tar.gz": {
+      "bytes": 39638,
+      "sha256": "712fc8f02003bf1b20d3afe4a959752025eb3f5f7f46468d424d59ab32364a13"
+    },
+    "white-lion-node1-operator.json": {
+      "bytes": 913,
+      "sha256": "fa51d5adcf6c6e771c1313cf27bc2db895a1d51897f3fcb8095f8f46033913be"
+    },
+    "white-lion-node1-qualification.json": {
+      "bytes": 15510,
+      "sha256": "7089e6f64e8fc04c4010c61f4b914aa96422407859cc12836f82383f06a983ed"
+    },
+    "white-lion-node2-evidence.tar.gz": {
+      "bytes": 80559,
+      "sha256": "0dcd2265a2a662cb9e286f2c08a7c687e1e3011579f0b95362549de6bc1c6a55"
+    },
+    "white-lion-node2-operator.json": {
+      "bytes": 911,
+      "sha256": "639653c285c5e4b69f3fd18da8ca9e802c71ed51d4dca498c55cd465a279a556"
+    },
+    "white-lion-node2-qualification.json": {
+      "bytes": 30862,
+      "sha256": "5cc73d36f5ec70422bcf3c16349d7f98ea1b4db042ccded61aaec4d3c971e542"
+    },
+    "white-lion-node3-evidence.tar.gz": {
+      "bytes": 42897,
+      "sha256": "dbd7ed476d2778c1a090a1d26f6c030040f24dcdea98594b23e3404a88ab6edf"
+    },
+    "white-lion-node3-operator.json": {
+      "bytes": 911,
+      "sha256": "c8a9609e078ff6ebec842abf4eeb900335578e41ae60acdddf1fb153b8b8cb70"
+    },
+    "white-lion-node3-qualification.json": {
+      "bytes": 15515,
+      "sha256": "ed419a0490dc5f9bcc279ce6c042be4bd114478140ac69b8488c0e2380d7325b"
+    },
+    "white-lion-node4-evidence.tar.gz": {
+      "bytes": 304,
+      "sha256": "141b05eead7cfdd524c1c1a250f4bb3862acbf6e8ea0868bce2065d5f986b293"
+    },
+    "white-lion-node4-operator.json": {
+      "bytes": 911,
+      "sha256": "5ea7fbd9409ed8ce93f22232182f4aa6d5e0f833db57779f0a5191da09e35c57"
+    },
+    "white-lion-node4-qualification.json": {
+      "bytes": 126,
+      "sha256": "ec453e7eb2832cfdbb384a38ba5510aa7b12cd3f2b3a0ad06368605be8dff616"
+    }
+  },
+  "source": "temp/isc-campaign-shell-f23f25names",
+  "tag": "f23f25names",
+  "verified_restoration": true
+}

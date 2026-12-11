@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Campaign v4 site policy and analysis freeze — 2026-12-11
+
+The study UID inherits the documented proxy on port 18381. The NOAA download and the login connection witness passed fixed site checks. The review package records name-independent candidate selection, the Q2 replay and the pending TCP connect rule. It also freezes the worker-only Q6 policy and the evidence required for a per-job verdict. [Campaign review package](../../review/isc27_v4/stage_campaign/analysis_f25/README.md)
+
 ## F2.4 gate and delivery candidate
 
 The F2.3 55 s gate released 12 of 24 overlapping controls on timeout. All 24 jobs still executed. F2.4 reached ready and closed the worker archives for all 24 controls. The 120 s candidate adds a verified early fail-open signal for capture setup failure and retains the 1 GiB spool reserve. Login storage now coordinates terminal verification across its delivery workers. [Gate timing](../../review/isc27_v4/stage_f24/gate.md) · [Delivery diagnosis](../../review/isc27_v4/stage_f24/delivery.md)

@@ -1,0 +1,16 @@
+{
+  "after_bytes": 2547093504,
+  "before_bytes": 2092322816,
+  "cache_preservation": [
+    {
+      "path": "/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23f24qual1.tar.gz",
+      "sha256": "449d104afc353b20b3f189e7d803f30802b554bdd44b11e4151836cb25006c54"
+    },
+    {
+      "path": "/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23f24sustain5.tar.gz",
+      "sha256": "8e650e28221b903e38a8269ef47a10055f1ba9147fbaffa21dc0b7d5c7c954e7"
+    }
+  ],
+  "dispatch_floor_bytes": 2147483648,
+  "storage_preflight_submitted_jobs": 0
+}

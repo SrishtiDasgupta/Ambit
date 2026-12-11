@@ -8,6 +8,7 @@ from tarfile import TarError
 from pathlib import Path, PurePosixPath
 
 from .common_agent_terminal import save_record
+from .isc_campaign_proxy_evidence import access_rows
 from .isc_campaign_v4_recipes import digest, read
 from .isc_campaign_shell_index import SHELL_RECEIPTS, read_groups
 from .isc_scope_replay_source import read_transport
@@ -240,6 +241,9 @@ def build_manifest(root: Path) -> dict:
             issue("native", item, str(exc))
 
     proxy = {}
+    campaign_policy = trial.get("worker_policy_sha256")
+    if campaign_policy and not trial.get("proxy_evidence_required"):
+        issue("proxy", "worker-policy", "Frozen worker policy requires proxy evidence")
     if trial.get("proxy_evidence_required"):
         for host in sorted(set(trial.get("hosts", []))):
             folder = f"proxy/{host}"
@@ -259,6 +263,14 @@ def build_manifest(root: Path) -> dict:
                 log = relative_path(root, f"{folder}/access.log")
                 if digest(log) != access["sha256"] or log.stat().st_size != access["end"] - access["begin"]:
                     raise ValueError("Proxy access log differs from the operator receipt")
+                if campaign_policy:
+                    if trial.get("worker_squid_policy_sha256") != policy_pin:
+                        raise ValueError("Worker Squid policy differs from the trial pin")
+                    report = access_rows(log.read_bytes())
+                    if any(row["listener_port"] == 18382 for row in report["rows"]):
+                        raise ValueError("Traffic reached the excluded NOAA-deny listener")
+                    if report["unparsed_lines"] or not report["trailing_line_complete"]:
+                        raise ValueError(f"Incomplete proxy log parsing: {report['unparsed_lines']}")
                 proxy[host] = dict(status="retained", policy=f"{folder}/end-squid.conf",
                                    access_log=f"{folder}/access.log", witness=f"{folder}/end.json")
             except (OSError, ValueError, KeyError) as error:

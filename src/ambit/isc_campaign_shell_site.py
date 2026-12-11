@@ -92,14 +92,17 @@ def prepare(root: Path) -> dict:
     (root/"cadence.json").write_text(json.dumps({"dns_adapter_sha256": sha(root/"poll100.so")}))
     (root/"pins.json").write_text(json.dumps(pins))
     (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
+    independent = gate and gate_config.get("name_independent") is True
     return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
+                name_independent=independent, excluded_jobs=gate_config["excluded_jobs"] if independent else [],
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
                 spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
                 qualification=control.get("kind") == "qualification")
 
 
 def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
-           spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False) -> dict:
+           spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False,
+           name_independent: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -130,7 +133,8 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
                          f"--states={states}", "--format=%i|%j")
         for line in output.splitlines():
             job, name = line.split("|", 1)
-            if job in jobs or not job.isdecimal() or not name.startswith(prefix):
+            if (job in jobs or job in excluded_jobs or not job.isdecimal()
+                    or not name_independent and not name.startswith(prefix)):
                 continue
             raw = subprocess.run(["/usr/bin/scontrol", "-o", "show", "job", job],
                                  text=True, capture_output=True, timeout=5)
@@ -140,7 +144,7 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
                 snapshot = parse_snapshot(raw.stdout)
             except ValueError:
                 continue
-            if (snapshot["uid"], snapshot["workdir"]) != (user.pw_uid, str(WORK)):
+            if snapshot["uid"] != user.pw_uid or not name_independent and snapshot["workdir"] != str(WORK):
                 continue
             target = Path(f"/sys/fs/cgroup/system.slice/slurmstepd.scope/job_{job}")
             if not target.is_dir():
@@ -150,7 +154,7 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
             verdict = authorizer.examine(snapshot)
             admitted_at = clock() if verdict["admitted"] else None
             status[job] = verdict
-            if name.endswith("-delayed"):
+            if not name_independent and name.endswith("-delayed"):
                 status[job] = dict(verdict, flagged=True, reason="deliberately-withheld-admission")
                 continue
             if not verdict["admitted"]:
@@ -238,7 +242,8 @@ def observed_worker(setup: dict, host: str) -> dict:
         result = worker(ROOT, host, gate=setup["gate"],
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
                         spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
-                        qualification=setup["qualification"])
+                        qualification=setup["qualification"], name_independent=setup["name_independent"],
+                        excluded_jobs=setup["excluded_jobs"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
     return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)

@@ -1,0 +1,5 @@
+HTTP_PROXY=http://127.0.0.1:18381
+HTTPS_PROXY=http://127.0.0.1:18381
+http_proxy=http://127.0.0.1:18381
+https_proxy=http://127.0.0.1:18381
+NOAA acquisition through http://127.0.0.1:18381 bytes 1517410

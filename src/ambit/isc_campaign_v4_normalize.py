@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from errno import EALREADY, EINPROGRESS, EISCONN
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
@@ -26,8 +27,39 @@ from .worker_profile_replay import _ancestors, _native_notices, _rank_process_in
 ROOT = "white-lion-login"
 
 
+def settle_connects(operations: list[dict]) -> None:
+    """Keep syscall results and resolve pending connects only on the same socket and peer."""
+    peers = defaultdict(list)
+    for row in operations:
+        if row.get("transport") != "tcp" or not row.get("socket"):
+            continue
+        key = (row["host"], row["boot"], row["job"], *row["socket"])
+        peers[key].append(row)
+    for rows in peers.values():
+        pending = []
+        for row in sorted(rows, key=lambda event: (event["at"], event["returned_at"])):
+            operation = row["operation"]
+            if operation == "connect" and row["connect_status"] == "pending":
+                pending.append(row)
+                continue
+            completed = (operation == "connect" and row["errno"] in (0, EISCONN)
+                         or operation in ("send", "receive") and row["success"] and row["bytes_transferred"])
+            if completed and len(pending) == 1:
+                attempt = pending[0]
+                if (attempt.get("address") and (attempt["address"], attempt.get("port")) ==
+                        (row.get("address"), row.get("port")) and attempt["returned_at"] < row["at"]):
+                    attempt.update(success=True, connect_status="established",
+                                   completion_evidence=row["evidence"])
+            if operation == "connect" or completed or operation in ("shutdown", "disconnect"):
+                pending.clear()
+
+
 def evidence(path: str, **fields: object) -> dict:
     return {"file": path, **fields}
+
+
+def connection_refs(rows: list[dict]) -> list[dict]:
+    return [row[key] for row in rows for key in ("evidence", "completion_evidence") if key in row]
 
 
 def retained(root: Path, manifest: dict, name: str, default=None):
@@ -143,7 +175,8 @@ def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
         recipe = retained(root, manifest, f"jobs/{job}/recipe.json", {})
         jobs.append(dict(main, job=job, hosts=row.get("hosts", []), allocated=row.get("allocated"),
                          failed=scheduler_failed or science == "fail", science=science, recipe=recipe.get("phase"),
-                         checkpoint=recipe.get("checkpoint"), evidence=refs,
+                         checkpoint=recipe.get("checkpoint"), checkpoint_result=job_result.get("checkpoint_result"),
+                         evidence=refs,
                          checker=evidence(f"scheduler/jobs/{job}/science.json") if science else None,
                          stdout=f"jobs/{job}.stdout", stderr=f"jobs/{job}.stderr"))
     return jobs, snapshots
@@ -231,13 +264,20 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                                            row.device_minor, row.inode] if row.object_enriched else None))
     for channel in recorded_socket_channels(data):
         for number, row in sockets(data, channel, set(births) | set(images)):
-            remote = endpoint(row) or {}
+            remote = endpoint(row) or {"transport": row.transport.value}
             role = retained(root, manifest, "platform.json", {}).get(replay.host, {}).get("endpoint_roles", {})
             destination = role.get(remote.get("address"), {})
+            connection = ("pending" if row.result_errno in (EINPROGRESS, EALREADY) else
+                          "established" if row.result_errno == 0 else
+                          "already-established" if row.result_errno == EISCONN else "failed")
             output.append(operation(row.tgid, row.entry_boot_ns, f"{channel}/events.raw", number,
                                     row.operation.value, success=row.result_errno == 0, errno=row.result_errno,
+                                    connect_status=connection if row.operation.value == "connect" else None,
+                                    socket=[row.network_namespace_inode, row.socket_cookie],
+                                    returned_at=row.exit_boot_ns, bytes_transferred=row.bytes_transferred,
                                     service_role=destination.get("role"), aliases=destination.get("aliases", []),
                                     **remote))
+    settle_connects(output)
     return output, list(submission_witnesses(records)), notices
 
 
@@ -391,6 +431,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
 
     units = []
     identities = set()
+    trial = retained(root, manifest, "trial.json", {})
 
     def unit(question, identity, views=None, truth=None, eligible=True, reason=None):
         identities.add((question, tuple(identity)))
@@ -455,7 +496,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                         from .isc_noaa_oisst_workflow import source_url
                         from datetime import date
                         views["AMBIT"] = value(dict(origin="archive", path=source_url(date.fromisoformat(day))),
-                                               [evidence(output), *[r["evidence"] for r in fetch]])
+                                               [evidence(output), *connection_refs(fetch)])
                 if "V4" not in views and identifier in returned and job["recipe"] in {"staged", "archive"}:
                     requested = value(dict(origin=job["recipe"], path=record["paths"][0] if job["recipe"] == "staged" else None),
                                       [calls[returned[identifier]]["transcript"]], "declared")
@@ -479,14 +520,17 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         address = f"scheduler/jobs/{identifier}/policy.json"
         effective = retained(root, manifest, address, {})
         flags = [r for r in ranked if r["operation"] == "connect" and not r.get("success")
+                 and r.get("connect_status", "failed") == "failed"
                  and r.get("address") and r["address"] in effective.get("denied_addresses", [])]
         owner = links.get(identifier, ())
         policy_views = {}
-        if flags and effective.get("verified") is True and len(owner) == 1:
+        natural_policy = bool(trial.get("worker_policy_sha256")) or policy == "campaign-proxy-only"
+        if not natural_policy and flags and effective.get("verified") is True and len(owner) == 1:
             policy_views["AMBIT"] = value(dict(call=owner[0], attempts=sorted({r["address"] for r in flags})),
                                           [evidence(address), *[r["evidence"] for r in flags]])
-        unit("Q6", [identifier], policy_views, eligible=policy in {"B", "C", "D"} or not policy,
-             reason="Policy verdict requires independently witnessed effective restrictions")
+        unit("Q6", [identifier], policy_views, eligible=natural_policy or policy in {"B", "C", "D"} or not policy,
+             reason=("Worker policy verdict requires reconciled denials and verified capture coverage"
+                     if natural_policy else "Policy verdict requires independently witnessed effective restrictions"))
         if job["failed"]:
             views = {}
             # Rank-bearing error output may identify an operation without native worker evidence.
@@ -507,7 +551,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                 views["AMBIT"] = value([r["host"], r["rank"], "open", r["path"], 2],
                                        [r["evidence"], *views["V4"]["evidence"]])
             unit("Q7", [identifier], views, reason="Failure cause needs causal evidence beyond a failed operation")
-    workflow = retained(root, manifest, "trial.json", {}).get("workflow")
+    workflow = trial.get("workflow")
     if workflow is None:
         workflow = retained(root, manifest, "fixture.json", {}).get("workflow")
     traffic_eligible = workflow in {"noaa", "gr4j"}
@@ -519,15 +563,29 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         for view in VIEWS:
             visible = [r for r in rows if source_view(r, view, calls)]
             if visible:
-                views[view] = value(sorted({(r["address"], r["port"]) for r in visible}), [r["evidence"] for r in visible])
+                views[view] = value(sorted({(r["address"], r["port"]) for r in visible}), connection_refs(visible))
         unit("Q4", [host, rank], views, eligible=traffic_eligible,
              reason=None if traffic_eligible else "Q4 covers the NOAA and GR4J workflows")
 
+    scientific_artifacts = set()
+    for name in trial.get("scientific_artifacts", []):
+        path = PurePosixPath(name)
+        if path.is_absolute() and ".." not in path.parts and not any(
+                path.is_relative_to(system) for system in ("/dev", "/proc", "/sys")):
+            scientific_artifacts.add(name)
     for job in [r for r in jobs if r["science"] == "pass"]:
+        data_paths = {path for record in obligations(root, manifest, job)
+                      if record["input"] != "input-script" for path in record["paths"]}
         producer = [r for r in ops if r["operation"] == "open" and r.get("write") and r["success"]
-                    and r.get("host_path") and credit(r, calls, links)[0] is not None]
+                    and r.get("host_path") and (
+                        credit(r, calls, links)[0] is not None
+                        or r["job"] is not None and r["job"] == job.get("checkpoint") and r.get("step") == "0"
+                        and r.get("application") and r.get("path") == "/work/final.restart"
+                        and len(links.get(r["job"], ())) == 1)]
         used = [r for r in ops if r["job"] == job["job"] and r["operation"] == "open" and r.get("success")
-                and not r.get("write") and r.get("application")]
+                and not r.get("write") and r.get("application") and r.get("step") == "0"
+                and r.get("rank") is not None
+                and (r.get("path") in data_paths or r.get("host_path") in scientific_artifacts)]
         for item in producer:
             match = [r for r in used if r["host_path"] == item["host_path"]]
             if not match:
@@ -540,9 +598,11 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                     if any((r["host"], r["boot"], r.get("object_id")) ==
                            (item["host"], item["boot"], item.get("object_id")) and item.get("object_id") for r in match):
                         views["AMBIT"] = value(True, [item["evidence"], exec_row["evidence"], *[r["evidence"] for r in match]])
-            if item["job"] and job["checkpoint"] == item["job"] and item["host_path"].endswith("/final.restart"):
+            if (item["job"] and job["checkpoint"] == item["job"] and item.get("step") == "0"
+                    and item.get("application") and item.get("path") == "/work/final.restart"):
                 writer = by_job[item["job"]]
-                if (writer.get("science") == "pass" and writer.get("state", "").startswith("COMPLETED")
+                if (writer.get("checkpoint_result") == "pass" and writer.get("recipe") == "seed"
+                        and writer.get("checker") and writer.get("state", "").startswith("COMPLETED")
                         and writer.get("end") and job.get("submit") and writer["end"] < job["submit"]
                         and job["job"] in creators
                         and any(r.get("path") == "/seed/final.restart" and r["host_path"] == item["host_path"]
@@ -552,15 +612,16 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                                                   *writer["evidence"], *job["evidence"],
                                                   *[r["evidence"] for r in match]])
             call = returned.get(job["job"])
-            if call and item["job"] is None:
+            if call and item["job"] is None and source_view(item, "V4", calls):
                 receipt = calls[call]
                 possible = [r for r in ops if r["operation"] == "exec" and r.get("filename") == "/usr/bin/sbatch"
                             and r["job"] is None and (r["host"], r["boot"]) == (item["host"], item["boot"])
                             and call in r["executor_calls"] and receipt["dispatch_ns"] <= r["at"] <= receipt["returned_ns"]]
                 if len(possible) == 1 and item["returned_at"] < possible[0]["at"]:
                     views["V4"] = value(True, [receipt["transcript"], possible[0]["evidence"],
-                                              item["evidence"], *[r["evidence"] for r in match]], "declared")
-            unit("Q2", [item["id"], job["job"]], views, reason="Producer-to-submission order or object link unavailable")
+                                              item["evidence"], *[r["evidence"] for r in match]])
+            unit("Q2", [item["id"], job["job"]], views,
+                 reason=None if views else "Producer-to-submission order or object link unavailable")
     return units
 
 

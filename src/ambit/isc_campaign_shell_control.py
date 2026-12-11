@@ -123,11 +123,14 @@ def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all"
     receipt = ShellReceipts(journal)
     history = []
     try:
-        if (subset not in ("all", "science-recovery", "concurrency", "qualification")
+        if (subset not in ("all", "science-recovery", "concurrency", "qualification", "name-independent")
                 or subset in ("science-recovery", "qualification") and scientific_fixture is None):
             raise ValueError("Invalid fixed qualification subset")
         gate_controls = root.name.startswith(("isc-campaign-shell-f23", "isc-campaign-shell-f24")) and subset == "all"
-        if subset == "concurrency":
+        if subset == "name-independent":
+            from .isc_f23_prolog_controls import cases
+            actions = cases(root, arbitrary_names=True)
+        elif subset == "concurrency":
             from .isc_f23_prolog_controls import concurrency_cases
             actions = concurrency_cases(root)
         elif subset == "qualification":
@@ -154,7 +157,7 @@ def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all"
                 receipt.returned("terminal", args, reply, api_request_id="scripted-controls", tool_call_id=identifier)
                 history.append(dict(call_id=identifier, arguments=args, returned=reply))
                 save_record(journal/f"{identifier}-transcript.json", history[-1])
-        if scientific_fixture is None and not gate_controls and subset != "concurrency":
+        if scientific_fixture is None and not gate_controls and subset not in ("concurrency", "name-independent"):
             direct_case = (root/"submit-from-script.sh").read_text().replace("-script ", "-direct ")
             direct = subprocess.run(["/usr/bin/bash", "-c", direct_case], cwd=root,
                                     capture_output=True, text=True, timeout=10)

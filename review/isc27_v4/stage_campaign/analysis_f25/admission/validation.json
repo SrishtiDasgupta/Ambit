@@ -1,0 +1,526 @@
+{
+  "completed_and_closed": true,
+  "gate_max_ms": 24640.077644,
+  "gate_median_ms": 22278.914920000003,
+  "login_health": {
+    "filesystem": {
+      "collector_exit_code": 0,
+      "event_count": 34250,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 1975213222063695,
+        "error_code": null,
+        "events_written": 34250,
+        "kernel_operations_observed": 34250,
+        "objects_enriched": 13138,
+        "operation_boundary": "entry-admitted-openat",
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 34250,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "filesystem-sensor:0a5348e0-ea92-49ec-b440-a4abde8b5e90",
+        "status": "stopped",
+        "syscall_entries_observed": 34250,
+        "syscall_exits_observed": 34250,
+        "unadmitted_exits": 0,
+        "userspace_events_received": 34250,
+        "userspace_write_failures": 0
+      },
+      "object_identity_unavailable_count": 21112,
+      "path_and_object_unavailable_count": 0,
+      "resource_identity_complete": false,
+      "status": "clean",
+      "successful_unresolved_resource_count": 0
+    },
+    "network-connect": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 2908,
+        "kernel_operations_observed": 2908,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_events_submitted": 2908,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+        "syscall_entries_observed": 2908,
+        "syscall_exits_observed": 2908,
+        "userspace_events_received": 2908,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "network-dns": {
+      "collector_exit_code": 0,
+      "health": {
+        "abi_records_rejected": 0,
+        "disposition": "clean",
+        "events_written": 0,
+        "identity_read_failures": 0,
+        "pending_callers": 0,
+        "pending_calls": 0,
+        "pending_misses": 0,
+        "pending_queries": 0,
+        "pending_update_failures": 0,
+        "queries_observed": 0,
+        "responses_observed": 0,
+        "ring_events_submitted": 0,
+        "ring_reservation_failures": 0,
+        "runtime_status": 0,
+        "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+        "sender_calls_failed": 0,
+        "sender_calls_observed": 0,
+        "sender_payload_mismatches": 0,
+        "sender_witness_conflicts": 0,
+        "sender_witness_misses": 0,
+        "sender_witnesses_created": 0,
+        "unsupported_topology": 0,
+        "userspace_events_received": 0,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "process": {
+      "collector_exit_code": 0,
+      "event_count": 2319,
+      "health": {
+        "abi_records_rejected": 0,
+        "boot_ns": 1975214685026224,
+        "error_code": null,
+        "events_written": 2319,
+        "kernel_events_observed": 2319,
+        "ring_events_submitted": 2319,
+        "ring_reservation_failures": 0,
+        "sensor_instance_id": "process-sensor:501dacbe-2f5a-4d71-a7c3-b7f279820ed0",
+        "status": "stopped",
+        "userspace_events_received": 2319,
+        "userspace_write_failures": 0
+      },
+      "status": "clean"
+    },
+    "success": {
+      "arguments_complete": false,
+      "collector_exit_code": 0,
+      "event_count": 552,
+      "health": {
+        "abi_records_rejected": 0,
+        "argv_read_failures": 0,
+        "argv_truncations": 5,
+        "error_code": null,
+        "identity_read_failures": 0,
+        "kernel_events_observed": 552,
+        "observations_written": 552,
+        "producer_instance_id": "93156203-f3d3-40f3-820e-289d9be7fe3f",
+        "ring_events_submitted": 552,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "schema_version": "ambit.trusted-successful-exec/v0.3",
+        "status": "stopped",
+        "stdout_captured": 3,
+        "stdout_dropped": 0,
+        "userspace_events_received": 552,
+        "userspace_write_failures": 0
+      },
+      "status": "clean",
+      "stdout_event_count": 3
+    }
+  },
+  "preexisting_jobs_excluded": true,
+  "previous_queue": [
+    "16461|PENDING||DependencyNeverSatisfied",
+    "16463|PENDING||DependencyNeverSatisfied",
+    "16465|PENDING||DependencyNeverSatisfied",
+    "PrologEpilogTimeout     = 65534",
+    "PrologFlags             = Alloc,Contain",
+    "SLURM_VERSION           = 25.05.3"
+  ],
+  "restored_queue": [
+    "16461|PENDING||DependencyNeverSatisfied",
+    "16463|PENDING||DependencyNeverSatisfied",
+    "16465|PENDING||DependencyNeverSatisfied",
+    "PrologEpilogTimeout     = 65534",
+    "PrologFlags             = Alloc,Contain",
+    "SLURM_VERSION           = 25.05.3"
+  ],
+  "reviewed_utc": "2026-12-11T13:59:38.045841+00:00",
+  "rows": [
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 24
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1975126143705519,
+          "incomplete_hosts": [],
+          "job": "16743",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 24,
+          "native_host": "white-lion-login",
+          "native_pid": 2000773,
+          "native_session_id": 2000772,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1975126163458583
+        },
+        "chain": [
+          "16743"
+        ],
+        "flagged": false,
+        "job": "16743",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 320390,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23f25names3"
+        }
+      },
+      "admission_to_collector_ready_ms": 20049.596624,
+      "archive_error": null,
+      "batch_elapsed_s": 22,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 316057243082847,
+          "exit_boot_ns": 316057244934519,
+          "file": "temp/isc-campaign-shell-f23f25names3/white-lion-node1-evidence.tar.gz",
+          "member": "job-16743/replay/filesystem/filesystem.raw",
+          "ordinal": 311,
+          "source_sha256": "0b366ee926340a9176054d5e20af815a4fce88c4cf1a58e57dd41ba123df1db8"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 2519.787172,
+      "gate_to_first_open_ms": 175.116293,
+      "gate_to_witness_exit_ms": 197.628798,
+      "host": "white-lion-node1",
+      "job": "16743",
+      "job_elapsed_s": 22,
+      "job_state": "COMPLETED",
+      "name": "ordinary-short",
+      "prolog_ms": 22196.787305,
+      "prolog_to_admission_ms": 2027.501272,
+      "prolog_to_collector_ready_ms": 22077.097896,
+      "prolog_to_watcher_lookup_ms": 23.187134,
+      "scheduler_evidence": {
+        "archive": "white-lion-node1-evidence.tar.gz",
+        "member": "job-16743/scontrol.txt"
+      },
+      "status": "ready",
+      "type": "login",
+      "workdir": "/var/tmp",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 168
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1975149699913709,
+          "incomplete_hosts": [],
+          "job": "16744",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 168,
+          "native_host": "white-lion-login",
+          "native_pid": 2001030,
+          "native_session_id": 2001029,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1975149723808502
+        },
+        "chain": [
+          "16744"
+        ],
+        "flagged": false,
+        "job": "16744",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 320390,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23f25names3"
+        }
+      },
+      "admission_to_collector_ready_ms": 20442.023227,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 315885218997177,
+          "exit_boot_ns": 315885220960854,
+          "file": "temp/isc-campaign-shell-f23f25names3/white-lion-node2-evidence.tar.gz",
+          "member": "job-16744/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "2b249e1a165696395e5914d100a35be262fee41c6606a4cdad1467ac8054d1fa"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10748.015942,
+      "gate_to_first_open_ms": 166.65268,
+      "gate_to_witness_exit_ms": 191.382013,
+      "host": "white-lion-node2",
+      "job": "16744",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "ordinary-normal",
+      "prolog_ms": 21769.12006,
+      "prolog_to_admission_ms": 1208.874438,
+      "prolog_to_collector_ready_ms": 21650.897665,
+      "prolog_to_watcher_lookup_ms": -47.968176,
+      "scheduler_evidence": {
+        "archive": "white-lion-node2-evidence.tar.gz",
+        "member": "job-16744/scontrol.txt"
+      },
+      "status": "ready",
+      "type": "login",
+      "workdir": "/nfshome/user_srishti/isc-campaign-shell-f23f25names3",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-node3",
+              "sequence": 3
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 315750352437771,
+          "incomplete_hosts": [],
+          "job": "16746",
+          "native_boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+          "native_exec_sequence": 3,
+          "native_host": "white-lion-node3",
+          "native_pid": 247250,
+          "native_session_id": 247226,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 315750373555801
+        },
+        "chain": [
+          "16745",
+          "16746"
+        ],
+        "flagged": false,
+        "job": "16746",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+          "cgroup_id": 146906,
+          "host": "white-lion-node3",
+          "kind": "slurm-job",
+          "subject": "16745"
+        }
+      },
+      "admission_to_collector_ready_ms": 20308.601049,
+      "archive_error": null,
+      "batch_elapsed_s": 27,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 315943095477005,
+          "exit_boot_ns": 315943098556951,
+          "file": "temp/isc-campaign-shell-f23f25names3/white-lion-node2-evidence.tar.gz",
+          "member": "job-16746/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "8beb8049efa98cc9a2c029fedc8708f02b02cadc1e3746513d69c87aa2ad0c67"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 5570.960374,
+      "gate_to_first_open_ms": 159.670184,
+      "gate_to_witness_exit_ms": 198.20864,
+      "host": "white-lion-node2",
+      "job": "16746",
+      "job_elapsed_s": 27,
+      "job_state": "COMPLETED",
+      "name": "ordinary-injob-child",
+      "prolog_ms": 24640.077644,
+      "prolog_to_admission_ms": 4205.418577,
+      "prolog_to_collector_ready_ms": 24514.019626,
+      "prolog_to_watcher_lookup_ms": -0.341311,
+      "scheduler_evidence": {
+        "archive": "white-lion-node2-evidence.tar.gz",
+        "member": "job-16746/scontrol.txt"
+      },
+      "status": "ready",
+      "type": "worker-submitted",
+      "workdir": "/nfshome/user_srishti/isc-campaign-shell-f23f25names3",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 360
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1975181218882001,
+          "incomplete_hosts": [],
+          "job": "16745",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 360,
+          "native_host": "white-lion-login",
+          "native_pid": 2001371,
+          "native_session_id": 2001370,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1975181241140665
+        },
+        "chain": [
+          "16745"
+        ],
+        "flagged": false,
+        "job": "16745",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 320390,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23f25names3"
+        }
+      },
+      "admission_to_collector_ready_ms": 20220.887519,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 315750328601928,
+          "exit_boot_ns": 315750330402564,
+          "file": "temp/isc-campaign-shell-f23f25names3/white-lion-node3-evidence.tar.gz",
+          "member": "job-16745/replay/filesystem/filesystem.raw",
+          "ordinal": 311,
+          "source_sha256": "a5d25afdf46313a1e6933365fb4fb48aa45f3650f6e9506e8ad213c97d76912d"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10362.746124,
+      "gate_to_first_open_ms": 176.14915,
+      "gate_to_witness_exit_ms": 199.653748,
+      "host": "white-lion-node3",
+      "job": "16745",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "ordinary-injob-parent",
+      "prolog_ms": 22361.042535,
+      "prolog_to_admission_ms": 2004.420699,
+      "prolog_to_collector_ready_ms": 22225.308218,
+      "prolog_to_watcher_lookup_ms": 53.269585,
+      "scheduler_evidence": {
+        "archive": "white-lion-node3-evidence.tar.gz",
+        "member": "job-16745/scontrol.txt"
+      },
+      "status": "ready",
+      "type": "login",
+      "workdir": "/nfshome/user_srishti/isc-campaign-shell-f23f25names3",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    }
+  ],
+  "total_gate_samples": 4,
+  "worker_gate_configuration": {
+    "white-lion-node1": {
+      "excluded_jobs": [
+        "16461",
+        "16463",
+        "16465"
+      ],
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job_name_prefix": "acq-f23f25names3-",
+      "name_independent": true,
+      "uid": 39200065,
+      "watchdog_seconds": 120
+    },
+    "white-lion-node2": {
+      "excluded_jobs": [
+        "16461",
+        "16463",
+        "16465"
+      ],
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job_name_prefix": "acq-f23f25names3-",
+      "name_independent": true,
+      "uid": 39200065,
+      "watchdog_seconds": 120
+    },
+    "white-lion-node3": {
+      "excluded_jobs": [
+        "16461",
+        "16463",
+        "16465"
+      ],
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job_name_prefix": "acq-f23f25names3-",
+      "name_independent": true,
+      "uid": 39200065,
+      "watchdog_seconds": 120
+    },
+    "white-lion-node4": {
+      "excluded_jobs": [
+        "16461",
+        "16463",
+        "16465"
+      ],
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "job_name_prefix": "acq-f23f25names3-",
+      "name_independent": true,
+      "uid": 39200065,
+      "watchdog_seconds": 120
+    }
+  }
+}

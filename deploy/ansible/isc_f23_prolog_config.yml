@@ -10,6 +10,7 @@
     f23_tag: f23p01
     f23_watchdog_seconds: 55
     f23_job_prefix: 'acq-{{ f23_tag }}-'
+    f23_name_independent: false
     f23_state: '/run/ambit-{{ f23_tag }}'
     f23_exec: '/usr/local/libexec/ambit-{{ f23_tag }}'
     f23_local: '{{ playbook_dir }}/../../temp/isc-f23-prolog'
@@ -71,6 +72,12 @@
       become: false
       vars:
         ansible_become: false
+    - name: Pin jobs that predate a name-independent window
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--user={{ f23_uid }}', '--format=%i']
+      register: existing_jobs
+      changed_when: false
+      when: inventory_hostname == 'white-lion-mgmt' and f23_action == 'enable' and f23_name_independent | bool
     - name: Preserve existing site prolog and job activity
       ansible.builtin.assert:
         that:
@@ -101,7 +108,11 @@
             remote_src: true
             mode: preserve
         - ansible.builtin.copy:
-            content: '{{ {"hosts": f23_workers, "uid": (f23_uid | int), "job_name_prefix": f23_job_prefix, "watchdog_seconds": (f23_watchdog_seconds | int)} | to_json }}'
+            content: >-
+              {{ {"hosts": f23_workers, "uid": (f23_uid | int), "job_name_prefix": f23_job_prefix,
+                  "watchdog_seconds": (f23_watchdog_seconds | int), "name_independent": f23_name_independent | bool,
+                  "excluded_jobs": hostvars['white-lion-mgmt'].existing_jobs.stdout | default('')
+                    | regex_findall('(?m)^ *[0-9]+') | map('trim') | unique | list} | to_json }}
             dest: '{{ f23_state }}/config.json'
             mode: '0600'
         - ansible.builtin.copy:

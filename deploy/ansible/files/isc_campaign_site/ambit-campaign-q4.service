@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh White Lion campaign login connection witness
+Wants=network-online.target
+After=network-online.target nftables.service ufw.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -S -B /usr/local/libexec/ambit-campaign-refresh-q4.py

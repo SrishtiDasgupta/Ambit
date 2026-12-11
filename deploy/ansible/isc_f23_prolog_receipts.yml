@@ -20,8 +20,10 @@
           - |
             import json, pathlib, sys
             root = pathlib.Path(sys.argv[1])
-            print(json.dumps({key: [json.loads(p.read_bytes()) for p in sorted((root/key).iterdir()) if p.is_file()]
-                              for key in ('requests', 'ready', 'receipts')}))
+            receipt = {key: [json.loads(p.read_bytes()) for p in sorted((root/key).iterdir()) if p.is_file()]
+                       for key in ('requests', 'ready', 'receipts')}
+            receipt["configuration"] = json.loads((root / "config.json").read_bytes())
+            print(json.dumps(receipt))
           - '{{ f23_state }}'
       register: evidence
       changed_when: false

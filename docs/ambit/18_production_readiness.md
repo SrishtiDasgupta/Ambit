@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Campaign v4 pre-rehearsal site qualification
+
+The site proxy and login Q4 witness are deployed. The study review package separates observed site controls from campaign scoring. The prospective approval still requires the reviewer to reconcile the launcher's account attestation with the site storage and partition policy. [Evidence, frozen analysis and remaining checks](../../review/isc27_v4/stage_campaign/analysis_f25/README.md)
+
 ## F2.4 campaign qualification candidate
 
 The 120 s allocation gate reached ready on all 24 fixed controls at one, two and three concurrent allocations per worker. The maximum measured hold was 93.71 s. All 24 first inputs and worker archive closures verified. The delivery change bounds shutdown and avoids duplicated terminal verification. The F2.4 runtime reproduced the earlier admission decisions. Live scientific qualification and the dress rehearsal remain separate release checks. [Candidate and retained evidence](../../review/isc27_v4/stage_f24/README.md)
