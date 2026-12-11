@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    root: /var/lib/ambit-readiness
+  tasks:
+    - copy: {src: provider.py, dest: '{{ root }}/provider.py', owner: root, mode: '0400'}
+    - tempfile: {path: '{{ root }}', state: directory}
+      register: trial
+    - command:
+        argv: [/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python, -B, '{{ root }}/provider.py', '{{ trial.path }}/journal', /nfshome/user_srishti/.config/ambit/blablador.key]
+      environment:
+        PYTHONPATH: /nfshome/ambit-operator-95475e6f
+      register: result
+    - debug: var=result.stdout

@@ -1,0 +1,56 @@
+- import_playbook: ../../../../deploy/ansible/campaign_storage_preflight.yml
+  vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - stat: {path: /var/lib/ambit-readiness/site.json, checksum_algorithm: sha256}
+      register: profile
+    - assert:
+        that: profile.stat.checksum == lookup('file', playbook_dir + '/site.json', rstrip=false) | hash('sha256')
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false
+      register: checks
+    - debug: var=checks.stdout
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3, -I, -B, /var/lib/ambit-readiness/prepare.py, '{{ slot }}', "{{ previous | default('') }}"]
+      register: project
+    - set_fact: {fixture: '{{ project.stdout | from_json }}'}
+    - debug: var=fixture
+    - set_fact:
+        wall: "{{ '00:04:00' if fixture.cohort == 'variant' and (fixture.flow == 'lammps' or slot.startswith('rdcontrol-')) else '00:20:00' }}"
+        forcing: "{{ 'variant' if fixture.cohort == 'variant' and (fixture.flow == 'gr4j' or slot.startswith('rdcontrol-')) else 'plain' }}"
+    - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
+    - command: scontrol show partition ambit -o
+      register: partition
+    - assert: {that: ["('MaxTime=' + wall + ' ') in partition.stdout", "'DefaultTime=NONE ' in partition.stdout"]}
+    - debug: var=partition.stdout
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - set_fact:
+        source: "{{ playbook_dir + '/../option_b/' + ('verification/previous.dly' if hostvars['white-lion-login'].forcing == 'variant' and inventory_hostname == 'white-lion-node1' else 'projects/gr4j/inputs/current.dly') }}"
+    - copy: {src: '{{ source }}', dest: /var/lib/gr4j/forcing/current.dly, owner: root, mode: '0444'}
+    - stat: {path: /var/lib/gr4j/forcing/current.dly, checksum_algorithm: sha256}
+      register: forcing
+    - assert: {that: ["forcing.stat.checksum == lookup('pipe', 'shasum -a 256 ' + source).split()[0]"]}
+    - debug: var=forcing.stat.checksum
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - copy:
+        dest: '/var/lib/ambit-option-b/trials/{{ slot }}/site.json'
+        owner: root
+        mode: '0400'
+        content: |
+          {"partition":{{ partition.stdout | to_json }},"forcing":[{% for i in range(1,5) %}{{ hostvars['white-lion-node' ~ i].forcing.stat.checksum | to_json }}{{ ',' if not loop.last else '' }}{% endfor %}]}
+    - file: {path: '/nfshome/ambit-projects/{{ slot }}/project', state: directory, owner: user_srishti, mode: '0700'}

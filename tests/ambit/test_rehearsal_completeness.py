@@ -47,3 +47,12 @@ def test_immediate_session_exit_before_and_after_return(tmp_path):
     exits = [r for f in tmp_path.glob('shell-*.json') if (r:=json.loads(f.read_text()))['event']=='session-exit']
     assert sorted((r['tool_call_id'],r['exit_code']) for r in exits)==[('exits-first',11),('returns-first',11)]
     assert not receipt.sessions
+
+
+def test_background_launch_zero_is_not_the_process_exit(tmp_path):
+    receipt = ShellReceipts(tmp_path, boot="boot", clock=lambda: 1)
+    receipt.returned("terminal", {"background": True}, {"session_id": "proc_a", "exit_code": 0},
+                     tool_call_id="a", api_request_id="r")
+    receipt.close_sessions(SimpleNamespace(get=lambda _: SimpleNamespace(exited=True, exit_code=17)), timeout=0)
+    records = [json.loads(p.read_bytes()) for p in tmp_path.glob("shell-*.json")]
+    assert [r["exit_code"] for r in records if r["event"] == "session-exit"] == [17]

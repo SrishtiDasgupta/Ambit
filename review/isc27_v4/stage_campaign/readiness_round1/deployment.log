@@ -1,0 +1,60 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  22:42:14 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+
+TASK [unarchive] ***************************************************************
+Friday 11 December 2026  22:42:16 +0100 (0:00:01.974)       0:00:01.981 ******* 
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+
+TASK [Install content-addressed userspace network collector] *******************
+Friday 11 December 2026  22:42:20 +0100 (0:00:03.663)       0:00:05.644 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:42:22 +0100 (0:00:02.076)       0:00:07.721 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf  /opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf  /opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf  /opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf  /opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf  /opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:42:22 +0100 (0:00:00.041)       0:00:07.762 ******* 
+=============================================================================== 
+unarchive --------------------------------------------------------------- 3.66s
+Install content-addressed userspace network collector ------------------- 2.08s
+file -------------------------------------------------------------------- 1.97s
+debug ------------------------------------------------------------------- 0.04s

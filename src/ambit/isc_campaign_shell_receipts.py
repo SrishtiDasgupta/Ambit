@@ -58,7 +58,8 @@ class ShellReceipts:
                 payload = json.loads(result) if isinstance(result, str) else result
             except ValueError:
                 return
-            if isinstance(payload, dict) and payload.get("session_id") and payload.get("exit_code") is None:
+            if isinstance(payload, dict) and payload.get("session_id") and (
+                    args.get("background") is True or payload.get("exit_code") is None):
                 key = (metadata.get("api_request_id"), metadata.get("tool_call_id"))
                 sid = payload["session_id"]
                 with self.session_lock:

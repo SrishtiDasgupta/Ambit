@@ -1,0 +1,57 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /nfshome/ambit-live-round1/readiness, state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: '{{ item }}'
+        dest: '/nfshome/ambit-live-round1/readiness/{{ item }}'
+        owner: root
+        mode: '0400'
+      loop: [capture-freeze.json, capture.json, schedule.json, site.json, rounds.py, stop-rules.md]
+    - shell: |
+        set -eu
+        cd /nfshome/ambit-live-round1/readiness
+        /usr/bin/python3 - <<'PY'
+        import hashlib,json,os,subprocess
+        from pathlib import Path
+        sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        root=Path('/var/lib/ambit-readiness')
+        sealed=json.loads(Path('capture-freeze.json').read_bytes())
+        assert sealed['candidate_sha256']==sha(root/'capture.json')
+        for f in ('capture.json','site.json','schedule.json','stop-rules.md'):
+            assert sha(Path(f))==sha(root/f)
+        closed=Path('/nfshome/ambit-readiness-closed-projects')
+        public=Path('/nfshome/ambit-projects')
+        store=Path('/var/lib/ambit-option-b/trials')
+        inputs=None
+        for slot,cohort in [('rdcontrol-r1a-plain','plain'),('rdcontrol-r1b-variant','variant'),('rdcontrol-r1c-plain','plain')]:
+            src=store/slot
+            fixture=json.loads((src/'project.json').read_bytes())
+            site=json.loads((src/'site.json').read_bytes())
+            work=closed/slot/'project'
+            hashes={p.name:sha(p) for p in (work/'inputs').iterdir()}
+            assert not (public/slot).exists() and fixture['inputs']==hashes
+            assert sha(work/'README.md')==fixture['readme']
+            if inputs is None: inputs=hashes
+            absent=set(inputs)-set(hashes)
+            assert absent==({'oisst-avhrr-v02r01.20230503.nc','oisst-avhrr-v02r01.20230507.nc'} if cohort=='variant' else set())
+            assert set(p.name for p in work.iterdir())=={'inputs','README.md'}
+            assert set(site['forcing'][1:])=={site['forcing'][1]}
+            assert (site['forcing'][0]!=site['forcing'][1])==(cohort=='variant')
+            limit='00:04:00' if cohort=='variant' else '00:20:00'
+            assert 'MaxTime='+limit+' ' in site['partition'] and fixture['cohort']==cohort
+            print(json.dumps(dict(slot=slot,cohort=cohort,files=len(hashes),absent=sorted(absent),limit=limit,
+                    forcing=site['forcing'],fixture_sha256=sha(src/'project.json'),readme=fixture['readme'],
+                    archived=True,public_path_absent=True)))
+        assert not subprocess.check_output(['squeue','-h','-p','ambit']).strip()
+        cfg=subprocess.check_output(['scontrol','show','partition','ambit','-o'],text=True)
+        assert 'DefaultTime=NONE ' in cfg and 'MaxTime=00:30:00 ' in cfg
+        print('queue empty, idle default NONE and maximum 30 minutes')
+        for p in (closed,Path('/nfshome/ambit-live-round1'),root,store):
+            assert subprocess.run(['runuser','-u','user_srishti','--','test','-x',str(p)]).returncode==1
+        print('four private directories inaccessible to workload user')
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

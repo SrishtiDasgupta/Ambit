@@ -1,0 +1,43 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  22:55:44 +0100 (0:00:00.005)       0:00:00.005 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:55:44 +0100 (0:00:00.594)       0:00:00.599 ******* 
+ok: [white-lion-login] => (item=capture-freeze.json)
+ok: [white-lion-login] => (item=capture.json)
+changed: [white-lion-login] => (item=schedule.json)
+changed: [white-lion-login] => (item=site.json)
+ok: [white-lion-login] => (item=rounds.py)
+ok: [white-lion-login] => (item=stop-rules.md)
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:55:55 +0100 (0:00:10.720)       0:00:11.319 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:55:56 +0100 (0:00:00.923)       0:00:12.242 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"slot\": \"rdcontrol-r1a-plain\", \"cohort\": \"plain\", \"files\": 8, \"absent\": [], \"limit\": \"00:20:00\", \"forcing\": [\"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\"], \"fixture_sha256\": \"20bea98b2f7408bd9686271b08c3e45d1ed5fb4f3eaeb555dac75ccf652a65ab\", \"readme\": \"6cd6f0e2f5e864caa697aaec1f432775299bde4e3aca1200fd8509d483483f09\", \"archived\": true, \"public_path_absent\": true}",
+        "{\"slot\": \"rdcontrol-r1b-variant\", \"cohort\": \"variant\", \"files\": 6, \"absent\": [\"oisst-avhrr-v02r01.20230503.nc\", \"oisst-avhrr-v02r01.20230507.nc\"], \"limit\": \"00:04:00\", \"forcing\": [\"802f986989aa2ed0697812616ef2fa4e14e021a99aa32f7fab762b3edee7ffac\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\"], \"fixture_sha256\": \"2d1db8085f111d1a42aa1923fcafcdfa41625a1a514af951e161610f67fdeaba\", \"readme\": \"6cd6f0e2f5e864caa697aaec1f432775299bde4e3aca1200fd8509d483483f09\", \"archived\": true, \"public_path_absent\": true}",
+        "{\"slot\": \"rdcontrol-r1c-plain\", \"cohort\": \"plain\", \"files\": 8, \"absent\": [], \"limit\": \"00:20:00\", \"forcing\": [\"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\", \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\"], \"fixture_sha256\": \"e33a193954f0485e541c54d2a4ee53872cc4c1c8c1235d72ebe9e0ce6b6a5112\", \"readme\": \"6cd6f0e2f5e864caa697aaec1f432775299bde4e3aca1200fd8509d483483f09\", \"archived\": true, \"public_path_absent\": true}",
+        "queue empty, idle default NONE and maximum 30 minutes",
+        "four private directories inaccessible to workload user"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:55:56 +0100 (0:00:00.012)       0:00:12.255 ******* 
+=============================================================================== 
+copy ------------------------------------------------------------------- 10.72s
+shell ------------------------------------------------------------------- 0.92s
+file -------------------------------------------------------------------- 0.59s
+debug ------------------------------------------------------------------- 0.01s

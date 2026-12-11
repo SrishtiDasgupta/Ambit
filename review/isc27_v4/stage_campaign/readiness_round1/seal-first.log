@@ -1,0 +1,47 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [assert] ******************************************************************
+Friday 11 December 2026  22:49:36 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:49:36 +0100 (0:00:00.038)       0:00:00.046 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:49:37 +0100 (0:00:00.846)       0:00:00.893 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.85s
+assert ------------------------------------------------------------------ 0.04s

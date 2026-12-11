@@ -1,0 +1,23 @@
+{
+  "reader": "26da5eab",
+  "index_sha256": "5c110945dec33341a44ce1564cec113c7bfb4712621fda88bcd366bc67556765",
+  "input_sha256": "980fb8597065c159b6c9fa670b6b0c150f34478a41422a12fcec240a5ac1a12b",
+  "call": {
+    "path": "shell-receipts.json",
+    "status": "success",
+    "group": 0,
+    "format": "hermes-shell"
+  },
+  "issues": [],
+  "terminal_event": {
+    "api_request_id": "scripted-controls",
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "boot_ns": 2003599361132866,
+    "dispatch_tid": 2044663,
+    "event": "session-exit",
+    "exit_code": 17,
+    "host": "white-lion-login",
+    "session_id": "proc_97b755e9e054",
+    "tool_call_id": "background-exit"
+  }
+}

@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        squeue -h -p ambit -o '%i %t %N'
+        cd /var/tmp/isc-campaign-shell-{{ tag }}
+        ls -l qualification.json controller.log pins.json 2>/dev/null || true
+        tail -c 1000 controller.log 2>/dev/null || true
+        cd /nfshome/user_srishti/isc-campaign-shell-{{ tag }} || exit 0
+        ls journal/*transcript.json worker.* 2>/dev/null || true
+        cat worker.exit worker.log 2>/dev/null || true
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

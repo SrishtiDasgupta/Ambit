@@ -1,0 +1,24 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false
+      register: check
+    - debug: var=check.stdout
+    - name: Require rejection of a deliberately mismatched profile in memory
+      shell: |
+        cd /var/lib/ambit-readiness
+        /usr/bin/python3 -B - <<'PY'
+        import json,site as python_site,runpy
+        from pathlib import Path
+        profile=json.loads(Path('site.json').read_bytes())
+        key='/opt/site/modules/gr4j'
+        profile['common'][key]='0'*64
+        try: runpy.run_path('site.py')['check'](profile)
+        except ValueError as exc:
+            assert key in str(exc)
+            print(exc)
+        else: raise AssertionError('drift accepted')
+        PY
+      changed_when: false

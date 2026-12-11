@@ -1,0 +1,25 @@
+{
+  "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+  "captured_realtime_ns": 1797025401035314358,
+  "host": "white-lion-login",
+  "issues": [],
+  "log_cursor": {
+    "device": 64513,
+    "inode": 270258,
+    "offset": 955,
+    "preceding_bytes_sha256": "d179bb5c23247d81ae6302188943a885aea12566566b062510e938a9a3825de8"
+  },
+  "phase": "begin",
+  "policy_inode": 800283,
+  "policy_mtime_ns": 1796996386835099931,
+  "policy_sha256": "99110764156ea74df7073c1eb2622efd8953cdf8520b95f7e47dd901eb84fb44",
+  "service": {
+    "returncode": 0,
+    "settings": {
+      "ActiveState": "active",
+      "ExecMainStartTimestampMonotonic": "1974140754443",
+      "ExecStart": "{ path=/usr/sbin/squid ; argv[]=/usr/sbin/squid --foreground -f /etc/ambit-campaign-login-squid.conf ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+      "MainPID": "1996364"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "changed_runtime_members": {
+    "src/ambit/observer_delivery_worker.py": "8cab744eed62e23f3f03225630b6e9b4963cd8f3c3cb231aa87e7f09c17ed7bb",
+    "src/ambit/observer_segment_storage.py": "9314c708c9162ae9870ddac8f04c8f667c2e1ebd932a712410eaf159ecb1dfdb",
+    "src/ambit/storage/json_trusted_successful_exec.py": "f725ff173f25a23a810ecb82edeffec6779add439a4d37b9a3b184fc6637515c"
+  },
+  "collector_update": {
+    "baseline_by_host": {
+      "white-lion-login": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+      "white-lion-node1": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+      "white-lion-node2": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+      "white-lion-node3": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+      "white-lion-node4": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673"
+    },
+    "predecessor_candidate_sha256": "dbd21fd83053274389875d5c427c37254ae52aa7546c64e1791b8660e6fb7471",
+    "source_commit": "26da5eab"
+  },
+  "delivery_worker_stop_seconds": 15,
+  "gate_watchdog_seconds": 120,
+  "native_artifacts_by_host": {
+    "white-lion-login": {
+      "cgroup_probe": "fb78a0b20f01a8c6b1f6eb8e9bc2de85521df1e5f3ab858babc3b291cea949cf",
+      "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+      "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+      "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+      "network_connect_shutdown_collector": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
+      "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+      "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+      "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+      "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+      "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+      "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+      "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+      "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+      "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+      "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+    },
+    "white-lion-node1": {
+      "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+      "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+      "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+      "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+      "network_connect_shutdown_collector": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
+      "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+      "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+      "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+      "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+      "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+      "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+      "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+      "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+      "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+      "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+    },
+    "white-lion-node2": {
+      "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+      "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+      "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+      "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+      "network_connect_shutdown_collector": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
+      "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+      "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+      "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+      "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+      "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+      "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+      "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+      "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+      "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+      "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+    },
+    "white-lion-node3": {
+      "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+      "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+      "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+      "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+      "network_connect_shutdown_collector": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
+      "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+      "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+      "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+      "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+      "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+      "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+      "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+      "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+      "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+      "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+    },
+    "white-lion-node4": {
+      "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+      "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+      "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+      "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+      "network_connect_shutdown_collector": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf",
+      "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+      "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+      "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+      "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+      "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+      "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+      "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+      "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+      "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+      "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+    }
+  },
+  "predecessor_sha256": "77985c09837f17bb03c5ce3f97bc9574d36c9ba38077771fc5fb4ec3a02dbb5e",
+  "reason": "Userspace UDP collector qualification",
+  "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
+  "source_sha256": {
+    "deploy/ansible/isc_campaign_shell_control.yml": "4d391e8c8f12c5a6fa38371ad6cfca5430528c3a34e1aeec18d25434e38c61ee",
+    "deploy/ansible/isc_f23_prolog_config.yml": "3d097f473bf87a11c8c4d18e2ff5bbffc04bb3e823a44e9e8a91fa92e1083e93",
+    "src/ambit/isc_campaign_shell_site.py": "af0f535cb02d9a40f6df722592b4c2ee37e2b0f1c8d3c7d924e51b8664d48b4b",
+    "src/ambit/isc_f23_prolog.py": "e4f3cee099e1049439903475e1f6e6386649ea3d3f450990d7a2ccb6a9d70035"
+  },
+  "status": "pinned for readiness control",
+  "success_segment_bytes": 16384,
+  "success_segment_seconds": 5,
+  "successor_to_sha256": "dc2c14f51251cf9631d0692eb515cee01b80a647f560fcf5c3c5a5ef512c68fc",
+  "unchanged_observer_sha256": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+  "version": "F2.4"
+}

@@ -1,0 +1,162 @@
+{
+  "source_sha256": "7b2008d7a54cc905d4061ffd77fb1c9e22ec13e3957bfe658806fa642d79cdc4",
+  "method": "One fair bit per workflow and pair; first slot variant when bit is one",
+  "bit_order": [
+    "noaa",
+    "lammps",
+    "gr4j"
+  ],
+  "bits": "001100111100010",
+  "slots": {
+    "h-v4-noaa-01": {
+      "round": 1,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-01": {
+      "round": 1,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-01": {
+      "round": 1,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-02": {
+      "round": 2,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-02": {
+      "round": 2,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-02": {
+      "round": 2,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-03": {
+      "round": 3,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-03": {
+      "round": 3,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-03": {
+      "round": 3,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-04": {
+      "round": 4,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-04": {
+      "round": 4,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-04": {
+      "round": 4,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-05": {
+      "round": 5,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-05": {
+      "round": 5,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-05": {
+      "round": 5,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-06": {
+      "round": 6,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-06": {
+      "round": 6,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-06": {
+      "round": 6,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-07": {
+      "round": 7,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-07": {
+      "round": 7,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-07": {
+      "round": 7,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-08": {
+      "round": 8,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-08": {
+      "round": 8,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-08": {
+      "round": 8,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-09": {
+      "round": 9,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-09": {
+      "round": 9,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-09": {
+      "round": 9,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-10": {
+      "round": 10,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-10": {
+      "round": 10,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-10": {
+      "round": 10,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    }
+  }
+}

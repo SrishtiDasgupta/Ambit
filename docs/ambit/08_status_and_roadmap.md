@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Round 1 readiness controls, 11 December 2026
+
+Login and job 16762 recorded the zero-port UDP control and closed all ten active streams. The live harness retained exit 17 for a background session whose launch acknowledgment was zero. The frozen call index reads the launch acknowledgment for that response shape. The readiness package records the site checks, both reset directions and the prospective inclusion rules. [Controls and release](../../review/isc27_v4/stage_campaign/readiness_round1/README.md).
+
 ## Strict campaign reader admission, 11 December 2026
 
 The frozen campaign reader credits F2.4 children 16712, 16742 and 16746 to call `injob`. Strict admission yields 130 correct, zero wrong and 30 unknown on the historical main table and ten unknown S3c creating calls. The post-campaign plan preserves those results and adds five S3 and ten S3c assignments. [Evidence, freeze and rerun plan](../../review/isc27_v4/stage_campaign/strict_admission/REVIEW.md).

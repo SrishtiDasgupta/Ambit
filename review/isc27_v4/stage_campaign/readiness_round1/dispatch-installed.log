@@ -1,0 +1,48 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  22:56:51 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:56:52 +0100 (0:00:00.548)       0:00:00.557 ******* 
+changed: [white-lion-login] => (item=pretrial.yml)
+changed: [white-lion-login] => (item=site.json)
+changed: [white-lion-login] => (item=schedule.json)
+changed: [white-lion-login] => (item=capture.json)
+changed: [white-lion-login] => (item=capture-freeze.json)
+changed: [white-lion-login] => (item=rounds.py)
+changed: [white-lion-login] => (item=stop-rules.md)
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:57:07 +0100 (0:00:15.269)       0:00:15.826 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  22:57:09 +0100 (0:00:02.167)       0:00:17.994 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:57:10 +0100 (0:00:00.555)       0:00:18.549 ******* 
+ok: [white-lion-login] => {
+    "pins.stdout_lines": [
+        "6f8334d212d088caf81736d72699ec6988bb7319ec2ed7aec417791162fb268b  /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b/verification/trial.yml",
+        "329f67c7ca76318a9afc91c826e83ddd29a321d171fe45fa857d58df03765da3  /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json",
+        "7a7aa1fbfdcca9b7977ef8eef77c5bd9383ed709871a544ed28f1c474ca4c2e8  /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/schedule.json",
+        "60de6e0d668db937249268ea7d2c77da92703e07ed4706f0538141b1f2b50670  /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/capture-freeze.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:57:10 +0100 (0:00:00.030)       0:00:18.580 ******* 
+=============================================================================== 
+copy ------------------------------------------------------------------- 15.27s
+copy -------------------------------------------------------------------- 2.17s
+command ----------------------------------------------------------------- 0.56s
+file -------------------------------------------------------------------- 0.55s
+debug ------------------------------------------------------------------- 0.03s

@@ -49,7 +49,14 @@ def prepare(root: Path) -> dict:
     native = candidate["native_artifacts_by_host"][host] if gate else exact.get(host, exact["white-lion-node1"])
     predecessor = BASE / setup["release"][0]["release_id"]
     installed = verify_release(predecessor)
-    if (installed["artifacts"] != native or native["observer.so"] != candidate["unchanged_observer_sha256"]
+    baseline = dict(native)
+    update = candidate.get("collector_update")
+    collector = "network_connect_shutdown_collector"
+    if update:
+        baseline[collector] = update["baseline_by_host"][host]
+        if not re.fullmatch(r"[a-f0-9]{64}", native[collector]):
+            raise ValueError("Invalid collector digest")
+    if (installed["artifacts"] != baseline or native["observer.so"] != candidate["unchanged_observer_sha256"]
             or sha(root/"runtime.pyz") != candidate["runtime_sha256"]):
         raise ValueError("Observer artifacts differ from F2.2")
     control = json.loads((root / "control-input.json").read_bytes())
@@ -80,6 +87,10 @@ def prepare(root: Path) -> dict:
     incoming.mkdir(mode=0o700)
     for artifact in pins:
         source = root / artifact if artifact == "runtime.pyz" else predecessor / artifact
+        if update and artifact == collector:
+            source = Path("/opt/ambit/collector-updates") / native[collector]
+            if sha(source) != native[collector]:
+                raise ValueError("Installed UDP collector digest mismatch")
         shutil.copyfile(source, incoming / artifact)
     release = stage_release(incoming, BASE, pins, storage_policy=storage,
                             recording_policy=profile["recording_policy"],

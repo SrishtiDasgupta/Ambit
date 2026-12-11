@@ -1,0 +1,26 @@
+/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_background_launch_zero_is_not_the_process_exit ______________
+
+tmp_path = PosixPath('/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/pytest-of-di54nuv/pytest-1837/test_background_launch_zero_is0')
+
+    def test_background_launch_zero_is_not_the_process_exit(tmp_path):
+        receipt = ShellReceipts(tmp_path, boot="boot", clock=lambda: 1)
+        receipt.returned("terminal", {"background": True}, {"session_id": "proc_a", "exit_code": 0},
+                         tool_call_id="a", api_request_id="r")
+        receipt.close_sessions(SimpleNamespace(get=lambda _: SimpleNamespace(exited=True, exit_code=17)), timeout=0)
+        records = [json.loads(p.read_bytes()) for p in tmp_path.glob("shell-*.json")]
+>       assert [r["exit_code"] for r in records if r["event"] == "session-exit"] == [17]
+E       assert [] == [17]
+E         
+E         Right contains one more item: 17
+E         Use -v to get more diff
+
+tests/ambit/test_rehearsal_completeness.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ambit/test_rehearsal_completeness.py::test_background_launch_zero_is_not_the_process_exit
+1 failed, 3 deselected in 0.67s

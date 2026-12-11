@@ -1,0 +1,19 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    campaign: /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign
+  tasks:
+    - file: {path: '{{ campaign }}/readiness_round1', state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: '{{ item }}'
+        dest: '{{ campaign }}/readiness_round1/{{ item }}'
+        owner: root
+        mode: '0400'
+      loop: [pretrial.yml, site.json, schedule.json, capture.json, capture-freeze.json, rounds.py, stop-rules.md]
+    - copy: {src: ../option_b/verification/trial.yml, dest: '{{ campaign }}/option_b/verification/trial.yml', owner: root, mode: '0400'}
+    - command:
+        argv: [sha256sum, '{{ campaign }}/option_b/verification/trial.yml', '{{ campaign }}/readiness_round1/site.json', '{{ campaign }}/readiness_round1/schedule.json', '{{ campaign }}/readiness_round1/capture-freeze.json']
+      changed_when: false
+      register: pins
+    - debug: var=pins.stdout_lines

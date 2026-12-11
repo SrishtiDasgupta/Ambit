@@ -1,0 +1,20 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23udpready[0-9]+$')"]}
+    - shell: |
+        set -eu
+        folder=isc-campaign-shell-{{ tag }}
+        test -s /var/tmp/"$folder"/qualification-evidence.tar.gz
+        chmod 0700 /var/tmp/"$folder"
+        test "$(stat -c %u /var/tmp/"$folder")" = 0
+        if test "$(hostname -s)" = white-lion-login; then
+          test -d /nfshome/ambit-old-trials-20261211
+          test "$(stat -c '%u:%a' /nfshome/ambit-old-trials-20261211)" = '0:700'
+          test ! -e /nfshome/ambit-old-trials-20261211/"$folder"
+          mv -T /nfshome/user_srishti/"$folder" /nfshome/ambit-old-trials-20261211/"$folder"
+        fi
+        test -d /nfshome/"$folder"-$(hostname -s) && chmod 0700 /nfshome/"$folder"-$(hostname -s) || :
+        ! runuser -u user_srishti -- test -x /var/tmp/"$folder" || exit 1
+        ! runuser -u user_srishti -- test -x /nfshome/"$folder"-$(hostname -s) || exit 1

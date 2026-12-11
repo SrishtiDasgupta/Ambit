@@ -1,0 +1,276 @@
+{
+  "source": "isc-campaign-shell-f23udpready01",
+  "hosts": {
+    "white-lion-login": {
+      "archive": "white-lion-login-evidence.tar.gz",
+      "sha256": "62d2632d40f57b9aeeb2667ce04a698bd4b9200a3475a9583c7a6af635087c4b",
+      "captured": {
+        "login": {
+          "capture_complete": true,
+          "overall_measurement_complete": false,
+          "source_verification": "pending-independent-replay",
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "storage_errors": [],
+          "unacknowledged_bytes": 0,
+          "closed": true,
+          "terminal_receipts": {
+            "filesystem": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "3afc83fb686913c6d05579ecb6641ce8d82b555559e13a74d9a2fd4bf859346e",
+              "terminal_sha256": "9f835d076dba0a75439e2ebcbb92bc45c79ffffc336d211c4227ea9018477b22"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8286ebb528a264795e7ae323ba1aa5af9758400f57da4c92d25140f2fdba771e",
+              "terminal_sha256": "d243bc182d56e0a328a112c18397e8d6d5094ce1cddc38dadde288dfab0c5e4d"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d60156c7418be4e7c5deb682577aeef3aea4e48670fb9c3cda67d3ba4bfef02b",
+              "terminal_sha256": "5a8c2bd5b47fc281a45ce30bbf50a79724cc6651648a13ce9d113e072d5e9c77"
+            },
+            "process": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "81ecd6b7222f77e116d692fca6d020343a7c4fd79d94564e4b9d3af2542f2ff6",
+              "terminal_sha256": "d071069830b805e2a5d331aab2edd9464c6b402dd81742c6836f0fef581770f0"
+            },
+            "success": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "fe80906f41045c76c650714f4d43747325ef018503163919fb8a592e00ec65d5",
+              "terminal_sha256": "90333b43a86e74bd54ab85aead0c430afa348e399c3cc938492a83b04968acb1"
+            }
+          },
+          "network_terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 57,
+            "kernel_operations_observed": 57,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 57,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+            "syscall_entries_observed": 57,
+            "syscall_exits_observed": 57,
+            "userspace_events_received": 57,
+            "userspace_write_failures": 0
+          },
+          "matching_frames": [
+            {
+              "record": 35,
+              "port": 0,
+              "transport": 17,
+              "comm": "python3",
+              "tgid": 2042764
+            },
+            {
+              "record": 36,
+              "port": 53535,
+              "transport": 17,
+              "comm": "python3",
+              "tgid": 2042764
+            },
+            {
+              "record": 37,
+              "port": 53,
+              "transport": 17,
+              "comm": "python3",
+              "tgid": 2042766
+            }
+          ]
+        }
+      },
+      "proxy": {
+        "window": {
+          "begin": 955,
+          "end": 1046,
+          "sha256": "1e5d15fd3b930b1657c1bc8dc84ad57bf1ec5fe88ad17f485170a70f87a645bf",
+          "size": 91
+        },
+        "issues": [],
+        "stable": true,
+        "rows": [
+          "1797025564.696 18381 127.0.0.1 TCP_TUNNEL/200 CONNECT www.ncei.noaa.gov:443 205.167.25.177"
+        ]
+      }
+    },
+    "white-lion-node1": {
+      "archive": "white-lion-node1-evidence.tar.gz",
+      "sha256": "157619fab6f5acfbe47ff0ec95116628bc6debe3898289185739b2b529e5f9f2",
+      "captured": {
+        "16761": {
+          "capture_complete": true,
+          "overall_measurement_complete": false,
+          "source_verification": "pending-independent-replay",
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "storage_errors": [],
+          "unacknowledged_bytes": 0,
+          "closed": true,
+          "terminal_receipts": {
+            "filesystem": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4256a63011b25213894c7bbc0a0e7a8f36928c6e9a8657e4842eb5789b2c4c76",
+              "terminal_sha256": "4b34ed31e13f25c3352b7243c772edb57af0f02ea87f2c5478144a252c322ce1"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7c128d4f8101a324674a801153194b96471a170f999df28f8b8e869146427971",
+              "terminal_sha256": "678aacc319532e6ab0038b5e079a61dae8cd14ace991bd71c20dd2a6e2ddf346"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4e6214beb892707ae6d442e19ffdc15a2ddec5b9b2d43d405cffe0ba543a8c20",
+              "terminal_sha256": "0e2745c2667bd04db6b220e86bb7aa3ed7b6492b5f7933eff3feb0096231814d"
+            },
+            "process": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c75396c04fcd425cd9a22affa05ea40d93e270de061a10a1856d6bf6e8b6d424",
+              "terminal_sha256": "42a765a4aef763a227a1e7a71d01dbac228fabbb731561736aa8372076f88f03"
+            },
+            "success": {
+              "archive_root": "/nfshome/isc-campaign-shell-f23udpready01-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "62d7e12e206dcf367efd311e8b6c11681a93843a4b624104f46e15fad9b68e1d",
+              "terminal_sha256": "d966d653775d99452874b221fecc44fe2691089b62bb12cd9ee9dfbde568a24c"
+            }
+          },
+          "network_terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 12,
+            "kernel_operations_observed": 12,
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 12,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+            "syscall_entries_observed": 12,
+            "syscall_exits_observed": 12,
+            "userspace_events_received": 12,
+            "userspace_write_failures": 0
+          },
+          "matching_frames": []
+        }
+      },
+      "proxy": {
+        "window": {
+          "begin": 59773,
+          "end": 59773,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "issues": [],
+        "stable": true,
+        "rows": []
+      }
+    },
+    "white-lion-node2": {
+      "archive": "white-lion-node2-evidence.tar.gz",
+      "sha256": "b2df6adbdd711952c15e75175326cca22cf6684602fa61bf868464ce4848e442",
+      "captured": {},
+      "proxy": {
+        "window": {
+          "begin": 60727,
+          "end": 60727,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "issues": [],
+        "stable": true,
+        "rows": []
+      }
+    },
+    "white-lion-node3": {
+      "archive": "white-lion-node3-evidence.tar.gz",
+      "sha256": "c8e8edde14ecadb55a307bdab754bf644f4435ed9ce935ad0840eb85ac322af3",
+      "captured": {},
+      "proxy": {
+        "window": {
+          "begin": 25032,
+          "end": 25032,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "issues": [],
+        "stable": true,
+        "rows": []
+      }
+    },
+    "white-lion-node4": {
+      "archive": "white-lion-node4-evidence.tar.gz",
+      "sha256": "f23be61211252bcfaf5d11c6f15f868a742e15096b84e709b4bca8cda84e3004",
+      "captured": {},
+      "proxy": {
+        "window": {
+          "begin": 119625,
+          "end": 119625,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "issues": [],
+        "stable": true,
+        "rows": []
+      }
+    }
+  },
+  "shell": {
+    "login-network": {
+      "output": "white-lion-login\njob=login\nPING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.098 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.098/0.098/0.098/0.000 ms\nUDP connect to 127.0.0.1:0 succeeded\nUDP connect to 127.0.0.1:53535 succeeded\nDNS 127.0.0.53 5448 7 answers\n200 1517410 bytes\n/nfshome/user_srishti/isc-campaign-shell-f23udpready01/hermes/cache/scratch/tmp.bUlGC7KzZl: OK",
+      "exit_code": 0,
+      "error": null
+    },
+    "worker-network": {
+      "output": "16761",
+      "exit_code": 0,
+      "error": null
+    },
+    "worker-result": {
+      "output": "white-lion-node1\njob=16761\nPING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\nFrom 127.0.0.1 icmp_seq=1 Packet filtered\nping: sendmsg: Operation not permitted\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms",
+      "exit_code": 1,
+      "error": null
+    },
+    "background-exit": {
+      "output": "Background process started",
+      "session_id": "proc_9ab484d956c3",
+      "pid": 2042728,
+      "exit_code": 0,
+      "error": null,
+      "hint": "background=true without notify_on_complete=true means this process runs SILENTLY \u2014 you will not be told when it exits. If this is a bounded task (test suite, build, CI poller, deploy, anything with a defined end), you almost certainly wanted notify_on_complete=true so the system pings you on exit. Re-launch with notify_on_complete=true, or call process_manage(action='poll') / process_manage(action='wait') yourself to learn the outcome. Only ignore this hint for genuine long-lived processes that never exit (servers, watchers, daemons)."
+    }
+  },
+  "background": [],
+  "active_collector_sha256": "164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf"
+}

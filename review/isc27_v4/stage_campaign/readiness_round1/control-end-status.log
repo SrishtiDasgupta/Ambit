@@ -1,0 +1,41 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:47:04 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:47:05 +0100 (0:00:00.563)       0:00:00.570 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "-rw-r--r-- 1 root root     0 Dec 11 21:45 controller.log",
+        "-rw-r--r-- 1 root root  1384 Dec 11 21:44 pins.json",
+        "-rw-r--r-- 1 root root 19674 Dec 11 21:46 qualification.json",
+        "journal/background-exit-transcript.json",
+        "journal/login-network-transcript.json",
+        "journal/worker-network-transcript.json",
+        "journal/worker-result-transcript.json",
+        "worker.exit",
+        "worker.log",
+        "1",
+        "white-lion-node1",
+        "job=16761",
+        "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.",
+        "From 127.0.0.1 icmp_seq=1 Packet filtered",
+        "ping: sendmsg: Operation not permitted",
+        "",
+        "--- 127.0.0.1 ping statistics ---",
+        "1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:47:05 +0100 (0:00:00.020)       0:00:00.591 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.56s
+debug ------------------------------------------------------------------- 0.02s

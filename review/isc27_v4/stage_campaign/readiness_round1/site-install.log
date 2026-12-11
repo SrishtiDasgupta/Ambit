@@ -1,0 +1,70 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  22:55:26 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:55:27 +0100 (0:00:01.738)       0:00:01.745 ******* 
+ok: [white-lion-login] => (item=site.py)
+ok: [white-lion-node3] => (item=site.py)
+ok: [white-lion-node4] => (item=site.py)
+ok: [white-lion-node2] => (item=site.py)
+ok: [white-lion-node1] => (item=site.py)
+changed: [white-lion-login] => (item=site.json)
+changed: [white-lion-node3] => (item=site.json)
+changed: [white-lion-node4] => (item=site.json)
+ok: [white-lion-login] => (item=capture.json)
+changed: [white-lion-node1] => (item=site.json)
+changed: [white-lion-node2] => (item=site.json)
+ok: [white-lion-node3] => (item=capture.json)
+ok: [white-lion-node4] => (item=capture.json)
+ok: [white-lion-node2] => (item=capture.json)
+ok: [white-lion-node1] => (item=capture.json)
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  22:55:34 +0100 (0:00:06.711)       0:00:08.456 ******* 
+skipping: [white-lion-node1] => (item=schedule.json) 
+skipping: [white-lion-node1] => (item=prepare.py) 
+skipping: [white-lion-node1] => (item=stop-rules.md) 
+skipping: [white-lion-node1] => (item=capture-freeze.json) 
+skipping: [white-lion-node2] => (item=schedule.json) 
+skipping: [white-lion-node2] => (item=prepare.py) 
+skipping: [white-lion-node2] => (item=stop-rules.md) 
+skipping: [white-lion-node2] => (item=capture-freeze.json) 
+skipping: [white-lion-node3] => (item=schedule.json) 
+skipping: [white-lion-node3] => (item=prepare.py) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3] => (item=stop-rules.md) 
+skipping: [white-lion-node3] => (item=capture-freeze.json) 
+skipping: [white-lion-node3]
+skipping: [white-lion-node4] => (item=schedule.json) 
+skipping: [white-lion-node4] => (item=prepare.py) 
+skipping: [white-lion-node4] => (item=stop-rules.md) 
+skipping: [white-lion-node4] => (item=capture-freeze.json) 
+skipping: [white-lion-node4]
+changed: [white-lion-login] => (item=schedule.json)
+ok: [white-lion-login] => (item=prepare.py)
+ok: [white-lion-login] => (item=stop-rules.md)
+changed: [white-lion-login] => (item=capture-freeze.json)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:55:41 +0100 (0:00:07.118)       0:00:15.575 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 7.12s
+copy -------------------------------------------------------------------- 6.71s
+file -------------------------------------------------------------------- 1.74s

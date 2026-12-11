@@ -1,0 +1,18 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["last_slot is match('^rdcontrol-[a-z0-9]+-plain$')"]}
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        grep -q '^PartitionName=ambit .*MaxTime=00:30:00' /etc/slurm/slurm.conf
+        scontrol update PartitionName=ambit MaxTime=00:30:00
+        state=$(scontrol show partition ambit -o)
+        echo "$state" | grep -q 'DefaultTime=NONE '
+        echo "$state" | grep -q 'MaxTime=00:30:00 '
+        echo "$state"
+        test ! -e /nfshome/ambit-readiness-closed-projects/{{ last_slot }}
+        mv -T /nfshome/ambit-projects/{{ last_slot }} /nfshome/ambit-readiness-closed-projects/{{ last_slot }}
+      register: state
+    - debug: var=state.stdout

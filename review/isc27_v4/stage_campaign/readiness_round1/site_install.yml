@@ -1,0 +1,10 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /var/lib/ambit-readiness, state: directory, owner: root, mode: '0700'}
+    - copy: {src: '{{ item }}', dest: '/var/lib/ambit-readiness/{{ item }}', owner: root, mode: '0400'}
+      loop: [site.py, site.json, capture.json]
+    - copy: {src: '{{ item }}', dest: '/var/lib/ambit-readiness/{{ item }}', owner: root, mode: '0400'}
+      loop: [schedule.json, prepare.py, stop-rules.md, capture-freeze.json]
+      when: inventory_hostname == 'white-lion-login'

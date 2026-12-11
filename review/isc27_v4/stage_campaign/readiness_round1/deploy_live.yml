@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    reader: /nfshome/ambit-operator-95475e6f
+    live: /nfshome/ambit-live-round1
+  tasks:
+    - file: {path: '{{ live }}', state: directory, owner: root, mode: '0700'}
+    - command:
+        argv: [cp, -a, '--reflink=auto', '{{ reader }}/src', '{{ live }}/src']
+        creates: '{{ live }}/src'
+    - copy:
+        src: '{{ playbook_dir }}/../../../../src/ambit/{{ item }}'
+        dest: '{{ live }}/src/ambit/{{ item }}'
+        owner: root
+        mode: '0400'
+      loop: [isc_campaign_shell_receipts.py, isc_campaign_shell_site.py]
+    - copy: {src: ../option_b/entry.py, dest: '{{ live }}/entry.py', owner: root, mode: '0400'}
+    - copy:
+        src: '../option_b/{{ item }}'
+        dest: '{{ live }}/{{ item }}'
+        owner: root
+        mode: '0400'
+      loop: [placement.py, prompt.txt]
+    - command:
+        argv: [sha256sum, '{{ live }}/src/ambit/isc_campaign_shell_receipts.py', '{{ reader }}/src/ambit/isc_campaign_shell_receipts.py']
+      register: pins
+    - debug: var=pins.stdout_lines

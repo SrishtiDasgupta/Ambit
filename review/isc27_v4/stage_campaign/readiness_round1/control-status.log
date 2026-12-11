@@ -1,0 +1,29 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:46:09 +0100 (0:00:00.011)       0:00:00.011 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:46:10 +0100 (0:00:00.745)       0:00:00.756 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "16761 R white-lion-node1",
+        "-rw-r--r-- 1 root root    0 Dec 11 21:45 controller.log",
+        "-rw-r--r-- 1 root root 1384 Dec 11 21:44 pins.json",
+        "journal/background-exit-transcript.json",
+        "journal/login-network-transcript.json",
+        "journal/worker-network-transcript.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:46:10 +0100 (0:00:00.023)       0:00:00.779 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.75s
+debug ------------------------------------------------------------------- 0.02s

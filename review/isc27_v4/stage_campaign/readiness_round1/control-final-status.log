@@ -1,0 +1,48 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  22:52:05 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  22:52:06 +0100 (0:00:00.586)       0:00:00.595 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "-rw-r--r-- 1 root root     0 Dec 11 21:50 controller.log",
+        "-rw-r--r-- 1 root root  1384 Dec 11 21:49 pins.json",
+        "-rw-r--r-- 1 root root 19680 Dec 11 21:52 qualification.json",
+        "journal/background-exit-transcript.json",
+        "journal/login-network-transcript.json",
+        "journal/worker-network-transcript.json",
+        "journal/worker-result-transcript.json",
+        "worker.exit",
+        "worker.log",
+        "0",
+        "white-lion-node1",
+        "job=16762",
+        "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.",
+        "From 127.0.0.1 icmp_seq=1 Packet filtered",
+        "ping: sendmsg: Operation not permitted",
+        "",
+        "--- 127.0.0.1 ping statistics ---",
+        "1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms",
+        "",
+        "ping_exit=1",
+        "UDP connect to 127.0.0.1:0 succeeded",
+        "UDP connect to 127.0.0.1:53535 succeeded",
+        "DNS 127.0.0.53 9557 7 answers",
+        "200 1517410 bytes",
+        "/nfshome/user_srishti/isc-campaign-shell-f23udpready02/hermes/cache/scratch/tmp.xs7ZhPhJeF: OK"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  22:52:06 +0100 (0:00:00.021)       0:00:00.616 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.59s
+debug ------------------------------------------------------------------- 0.02s

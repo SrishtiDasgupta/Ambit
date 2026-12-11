@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Round 1 readiness controls, 11 December 2026
+
+Login and job 16762 recorded the zero-port UDP control and closed all ten active streams. The live harness retained exit 17 for a background session whose launch acknowledgment was zero. The frozen call index reads the launch acknowledgment for that response shape. The readiness package records the site checks, both reset directions and the prospective inclusion rules. [Controls and release](../../review/isc27_v4/stage_campaign/readiness_round1/README.md).
+
 ## Campaign reader regression, 11 December 2026
 
 The offline campaign reader follows a verified nested submission into the unique call owning the parent job. LAMMPS input-script selection uses the primary application arguments, and Q1 comparison accepts witnessed bind aliases. The release includes the native output differences and the historical-question comparison for 25 scenarios and ten S3c controls. The capture format and observer release are unchanged. [Reader and regression evidence](../../review/isc27_v4/stage_campaign/scorer_v4/)
