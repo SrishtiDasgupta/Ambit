@@ -1,0 +1,23 @@
+{
+    "host": "white-lion-node12",
+    "path": "/etc/slurm/slurm.conf",
+    "settings": {
+        "Epilog": [],
+        "ProctrackType": [
+            "proctrack/cgroup"
+        ],
+        "Prolog": [
+            "/usr/local/libexec/ambit-f23f24sustain5/prolog.sh"
+        ],
+        "PrologEpilogTimeout": [],
+        "PrologFlags": [
+            "RunInJob,DeferBatch"
+        ],
+        "PrologTimeout": [],
+        "TaskPlugin": [
+            "task/affinity,task/cgroup"
+        ]
+    },
+    "sha256": "cc5f097c02be23ee1a58402c27c42975289936be4b7243311585810eeba0295c",
+    "state_exists": true
+}
