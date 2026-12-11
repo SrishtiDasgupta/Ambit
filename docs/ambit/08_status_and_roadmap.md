@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## F2.4 gate and delivery candidate
+
+The F2.3 55 s gate released 12 of 24 overlapping controls on timeout. All 24 jobs still executed. F2.4 reached ready and closed the worker archives for all 24 controls. The 120 s candidate adds a verified early fail-open signal for capture setup failure and retains the 1 GiB spool reserve. Login storage now coordinates terminal verification across its delivery workers. [Gate timing](../../review/isc27_v4/stage_f24/gate.md) · [Delivery diagnosis](../../review/isc27_v4/stage_f24/delivery.md)
+
 ## F2.3 55 s qualification on White Lion
 
 The fail-open gate used 1 s success-stream publication. The shortest control exited 198 ms after gate release, and an independent witness matched its first input open to the sealed worker archive. The worker-origin continuation passed the same first-operation check. The withheld control completed after its gap was logged. Both fixed qualification windows restored the original Slurm configuration on all 19 hosts. [Control timings, delivery and scoring](../../review/isc27_v4/stage_f23/qualification/fixed.md)

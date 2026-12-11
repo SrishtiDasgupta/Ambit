@@ -113,12 +113,17 @@ def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all"
     receipt = ShellReceipts(journal)
     history = []
     try:
-        if subset not in ("all", "science-recovery", "concurrency") or (subset == "science-recovery" and scientific_fixture is None):
+        if (subset not in ("all", "science-recovery", "concurrency", "qualification")
+                or subset in ("science-recovery", "qualification") and scientific_fixture is None):
             raise ValueError("Invalid fixed qualification subset")
         gate_controls = root.name.startswith(("isc-campaign-shell-f23", "isc-campaign-shell-f24")) and subset == "all"
         if subset == "concurrency":
             from .isc_f23_prolog_controls import concurrency_cases
             actions = concurrency_cases(root)
+        elif subset == "qualification":
+            from .isc_f23_prolog_controls import cases, concurrency_cases
+            from .isc_campaign_shell_science import science_controls
+            actions = concurrency_cases(root) + cases(root) + science_controls(root, scientific_fixture)
         elif gate_controls:
             from .isc_f23_prolog_controls import cases
             actions = cases(root)

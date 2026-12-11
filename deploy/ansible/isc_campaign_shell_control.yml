@@ -13,9 +13,10 @@
     - ansible.builtin.assert:
         that:
           - qualification_tag is match('^[a-z0-9]+$')
-          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency']
+          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification']
           - (qualification_subset | default('all')) != 'science-recovery' or (qualification_fixture is defined and observer_stage in ['stage_f23', 'stage_f24'])
           - (qualification_subset | default('all')) != 'concurrency' or observer_stage in ['stage_f23', 'stage_f24']
+          - (qualification_subset | default('all')) != 'qualification' or (qualification_fixture is defined and observer_stage == 'stage_f24')
           - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
     - ansible.builtin.command:
         argv: [/usr/bin/squeue, --noheader, '--nodelist=white-lion-node[1-4]',

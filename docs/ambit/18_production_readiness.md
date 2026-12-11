@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## F2.4 campaign qualification candidate
+
+The 120 s allocation gate reached ready on all 24 fixed controls at one, two and three concurrent allocations per worker. The maximum measured hold was 93.71 s. All 24 first inputs and worker archive closures verified. The delivery change bounds shutdown and avoids duplicated terminal verification. The F2.4 runtime reproduced the earlier admission decisions. Live scientific qualification and the dress rehearsal remain separate release checks. [Candidate and retained evidence](../../review/isc27_v4/stage_f24/README.md)
+
 ## F2.3 fail-open prolog evaluation
 
 On White Lion, the 55 s gate released the short, normal and worker-origin submission controls after worker capture was ready. The sealed archives contain their first designated input operations. With capture deliberately withheld, the prolog logged a gap and the job completed. NOAA, LAMMPS and GR4J passed their fixture-specific checks with closed worker archives after the storage reserve failures were addressed. The frozen campaign scorer still leaves two NOAA fallback units and the exercised Q6 and Q8 projections unknown. [Fixed controls, failed captures and scoring audit](../../review/isc27_v4/stage_f23/qualification/fixed.md)
