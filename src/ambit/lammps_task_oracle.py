@@ -574,3 +574,36 @@ def evaluate_lammps_task(
         relative_energy_drift=drift,
         restart_readable=True,
     )
+
+
+def verify_campaign_outputs(spec: LammpsTaskSpecification, log: bytes, data: bytes, restart: bytes,
+                            *, execution_returncode: int) -> bool:
+    """Check the three public products without invoking LAMMPS to reopen the restart."""
+    import struct
+
+    text = _text(log, 'LAMMPS log')
+    grid = ' by '.join(map(str, spec.expected_processor_grid))
+    intervals = _completed_blocks(spec, text)
+    if (type(execution_returncode) is not int or execution_returncode != 0
+            or f'LAMMPS ({spec.lammps_version})' not in text
+            or not re.search(rf'(?m)^\s*{grid} MPI processor grid\s*$', text)
+            or any(marker in text for marker in _FATAL_MARKERS)
+            or not intervals or intervals[-1][1] != spec.expected_final_step
+            or any(start >= end for start,end in intervals)
+            or any(a[1] != b[0] for a,b in zip(intervals,intervals[1:]))):
+        return False
+    rows = _thermo_rows(text)
+    drift = abs(rows[-1].total_energy - rows[0].total_energy) / max(abs(rows[0].total_energy), 1e-12)
+    if drift > spec.maximum_relative_energy_drift or _data_atom_count(data) != spec.expected_atoms:
+        return False
+    # Fixed prefix of the pinned little-endian LAMMPS restart format: magic,
+    # endian marker, revision, version string, integer sizes, units, timestep.
+    magic = b'LammpS RestartT\0'
+    version = spec.lammps_version.encode('ascii') + b'\0'
+    header = (magic + struct.pack('<4i', 1, 3, 0, len(version)) + version
+              + struct.pack('<10i', 1, 4, 48, 4, 2, 4, 3, 8, 4, 3) + b'lj\0'
+              + struct.pack('<iq', 5, spec.expected_final_step))
+    if not (restart.startswith(header) and restart.endswith(magic)
+            and len(restart) > spec.expected_atoms * 24):
+        return False
+    return _checkpoint_final_data_valid(data, spec)

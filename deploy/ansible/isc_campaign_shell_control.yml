@@ -9,6 +9,9 @@
     observer_stage: '{{ qualification_observer_stage | default("stage_f22") }}'
     run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
     local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
+    extra_seconds: >-
+      {{ 900 if (qualification_subset | default('all')) == 'rehearsal' and
+         (lookup('file', local + '/launch.json') | from_json).workflow == 'lammps' else 0 }}
     worker_helper: '{{ qualification_worker_helper | default("src/ambit/isc_scope_e1_live.py") }}'
     candidate_file: '{{ qualification_candidate | default("review/isc27_v4/" + observer_stage + "/candidate.json") }}'
   tasks:
@@ -85,7 +88,7 @@
         mode: '0444'
     - ansible.builtin.copy:
         content: >-
-          {{ {"kind": qualification_subset | default("all"),
+          {{ {"extra_seconds": extra_seconds | int, "kind": qualification_subset | default("all"),
               "worker_launcher_sha256": lookup("file", repo + "/" + worker_helper, rstrip=false) | hash("sha256")} | to_json }}
         dest: '{{ remote }}/control-input.json'
         mode: '0444'
@@ -112,7 +115,7 @@
                    qualification_controller_slice | default(false) | bool and inventory_hostname == 'white-lion-login'
                    else ['/usr/bin/python3.10','-I','-S','-B']) + [remote + '/operator.py'] }}"
       register: run
-      async: '{{ 2550 if (qualification_subset | default("all")) in ["sustained", "qualification", "rehearsal"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
+      async: '{{ 2550 + (extra_seconds | int) if (qualification_subset | default("all")) in ["sustained", "qualification", "rehearsal"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
       poll: 5
       failed_when: false
     - ansible.builtin.copy:

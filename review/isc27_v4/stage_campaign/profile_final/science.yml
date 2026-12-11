@@ -1,0 +1,39 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    old: /nfshome/ambit-old-trials-20261211/lammps-size-test-412seqq_
+    operator: /nfshome/ambit-operator-95475e6f
+  tasks:
+    - tempfile: {state: directory, path: /var/lib/ambit-readiness}
+      register: tmp
+    - block:
+        - file: {path: '{{ tmp.path }}/lammps', state: directory, mode: '0700'}
+        - copy: {src: '{{ item.src }}', dest: '{{ tmp.path }}/{{ item.dest }}', mode: '0400'}
+          loop:
+            - {src: ../option_b/score.py, dest: score.py}
+            - {src: ../option_b/lammps/trajectory.in, dest: lammps/trajectory.in}
+            - {src: ../../../../src/ambit/lammps_task_oracle.py, dest: lammps_task_oracle.py}
+            - {src: ../../../../temp/option-b-private/lammps.json, dest: reference.json}
+        - shell: |
+            cd {{ tmp.path }}
+            PYTHONPATH={{ operator }} /usr/bin/python3.10 -B - <<'PY'
+            import importlib.util,json,sys
+            from pathlib import Path
+            name='src.ambit.lammps_task_oracle'
+            module=importlib.util.spec_from_file_location(name, 'lammps_task_oracle.py')
+            oracle=importlib.util.module_from_spec(module)
+            sys.modules[name]=oracle
+            module.loader.exec_module(oracle)
+            from score import score
+            ref=json.loads(Path('reference.json').read_bytes())
+            for label in ('plain1','plain2'):
+                folder=Path('{{ old }}')/label
+                result=score('lammps',folder,ref,dict(execution_returncode=0))
+                print(label,result,flush=True)
+                assert result
+            PY
+          register: result
+        - debug: var=result.stdout
+      always:
+        - file: {path: '{{ tmp.path }}',state: absent}

@@ -1,0 +1,32 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    operator: /nfshome/ambit-operator-95475e6f
+    live: /nfshome/ambit-live-round1
+    repo: '{{ playbook_dir }}/../../../..'
+    option: review/isc27_v4/stage_campaign/option_b
+  tasks:
+    - copy: {src: '{{ repo }}/src/ambit/{{ item }}.py', dest: '{{ live }}/src/ambit/{{ item }}.py', mode: '0400', owner: root}
+      loop: [isc_campaign_trial_profile, isc_campaign_shell_agent, isc_campaign_v4_launcher, isc_campaign_shell_site]
+    - copy: {src: '{{ repo }}/{{ item }}', dest: '{{ operator }}/{{ item }}', mode: '0400', owner: root}
+      loop:
+        - src/ambit/lammps_task_oracle.py
+        - src/ambit/isc_campaign_v4_normalize.py
+        - '{{ option }}/lammps/README.md'
+        - '{{ option }}/projects/lammps/README.md'
+        - '{{ option }}/score.py'
+    - copy: {src: '{{ repo }}/temp/option-b-private/lammps.json', dest: '/var/lib/ambit-option-b/references/{{ item }}/lammps/reference.json', mode: '0400', owner: root}
+      loop: [plain,variant]
+    - copy: {src: reader-freeze.json, dest: '{{ operator }}/reader-freeze.json', mode: '0400', owner: root}
+    - copy: {src: profile.json, dest: /var/lib/ambit-readiness/profile.json, mode: '0400', owner: root}
+    - copy: {src: ../readiness_round1/site.json, dest: '{{ item }}', mode: '0400', owner: root}
+      loop:
+        - '{{ operator }}/review/isc27_v4/stage_campaign/readiness_round1/site.json'
+        - '{{ live }}/readiness/site.json'
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - copy: {src: ../readiness_round1/site.json, dest: /var/lib/ambit-readiness/site.json, mode: '0400', owner: root}
+- import_playbook: ../readiness_round1/verify_site.yml

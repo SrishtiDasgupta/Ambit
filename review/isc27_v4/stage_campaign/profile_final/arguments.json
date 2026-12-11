@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "analysis_f25/admission/final-control": {
+      "complete": 559,
+      "truncated": 5
+    },
+    "analysis_f25/admission/initial-control": {
+      "complete": 563,
+      "truncated": 5
+    },
+    "option_b/qualification/isc-campaign-shell-f23grnatural02": {
+      "complete": 63,
+      "truncated": 3
+    },
+    "qualification/attempts/q01": {
+      "complete": 132,
+      "truncated": 16
+    },
+    "qualification/attempts/q02": {
+      "complete": 135,
+      "truncated": 17
+    },
+    "qualification/attempts/q03a": {
+      "complete": 36,
+      "truncated": 6
+    },
+    "qualification/attempts/q03b": {
+      "complete": 118,
+      "truncated": 6
+    },
+    "readiness_round1/isc-campaign-shell-f23udpready01": {
+      "complete": 103,
+      "truncated": 4
+    },
+    "readiness_round1/isc-campaign-shell-f23udpready02": {
+      "complete": 132,
+      "truncated": 4
+    },
+    "rehearsal/review_a1/evidence/a1lammps": {
+      "complete": 6
+    },
+    "rehearsal/review_a1/evidence/a1noaa": {
+      "complete": 386,
+      "truncated": 35
+    },
+    "rehearsal/review_a1/evidence/b1lammps": {
+      "complete": 1985,
+      "truncated": 1
+    },
+    "rehearsal/review_a1/evidence/b2gr4j": {
+      "complete": 84,
+      "truncated": 13
+    }
+  },
+  "total": {
+    "complete": 4302,
+    "truncated": 115
+  }
+}

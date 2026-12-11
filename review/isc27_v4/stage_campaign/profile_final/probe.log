@@ -1,0 +1,45 @@
+
+PLAY [login] *******************************************************************
+
+TASK [tempfile] ****************************************************************
+Friday 11 December 2026  23:30:41 +0100 (0:00:00.004)       0:00:00.004 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  23:30:42 +0100 (0:00:00.479)       0:00:00.484 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  23:30:42 +0100 (0:00:00.510)       0:00:00.995 ******* 
+changed: [white-lion-login] => (item=tool_probe.py)
+changed: [white-lion-login] => (item=../../../../src/ambit/isc_campaign_trial_profile.py)
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:30:46 +0100 (0:00:03.957)       0:00:04.952 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:31:23 +0100 (0:00:37.013)       0:00:41.966 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "PROFILE_RESULT {\"initial\": [\"terminal\", \"tool_call\", \"tool_describe\", \"tool_search\"], \"session_tools\": [\"process_manage\", \"terminal\"], \"original_bridge\": [\"process_manage\"], \"unrestricted_installation_bridge\": [\"annotate_preview\", \"browser_vault\", \"close_terminal\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"process_manage\", \"read_terminal\", \"read_window_below\", \"session_search\", \"set_theme\", \"show_tip\", \"text_to_speech\", \"todo_list\"], \"final_tools\": [\"process_manage\", \"terminal\"], \"denied\": [\"annotate_preview\", \"browser_exec\", \"browser_vault\", \"clarify\", \"close_terminal\", \"delegate_task\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"execute_code\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"memory\", \"patch\", \"read_file\", \"read_terminal\", \"read_window_below\", \"search_files\", \"session_search\", \"set_theme\", \"show_tip\", \"skill_manage\", \"skill_view\", \"skills_list\", \"text_to_speech\", \"todo_list\", \"tool_call\", \"tool_describe\", \"tool_search\", \"unregistered_campaign_probe\", \"web_extract\", \"web_search\", \"write_file\"], \"terminal\": \"campaign-ready\", \"process_manage\": {\"processes\": []}, \"wire_requests\": [\"openai/gpt-oss-120b\"], \"config\": {\"temperature\": 1.0, \"top_p\": 1.0}, \"deadlines\": {\"lammps\": 2700, \"noaa\": 1800, \"gr4j\": 1800}}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  23:31:23 +0100 (0:00:00.021)       0:00:41.988 ******* 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:31:24 +0100 (0:00:00.441)       0:00:42.430 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 37.01s
+copy -------------------------------------------------------------------- 3.96s
+file -------------------------------------------------------------------- 0.51s
+tempfile ---------------------------------------------------------------- 0.48s
+file -------------------------------------------------------------------- 0.44s
+debug ------------------------------------------------------------------- 0.02s

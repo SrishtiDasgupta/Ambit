@@ -108,13 +108,14 @@ def prepare(root: Path) -> dict:
                 name_independent=independent, excluded_jobs=gate_config["excluded_jobs"] if independent else [],
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
                 spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
+                extra_seconds=control.get("extra_seconds", 0),
                 rehearsal=control.get("kind") == "rehearsal",
                 qualification=control.get("kind") in {"qualification", "rehearsal"})
 
 
 def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
            spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False,
-           name_independent: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
+           extra_seconds: int = 0, name_independent: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -126,7 +127,7 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
     states = "CONFIGURING,RUNNING,COMPLETING" if gate else "RUNNING,COMPLETING"
     prefix = "acq-" + root.name.removeprefix("isc-campaign-shell-") + "-"
     window = 2450 if sustained or qualification else 1050 if gate else 420 if "-q03" in ROOT.name else 180
-    deadline = time.monotonic() + window
+    deadline = time.monotonic() + window + extra_seconds
     done_grace = None
     status, jobs, seen = {}, {}, {}
     authority = authority_directory(AUTHORITY)
@@ -254,7 +255,7 @@ def observed_worker(setup: dict, host: str) -> dict:
         result = worker(ROOT, host, gate=setup["gate"],
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
                         spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
-                        qualification=setup["qualification"], name_independent=setup["name_independent"],
+                        qualification=setup["qualification"], extra_seconds=setup["extra_seconds"], name_independent=setup["name_independent"],
                         excluded_jobs=setup["excluded_jobs"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
@@ -288,6 +289,7 @@ def main() -> None:
             timeout = (2340 if setup["sustained"] or setup["qualification"] else 975 if setup["gate"]
                        else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140)
             if setup["rehearsal"]:
+                timeout += setup["extra_seconds"]
                 import threading
                 import reserve
                 if reserve.must_stop(reserve.available_bytes(), None) or reserve.check_window():

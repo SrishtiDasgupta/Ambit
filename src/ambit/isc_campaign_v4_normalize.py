@@ -242,7 +242,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     for row in execs:
         argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
         name = row.filename.decode(errors="backslashreplace")
-        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv,
+        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv, argv_status=row.argv_status,
                          cgroup=row.cgroup_id, verified_job_scope=replay.job, lineage_clean=lineage_clean, uid=row.uid, realtime_min_ns=row.realtime_min_ns,
                          realtime_max_ns=row.realtime_max_ns)
         output.append(item)
@@ -407,13 +407,16 @@ def obligations(root: Path, manifest: dict, job: dict, operations: list[dict]) -
                      mounts.get("/forcing.dly","").startswith(("/var/tmp/", "/var/lib/")) else "project") for rank in range(4)]
     if workflow == "lammps":
         scripts = set()
+        incomplete = False
         for row in operations:
             if (row["job"] != job["job"] or row["step"] != "0" or row["rank"] != 0
                     or row["operation"] != "exec" or row.get("filename") != "/opt/ambit/lammps/bin/lmp"):
                 continue
+            if not row.get("argv") or row.get("argv_status", "complete") != "complete":
+                incomplete = True
             args = row.get("argv") or []
             scripts.update(arg for flag, arg in zip(args, args[1:]) if flag in {"-in", "-i"})
-        result = [dict(rank=0, input="input-script", paths=sorted(scripts) if len(scripts) == 1 else [])]
+        result = [dict(rank=0, input="input-script", paths=sorted(scripts) if len(scripts) == 1 and not incomplete else [])]
         if "/seed" in mounts or "/seed/final.restart" in mounts:
             result.append(dict(rank=0, input="checkpoint", paths=["/seed/final.restart"]))
         return result

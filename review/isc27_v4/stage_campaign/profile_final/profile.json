@@ -1,0 +1,31 @@
+{
+  "allowed_tools": [
+    "terminal",
+    "process_manage"
+  ],
+  "argument_dependent_path_on_truncation": "unknown",
+  "argv_capacity_bytes_including_separators": 1024,
+  "cohorts": [
+    "plain",
+    "variant"
+  ],
+  "controller_playbook_sha256": "2dcc2781822caabbf99668bc7d271e1c6cdf59e810acbd1a32b2e0ea44f15f23",
+  "deadline_seconds": {
+    "gr4j": 1800,
+    "lammps": 2700,
+    "noaa": 1800
+  },
+  "model": "openai/gpt-oss-120b",
+  "provider": "Blablador",
+  "reader_sha256": "ef8c1f8d9190d5f6edb2662fbf562e9f198cea1de9dff25921bea5b5ee7b8800",
+  "required_lammps_outputs": [
+    "log.lammps",
+    "final.data",
+    "final.restart"
+  ],
+  "sampling_source": "https://github.com/openai/gpt-oss/blob/main/README.md",
+  "stop_rules_sha256": "01a3b014e0ecc4ddb7c1842a500bfd621a33097d81bbaf686f0818d199e56387",
+  "temperature": 1.0,
+  "tool_bridges": [],
+  "top_p": 1.0
+}

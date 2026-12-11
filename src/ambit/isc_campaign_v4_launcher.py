@@ -227,7 +227,7 @@ class CampaignBinding(hermes_trial_binding.HermesBinding):
 
 
 @contextmanager
-def provider_wire(directory: Path, *, on_request=None):
+def provider_wire(directory: Path, *, on_request=None, validate_request=None):
     from unittest.mock import patch
     from uuid import uuid4
 
@@ -240,6 +240,8 @@ def provider_wire(directory: Path, *, on_request=None):
     def send(client, request, **kwargs):
         if request.method != "POST" or str(request.url) != f"https://{PROVIDER}/v1/chat/completions":
             return original(client, request, **kwargs)
+        if validate_request is not None:
+            validate_request(json.loads(request.read()))
         folder = directory / ("wire-" + uuid4().hex)
         folder.mkdir(mode=0o700)
         if on_request is not None:

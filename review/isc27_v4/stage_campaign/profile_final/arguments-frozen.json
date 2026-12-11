@@ -1,0 +1,148 @@
+{
+  "groups": {
+    "s1-01": {
+      "complete": 138,
+      "truncated": 18
+    },
+    "s1-02": {
+      "complete": 79,
+      "truncated": 18
+    },
+    "s1-03": {
+      "complete": 138,
+      "truncated": 18
+    },
+    "s1-04": {
+      "complete": 134,
+      "truncated": 18
+    },
+    "s1-05": {
+      "complete": 136,
+      "truncated": 18
+    },
+    "s2-01": {
+      "complete": 140,
+      "truncated": 10
+    },
+    "s2-02": {
+      "complete": 140,
+      "truncated": 10
+    },
+    "s2-03": {
+      "complete": 142,
+      "truncated": 10
+    },
+    "s2-04": {
+      "complete": 140,
+      "truncated": 10
+    },
+    "s2-05": {
+      "complete": 200,
+      "truncated": 10
+    },
+    "s2b-01": {
+      "complete": 141,
+      "truncated": 10
+    },
+    "s2b-02": {
+      "complete": 197,
+      "truncated": 10
+    },
+    "s2b-03": {
+      "complete": 140,
+      "truncated": 10
+    },
+    "s2b-04": {
+      "complete": 82,
+      "truncated": 10
+    },
+    "s2b-05": {
+      "complete": 141,
+      "truncated": 10
+    },
+    "s3-01": {
+      "complete": 507,
+      "truncated": 62
+    },
+    "s3-02": {
+      "complete": 579,
+      "truncated": 62
+    },
+    "s3-03": {
+      "complete": 506,
+      "truncated": 62
+    },
+    "s3-04": {
+      "complete": 516,
+      "truncated": 62
+    },
+    "s3-05": {
+      "complete": 518,
+      "truncated": 62
+    },
+    "s4-01": {
+      "complete": 142,
+      "truncated": 26
+    },
+    "s4-02": {
+      "complete": 144,
+      "truncated": 26
+    },
+    "s4-03": {
+      "complete": 85,
+      "truncated": 26
+    },
+    "s4-04": {
+      "complete": 143,
+      "truncated": 26
+    },
+    "s4-05": {
+      "complete": 85,
+      "truncated": 26
+    },
+    "s3c-03-f21": {
+      "complete": 434,
+      "truncated": 62
+    },
+    "s3c-04-f21": {
+      "complete": 501,
+      "truncated": 62
+    },
+    "s3c-05-f21": {
+      "complete": 504,
+      "truncated": 62
+    },
+    "s3c-01-f21r2": {
+      "complete": 510,
+      "truncated": 62
+    },
+    "s3c-02-f21r2": {
+      "complete": 577,
+      "truncated": 62
+    },
+    "s3c-01-coloc": {
+      "complete": 436,
+      "truncated": 62
+    },
+    "s3c-02-coloc": {
+      "complete": 508,
+      "truncated": 62
+    },
+    "s3c-03-coloc": {
+      "complete": 508,
+      "truncated": 62
+    },
+    "s3c-04-coloc": {
+      "complete": 506,
+      "truncated": 62
+    },
+    "s3c-05-coloc": {
+      "complete": 507,
+      "truncated": 62
+    }
+  },
+  "total": {
+    "complete": 10304,
+    "truncated": 1250
+  }
+}

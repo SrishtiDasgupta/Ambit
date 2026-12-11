@@ -28,7 +28,8 @@ def extract(archives: dict, directory: Path) -> None:
             assert b'lattice fcc ' in contents and b'run 3000' in contents
             spec = json.loads(data)
             spec.update(expected_atoms=4*nx*ny*nz, input_sha256=sha256(contents).hexdigest())
-            data = (json.dumps(spec,sort_keys=True)+'\n').encode()
+            contract = dict(required_outputs=['log.lammps','final.data','final.restart'],specification=spec)
+            data = (json.dumps(contract,sort_keys=True)+'\n').encode()
         with tempfile.NamedTemporaryFile(dir=directory, delete=False) as out:
             out.write(data)
         Path(out.name).replace(directory/(workflow+'.json'))

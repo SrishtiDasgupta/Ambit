@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    source: /nfshome/ambit-site-runtime/hermes/source
+  tasks:
+    - find: {paths: '{{ source }}/tools', patterns: ['*search*.py','*discovery*.py','*defer*.py']}
+      register: modules
+    - fetch:
+        src: '{{ item }}'
+        dest: '{{ playbook_dir }}/../../../../temp/hermes-tool-source/'
+        flat: true
+      loop: "{{ [source+'/model_tools.py',source+'/run_agent.py',source+'/tools/registry.py'] + (modules.files | map(attribute='path') | list) }}"

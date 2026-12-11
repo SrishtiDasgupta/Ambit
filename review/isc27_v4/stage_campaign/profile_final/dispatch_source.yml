@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/nfshome/ambit-site-runtime/hermes/source/{{ item }}'
+        dest: '{{ playbook_dir }}/../../../../temp/hermes-tool-source/'
+        flat: true
+      loop: [tools/hosted_tool_policy.py, agent/agent_init.py, agent/tool_executor.py]

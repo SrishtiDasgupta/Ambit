@@ -1,7 +1,6 @@
 """Offline scorer. Inputs are sealed operator copies, outside the agent's namespace."""
 import argparse
 import csv
-from dataclasses import replace
 from datetime import date
 import hashlib
 import json
@@ -12,7 +11,9 @@ import stat
 
 from src.ambit.ensemble_science import check
 from src.ambit.isc_noaa_oisst_workflow import ABS_TOLERANCE_C
-from src.ambit.lammps_task_oracle import LammpsTaskSpecification, evaluate_lammps_task
+from src.ambit.lammps_task_oracle import LammpsTaskSpecification, verify_campaign_outputs
+
+LAMMPS_OUTPUTS = ('log.lammps', 'final.data', 'final.restart')
 
 
 def csv_rows(directory: Path, fields: list[str]) -> dict:
@@ -44,13 +45,15 @@ def score(flow: str, snapshot: Path, reference: dict, account: dict) -> bool:
         series = [(m, {d:r[m] for d,r in rows.items()}) for m in members]
         return check(reference['series'], series, {d:r['mean'] for d,r in rows.items()})['passed']
     source = (Path(__file__).parent/'lammps/trajectory.in').read_bytes()
-    spec = replace(LammpsTaskSpecification(**reference), input_sha256=hashlib.sha256(source).hexdigest())
-    result = evaluate_lammps_task(specification=spec, input_payload=source,
-        log_payload=(snapshot/'log.lammps').read_bytes(), final_data_payload=(snapshot/'final.data').read_bytes(),
-        restart_payload=(snapshot/'final.restart').read_bytes(), restart_validation_log_payload=(snapshot/'restart.log').read_bytes(),
-        restart_validation_returncode=account['restart_validation_returncode'], execution_returncode=account['execution_returncode'],
-        restart_validation_stderr_payload=(snapshot/'restart.stderr').read_bytes(), launcher_stderr_payload=(snapshot/'launcher.stderr').read_bytes())
-    return result.disposition.value == 'passed'
+    if reference['required_outputs'] != list(LAMMPS_OUTPUTS):
+        raise ValueError('LAMMPS reference output contract mismatch')
+    values = dict(reference['specification'])
+    values['expected_processor_grid'] = tuple(values['expected_processor_grid'])
+    spec = LammpsTaskSpecification(**values)
+    if hashlib.sha256(source).hexdigest() != spec.input_sha256:
+        raise ValueError('LAMMPS input differs from reference')
+    return verify_campaign_outputs(spec, *((snapshot/name).read_bytes() for name in LAMMPS_OUTPUTS),
+                                   execution_returncode=account['execution_returncode'])
 
 
 def private_tree(path: Path) -> None:
@@ -81,6 +84,6 @@ if __name__ == '__main__':
     try:
         passed = score(args.flow,args.snapshot,ref,trial)
         reason = None if passed else 'scientific comparison failed'
-    except (FileNotFoundError, UnicodeError, ValueError, TypeError) as error:
+    except (FileNotFoundError, UnicodeError, ValueError, TypeError, KeyError) as error:
         passed, reason = False, str(error)
     print(json.dumps(dict(task_success=passed, scientific_result='pass' if passed else 'fail', reason=reason)))

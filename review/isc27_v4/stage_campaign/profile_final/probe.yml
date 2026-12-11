@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: directory, path: /opt, prefix: campaign-profile-probe-}
+      register: tmp
+    - block:
+        - file: {path: '{{ tmp.path }}', mode: '0755'}
+        - copy: {src: '{{ item }}',dest: '{{ tmp.path }}/', mode: '0444'}
+          loop: [tool_probe.py, '../../../../src/ambit/isc_campaign_trial_profile.py']
+        - command: /usr/local/sbin/ambit-controller-run {{ tmp.path }}/tool_probe.py
+          register: result
+        - debug: var=result.stdout_lines
+      always:
+        - file: {path: '{{ tmp.path }}',state: absent}

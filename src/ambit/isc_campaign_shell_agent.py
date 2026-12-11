@@ -142,12 +142,19 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     # Keep Hermes' published terminal schema and scheduling settings.
     save_record(journal/"task.json", {"task": task, "working_directory": str(work), "launch_freeze": approval_sha256})
     option_b = freeze.get("cohort") == "option-b"
+    from contextlib import nullcontext
+    budget, sampling = 1800, {"temperature": 0, "top_p": 1}
+    if option_b:
+        from .isc_campaign_trial_profile import SECONDS, SAMPLING, restricted_dispatch, restrict_schemas, verify_request
+        budget, sampling = SECONDS[assignment], SAMPLING
     agent = RecordedAgent(**({"platform": "cron"} if option_b else {}), model=MODEL, provider="custom", api_mode="chat_completions",
                           base_url=f"https://{PROVIDER}/v1", api_key=key,
                           enabled_toolsets=["terminal"], quiet_mode=True, skip_memory=True, skip_context_files=True,
-                          skip_background_review=True, run_budget_seconds=1800,
-                          max_tokens=4096, request_overrides={"temperature": 0, "top_p": 1},
+                          skip_background_review=True, run_budget_seconds=budget,
+                          max_tokens=4096, request_overrides=dict(sampling),
                           session_id=work.name)
+    if option_b:
+        restrict_schemas(agent)
     save_record(journal/"resolved-tools.json", agent.tools)
     if option_b:
         from agent.tool_guardrails import ToolCallGuardrailConfig
@@ -155,11 +162,11 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
         guards = asdict(ToolCallGuardrailConfig.from_mapping({}, platform="cron"))
         guards["idempotent_tools"] = sorted(guards["idempotent_tools"])
         save_record(journal/"loop-policy.json", dict(model=MODEL, provider=PROVIDER,
-                    platform="cron", max_turns=None, run_budget_seconds=1800, guardrails=guards))
-    trial_deadline = time.monotonic() + 1800
+                    platform="cron", max_turns=None, sampling=sampling, run_budget_seconds=budget, guardrails=guards))
+    trial_deadline = time.monotonic() + budget
     conversation_closed = False
     try:
-        with provider_wire(journal, on_request=ACTIVE.record_wire), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
+        with (restricted_dispatch() if option_b else nullcontext()), provider_wire(journal, on_request=ACTIVE.record_wire, validate_request=verify_request if option_b else None), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
             try:
                 outcome = agent.run_conversation(task, task_id=work.name)
             finally:
