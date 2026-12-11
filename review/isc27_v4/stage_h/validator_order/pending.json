@@ -1,0 +1,56 @@
+{
+  "arms": [
+    {
+      "arm": "arm-b208-e3a-2-8x8-2",
+      "authorized_rerun": false,
+      "checks": {
+        "all_individual_records_decode": true,
+        "argv_read_failures": true,
+        "argv_truncations": true,
+        "monotonic_stream_timestamps": false,
+        "observations": true,
+        "producer": true,
+        "schema": true,
+        "sequences": true,
+        "stdout_captured": true,
+        "stdout_identity": true
+      },
+      "counts_for_analysis": false,
+      "export_sha256": "93a06c7eed0fc0894dd6d5d12782852718af9888123f1760faf4abd4199c9edb",
+      "host": "white-lion-node5",
+      "inversions": [
+        {
+          "delta_ns": 12213,
+          "next_boot_ns": 177730803043185,
+          "next_file": "/usr/libexec/apptainer/bin/squashfuse_ll",
+          "next_pid": 81979,
+          "next_sequence": 42,
+          "previous_boot_ns": 177730803055398,
+          "previous_file": "/usr/libexec/apptainer/bin/squashfuse_ll",
+          "previous_pid": 81980,
+          "previous_sequence": 41
+        }
+      ],
+      "job": "15918",
+      "native_success": {
+        "archive_root": "/nfshome/ambit-e2b-arm-b208-e3a-2-8x8-2-white-lion-node5",
+        "measurement_complete": false,
+        "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+        "stream_id": "bd47184f72aa6b24c0aea29a8961dbae5ceaab701e9f2f13166fe56c44a22b30",
+        "terminal_sha256": "377fa027b8a9aa258e375bcbedf9585c099a5fa8d8369b0f6aad8d2b7afbcb81"
+      },
+      "observations": 72,
+      "recorded_local_time": "2026-12-10T00:57:59.269743+01:00",
+      "retained_arm": "review/isc27_v4/stage_h/e3/e3a_scaling/runs/arm-b208-e3a-2-8x8-2.json.gz",
+      "retained_arm_sha256": "c9b88bd2a92c312f25f9d70c5e381221c9b8f20e340dc0c42a35c6bfd0af45d0",
+      "ring_reservation_failures": 0,
+      "science": {
+        "body_ns": 115317016255,
+        "checked_ranks": 64,
+        "passed": true,
+        "units_per_rank": 1750000
+      },
+      "status": "validator-rejected (timestamp order), pending re-validation"
+    }
+  ]
+}

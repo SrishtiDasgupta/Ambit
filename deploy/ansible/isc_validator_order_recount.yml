@@ -1,0 +1,32 @@
+---
+- name: Review a known archive rejection with the order-only correction
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    source: '{{ repo }}/{{ validator_operand_directory }}'
+    destination: '{{ repo }}/temp/isc-f23-qual'
+    remote: /var/tmp/{{ validator_slot }}
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [inventory_hostname]
+          - validator_runtime_sha256 is match('^[a-f0-9]{64}$')
+          - (validator_slot == 'arm-b208-e3a-2-8x8-2' and inventory_hostname == 'white-lion-node5') or (validator_slot == 'arm-b208-f23-on-1-3-r2' and inventory_hostname == 'white-lion-node4')
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("ansible.builtin.file", repo + "/review/isc27_v4/stage_h/validator_order/recount.py", rstrip=false) }}',
+               '{{ remote }}', '{{ validator_runtime_sha256 }}']
+        expand_argument_vars: false
+        stdin: '{{ lookup("ansible.builtin.file", source + "/operands.json") }}'
+      register: recount
+      changed_when: false
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ recount | to_nice_json }}'
+        dest: '{{ destination }}/validator-recount-{{ validator_slot }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

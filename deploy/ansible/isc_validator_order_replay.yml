@@ -1,0 +1,38 @@
+---
+- name: Revalidate retained success archives from a spare worker
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    work: '/var/tmp/isc-validator-order-{{ validator_tag }}'
+    review: '{{ repo }}/review/isc27_v4/stage_h/validator_order'
+    output: '{{ repo }}/temp/isc-f23-qual'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node9']
+          - validator_tag is match('^[a-z0-9]+$')
+    - ansible.builtin.command:
+        argv: [/bin/mkdir, -m, '0700', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.leaf }}'
+        owner: root
+        mode: '0400'
+      loop:
+        - {src: '{{ review }}/read_archives.py', leaf: read_archives.py}
+        - {src: '{{ review }}/replay.py', leaf: replay.py}
+        - {src: '{{ repo }}/review/isc27_v4/stage_f23/release_bundle/runtime.pyz', leaf: runtime.pyz}
+        - {src: '{{ output }}/archive-index.json', leaf: inventory.json}
+        - {src: '{{ output }}/exec-reader-before.py', leaf: before.py}
+        - {src: '{{ repo }}/src/ambit/storage/json_trusted_successful_exec.py', leaf: after.py}
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/read_archives.py', '{{ work }}/runtime.pyz',
+               '{{ work }}/inventory.json', '{{ work }}/before.py', '{{ work }}/after.py', '{{ work }}/results.jsonl']
+      async: 6200
+      poll: 15
+    - ansible.builtin.fetch:
+        src: '{{ work }}/results.jsonl'
+        dest: '{{ output }}/remote-validator-{{ validator_tag }}.jsonl'
+        flat: true

@@ -4,11 +4,29 @@ import pytest
 from src.ambit.isc_e1_native import bindings, parse_job_id
 from src.ambit.schemas.trusted_successful_exec import TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1, TrustedSbatchStdout
 from src.ambit.storage.json_trusted_successful_exec import (
+    TrustedSuccessfulExecCodecError,
+    decode_successful_exec_with_stdout,
     decode_trusted_successful_exec_record,
     encode_trusted_successful_exec_record,
     encode_trusted_successful_exec_stream,
 )
 from tests.ambit.test_trusted_successful_exec import _sources
+
+
+def test_stream_sequence_is_independent_of_timestamp_order():
+    _, (context, original, terminal) = _sources()
+    earlier = replace(original, sequence=2, boot_ns=original.boot_ns - 1)
+    end = replace(terminal, kernel_events_observed=2, ring_events_submitted=2,
+                  userspace_events_received=2, observations_written=2)
+
+    def payload(*records):
+        return b"".join(encode_trusted_successful_exec_record(record) for record in records)
+
+    assert decode_successful_exec_with_stdout(payload(context, original, earlier, end)) == (
+        context, original, earlier, end,
+    )
+    with pytest.raises(TrustedSuccessfulExecCodecError, match="accounting disagrees"):
+        decode_successful_exec_with_stdout(payload(context, original, replace(earlier, sequence=3), end))
 
 
 @pytest.mark.parametrize(("payload", "written", "expected"), [

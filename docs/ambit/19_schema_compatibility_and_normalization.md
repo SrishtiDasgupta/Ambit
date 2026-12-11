@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Successful-exec ordering in F2.4
+
+Native successful-exec sequence numbers follow ring consumption order. A ring slot can be reserved before sampling its clock, so adjacent observations can have decreasing boot timestamps. The F2.4 reader retains all existing sequence, source, schema and accounting checks and accepts that timestamp order. Joins that require chronology use same-host, same-boot timestamps. The native record format is unchanged. [Retained validator recheck](../../review/isc27_v4/stage_h/validator_order/)
+
 ## F2.3 experimental success publication cadence
 
 The candidate storage policy accepts optional `success_segment_seconds` and `success_segment_bytes`. Replay checks the success stream against the effective bound in the profile. Profiles without these fields retain the common segment settings. The candidate uses the existing native record layouts and archive closure checks. [Candidate design](../../review/isc27_v4/stage_f23/design.md)

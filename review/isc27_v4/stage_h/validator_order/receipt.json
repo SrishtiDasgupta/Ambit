@@ -1,0 +1,54 @@
+{
+  "archive_index_sha256": "9c24545b82cc0440e94bb81b04a1ef3016815fd97156e99da1e2751dd313163e",
+  "arm_status_changes": [
+    {
+      "after": "accepted",
+      "before": "validator-rejected (timestamp order)",
+      "host": "white-lion-node5",
+      "id": "arm-b208-e3a-2-8x8-2",
+      "job": "15918"
+    },
+    {
+      "after": "accepted",
+      "before": "validator-rejected (timestamp order)",
+      "host": "white-lion-node4",
+      "id": "arm-b208-f23-on-1-3-r2",
+      "job": "16620"
+    }
+  ],
+  "artifacts": {
+    "e3a-15918-node5-recount.json.gz": {
+      "bytes": 4702,
+      "sha256": "686a6ae973308f01afdbb34cb4ac36ab281c7a24e93e2aa40aa664401db0221a"
+    },
+    "e3a-15918-revalidated.json.gz": {
+      "bytes": 57542,
+      "sha256": "1f987d8362e67e5e51c60809f00c397138933c7e0e4f65ab508269ab3dbb88a6"
+    },
+    "local-streams.json.gz": {
+      "bytes": 8659,
+      "sha256": "3f05d380c7d20574382aa412a03a6316199fd5fa67ed1830d137c8cd720185f7"
+    },
+    "noaa-16620-node4-recount.json.gz": {
+      "bytes": 3366,
+      "sha256": "7e0da7117624d1be6cc959edc21470fb7a70db0523e574583c140e8d3feba825"
+    },
+    "noaa-16620-revalidated.json": {
+      "bytes": 2636,
+      "sha256": "fa7f462a9c3f11556d1ed27a30704810c0647a46b3327695181dd584c131a69e"
+    },
+    "remote-streams.jsonl.gz": {
+      "bytes": 123673,
+      "sha256": "cfaa0bfaeaf7e843b5aaeebc4c8c56d0434f7dc291e7039cf46b4d96113347b7"
+    }
+  },
+  "closed_remote_streams": 963,
+  "local_native_streams": 158,
+  "local_transport_files": 141,
+  "stream_status_changes": {
+    "accepted_to_rejected": 0,
+    "rejected_to_accepted": 2
+  },
+  "validator_after_sha256": "f725ff173f25a23a810ecb82edeffec6779add439a4d37b9a3b184fc6637515c",
+  "validator_before": "d070e990"
+}

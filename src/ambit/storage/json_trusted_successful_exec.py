@@ -315,7 +315,8 @@ def decode_successful_exec_with_stdout(
     exec_keys = {(item.tgid, item.boot_ns) for item in observations
                  if item.filename == SITE_SBATCH_FILENAME and not item.filename_truncated}
     sequences = tuple(item.sequence for item in observations)
-    boot_times = tuple(item.boot_ns for item in observations)
+    # Sequence follows ring consumption order. A slot can be reserved before
+    # the timestamp is sampled, so timestamps can invert across CPUs.
     if (
         any(item.schema_version != context.schema_version for item in records)
         or terminal.argv_read_failures != sum(item.argv_status == 'unavailable' for item in observations)
@@ -329,7 +330,6 @@ def decode_successful_exec_with_stdout(
             for item in records[1:-1]
         )
         or sequences != tuple(range(1, len(observations) + 1))
-        or boot_times != tuple(sorted(boot_times))
     ):
         raise TrustedSuccessfulExecCodecError(
             "successful-exec stream accounting disagrees"
