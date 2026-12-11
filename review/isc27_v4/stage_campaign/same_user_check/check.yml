@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: sysctl kernel.yama.ptrace_scope
+      changed_when: false
+      register: yama
+    - debug: var=yama.stdout
+    - command: squeue -h -p ambit
+      changed_when: false
+      register: queue
+    - debug: var=queue.stdout
+- import_playbook: ../profile_final/probe.yml

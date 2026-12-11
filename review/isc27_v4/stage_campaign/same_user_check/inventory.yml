@@ -1,0 +1,32 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    audit: /nfshome/ambit-inventory-same-user-9117f558
+  tasks:
+    - file: {path: '{{ audit }}', state: directory, owner: root, mode: '0700'}
+      run_once: true
+    - shell: |
+        set -eu -o pipefail
+        cd {{ audit }}
+        umask 077
+        h={{ inventory_hostname }}
+        test ! -e "$h.summary.json"
+        python3 /root/ambit-post-inventory.py 2>"$h.errors" | gzip -1 > "$h.inventory.gz"
+        python3 /root/ambit-check-inventory.py "$h"
+        python3 - "$h" <<'PY'
+        import json,sys
+        from pathlib import Path
+        h=sys.argv[1]
+        s=json.loads(Path(h+'.summary.json').read_bytes())
+        print(json.dumps({k:v for k,v in s.items() if k!='matches'} | {'match_count':len(s['matches'])}))
+        PY
+      args: {executable: /bin/bash}
+      register: result
+      async: 3600
+      poll: 10
+    - debug: var=result.stdout
+    - fetch:
+        src: '{{ audit }}/{{ inventory_hostname }}.summary.json'
+        dest: '{{ playbook_dir }}/{{ inventory_hostname }}.json'
+        flat: true

@@ -9,6 +9,11 @@
       register: profile
     - assert:
         that: profile.stat.checksum == lookup('file', playbook_dir + '/site.json', rstrip=false) | hash('sha256')
+    - name: Require a qualified operator source for the attribution root before provisioning a campaign slot
+      assert:
+        that: (lookup('file', playbook_dir + '/site.json') | from_json).operator_witnessed_call_boundaries
+        fail_msg: 'Frozen reader derives Hermes call boundaries from workload-writable receipts'
+      when: slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots
     - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
       changed_when: false
       register: checks

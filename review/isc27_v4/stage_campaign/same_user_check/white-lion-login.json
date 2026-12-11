@@ -1,0 +1,44 @@
+{
+  "host": "white-lion-login",
+  "scan": {
+    "host": "white-lion-login",
+    "uid": 39200065,
+    "groups": [
+      39200006,
+      39200065
+    ],
+    "external_catalog_mounts": [
+      "1070 31 0:47 / /cvmfs rw,relatime shared:500 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1283,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=18961"
+    ],
+    "namespace": "mnt:[4026531841]",
+    "rows": 471456,
+    "unsearchable_directories": 4045,
+    "volatile_proc_errors": [
+      [
+        "/proc/1856812/net",
+        22
+      ],
+      [
+        "/proc/1856812/task/1856812/net",
+        22
+      ],
+      [
+        "/proc/572012/net",
+        22
+      ],
+      [
+        "/proc/572012/task/572012/net",
+        22
+      ]
+    ],
+    "errors": []
+  },
+  "catalog_roots": {
+    "software.eessi.io": "df55297833742cbfa7aae655d534626607c6e704",
+    "cvmfs-config.cern.ch": "ce85f5a13252ad36435ca6102298ea9edd7a22dd"
+  },
+  "inventory_sha256": "01df3ad5cd4388c4c18db8edfb0577c69e02993a2553809bd3ca05d6926d6141",
+  "digests": 1293,
+  "matches": [],
+  "errors": []
+}

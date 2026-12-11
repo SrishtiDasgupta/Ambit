@@ -15,7 +15,9 @@
     "lammps": 2700,
     "noaa": 1800
   },
+  "login_ptrace_scope_minimum": 1,
   "model": "openai/gpt-oss-120b",
+  "operator_witnessed_call_boundaries": false,
   "provider": "Blablador",
   "reader_sha256": "ef8c1f8d9190d5f6edb2662fbf562e9f198cea1de9dff25921bea5b5ee7b8800",
   "required_lammps_outputs": [
@@ -24,8 +26,9 @@
     "final.restart"
   ],
   "sampling_source": "https://github.com/openai/gpt-oss/blob/main/README.md",
-  "stop_rules_sha256": "01a3b014e0ecc4ddb7c1842a500bfd621a33097d81bbaf686f0818d199e56387",
+  "stop_rules_sha256": "c2bfadf46709decb465f6464aa237c5a700b57dadc138295d986e198d4187bc7",
   "temperature": 1.0,
+  "terminal": "same-user native shell",
   "tool_bridges": [],
   "top_p": 1.0
 }

@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3, -I, -B, -c,
+               "import json;from pathlib import Path;p=json.loads(Path('/var/lib/ambit-readiness/site.json').read_bytes());print(json.dumps({k:p[k] for k in ('operator_witnessed_call_boundaries','tool_call_boundary_source','minimum_login_ptrace_scope','campaign_terminal')}));assert p['operator_witnessed_call_boundaries'] is False"]
+      changed_when: false
+      register: profile
+    - debug: var=profile.stdout
+    - name: Verify the preserved NOAA fixture from a plain shell under the workload account
+      command:
+        chdir: /nfshome/ambit-projects/h-v4-noaa-01/project
+        argv: [/usr/sbin/runuser, -u, user_srishti, '--', /bin/bash, -c, 'test -r README.md && test -x /usr/bin/sbatch && id -un']
+      changed_when: false
+      register: plain
+    - debug: var=plain.stdout
+    - command: squeue -h -p ambit
+      changed_when: false
+      register: queue
+    - debug: var=queue.stdout

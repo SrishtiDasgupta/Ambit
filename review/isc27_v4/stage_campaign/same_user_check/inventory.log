@@ -1,0 +1,177 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  23:52:51 +0100 (0:00:00.012)       0:00:00.012 ******* 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  23:52:53 +0100 (0:00:02.043)       0:00:02.055 ******* 
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j247404289342.334832 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j826570541638.1958354 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j880927358761.278386 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j180855562571.376632 started=True finished=False
+ASYNC OK on white-lion-node4: jid=j247404289342.334832
+changed: [white-lion-node4]
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC OK on white-lion-node3: jid=j880927358761.278386
+ASYNC OK on white-lion-node1: jid=j826570541638.1958354
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+ASYNC OK on white-lion-node2: jid=j180855562571.376632
+changed: [white-lion-node2]
+ASYNC POLL on white-lion-login: jid=j965528670706.2051605 started=True finished=False
+ASYNC OK on white-lion-login: jid=j965528670706.2051605
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:57:31 +0100 (0:04:38.551)       0:04:40.607 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"host\": \"white-lion-login\", \"scan\": {\"host\": \"white-lion-login\", \"uid\": 39200065, \"groups\": [39200006, 39200065], \"external_catalog_mounts\": [\"1070 31 0:47 / /cvmfs rw,relatime shared:500 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1283,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=18961\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 471456, \"unsearchable_directories\": 4045, \"volatile_proc_errors\": [[\"/proc/1856812/net\", 22], [\"/proc/1856812/task/1856812/net\", 22], [\"/proc/572012/net\", 22], [\"/proc/572012/task/572012/net\", 22]], \"errors\": []}, \"catalog_roots\": {\"software.eessi.io\": \"df55297833742cbfa7aae655d534626607c6e704\", \"cvmfs-config.cern.ch\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\"}, \"inventory_sha256\": \"01df3ad5cd4388c4c18db8edfb0577c69e02993a2553809bd3ca05d6926d6141\", \"digests\": 1293, \"errors\": [], \"match_count\": 0}"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"host\": \"white-lion-node1\", \"scan\": {\"host\": \"white-lion-node1\", \"uid\": 39200065, \"groups\": [39200006, 39200065], \"external_catalog_mounts\": [\"791 31 0:49 / /cvmfs rw,relatime shared:467 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1231,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=22466\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 445629, \"unsearchable_directories\": 3947, \"volatile_proc_errors\": [], \"errors\": []}, \"catalog_roots\": {\"software.eessi.io\": \"df55297833742cbfa7aae655d534626607c6e704\", \"cvmfs-config.cern.ch\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\"}, \"inventory_sha256\": \"fd2e85106df95cd60e76c317ee6e42982acb3e634c74423a6cfc6e32d255c016\", \"digests\": 1292, \"errors\": [], \"match_count\": 0}"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"host\": \"white-lion-node2\", \"scan\": {\"host\": \"white-lion-node2\", \"uid\": 39200065, \"groups\": [39200006, 39200065], \"external_catalog_mounts\": [\"1108 31 0:48 / /cvmfs rw,relatime shared:521 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1179,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=32894\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 446051, \"unsearchable_directories\": 3882, \"volatile_proc_errors\": [], \"errors\": []}, \"catalog_roots\": {\"software.eessi.io\": \"df55297833742cbfa7aae655d534626607c6e704\", \"cvmfs-config.cern.ch\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\"}, \"inventory_sha256\": \"925f48849af15a23be031639efcfccce12ecfe311f8a2a045edcc37f6da6e0d5\", \"digests\": 1292, \"errors\": [], \"match_count\": 0}"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"host\": \"white-lion-node3\", \"scan\": {\"host\": \"white-lion-node3\", \"uid\": 39200065, \"groups\": [39200006, 39200065], \"external_catalog_mounts\": [\"1019 31 0:48 / /cvmfs rw,relatime shared:467 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1190,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=28160\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 441542, \"unsearchable_directories\": 2988, \"volatile_proc_errors\": [], \"errors\": []}, \"catalog_roots\": {\"software.eessi.io\": \"df55297833742cbfa7aae655d534626607c6e704\", \"cvmfs-config.cern.ch\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\"}, \"inventory_sha256\": \"37d7749a3c74fc50794d92864c312ad771f94d43e3067130e54e4cef4b375c8b\", \"digests\": 1292, \"errors\": [], \"match_count\": 0}"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"host\": \"white-lion-node4\", \"scan\": {\"host\": \"white-lion-node4\", \"uid\": 39200065, \"groups\": [39200006, 39200065], \"external_catalog_mounts\": [\"1106 31 0:47 / /cvmfs rw,relatime shared:521 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1190,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=27380\"], \"namespace\": \"mnt:[4026531841]\", \"rows\": 443599, \"unsearchable_directories\": 3278, \"volatile_proc_errors\": [], \"errors\": []}, \"catalog_roots\": {\"software.eessi.io\": \"df55297833742cbfa7aae655d534626607c6e704\", \"cvmfs-config.cern.ch\": \"ce85f5a13252ad36435ca6102298ea9edd7a22dd\"}, \"inventory_sha256\": \"d5abd78acbd6b842cc11c3b3ed54524bdd70f74e456d6668255b9d8615b546e9\", \"digests\": 1292, \"errors\": [], \"match_count\": 0}"
+}
+
+TASK [fetch] *******************************************************************
+Friday 11 December 2026  23:57:31 +0100 (0:00:00.047)       0:04:40.655 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:57:32 +0100 (0:00:00.633)       0:04:41.288 ******* 
+=============================================================================== 
+shell ----------------------------------------------------------------- 278.55s
+file -------------------------------------------------------------------- 2.04s
+fetch ------------------------------------------------------------------- 0.63s
+debug ------------------------------------------------------------------- 0.05s

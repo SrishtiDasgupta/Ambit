@@ -1,0 +1,39 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    audit: /nfshome/ambit-inventory-same-user-9117f558
+  tasks:
+    - copy:
+        src: ../option_b/final_check/restrict_packages.py
+        dest: /root/ambit-same-user-restrict-packages.py
+        mode: '0400'
+    - replace:
+        path: /root/ambit-same-user-restrict-packages.py
+        regexp: /nfshome/ambit-inventory-after-checkout-95475e6f
+        replace: '{{ audit }}'
+    - command: /usr/bin/python3 /root/ambit-same-user-restrict-packages.py
+      register: restricted
+    - debug: var=restricted.stdout
+    - shell: |
+        python3 - <<'PY'
+        import json,os,pwd,socket
+        from pathlib import Path
+        root=Path('{{ audit }}')
+        rows=json.loads((root/(socket.gethostname()+'.packages.json')).read_bytes())
+        u=pwd.getpwnam('user_srishti')
+        os.initgroups(u.pw_name,u.pw_gid)
+        os.setgid(u.pw_gid)
+        os.setuid(u.pw_uid)
+        denied=0
+        for path,_ in rows['matches']:
+            try:
+                with open(path,'rb'): pass
+            except PermissionError:
+                denied+=1
+        assert denied==len(rows['matches']) and not rows['errors']
+        print(json.dumps(dict(host=socket.gethostname(),checked=rows['checked'],matched=len(rows['matches']),denied=denied)))
+        PY
+      register: check
+      changed_when: false
+    - debug: var=check.stdout

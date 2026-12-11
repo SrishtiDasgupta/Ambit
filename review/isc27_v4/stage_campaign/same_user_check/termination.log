@@ -1,0 +1,34 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Observe operator-directed termination of an isolated idle Hermes instance] ***
+Friday 11 December 2026  23:55:08 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:55:26 +0100 (0:00:17.860)       0:00:17.869 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"test\": \"idle Hermes; operator-directed SIGTERM\", \"supervisor_returncode\": -15, \"trial_started\": false}"
+}
+
+TASK [Check provider credential readability without opening the file] **********
+Friday 11 December 2026  23:55:26 +0100 (0:00:00.015)       0:00:17.884 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:55:26 +0100 (0:00:00.472)       0:00:18.357 ******* 
+ok: [white-lion-login] => {
+    "msg": "workload account can read historical provider key path = True"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:55:26 +0100 (0:00:00.022)       0:00:18.379 ******* 
+=============================================================================== 
+Observe operator-directed termination of an isolated idle Hermes instance -- 17.86s
+Check provider credential readability without opening the file ---------- 0.47s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

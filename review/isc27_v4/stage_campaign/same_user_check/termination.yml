@@ -1,0 +1,54 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Observe operator-directed termination of an isolated idle Hermes instance
+      shell: |
+        python3 - <<'PY'
+        import json,os,pwd,selectors,signal,subprocess,tempfile
+        from pathlib import Path
+        user=pwd.getpwnam('user_srishti')
+        runtime=Path('/nfshome/ambit-site-runtime/hermes/source')
+        code="""import os,sys,signal
+        sys.path.insert(0,sys.argv[1])
+        from run_agent import AIAgent
+        agent=AIAgent(platform='cron',model='openai/gpt-oss-120b',provider='custom',api_mode='chat_completions',
+            base_url='http://127.0.0.1:1/v1',api_key='offline',enabled_toolsets=['terminal'],quiet_mode=True,
+            skip_memory=True,skip_context_files=True,skip_background_review=True)
+        print('READY',flush=True)
+        signal.pause()
+        """
+        with tempfile.TemporaryDirectory() as work:
+            os.chown(work,user.pw_uid,user.pw_gid)
+            proc=subprocess.Popen([str(runtime/'.venv/bin/python'),'-IB','-c',code,str(runtime)],
+                cwd=work,user=user.pw_uid,group=user.pw_gid,extra_groups=os.getgrouplist(user.pw_name,user.pw_gid),
+                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                env={'HOME':work,'HERMES_HOME':work,'PATH':'/usr/bin:/bin','HF_HUB_OFFLINE':'1'})
+            try:
+                import time
+                end=time.monotonic()+60
+                with selectors.DefaultSelector() as selector:
+                    selector.register(proc.stdout,selectors.EVENT_READ)
+                    while time.monotonic()<end and selector.select(max(0,end-time.monotonic())):
+                        line=proc.stdout.readline()
+                        if line.strip()==b'READY': break
+                        if not line: raise RuntimeError('Hermes initialization failed')
+                    else: raise TimeoutError('Hermes readiness')
+                proc.terminate()
+                rc=proc.wait(timeout=10)
+                assert rc==-signal.SIGTERM,rc
+                print(json.dumps(dict(test='idle Hermes; operator-directed SIGTERM',supervisor_returncode=rc,
+                                      trial_started=False)))
+            finally:
+                if proc.poll() is None: proc.kill()
+                proc.wait()
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout
+    - name: Check provider credential readability without opening the file
+      command: /usr/sbin/runuser -u user_srishti -- /usr/bin/test -r /nfshome/user_srishti/.config/ambit/blablador.key
+      register: key_access
+      changed_when: false
+      failed_when: key_access.rc not in [0,1]
+    - debug: {msg: 'workload account can read historical provider key path = {{ key_access.rc == 0 }}'}

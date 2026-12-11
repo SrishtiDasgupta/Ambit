@@ -1,0 +1,88 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  23:58:05 +0100 (0:00:00.009)       0:00:00.009 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+
+TASK [replace] *****************************************************************
+Friday 11 December 2026  23:58:07 +0100 (0:00:02.411)       0:00:02.421 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:58:08 +0100 (0:00:01.030)       0:00:03.452 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:58:09 +0100 (0:00:00.962)       0:00:04.414 ******* 
+ok: [white-lion-login] => {
+    "restricted.stdout": "{\"matches\": 4, \"pending\": []}"
+}
+ok: [white-lion-node1] => {
+    "restricted.stdout": "{\"matches\": 4, \"pending\": []}"
+}
+ok: [white-lion-node2] => {
+    "restricted.stdout": "{\"matches\": 2, \"pending\": []}"
+}
+ok: [white-lion-node3] => {
+    "restricted.stdout": "{\"matches\": 2, \"pending\": []}"
+}
+ok: [white-lion-node4] => {
+    "restricted.stdout": "{\"matches\": 2, \"pending\": []}"
+}
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  23:58:09 +0100 (0:00:00.039)       0:00:04.453 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:58:10 +0100 (0:00:00.721)       0:00:05.175 ******* 
+ok: [white-lion-login] => {
+    "check.stdout": "{\"host\": \"white-lion-login\", \"checked\": 88, \"matched\": 4, \"denied\": 4}"
+}
+ok: [white-lion-node1] => {
+    "check.stdout": "{\"host\": \"white-lion-node1\", \"checked\": 59, \"matched\": 4, \"denied\": 4}"
+}
+ok: [white-lion-node2] => {
+    "check.stdout": "{\"host\": \"white-lion-node2\", \"checked\": 70, \"matched\": 2, \"denied\": 2}"
+}
+ok: [white-lion-node3] => {
+    "check.stdout": "{\"host\": \"white-lion-node3\", \"checked\": 21, \"matched\": 2, \"denied\": 2}"
+}
+ok: [white-lion-node4] => {
+    "check.stdout": "{\"host\": \"white-lion-node4\", \"checked\": 56, \"matched\": 2, \"denied\": 2}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:58:10 +0100 (0:00:00.041)       0:00:05.216 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.41s
+replace ----------------------------------------------------------------- 1.03s
+command ----------------------------------------------------------------- 0.96s
+shell ------------------------------------------------------------------- 0.72s
+debug ------------------------------------------------------------------- 0.04s
+debug ------------------------------------------------------------------- 0.04s

@@ -44,6 +44,7 @@ for rel in ('agent/tool_executor.py','tools/hosted_tool_policy.py','tools/tool_s
 site['login'][operator+'reader-freeze.json'] = digest(here/'reader-freeze.json')
 write(here/'profile.json', dict(model='openai/gpt-oss-120b',provider='Blablador',temperature=1.0,top_p=1.0,
     sampling_source='https://github.com/openai/gpt-oss/blob/main/README.md',allowed_tools=['terminal','process_manage'],
+    operator_witnessed_call_boundaries=False,terminal='same-user native shell',login_ptrace_scope_minimum=1,
     tool_bridges=[],deadline_seconds={'lammps':2700,'gr4j':1800,'noaa':1800},cohorts=['plain','variant'],
     argv_capacity_bytes_including_separators=1024,argument_dependent_path_on_truncation='unknown',
     required_lammps_outputs=['log.lammps','final.data','final.restart'],reader_sha256=pin,

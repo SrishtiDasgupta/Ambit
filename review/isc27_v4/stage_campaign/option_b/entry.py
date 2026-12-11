@@ -1,12 +1,10 @@
 """Non-interactive Option B controller in a private, root-provisioned runtime."""
-from contextlib import ExitStack
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import stat
 import sys
-from unittest.mock import patch
 
 from src.ambit.isc_campaign_shell_agent import run
 
@@ -21,10 +19,8 @@ def trusted(path: Path) -> None:
 def main(root: Path, provider_fd: int) -> None:
     from placement import placement
     placement()
-    from tools.environments import local
-    from tools import process_registry
     root = root.absolute()
-    for name in ('policy.json','launch.json','runtime.json','terminal-shell','public-slot','plugin'):
+    for name in ('policy.json','launch.json','runtime.json','public-slot','plugin'):
         trusted(root/name)
     launch = root/'launch.json'
     plan = json.loads(launch.read_bytes())
@@ -40,19 +36,12 @@ def main(root: Path, provider_fd: int) -> None:
     work = Path(policy['project'])
     runtime = json.loads((root/'runtime.json').read_bytes())
     trusted(Path(runtime['executable']).resolve())
-    shell = str(root/'terminal-shell')
     public = Path('/nfshome/ambit-projects')/(root/'public-slot').read_text().strip()
     if work != public/'project' or not (public/'shell-state').is_dir():
         raise ValueError('Public workspace and terminal namespace differ')
-    # Both pipe and PTY background spawns use _find_shell. Foreground and
-    # adopted foreground processes come from LocalEnvironment._run_bash.
-    with ExitStack() as stack:
-        stack.enter_context(patch.object(local.LocalEnvironment,'get_temp_dir',return_value=str(public/'shell-state')))
-        stack.enter_context(patch.object(local,'_find_bash',return_value=shell))
-        stack.enter_context(patch.object(process_registry,'_find_shell',return_value=shell))
-        run(work,Path(policy['private_journal']),root/'policy.json',launch,
-            sha256(launch.read_bytes()).hexdigest(),plan['task'],runtime,root/'plugin',
-            provider_fd=provider_fd,assignment=plan['workflow'])
+    run(work,Path(policy['private_journal']),root/'policy.json',launch,
+        sha256(launch.read_bytes()).hexdigest(),plan['task'],runtime,root/'plugin',
+        provider_fd=provider_fd,assignment=plan['workflow'])
 
 
 if __name__ == '__main__':

@@ -21,6 +21,9 @@ def check(profile):
         if p.stat().st_uid or p.stat().st_mode & 0o022 or digest(p)!=pin:
             raise ValueError(f'Site digest or ownership mismatch: {p}')
     if host=='white-lion-login':
+        scope = int(Path('/proc/sys/kernel/yama/ptrace_scope').read_text())
+        if scope < profile['minimum_login_ptrace_scope']:
+            raise ValueError(f'Login ptrace_scope below profile minimum: {scope}')
         cap=Path('/sys/fs/cgroup/user.slice/user-39200065.slice')
         for path,expected in profile['slice'].items():
             if (cap/path).read_text().strip()!=expected:

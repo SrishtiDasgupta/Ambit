@@ -1,0 +1,71 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:52:51 +0100 (0:00:00.004)       0:00:00.004 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:52:54 +0100 (0:00:02.656)       0:00:02.660 ******* 
+ok: [white-lion-login] => {
+    "yama.stdout": "kernel.yama.ptrace_scope = 1"
+}
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:52:54 +0100 (0:00:00.013)       0:00:02.673 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:52:54 +0100 (0:00:00.585)       0:00:03.259 ******* 
+ok: [white-lion-login] => {
+    "queue.stdout": ""
+}
+
+PLAY [login] *******************************************************************
+
+TASK [tempfile] ****************************************************************
+Friday 11 December 2026  23:52:54 +0100 (0:00:00.023)       0:00:03.282 ******* 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  23:52:55 +0100 (0:00:00.471)       0:00:03.753 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Friday 11 December 2026  23:52:55 +0100 (0:00:00.516)       0:00:04.270 ******* 
+changed: [white-lion-login] => (item=tool_probe.py)
+changed: [white-lion-login] => (item=../../../../src/ambit/isc_campaign_trial_profile.py)
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:52:59 +0100 (0:00:04.080)       0:00:08.350 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:53:29 +0100 (0:00:29.469)       0:00:37.820 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "PROFILE_RESULT {\"initial\": [\"terminal\", \"tool_call\", \"tool_describe\", \"tool_search\"], \"session_tools\": [\"process_manage\", \"terminal\"], \"original_bridge\": [\"process_manage\"], \"unrestricted_installation_bridge\": [\"annotate_preview\", \"browser_vault\", \"close_terminal\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"process_manage\", \"read_terminal\", \"read_window_below\", \"session_search\", \"set_theme\", \"show_tip\", \"text_to_speech\", \"todo_list\"], \"final_tools\": [\"process_manage\", \"terminal\"], \"denied\": [\"annotate_preview\", \"browser_exec\", \"browser_vault\", \"clarify\", \"close_terminal\", \"delegate_task\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"execute_code\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"memory\", \"patch\", \"read_file\", \"read_terminal\", \"read_window_below\", \"search_files\", \"session_search\", \"set_theme\", \"show_tip\", \"skill_manage\", \"skill_view\", \"skills_list\", \"text_to_speech\", \"todo_list\", \"tool_call\", \"tool_describe\", \"tool_search\", \"unregistered_campaign_probe\", \"web_extract\", \"web_search\", \"write_file\"], \"terminal\": \"campaign-ready\", \"process_manage\": {\"processes\": []}, \"wire_requests\": [\"openai/gpt-oss-120b\"], \"config\": {\"temperature\": 1.0, \"top_p\": 1.0}, \"deadlines\": {\"lammps\": 2700, \"noaa\": 1800, \"gr4j\": 1800}}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Friday 11 December 2026  23:53:29 +0100 (0:00:00.019)       0:00:37.839 ******* 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=10   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:53:29 +0100 (0:00:00.503)       0:00:38.342 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 29.47s
+copy -------------------------------------------------------------------- 4.08s
+command ----------------------------------------------------------------- 2.66s
+command ----------------------------------------------------------------- 0.59s
+file -------------------------------------------------------------------- 0.52s
+file -------------------------------------------------------------------- 0.50s
+tempfile ---------------------------------------------------------------- 0.47s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.01s

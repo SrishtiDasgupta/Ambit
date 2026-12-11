@@ -15,6 +15,11 @@ def report(rows, schedule=None):
     for row in rows:
         failures = list(row.get('stop_events', []))
         if schedule is not None:
+            rc = row.get('controller_rc')
+            if type(rc) is not int or not row.get('controller_status_evidence'):
+                failures.append('missing supervisor terminal status')
+            elif rc < 0:
+                failures.append(f'controller terminated by signal {-rc}')
             slot=schedule.get(row['trial'])
             if not slot or (row['workflow'],row.get('cohort')) != (slot['workflow'],slot['cohort']):
                 failures.append('schedule and observed fixture disagree')

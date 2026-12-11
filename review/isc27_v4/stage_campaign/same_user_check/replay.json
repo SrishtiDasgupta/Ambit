@@ -1,0 +1,23 @@
+{
+  "archive": "white-lion-login-evidence.tar.gz",
+  "member": "harness/shell-receipts.json",
+  "sha256": "980fb8597065c159b6c9fa670b6b0c150f34478a41422a12fcec240a5ac1a12b",
+  "calls": {
+    "background-exit": {
+      "dispatch_ns": 2003595658372316,
+      "returned_ns": 2003597145222016
+    },
+    "login-network": {
+      "dispatch_ns": 2003597230078628,
+      "returned_ns": 2003599015863916
+    },
+    "worker-network": {
+      "dispatch_ns": 2003599106194452,
+      "returned_ns": 2003599327969326
+    },
+    "worker-result": {
+      "dispatch_ns": 2003599432328942,
+      "returned_ns": 2003657824454682
+    }
+  }
+}

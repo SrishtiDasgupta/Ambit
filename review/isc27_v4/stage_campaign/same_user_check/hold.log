@@ -1,0 +1,46 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:57:10 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:57:11 +0100 (0:00:00.771)       0:00:00.780 ******* 
+ok: [white-lion-login] => {
+    "profile.stdout": "{\"operator_witnessed_call_boundaries\": false, \"tool_call_boundary_source\": \"workload-uid shell-receipts.json\", \"minimum_login_ptrace_scope\": 1, \"campaign_terminal\": \"same-user native shell\"}"
+}
+
+TASK [Verify the preserved NOAA fixture from a plain shell under the workload account] ***
+Friday 11 December 2026  23:57:11 +0100 (0:00:00.019)       0:00:00.800 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:57:12 +0100 (0:00:00.482)       0:00:01.283 ******* 
+ok: [white-lion-login] => {
+    "plain.stdout": "user_srishti"
+}
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  23:57:12 +0100 (0:00:00.021)       0:00:01.304 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  23:57:12 +0100 (0:00:00.473)       0:00:01.777 ******* 
+ok: [white-lion-login] => {
+    "queue.stdout": ""
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  23:57:12 +0100 (0:00:00.021)       0:00:01.798 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 0.77s
+Verify the preserved NOAA fixture from a plain shell under the workload account --- 0.48s
+command ----------------------------------------------------------------- 0.47s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

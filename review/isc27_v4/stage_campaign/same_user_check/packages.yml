@@ -1,0 +1,22 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    audit: /nfshome/ambit-inventory-same-user-9117f558
+  tasks:
+    - wait_for: {path: '{{ audit }}/{{ inventory_hostname }}.summary.json', timeout: 1800}
+    - copy:
+        src: ../option_b/final_check/packaged.py
+        dest: '/root/ambit-same-user-packages.py'
+        mode: '0400'
+    - replace:
+        path: /root/ambit-same-user-packages.py
+        regexp: /nfshome/ambit-inventory-after-checkout-95475e6f
+        replace: '{{ audit }}'
+    - command: /usr/bin/python3 /root/ambit-same-user-packages.py
+      async: 1800
+      poll: 10
+    - fetch:
+        src: '{{ audit }}/{{ inventory_hostname }}.packages.json'
+        dest: '{{ playbook_dir }}/{{ inventory_hostname }}.packages.json'
+        flat: true
