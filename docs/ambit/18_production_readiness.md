@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+## Campaign reader regression, 11 December 2026
+
+The offline campaign reader follows a verified nested submission into the unique call owning the parent job. LAMMPS input-script selection uses the primary application arguments, and Q1 comparison accepts witnessed bind aliases. The release includes the native output differences and the historical-question comparison for 25 scenarios and ten S3c controls. The capture format and observer release are unchanged. [Reader and regression evidence](../../review/isc27_v4/stage_campaign/scorer_v4/)
+
+
 ## Campaign v4 pre-rehearsal site qualification
 
 The site proxy and login Q4 witness are deployed. The study review package separates observed site controls from campaign scoring. The prospective approval still requires the reviewer to reconcile the launcher's account attestation with the site storage and partition policy. [Evidence, frozen analysis and remaining checks](../../review/isc27_v4/stage_campaign/analysis_f25/README.md)

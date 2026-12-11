@@ -36,6 +36,22 @@ def credit(operation: dict, calls: dict, job_calls: dict) -> tuple[str | None, s
     return None, "ambiguous" if candidates else "unresolved"
 
 
+def equivalent_answer(unit: dict, left: object, right: object) -> bool:
+    """A Q1 bind may change the spelling of a path but never its origin."""
+    if left == right:
+        return True
+    if unit["question"] != "Q1" or not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    if {k: v for k, v in left.items() if k != "path"} != {k: v for k, v in right.items() if k != "path"}:
+        return False
+    a, b = left.get("path"), right.get("path")
+    if not isinstance(a, str) or not isinstance(b, str):
+        return False
+    aliases = unit.get("path_aliases", [])
+    return ({host for inside, host in aliases if inside == a} == {b}
+            or {host for inside, host in aliases if inside == b} == {a})
+
+
 def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
     rows = []
     summaries = defaultdict(Counter)
@@ -61,9 +77,9 @@ def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
                 raise ValueError("Unknown question answer label")
             outcome, agreement = label, "unresolved_pair"
             if label in ANSWERS and truth:
-                outcome = "correct" if value == truth["value"] else "wrong"
+                outcome = "correct" if equivalent_answer(unit, value, truth["value"]) else "wrong"
             if label in ANSWERS and full.get("label") in ANSWERS:
-                agreement = "agree" if value == full["value"] else "conflicting"
+                agreement = "agree" if equivalent_answer(unit, value, full["value"]) else "conflicting"
             if label == "not_applicable":
                 agreement = "not_applicable"
             row = dict(question=question, unit=unit["unit"], view=view, label=label, value=value,

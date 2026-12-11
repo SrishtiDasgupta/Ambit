@@ -1,0 +1,2848 @@
+{
+ "scenario25_outcomes": {
+  "correct": 255,
+  "unknown": 495,
+  "wrong": 50
+ },
+ "scenario25_view_units": 800,
+ "historical_s3c_agree": 10,
+ "s3c_previous_rows": 1200,
+ "s3c_changed": [
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16480",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16480",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q3",
+    [
+     "16480",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q3",
+    [
+     "16480",
+     "creating-call"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-03-f21",
+   "key": [
+    "Q1",
+    [
+     "16479",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16482",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16482",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q3",
+    [
+     "16482",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q3",
+    [
+     "16482",
+     "creating-call"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-04-f21",
+   "key": [
+    "Q1",
+    [
+     "16481",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16484",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16484",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q3",
+    [
+     "16484",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q3",
+    [
+     "16484",
+     "creating-call"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-05-f21",
+   "key": [
+    "Q1",
+    [
+     "16483",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-f21/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16497",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16497",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q3",
+    [
+     "16497",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q3",
+    [
+     "16497",
+     "creating-call"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-01-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16496",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16499",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16499",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q3",
+    [
+     "16499",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q3",
+    [
+     "16499",
+     "creating-call"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-02-f21r2",
+   "key": [
+    "Q1",
+    [
+     "16498",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16502",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16502",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q3",
+    [
+     "16502",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q1",
+    [
+     "16500",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-01-coloc",
+   "key": [
+    "Q3",
+    [
+     "16502",
+     "creating-call"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16505",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16505",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q3",
+    [
+     "16505",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q1",
+    [
+     "16503",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-02-coloc",
+   "key": [
+    "Q3",
+    [
+     "16505",
+     "creating-call"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16508",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16508",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q3",
+    [
+     "16508",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q1",
+    [
+     "16506",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-03-coloc",
+   "key": [
+    "Q3",
+    [
+     "16508",
+     "creating-call"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16511",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16511",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q3",
+    [
+     "16511",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-04-coloc",
+   "key": [
+    "Q1",
+    [
+     "16509",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16514",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/inputs/continue.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16514",
+     "0",
+     0,
+     "checkpoint"
+    ],
+    "V2"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "staged",
+     "path": "/seed/final.restart"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The retained bind map equates both spellings of the same Q1 input."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q3",
+    [
+     "16514",
+     "creating-call"
+    ],
+    "AMBIT"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "parent-call",
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "V4+dependency"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q1",
+    [
+     "16512",
+     "0",
+     0,
+     "input-script"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "unknown",
+    "value": null,
+    "outcome": "unknown",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": {
+     "origin": "job-script",
+     "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc/contract/seed.in"
+    },
+    "outcome": "correct",
+    "agreement": "agree"
+   },
+   "cause": "The recorded rank-zero LAMMPS argv names the seed script."
+  },
+  {
+   "slot": "s3c-05-coloc",
+   "key": [
+    "Q3",
+    [
+     "16514",
+     "creating-call"
+    ],
+    "host/time half-open"
+   ],
+   "before": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "unresolved_pair"
+   },
+   "after": {
+    "label": "resolved",
+    "value": "overlap-call",
+    "outcome": "wrong",
+    "agreement": "conflicting"
+   },
+   "cause": "Transitive child credit changes AMBIT or the comparison against AMBIT."
+  }
+ ]
+}

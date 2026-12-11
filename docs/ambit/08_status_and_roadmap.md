@@ -1,5 +1,10 @@
 # AMBIT Implementation Status and Roadmap
 
+## Campaign reader regression, 11 December 2026
+
+The offline campaign reader follows a verified nested submission into the unique call owning the parent job. LAMMPS input-script selection uses the primary application arguments, and Q1 comparison accepts witnessed bind aliases. The release includes the native output differences and the historical-question comparison for 25 scenarios and ten S3c controls. The capture format and observer release are unchanged. [Reader and regression evidence](../../review/isc27_v4/stage_campaign/scorer_v4/)
+
+
 ## White Lion campaign placement — 2026-12-11
 
 Slurm assigns the study account to the `ambit` partition on nodes 1–4. Plain and worker-origin submissions completed in that partition, and the controller rejected requests for `batch` and node5. The deployment retained the existing job and walltime limits. [Configuration and control receipts](../../review/isc27_v4/stage_campaign/placement/README.md)

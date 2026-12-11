@@ -1,5 +1,10 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Campaign reader regression, 11 December 2026
+
+The offline campaign reader follows a verified nested submission into the unique call owning the parent job. LAMMPS input-script selection uses the primary application arguments, and Q1 comparison accepts witnessed bind aliases. The release includes the native output differences and the historical-question comparison for 25 scenarios and ten S3c controls. The capture format and observer release are unchanged. [Reader and regression evidence](../../review/isc27_v4/stage_campaign/scorer_v4/)
+
+
 ## Successful-exec ordering in F2.4
 
 Native successful-exec sequence numbers follow ring consumption order. A ring slot can be reserved before sampling its clock, so adjacent observations can have decreasing boot timestamps. The F2.4 reader retains all existing sequence, source, schema and accounting checks and accepts that timestamp order. Joins that require chronology use same-host, same-boot timestamps. The native record format is unchanged. [Retained validator recheck](../../review/isc27_v4/stage_h/validator_order/)

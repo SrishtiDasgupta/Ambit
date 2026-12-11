@@ -238,7 +238,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     for row in execs:
         argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
         name = row.filename.decode(errors="backslashreplace")
-        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv)
+        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv,
+                         verified_job_scope=replay.job)
         output.append(item)
         images[row.tgid].append(item)
     for row in process:
@@ -293,7 +294,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
 
 
 def link_submissions(jobs, snapshots, native, operations, archive_failures) -> tuple[dict, dict, list, dict]:
-    links, exec_ids, binding_rows, by_job = {}, {}, [], {}
+    exec_ids, binding_rows, by_job = {}, [], {}
     for job in jobs:
         identifier = job["job"]
         proofs = native.get(identifier, [])
@@ -319,24 +320,40 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures) -> t
         by_job[identifier] = (scope, matches[0])
         binding_rows.append(dict(job=identifier, status="unique", binding=binding, scheduler=source,
                                  evidence=matches[0]["evidence"]))
+    links = submission_owners(by_job)
+    for row in binding_rows:
+        job = row["job"]
+        if job in by_job:
+            scope, process = by_job[job]
+            row.update(submitter_job=scope, submitter_step=process["step"], credited_calls=links.get(job, []))
+    return links, exec_ids, binding_rows, by_job
+
+
+def submission_owners(by_job: dict) -> dict:
+    """Propagate only exact submission execs obtained from uniquely bound scopes."""
+    links = {}
     remaining = set(by_job)
     while remaining:
-        linked = set()
-        for job in sorted(remaining):
+        credited = set()
+        for job in remaining:
             scope, process = by_job[job]
             if scope is None:
-                candidates = process["executor_calls"]
-            elif scope in links and process["step"] == "0" and process.get("initial_step"):
-                candidates = links[scope]
+                owners = process["executor_calls"]
+            elif (process.get("verified_job_scope") == scope
+                  and (process["step"] in (None, "batch") or (str(process["step"]).isdecimal()
+                       and int(process["step"]) <= 0xfffffff0))):
+                # A job-wide E1 archive witnesses membership even when the batch
+                # submitter has no SPANK rank. Never assign a numeric step here.
+                owners = links.get(scope, [])
             else:
                 continue
-            if candidates:
-                links[job] = candidates
-            linked.add(job)
-        if not linked:
+            if len(owners) == 1:
+                links[job] = owners
+                credited.add(job)
+        if not credited:
             break
-        remaining -= linked
-    return links, exec_ids, binding_rows, by_job
+        remaining -= credited
+    return links
 
 
 def first_workload_verified(operation: dict, job: dict, root: Path, manifest: dict) -> bool:
@@ -362,7 +379,7 @@ def source_view(row: dict, view: str, calls: dict) -> bool:
     return view in {"V2", "V4"} and row["operation"] == "open" and row.get("success") and row.get("application")
 
 
-def obligations(root: Path, manifest: dict, job: dict) -> list[dict]:
+def obligations(root: Path, manifest: dict, job: dict, operations: list[dict]) -> list[dict]:
     fixture = retained(root, manifest, "fixture.json", {})
     workflow, phase = fixture.get("workflow"), job["recipe"]
     if workflow == "noaa":
@@ -372,7 +389,14 @@ def obligations(root: Path, manifest: dict, job: dict) -> list[dict]:
     if workflow == "gr4j" and phase in {"node-local", "shared"}:
         return [dict(rank=rank, input="forcing", paths=["/forcing.dly"]) for rank in range(4)]
     if workflow == "lammps" and phase in {"seed", "full", "restart"}:
-        result = [dict(rank=0, input="input-script", paths=["/inputs/continue.in"])]
+        scripts = set()
+        for row in operations:
+            if (row["job"] != job["job"] or row["step"] != "0" or row["rank"] != 0
+                    or row["operation"] != "exec" or row.get("filename") != "/opt/ambit/lammps/bin/lmp"):
+                continue
+            args = row.get("argv") or []
+            scripts.update(arg for flag, arg in zip(args, args[1:]) if flag in {"-in", "-i"})
+        result = [dict(rank=0, input="input-script", paths=sorted(scripts) if len(scripts) == 1 else [])]
         if phase == "restart":
             result.append(dict(rank=0, input="checkpoint", paths=["/seed/final.restart"]))
         return result
@@ -387,7 +411,7 @@ def workflow_episodes(root: Path, manifest: dict, jobs, operations, calls, links
         identifier = job["job"]
         owner = links.get(identifier, ())
         call = owner[0] if len(owner) == 1 else None
-        for record in obligations(root, manifest, job):
+        for record in obligations(root, manifest, job, operations):
             rank, item = record["rank"], record["input"]
             rows = [r for r in operations if (r["job"], r["rank"], r["step"]) == (identifier, rank, "0")]
             opens = [r for r in rows if r["operation"] == "open" and r.get("application")
@@ -476,7 +500,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
 
     for job in jobs:
         identifier = job["job"]
-        science = obligations(root, manifest, job)
+        science = obligations(root, manifest, job, ops)
         ranked = [row for row in ops if row["job"] == identifier and row["rank"] is not None]
         for record in science:
             rank, day = record["rank"], record["input"]
@@ -523,12 +547,16 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                                                [evidence(output), *connection_refs(fetch)])
                 if miss:
                     views["AMBIT"] = value("not staged", [r["evidence"] for r in miss])
-                if "V4" not in views and identifier in returned and job["recipe"] in {"staged", "archive"}:
+                if identifier in returned and job["recipe"] in {"staged", "archive"}:
                     requested = value(dict(origin=job["recipe"], path=record["paths"][0] if job["recipe"] == "staged" else None),
                                       [calls[returned[identifier]]["transcript"]], "declared")
-                    views.update(V1=requested, V4=requested)
+                    views.setdefault("V1", requested)
+                    views.setdefault("V4", requested)
             unit("Q1", [identifier, "0", rank, day], views, truth,
                  reason="Preparation origin needs a reproduced producer link")
+            units[-1]["path_aliases"] = [list(pair) for pair in sorted({
+                (r["path"], r["host_path"]) for r in rows if r.get("host_path") and r["path"] != r["host_path"]
+            })]
         if not science and job["recipe"] != "cache":
             unit("Q1", [identifier, "unresolved_input_inventory"], reason="Scientific input units unavailable")
         for r in ranked:
