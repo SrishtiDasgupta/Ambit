@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 
 from .common_agent_terminal import save_record
 from .isc_campaign_v4_recipes import digest, read
+from .isc_campaign_shell_index import SHELL_RECEIPTS, read_groups
 from .isc_scope_replay_source import read_transport
 from .isc_e1a_binding import parse_snapshot
 
@@ -99,6 +100,14 @@ def build_manifest(root: Path) -> dict:
         if not wire.with_name("request").is_file() or not (
                 wire.with_name("response.json").is_file() or wire.with_name("error.json").is_file()):
             issue("provider", base, "Transport attempt is missing the request or a terminal response/error")
+        elif wire.with_name("response.json").is_file():
+            response = load(base + "/response.json", {})
+            try:
+                body = relative_path(root, base + "/response")
+                if digest(body) != response.get("sha256") or not isinstance(response.get("status"), int):
+                    raise ValueError("Wire response digest or status differs")
+            except (OSError, ValueError) as error:
+                issue("provider", base, str(error))
     if len(wires) != len(provider_requests):
         issue("provider", "wire", "Provider hook and retained transport-attempt counts differ")
     if not provider_requests:
@@ -112,7 +121,7 @@ def build_manifest(root: Path) -> dict:
         identity = load(base + "/identity.json", {})
         response = path.with_name("response.json")
         if not response.is_file():
-            if identity.get("api_request_id") not in provider_errors:
+            if identity.get("api_request_id") not in provider_errors and not path.with_name("error.json").is_file():
                 issue("provider", base, "Neither response nor related provider error was retained")
             continue
         row = load(base + "/response.json", {})
@@ -123,6 +132,13 @@ def build_manifest(root: Path) -> dict:
                 issue("call", f"{base}:{index}", "Provider proposal ID is absent")
 
     receipts, job_results, direct_snapshots = {}, set(), {}
+    if (root / SHELL_RECEIPTS).is_file():
+        try:
+            receipts, shell_issues = read_groups(relative_path(root, SHELL_RECEIPTS))
+            for item, reason in shell_issues:
+                issue("call", item, reason)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            issue("call", SHELL_RECEIPTS, str(error))
     for path in sorted(root.glob("journal/call-*/request.json")):
         base = path.parent.relative_to(root).as_posix()
         request = load(base + "/request.json", {})

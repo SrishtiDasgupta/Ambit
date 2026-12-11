@@ -1,0 +1,61 @@
+{
+  "title": "AMBIT Natural v4 trial evidence manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "trial", "status", "files", "calls", "jobs", "archives", "unmatched"],
+  "properties": {
+    "schema": {"const": "ambit.isc-campaign-evidence/v1"},
+    "trial": {"type": ["string", "null"]},
+    "status": {"enum": ["complete", "incomplete"]},
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "size"],
+        "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "size": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "calls": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["path", "status"],
+        "properties": {
+          "path": {"type": "string"},
+          "status": {"enum": ["success", "failed", "timed_out", "refused", "unresolved"]}
+        }
+      }
+    },
+    "jobs": {"type": "object"},
+    "proxy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {"enum": ["retained", "unverified"]},
+          "policy": {"type": "string"},
+          "access_log": {"type": "string"},
+          "witness": {"type": "string"}
+        }
+      }
+    },
+    "archives": {"type": "array", "items": {"type": "object", "required": ["job", "host", "path", "sha256", "binding_coverage"]}},
+    "unmatched": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "item", "reason"],
+        "properties": {
+          "kind": {"enum": ["artifact", "transcript", "provider", "call", "platform", "scheduler", "native", "proxy"]},
+          "item": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "complete"}}}, "then": {"properties": {"unmatched": {"maxItems": 0}}}},
+    {"if": {"properties": {"status": {"const": "incomplete"}}}, "then": {"properties": {"unmatched": {"minItems": 1}}}}
+  ]
+}

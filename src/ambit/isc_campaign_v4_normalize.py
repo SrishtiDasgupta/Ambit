@@ -9,6 +9,7 @@ from tarfile import TarError
 
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_proxy_evidence import access_rows
+from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view
 from .isc_campaign_v4_manifest import accounting, relative_path
 from .isc_campaign_v4_recipes import digest, read
 from .isc_e1_native import binding_for, submission_witnesses
@@ -41,7 +42,12 @@ def value(item, records: list, label="resolved") -> dict:
 
 def call_inventory(root: Path, manifest: dict) -> tuple[dict, list, dict | None]:
     calls, transcript = {}, []
+    groups = retained(root, manifest, SHELL_RECEIPTS, [])
     for identifier, item in manifest["calls"].items():
+        if item.get("format") == "hermes-shell":
+            calls[identifier] = call_view(groups, item, identifier)
+            transcript.append(calls[identifier]["transcript"])
+            continue
         base = item["path"]
         request = retained(root, manifest, base + "/request.json", {})
         executor = retained(root, manifest, base + "/executor.json", {})
@@ -163,6 +169,15 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     executor_roots = defaultdict(set)
     if not replay.job:
         for identifier, receipt in calls.items():
+            if "executor_windows" in receipt:
+                for window in receipt["executor_windows"]:
+                    if (window["host"], window["boot"]) != (replay.host, boot):
+                        continue
+                    candidates = [row.common.boot_ns for row in births[window["pid"]]
+                                  if window["begin"] <= row.common.boot_ns <= window["end"]]
+                    if len(candidates) == 1:
+                        executor_roots[(window["pid"], candidates[0])].add(identifier)
+                continue
             if receipt["host"] != replay.host or receipt["boot"] != boot or receipt["pid"] is None:
                 continue
             returned = receipt["returned_ns"]

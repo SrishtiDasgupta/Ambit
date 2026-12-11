@@ -55,8 +55,15 @@ class SessionLog:
             self.receipts.event("provider-response-without-request", api_request_id=api_request_id, response=response)
 
     def provider_error(self, **fields: object) -> None:
-        self.receipts.event("provider-error", **{
-            key: fields.get(key) for key in ("api_request_id", "status_code", "retry_count", "error", "reason")})
+        record = {key: fields.get(key) for key in
+                  ("api_request_id", "status_code", "retry_count", "error", "reason")}
+        self.receipts.event("provider-error", **record)
+        attempts = self.attempts.get(record["api_request_id"], [])
+        if attempts:
+            attempt = attempts[-1]
+            save_record(attempt / f"error-{time.monotonic_ns()}.json", record)
+            if not (attempt / "error.json").exists():
+                save_record(attempt / "error.json", record)
 
 
 def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approval_sha256: str,
@@ -109,11 +116,14 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
                           max_tokens=4096, request_overrides={"temperature": 0, "top_p": 1},
                           session_id=work.name)
     save_record(journal/"resolved-tools.json", agent.tools)
+    conversation_closed = False
     try:
         with provider_wire(journal), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
             outcome = agent.run_conversation(task, task_id=work.name)
         save_record(journal/"hermes-outcome.json", outcome)
+        conversation_closed = True
     finally:
         rows = [json.loads(path.read_bytes()) for path in sorted(journal.glob("shell-*.json"))]
         save_record(evidence/"shell-receipts.json", group_receipts(rows))
+        save_record(evidence/"agent-status.json", {"dispatch_passed": conversation_closed})
         save_record(evidence/"agent-done.json", {"finished_monotonic_ns": time.monotonic_ns()})
