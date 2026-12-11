@@ -15,11 +15,12 @@ from .isc_e2b_stats import block_deltas, inference
 from .isc_perf_p3b import steal
 
 HOSTS = tuple(prior.HOSTS[:5])
-RETRY = os.environ.get("AMBIT_F23_NOAA_ATTEMPT") == "q02"
-WORK = Path("temp/isc-f23-qual/noaa") / ("q02" if RETRY else "")
+ATTEMPT = os.environ.get("AMBIT_F23_NOAA_ATTEMPT", "q01")
+RUNS = Path("temp/isc-f23-qual/noaa")
+WORK = RUNS / (ATTEMPT if ATTEMPT != "q01" else "")
 LAYOUT = Path("temp/isc-f23-noaa")
-STAGE = "/var/tmp/isc-f23-noaa-q02" if RETRY else "/var/tmp/isc-f23-noaa-q01"
-GATE_TAG = "f23n02" if RETRY else "f23n01"
+STAGE = f"/var/tmp/isc-f23-noaa-{ATTEMPT}"
+GATE_TAG = f"f23n{ATTEMPT[1:]}"
 LIMIT = ("head:login:compute",)
 PLAY = Path("deploy/ansible/isc_e2b_scoped.yml")
 RESERVATION = Path("deploy/ansible/isc_f23_noaa_reservation.yml")
@@ -28,9 +29,32 @@ CANDIDATE = Path("review/isc27_v4/stage_f23/candidate.json")
 MEASUREMENT = Path("review/isc27_v4/stage_e/e2_overhead/sizing/workload-members.sha256.json")
 
 
+def schedule(attempt: str) -> list[tuple[int, int, str]]:
+    if attempt not in ("q01", "q02", "q03"):
+        raise ValueError(f"Unknown NOAA operator attempt {attempt}")
+    return [(block, member, mode)
+            for block in range(3 if attempt == "q03" else 1, 5)
+            for member, mode in enumerate(("off", "default", "default", "off"), 1)]
+
+
+def verify_resume(initial: dict, checks: dict) -> None:
+    earlier = RUNS / "q02"
+    records = [load(path) for path in earlier.glob("arms/*/record.json")]
+    expected = {(block, member) for block in (1, 2) for member in range(1, 5)}
+    if len(records) != len(expected) or {(r["block"], r["member"]) for r in records} != expected:
+        raise ValueError("Resume requires all eight original arm receipts")
+    layout = load(earlier / "layout-initial.json")
+    for host in HOSTS:
+        reference = load(earlier / f"{host}-platform.json")
+        if (any(checks[host][key] != reference[key] for key in
+                ("boot_id", "kernel", "btf_sha256", "packages_sha256", "artifacts", "cpus"))
+                or initial["hosts"][host]["hostId"] != layout["hosts"][host]["hostId"]):
+            raise ValueError(f"{host}: original comparison platform changed")
+
+
 def run_arm(block: int, slot_number: int, mode: str, checks: dict, manifest: str, release: dict) -> dict:
     suffix = "off" if mode == "off" else "on"
-    slot = f"arm-b208-f23-{suffix}-{block}-{slot_number}" + ("-r2" if RETRY else "")
+    slot = f"arm-b208-f23-{suffix}-{block}-{slot_number}" + (f"-r{ATTEMPT[-1]}" if ATTEMPT != "q01" else "")
     folder = WORK / "arms" / slot
     folder.mkdir(parents=True)
     layout_before = prior.live_layout(slot + "-before", LAYOUT, expected_hosts=HOSTS)
@@ -89,6 +113,8 @@ def run_arm(block: int, slot_number: int, mode: str, checks: dict, manifest: str
 
 def summarize() -> dict:
     rows = [load(path) for path in sorted(WORK.glob("arms/*/record.json"))]
+    if ATTEMPT == "q03":
+        rows.extend(load(path) for path in sorted((RUNS / "q02").glob("arms/*/record.json")))
     metrics = ("phase_seconds", "total_raw_seconds", "total_seconds")
     blocks = []
     for index in range(1, 5):
@@ -117,6 +143,7 @@ def summarize() -> dict:
 
 
 def main() -> None:
+    arms = schedule(ATTEMPT)
     if sys.argv[1:] == ["summarize"]:
         print(json.dumps(summarize(), sort_keys=True, indent=2))
         return
@@ -124,6 +151,8 @@ def main() -> None:
     save(WORK/"layout-initial.json", initial)
     release = load(CANDIDATE)
     checks = {host: load(WORK/f"{host}-platform.json") for host in HOSTS}
+    if ATTEMPT == "q03":
+        verify_resume(initial, checks)
     for host, witness in checks.items():
         expected = dict(release["native_artifacts_by_host"][host], **{"runtime.pyz": release["runtime_sha256"]})
         if (witness["artifacts"] != expected or witness["cpus"] != initial["hosts"][host]["flavor"]["vcpus"]
@@ -141,18 +170,18 @@ def main() -> None:
         if rc:
             raise RuntimeError("The NOAA prolog activation failed")
         activated = True
-        for index in range(1, 5):
-            for member, mode in enumerate(("off", "default", "default", "off"), 1):
-                arm = run_arm(index, member, mode, checks, manifest, release)
-                if not arm["hosts"]:
-                    raise RuntimeError(f"No operator receipt for {arm['slot']}; inspect the retained attempt")
+        for index, member, mode in arms:
+            arm = run_arm(index, member, mode, checks, manifest, release)
+            if not arm["hosts"]:
+                raise RuntimeError(f"No operator receipt for {arm['slot']}; inspect the retained attempt")
     finally:
         if activated:
             rc = launch(LIMIT, GATE, dict(f23_tag=GATE_TAG, f23_action="restore"), WORK/"restore.log")
             if rc:
                 print("NOAA prolog restoration failed", flush=True)
             else:
-                launch(LIMIT, GATE, dict(f23_tag="f23nrestored", f23_action="inspect"), WORK/"inspect.log")
+                tag = "f23n3restored" if ATTEMPT == "q03" else "f23nrestored"
+                launch(LIMIT, GATE, dict(f23_tag=tag, f23_action="inspect"), WORK/"inspect.log")
         if reservation_ok:
             launch(HOSTS[:1], RESERVATION, dict(f23_reservation_action="release"), WORK/"release.log")
     save(WORK/"results.json", summarize())

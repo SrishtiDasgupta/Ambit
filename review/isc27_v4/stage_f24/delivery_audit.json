@@ -1,0 +1,1641 @@
+{
+  "e2b": {
+    "median_success_segments": 14.0,
+    "observed_arms": 20,
+    "range_success_segments": [
+      13,
+      15
+    ],
+    "shutdown_failures": 0
+  },
+  "e2b_arms": [
+    {
+      "arm": "arm-b208-noaa-cmp-01-2",
+      "backlog": {
+        "available_bytes": 2995245056,
+        "bytes_by_state": {
+          "reclaimed": 32503157
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 53
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-01-2.json.gz",
+      "input_sha256": "3e21089b512e1dd997acd43eae35c16127181fe2f92cb1e688e85826b3cda1a6",
+      "job": "15659",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-01-2",
+        "channel": "success",
+        "producer_instance_id": "d8c82889-d61f-44e5-8b67-64919cc5928a",
+        "source_context_sha256": "6e5a5f68d1406e33d1c8f27746863c6579dd71b6bb4e783b5f576be28b014bc9",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "54eb5866-f817-47f4-a8ae-b72b89ee9ac0"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 586062,
+      "success_seconds": 30,
+      "success_segments": 13
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-01-3",
+      "backlog": {
+        "available_bytes": 2965196800,
+        "bytes_by_state": {
+          "reclaimed": 34959113
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-01-3.json.gz",
+      "input_sha256": "dacac4b1ceee9536ffa6799eccf67b13cafc22bc9973d6da88a3dc380f87b264",
+      "job": "15660",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-01-3",
+        "channel": "success",
+        "producer_instance_id": "4f096ab0-7b64-45c4-a62d-47ae33b80f53",
+        "source_context_sha256": "8577aa6c9c303041a4cf08858612373d57d531591a3c6dc103ce2a2a4782ee89",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "f58f3618-236b-4dc5-9808-54d2d8000fb2"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 631547,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-02-2",
+      "backlog": {
+        "available_bytes": 2790891520,
+        "bytes_by_state": {
+          "reclaimed": 35494811
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-02-2.json.gz",
+      "input_sha256": "00031341c2cda2ad571d36ca56642f6824ee0fcbed1cf8531d014aeb66a5ca88",
+      "job": "15683",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-02-2",
+        "channel": "success",
+        "producer_instance_id": "7eceaa8d-815e-441a-995d-edf0b22896d1",
+        "source_context_sha256": "cc2485553e490435294e971f6fff4f10e6fe7b98eaa0b346ba9460e3c9b38078",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "2c6ec577-7b8e-4c25-ae47-ed0b126b9a21"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 641471,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-02-3",
+      "backlog": {
+        "available_bytes": 2760859648,
+        "bytes_by_state": {
+          "reclaimed": 32503349
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 53
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-02-3.json.gz",
+      "input_sha256": "455e1e47bc9fa202c3fdde1ce6f009acb2866b4e06d03c0d13ba50346ca27a11",
+      "job": "15684",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-02-3",
+        "channel": "success",
+        "producer_instance_id": "d3e7c6ee-ff88-41ac-a762-0ed68ac33089",
+        "source_context_sha256": "5c1044ecbc1055b72c879f206344b9b2ec51f4cb87348a92f14e80fd10561b11",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "a8c56d9e-aaad-49d6-84dd-e8a26af33019"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 586062,
+      "success_seconds": 30,
+      "success_segments": 13
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-03-2",
+      "backlog": {
+        "available_bytes": 2608123904,
+        "bytes_by_state": {
+          "reclaimed": 34957894
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-03-2.json.gz",
+      "input_sha256": "8b38bf022a5e2a62af0bfb29b84b928cc57ac2e2aa854455b1755eede09172f7",
+      "job": "15695",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-03-2",
+        "channel": "success",
+        "producer_instance_id": "9c2e1f8d-52f6-4238-a836-284cc5e9f079",
+        "source_context_sha256": "02fc44a1ec560d56e51141ca5e7751f43a98766c8a8d5f3aec02322485617fd9",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "9e611983-36f7-4d1e-aee4-e4a18ae8db8f"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 631547,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-03-3",
+      "backlog": {
+        "available_bytes": 2578055168,
+        "bytes_by_state": {
+          "reclaimed": 35315813
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-03-3.json.gz",
+      "input_sha256": "6a9a4fd7433e60711d34de94212e5032d9d4da2b808e10174b8dc8abbc09047e",
+      "job": "15696",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-03-3",
+        "channel": "success",
+        "producer_instance_id": "5b176959-92df-4dff-a585-f5418bd5043e",
+        "source_context_sha256": "1ec81057c3cfc683f484f7ae594e81446ac9ca4fa32d5ac18a01f844cf5e112f",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "5195404d-e8a2-4be7-912d-0cb775784ef2"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 638163,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-04-2",
+      "backlog": {
+        "available_bytes": 2491400192,
+        "bytes_by_state": {
+          "reclaimed": 35762691
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-04-2.json.gz",
+      "input_sha256": "166a41496df3d311c36883a1f97d405ec70f8dc7f1b5e07ce61147a84e7c9496",
+      "job": "15719",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-04-2",
+        "channel": "success",
+        "producer_instance_id": "7c453f3b-2d2b-4375-b936-54fdd817187f",
+        "source_context_sha256": "f14965d7c935a40f1736c0604380dd92c1a32155a5f918b29c605ae003baf4b5",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "d93b49c7-3fba-4c45-a925-b2199ea998d7"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 646434,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-04-3",
+      "backlog": {
+        "available_bytes": 2461224960,
+        "bytes_by_state": {
+          "reclaimed": 38084249
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 61
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-04-3.json.gz",
+      "input_sha256": "81cfbc9c192bad0bbf8fe40c87a1b49aa4d0f0923ef97e0f15e120213c27bddd",
+      "job": "15720",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-04-3",
+        "channel": "success",
+        "producer_instance_id": "6d4d43a1-c1c2-4313-bfe0-f5ca28b51d58",
+        "source_context_sha256": "6ae66e02713d153b8625d797b52c0a7831a6a4a7569f04d91ef87beaa45dff42",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "bcfd794c-1427-4f2b-b6ec-b61d3ef46231"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 689438,
+      "success_seconds": 30,
+      "success_segments": 15
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-05-2",
+      "backlog": {
+        "available_bytes": 2299916288,
+        "bytes_by_state": {
+          "reclaimed": 35940836
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 58
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-05-2.json.gz",
+      "input_sha256": "99fd6565ce4586660c51172b3c98291a930cd4c4891e6553be8e931af738157c",
+      "job": "15731",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-05-2",
+        "channel": "success",
+        "producer_instance_id": "09611b81-1f6a-49e6-8343-7776e4d00551",
+        "source_context_sha256": "e9d6478fea1e332308ea147a46c3d54ba62c1f9e0e902668e349c1cb8f744656",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "7bb1deb4-343d-4060-a89e-ec0c2e2eca54"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 649742,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-05-3",
+      "backlog": {
+        "available_bytes": 2269798400,
+        "bytes_by_state": {
+          "reclaimed": 36030162
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 59
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-05-3.json.gz",
+      "input_sha256": "2f030f7dbc18d2cd657309715aa1a7b688048c5f9e1882dacfbf5f66472022c8",
+      "job": "15732",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-05-3",
+        "channel": "success",
+        "producer_instance_id": "8e3e143a-3be2-4481-93e5-5a40da453d2b",
+        "source_context_sha256": "1b94aca00d0c226e1a1c980ca5448e3f0f847a37d01851c69f7da47ee3541730",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "5df6b421-4215-44e0-8d3e-5f57f0b57234"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 651396,
+      "success_seconds": 30,
+      "success_segments": 15
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-06-2",
+      "backlog": {
+        "available_bytes": 2103611392,
+        "bytes_by_state": {
+          "reclaimed": 35193780
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-06-2.json.gz",
+      "input_sha256": "4c2cc3018a29fea3da666d7c1e076694a557fdfc6faa43a979549a51421cf928",
+      "job": "15755",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-06-2",
+        "channel": "success",
+        "producer_instance_id": "11173607-15ad-4cee-b645-162b54ce2319",
+        "source_context_sha256": "6c7616a818295450b345534e8c04505167a75c8bce4bb3ac932c53f4a6b88e30",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "1c9a27f0-f928-4be8-97df-e231347d3ec4"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 638752,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-06-3",
+      "backlog": {
+        "available_bytes": 2073534464,
+        "bytes_by_state": {
+          "reclaimed": 35193545
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-06-3.json.gz",
+      "input_sha256": "fb496fcb66329ecd226a083e08051dc9f034117bf6c71bdbb030bacadb583017",
+      "job": "15756",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-06-3",
+        "channel": "success",
+        "producer_instance_id": "74faac58-9464-400d-bae0-be0ded23964a",
+        "source_context_sha256": "dce3a1f4d888e2d2edf44d841ac053f4081b226b1c1ed67dac572761d04010b1",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "376131ff-676e-4d08-8ed3-66d2b0111567"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 638752,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-07-2",
+      "backlog": {
+        "available_bytes": 1915543552,
+        "bytes_by_state": {
+          "reclaimed": 35461700
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-07-2.json.gz",
+      "input_sha256": "256b9464ab435ca144602979fec78c3daae8cc9ffc7ee781f480a46dcf255d00",
+      "job": "15779",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-07-2",
+        "channel": "success",
+        "producer_instance_id": "25321f06-e70d-441a-8410-d551fc29e14c",
+        "source_context_sha256": "79190ab04f06b20d74ea0c1bb080aa6695a3cc2901e4c9bfd34beb008526f0ef",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "323e97be-3ddd-42f7-9bbd-11ed21303617"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 643738,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-07-3",
+      "backlog": {
+        "available_bytes": 1885462528,
+        "bytes_by_state": {
+          "reclaimed": 34881277
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-07-3.json.gz",
+      "input_sha256": "3ea4652b8780903927b5e2a0465cd90541ebd8b1854fd26c3cf8a893fb589404",
+      "job": "15780",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-07-3",
+        "channel": "success",
+        "producer_instance_id": "257edd06-38ba-47cd-b4e0-3a04d3c74621",
+        "source_context_sha256": "6c07770875bbb4b872f8d9520a9ab9472dcedc3796a2c5f115b400a5df970ebc",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "73b5c280-587d-41aa-962d-def956b12296"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 632935,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-08-2",
+      "backlog": {
+        "available_bytes": 1724157952,
+        "bytes_by_state": {
+          "reclaimed": 35729401
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-08-2.json.gz",
+      "input_sha256": "c86c43de3a459b175b60dac18ea461dd0e097623b34553db5ab23cdb69c63255",
+      "job": "15791",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-08-2",
+        "channel": "success",
+        "producer_instance_id": "fa5982ac-cab9-4e2e-a037-80d3d816e169",
+        "source_context_sha256": "bb5380d4cda483e71ef7e9331fdb0f3fa34490f1dd223749a66ff74c23cf4022",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "160c75da-9f3c-40f1-8f81-66e18c2e8e97"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 648724,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-08-3",
+      "backlog": {
+        "available_bytes": 1694130176,
+        "bytes_by_state": {
+          "reclaimed": 32647939
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 53
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-08-3.json.gz",
+      "input_sha256": "c3433bcf2946226f5eeb041553ca176c548c1f1e59c748e10ae4827023db7762",
+      "job": "15792",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-08-3",
+        "channel": "success",
+        "producer_instance_id": "71bd6bf4-f5a9-4969-9463-6e4660ba8cee",
+        "source_context_sha256": "79a016d676ec53eb1fd921f235321020d1691af8fbaaabe0cf2284370f851c1d",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "141da6e6-97c3-44cd-bda0-af663412a0b8"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 591385,
+      "success_seconds": 30,
+      "success_segments": 13
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-09-2",
+      "backlog": {
+        "available_bytes": 1527873536,
+        "bytes_by_state": {
+          "reclaimed": 35193455
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-09-2.json.gz",
+      "input_sha256": "0f3afad3ca10bbcd1e0ffec4b7d46751ac57da200dd4c515b4a2db6f5c4d080b",
+      "job": "15815",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-09-2",
+        "channel": "success",
+        "producer_instance_id": "12024c51-e94f-4253-9843-034baf06d9dd",
+        "source_context_sha256": "c95aa0fec9b57ad63f2c0707f2da4670edff13d03b7c6b02f953df060c156386",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "69c729ac-fcd8-4198-8bd9-9900e1d802dc"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 638752,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-09-3",
+      "backlog": {
+        "available_bytes": 1497804800,
+        "bytes_by_state": {
+          "reclaimed": 32782154
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 53
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-09-3.json.gz",
+      "input_sha256": "f265abaf412d47634b450d327b94edcfc7cc6866206236f18b441047d5a08ce4",
+      "job": "15816",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-09-3",
+        "channel": "success",
+        "producer_instance_id": "28cd8d56-029b-4991-bac4-560398bf0386",
+        "source_context_sha256": "e7414bfc9625e1f8d89b67ba88fd7db2e358eb5df9eba5ac3ecdcc8aeb66d3c9",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "f88e4bf5-a2a6-4c67-8298-8c870f6dfe32"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 593878,
+      "success_seconds": 30,
+      "success_segments": 13
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-10-2",
+      "backlog": {
+        "available_bytes": 1344806912,
+        "bytes_by_state": {
+          "reclaimed": 35461566
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 57
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-10-2.json.gz",
+      "input_sha256": "8b03fa90bdb458184643c1302a1bc0312afde75f0addeb7253e9866408f1ecf8",
+      "job": "15827",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-10-2",
+        "channel": "success",
+        "producer_instance_id": "abf009b6-11f2-4454-b8ab-d8546cb83e2d",
+        "source_context_sha256": "51b14d888947e1db18c6763334a594339f76cc61535c84c9a407970ee33c0adf",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "082f2140-a9eb-48d3-9dde-da4068433330"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 643738,
+      "success_seconds": 30,
+      "success_segments": 14
+    },
+    {
+      "arm": "arm-b208-noaa-cmp-10-3",
+      "backlog": {
+        "available_bytes": 1314693120,
+        "bytes_by_state": {
+          "reclaimed": 36131122
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 59
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_g/e2b/runs/arm-b208-noaa-cmp-10-3.json.gz",
+      "input_sha256": "a10c2e27748d506209cb3d5f78a85a8e5d1a7ccfd4f73b49dfc9c9ab8e07c2e7",
+      "job": "15828",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-noaa-cmp-10-3",
+        "channel": "success",
+        "producer_instance_id": "032f0091-9682-40e6-ac03-481ca160bb47",
+        "source_context_sha256": "10f6c26f8c9f44afceac8e94f50d9c28354223fba1e94bafcef6118c77a6a6f9",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "33964acd-4f9d-4974-85e3-0879e66fffda"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 656203,
+      "success_seconds": 30,
+      "success_segments": 15
+    }
+  ],
+  "f23": {
+    "median_success_segments": 376.5,
+    "observed_arms": 8,
+    "range_success_segments": [
+      369,
+      438
+    ],
+    "shutdown_failures": 3
+  },
+  "f23_arms": [
+    {
+      "arm": "arm-b208-f23-on-1-2-r2",
+      "backlog": {
+        "available_bytes": 1653219328,
+        "bytes_by_state": {
+          "reclaimed": 34435749
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 419
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-1-2-r2.json.gz",
+      "input_sha256": "a97c343f31afc028400cd559e38d2e2e53f60ed5ef36ec1d86a3643f39abd01d",
+      "job": "16619",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-1-2-r2",
+        "channel": "success",
+        "producer_instance_id": "862d6ef9-5a47-4684-9735-d1f0dc364927",
+        "source_context_sha256": "a93538e45a06c9aeda63eb21a83ae030c7a2d72d9b6137d793ca65fcfe382f09",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "86d1ef68-3e23-415c-a94c-2809044fd767"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 624633,
+      "success_seconds": 1,
+      "success_segments": 376
+    },
+    {
+      "arm": "arm-b208-f23-on-1-3-r2",
+      "backlog": {
+        "available_bytes": 1640280064,
+        "bytes_by_state": {
+          "reclaimed": 33810498
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 410
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-1-3-r2.json.gz",
+      "input_sha256": "27d1dc7762c23d414001be17c36c63874679675666b6cee85b81544e471f3048",
+      "job": "16620",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-1-3-r2",
+        "channel": "success",
+        "producer_instance_id": "96b2cf3d-c8ee-4a32-a2ec-7b70cb6b5e25",
+        "source_context_sha256": "34147fa3090418b7bec8da4d5ee86cfc5d7e8d1d56be6ba4f6d9d26e2415f49b",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "9265d1c3-f524-46c2-8400-6cb5c40beeb9"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 612999,
+      "success_seconds": 1,
+      "success_segments": 369
+    },
+    {
+      "arm": "arm-b208-f23-on-2-2-r2",
+      "backlog": {
+        "available_bytes": 1626214400,
+        "bytes_by_state": {
+          "reclaimed": 35999322
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 438
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": true,
+          "returncode": -9,
+          "shutdown_acknowledged": false
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [
+        {
+          "detail": "{'returncode': -9, 'forced': True, 'shutdown_acknowledged': False}",
+          "error_type": "DeliveryWorkerExit",
+          "phase": "delivery-worker-stop",
+          "worker": 0
+        }
+      ],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-2-2-r2.json.gz",
+      "input_sha256": "23381ec08f167dddb6dd0695b70724b6efe1f3e9fa499a6a89ad46c0e04fe643",
+      "job": "16623",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-2-2-r2",
+        "channel": "success",
+        "producer_instance_id": "16364350-7ef6-4c99-840f-dd8964ce2f17",
+        "source_context_sha256": "08f8d67669cbc134fb7cee0ff3f011951d568e3e29bf6e58cee8e8191712331e",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "76001b3b-fd40-4363-b789-bc261fe7e83a"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 653718,
+      "success_seconds": 1,
+      "success_segments": 394
+    },
+    {
+      "arm": "arm-b208-f23-on-2-3-r2",
+      "backlog": {
+        "available_bytes": 1594068992,
+        "bytes_by_state": {
+          "reclaimed": 33854930
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 411
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": true,
+          "returncode": -9,
+          "shutdown_acknowledged": false
+        }
+      ],
+      "errors": [
+        {
+          "detail": "{'returncode': -9, 'forced': True, 'shutdown_acknowledged': False}",
+          "error_type": "DeliveryWorkerExit",
+          "phase": "delivery-worker-stop",
+          "worker": 1
+        }
+      ],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-2-3-r2.json.gz",
+      "input_sha256": "d06b8dbed8800c8e1ab7a983ac9532a62dcb7a1ea27f8441a8134ccf802fdc3a",
+      "job": "16624",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-2-3-r2",
+        "channel": "success",
+        "producer_instance_id": "87000f41-05f8-41d2-b49c-9df6e2bf3822",
+        "source_context_sha256": "04ef119a5372a9ad6ba7d3660ebec072c2ccd5b5556ee23cd6804792e3f3af2d",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "af99cc33-99a7-41cd-acbb-67fff7836092"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 613830,
+      "success_seconds": 1,
+      "success_segments": 370
+    },
+    {
+      "arm": "arm-b208-f23-on-3-2-r3",
+      "backlog": {
+        "available_bytes": 1535639552,
+        "bytes_by_state": {
+          "reclaimed": 34480497
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 420
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": true,
+          "returncode": -9,
+          "shutdown_acknowledged": false
+        }
+      ],
+      "errors": [
+        {
+          "detail": "{'returncode': -9, 'forced': True, 'shutdown_acknowledged': False}",
+          "error_type": "DeliveryWorkerExit",
+          "phase": "delivery-worker-stop",
+          "worker": 1
+        }
+      ],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-3-2-r3.json.gz",
+      "input_sha256": "0e904273efb253537bf5d59353a3deaebdc22813344b37d9d2f00641d9308fac",
+      "job": "16628",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-3-2-r3",
+        "channel": "success",
+        "producer_instance_id": "c4f64d6f-5fb7-43bb-aaa7-0baa399408ac",
+        "source_context_sha256": "14a401bc2e0c696713c3bf074cde9c6d992f4a435c07c9b6c1e0987bb0529273",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "8e95a003-2f3e-4e4c-9cb3-6211d8fdf7eb"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 625464,
+      "success_seconds": 1,
+      "success_segments": 377
+    },
+    {
+      "arm": "arm-b208-f23-on-3-3-r3",
+      "backlog": {
+        "available_bytes": 1502937088,
+        "bytes_by_state": {
+          "reclaimed": 39973480
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 487
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-3-3-r3.json.gz",
+      "input_sha256": "1e71e0affc150d762a63dfe8c11eeb7fee623ed7316d58ba4d1b63527b1dc404",
+      "job": "16629",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-3-3-r3",
+        "channel": "success",
+        "producer_instance_id": "51bc028f-f7cc-4d5f-bee1-5cd853d3710b",
+        "source_context_sha256": "f54c9bc9fe6b6846ff5e89cc9ef04d41cd0144eb0a386ea528004d4e57fabc83",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "030c6419-0005-4b3f-a0fb-603956f26074"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 727677,
+      "success_seconds": 1,
+      "success_segments": 438
+    },
+    {
+      "arm": "arm-b208-f23-on-4-2-r3",
+      "backlog": {
+        "available_bytes": 1489096704,
+        "bytes_by_state": {
+          "reclaimed": 34078412
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 413
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-4-2-r3.json.gz",
+      "input_sha256": "4d752a2d0dfc08ac78dfd219568a45a6d00e4a49bfbece8cf9479b19fe68567a",
+      "job": "16632",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-4-2-r3",
+        "channel": "success",
+        "producer_instance_id": "7f540e6d-a320-4d1d-8df1-e9ee7b640cd5",
+        "source_context_sha256": "3e69faab9f3ca7c4df602f679fbb42927bb048e78e42feffb59adf5eb86e0aea",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "456f50c3-9592-4921-bbc8-7d0e8f598c95"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 617985,
+      "success_seconds": 1,
+      "success_segments": 372
+    },
+    {
+      "arm": "arm-b208-f23-on-4-3-r3",
+      "backlog": {
+        "available_bytes": 1476071424,
+        "bytes_by_state": {
+          "reclaimed": 34703475
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 422
+        },
+        "unacknowledged_bytes": 0
+      },
+      "delivery": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "input": "review/isc27_v4/stage_f24/noaa_inputs/arm-b208-f23-on-4-3-r3.json.gz",
+      "input_sha256": "ff6fac447fa9b17d146b130f84374518c61396dcbaefecbbbfe693234276d991",
+      "job": "16633",
+      "published_terminals": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "shutdown_seconds": 5,
+      "source": {
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "capture_session_id": "arm-b208-f23-on-4-3-r3",
+        "channel": "success",
+        "producer_instance_id": "d10f0775-e0ba-4153-99d0-8209628af32b",
+        "source_context_sha256": "b6541e7f4025fa1625249807f5c98e588a8605b96f0c98d5ec76e35f90580514",
+        "source_host": "white-lion-login",
+        "storage_generation_id": "e911d33b-713f-438f-b9c8-4af4c06d1e1d"
+      },
+      "source_exit": {
+        "filesystem": 0,
+        "network-connect": 0,
+        "network-dns": 0,
+        "process": 0,
+        "success": 0
+      },
+      "success_bytes": 629619,
+      "success_seconds": 1,
+      "success_segments": 379
+    }
+  ]
+}

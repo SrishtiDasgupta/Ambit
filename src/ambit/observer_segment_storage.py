@@ -6,7 +6,7 @@ writer; background workers call delivery. This module has no workload handles.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from collections import deque
 from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
@@ -828,7 +828,8 @@ def reclaim_acknowledged(store: SegmentStore, archive: FilesystemArchive, *,
     return results
 
 
-def publish_stream_terminal(store: SegmentStore, archive: FilesystemArchive, stream: str) -> str:
+def publish_stream_terminal(store: SegmentStore, archive: FilesystemArchive, stream: str, *,
+                            cancelled: Callable[[], bool] | None = None) -> str:
     if not _pin(stream): raise ValueError('invalid stream identity')
     try: payload=_read(store.root/'streams'/stream/'terminal.json',store.uid)
     except OSError as error: raise ValueError('stream terminal is absent; recording remains unfinished') from error
@@ -851,7 +852,12 @@ def publish_stream_terminal(store: SegmentStore, archive: FilesystemArchive, str
     if _hash(context_payload)!=terminal['source_context']['source_context_sha256']:
         raise ValueError('stream native context changed')
     publish_archive_metadata(target/'source-context.bin',context_payload,trusted_uid=archive.uid)
-    for row in rows: archive.verify(row['descriptor'])
+    for row in rows:
+        if cancelled is not None and cancelled():
+            raise InterruptedError('archive terminal verification cancelled')
+        archive.verify(row['descriptor'])
+    if cancelled is not None and cancelled():
+        raise InterruptedError('archive terminal verification cancelled')
     publish_archive_metadata(target/'terminal.json',payload,trusted_uid=archive.uid)
     return _hash(payload)
 

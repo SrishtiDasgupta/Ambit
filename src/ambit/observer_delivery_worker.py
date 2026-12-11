@@ -109,10 +109,26 @@ class DeliveryWorker:
                     return dict(row)
         return None
 
-    def _publish_terminal(self, stream: str) -> str:
+    def _publish_terminal(self, stream: str, *, stop: threading.Event | _SignalStop | None = None) -> str:
         directory = self.store.root / 'streams' / stream
         if not os.path.lexists(directory / 'terminal.json'):
             return 'source-open-or-unfinished'
+        lock = os.open(directory / 'terminal-delivery.lock',
+                       os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        try:
+            info = os.fstat(lock)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != self.store.uid
+                    or info.st_nlink != 1 or info.st_mode & 0o022):
+                raise ValueError('unsafe terminal delivery lock')
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return 'publisher-busy'
+            return self._publish_owned_terminal(stream, directory, stop)
+        finally:
+            os.close(lock)
+
+    def _publish_owned_terminal(self, stream: str, directory: Path, stop: threading.Event | _SignalStop | None) -> str:
         marker = directory / 'archive-terminal-receipt.json'
         payload = read_bytes(directory / 'terminal.json', self.store.uid)
         pin = hashlib.sha256(payload).hexdigest()
@@ -126,7 +142,14 @@ class DeliveryWorker:
         rows = self.store.segments(stream)
         if any(row['state'] not in ('acknowledged', 'reclaimed') for row in rows):
             return 'awaiting-segments'
-        if publish_stream_terminal(self.store, self.archive, stream) != pin:
+        try:
+            published = publish_stream_terminal(self.store, self.archive, stream,
+                                                cancelled=stop.is_set if stop is not None else None)
+        except InterruptedError:
+            if stop is None or not stop.is_set():
+                raise
+            return 'shutdown-interrupted'
+        if published != pin:
             raise ValueError('published terminal pin disagrees')
         _same(marker, _canonical(expected), self.store.uid)
         return 'published'
@@ -181,7 +204,7 @@ class DeliveryWorker:
             if candidate is None:
                 result['terminal'] = dict(status='idle')
             else:
-                result['terminal'] = dict(status=self._publish_terminal(candidate['id']))
+                result['terminal'] = dict(status=self._publish_terminal(candidate['id'], stop=stop))
         except Exception as error:
             result['terminal'] = self._error('terminal', error)
         return result

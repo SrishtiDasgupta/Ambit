@@ -8,13 +8,13 @@
     repo: '{{ playbook_dir }}/../..'
     attempt: '{{ f23_noaa_stage_attempt | default("q01") }}'
     stage: '/var/tmp/isc-f23-noaa-{{ attempt }}'
-    local: '{{ repo }}/temp/isc-f23-qual/noaa{{ "/q02" if attempt == "q02" else "" }}'
+    local: '{{ repo }}/temp/isc-f23-qual/noaa{{ "/" + attempt if attempt != "q01" else "" }}'
     prior: /var/tmp/isc-e2b-208-tools-v07
   tasks:
     - ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
-          - attempt in ['q01', 'q02']
+          - attempt in ['q01', 'q02', 'q03']
     - ansible.builtin.file:
         path: /nfshome/user_srishti/ambit-stage-f23-noaa-q01
         state: directory

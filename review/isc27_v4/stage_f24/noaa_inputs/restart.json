@@ -1,0 +1,42 @@
+{
+  "earlier_attempt": "q02",
+  "first_arm": 9,
+  "interrupted": {
+    "exit_code": "0:0",
+    "job": "16626",
+    "local_receipt": "missing",
+    "slot": "arm-b208-f23-off-3-1-r2",
+    "slurm_state": "COMPLETED"
+  },
+  "preserving_completed_arms": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "restored_slurm_hashes": {
+    "white-lion-login": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-mgmt": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node-small": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node1": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node10": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node11": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node12": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node13": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node14": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node15": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node16": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node2": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node3": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node4": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node5": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node6": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node7": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node8": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node9": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+  }
+}

@@ -54,6 +54,39 @@ def test_worker_delivers_reclaims_and_publishes_replayable_terminal(tmp_path):
     assert receipt['measurement_complete'] is False
 
 
+def test_terminal_verification_does_not_duplicate_work_and_yields_to_stop(tmp_path, monkeypatch):
+    store, archive = setup(tmp_path)
+    source = writer(store, [b"many"] * 31)
+    while storage.deliver_once(store, archive)["status"] == "acknowledged":
+        pass
+    leader, peer = DeliveryWorker(store, archive), DeliveryWorker(store, archive)
+    stop = threading.Event()
+    entered, release = threading.Event(), threading.Event()
+    verify = archive.verify
+    reads = []
+
+    def held_verify(descriptor):
+        reads.append(descriptor["ordinal"])
+        if len(reads) == 1:
+            entered.set()
+            assert release.wait(5)
+        return verify(descriptor)
+
+    monkeypatch.setattr(archive, "verify", held_verify)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        publishing = pool.submit(leader._publish_terminal, source.stream_id, stop=stop)
+        assert entered.wait(5)
+        try:
+            assert peer._publish_terminal(source.stream_id) == "publisher-busy"
+        finally:
+            stop.set()
+            release.set()
+        assert publishing.result(5) == "shutdown-interrupted"
+    assert reads == [0]
+    assert not (source.directory / "archive-terminal-receipt.json").exists()
+    assert peer._publish_terminal(source.stream_id) == "published"
+
+
 def test_outage_retains_closed_files_and_input_can_continue(tmp_path, monkeypatch):
     store, archive = setup(tmp_path)
     source = writer(store, [b'first'] * 20, closed=False)

@@ -86,10 +86,10 @@ def main() -> None:
     observation = "on" if spec["mode"] == "default" else "off"
     if (spec["route"] != "noaa" or spec["kind"] != "comparison"
             or spec["mode"] not in ("off", "default")
-            or not re.fullmatch(rf"arm-b208-f23-{observation}-[1-4]-[1-4](?:-r2)?", spec["slot"])):
+            or not (slot := re.fullmatch(rf"arm-b208-f23-{observation}-[1-4]-[1-4](?:-r([23]))?", spec["slot"]))):
         raise ValueError("Invalid F2.3 NOAA comparison arm")
-    if spec["slot"].endswith("-r2"):
-        STATE = STATE.with_name("ambit-f23n02")
+    if attempt := slot[1]:
+        STATE = STATE.with_name(f"ambit-f23n0{attempt}")
     site.RESERVATION = "ambit-e2-f23-q01"
     site.SERIES = site.PACKAGE.with_name("ambit-stage-f23-noaa-q01")
     role = sys.argv[1] if len(sys.argv) > 1 else "operator"

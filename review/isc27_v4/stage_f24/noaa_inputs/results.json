@@ -1,0 +1,130 @@
+{
+  "arms_retained": 16,
+  "blocks": [
+    {
+      "arms": [
+        "arm-b208-f23-off-1-1-r2",
+        "arm-b208-f23-on-1-2-r2",
+        "arm-b208-f23-on-1-3-r2",
+        "arm-b208-f23-off-1-4-r2"
+      ],
+      "block": 1,
+      "complete": false
+    },
+    {
+      "arms": [
+        "arm-b208-f23-off-2-1-r2",
+        "arm-b208-f23-on-2-2-r2",
+        "arm-b208-f23-on-2-3-r2",
+        "arm-b208-f23-off-2-4-r2"
+      ],
+      "block": 2,
+      "complete": false
+    },
+    {
+      "arms": [
+        "arm-b208-f23-off-3-1-r3",
+        "arm-b208-f23-on-3-2-r3",
+        "arm-b208-f23-on-3-3-r3",
+        "arm-b208-f23-off-3-4-r3"
+      ],
+      "block": 3,
+      "complete": false
+    },
+    {
+      "arms": [
+        "arm-b208-f23-off-4-1-r3",
+        "arm-b208-f23-on-4-2-r3",
+        "arm-b208-f23-on-4-3-r3",
+        "arm-b208-f23-off-4-4-r3"
+      ],
+      "block": 4,
+      "complete": true,
+      "phase_seconds": {
+        "mean_percent": 2.3253500100764213,
+        "pairs_percent": [
+          1.087954550771797,
+          3.5627454693810456
+        ]
+      },
+      "total_raw_seconds": {
+        "mean_percent": 7.492090641674155,
+        "pairs_percent": [
+          6.754768409540612,
+          8.229412873807696
+        ]
+      },
+      "total_seconds": {
+        "mean_percent": 11.003315387077938,
+        "pairs_percent": [
+          9.90794026336328,
+          12.098690510792597
+        ]
+      }
+    }
+  ],
+  "comparisons": {
+    "phase_seconds": {
+      "equivalence": "inconclusive",
+      "estimate_percent": 2.3253500100764213,
+      "n": 1,
+      "tost_pvalues": null,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    },
+    "total_raw_seconds": {
+      "equivalence": "inconclusive",
+      "estimate_percent": 7.492090641674155,
+      "n": 1,
+      "tost_pvalues": null,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    },
+    "total_seconds": {
+      "equivalence": "inconclusive",
+      "estimate_percent": 11.003315387077938,
+      "n": 1,
+      "tost_pvalues": null,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    }
+  },
+  "e2b_noaa_default": [
+    {
+      "equivalence": "inconclusive",
+      "estimate_percent": 2.5733806978736036,
+      "incomplete_blocks": 0,
+      "metric": "phase_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "noaa",
+      "tost_pvalues": [
+        4.76230776826374e-06,
+        0.2568810246604044
+      ],
+      "two_sided_ci95_percent": [
+        1.1536332571476313,
+        3.993128138599576
+      ],
+      "upper95_percent": 3.723856640673752
+    },
+    {
+      "equivalence": "inconclusive",
+      "estimate_percent": 2.698420607425911,
+      "incomplete_blocks": 0,
+      "metric": "total_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "noaa",
+      "tost_pvalues": [
+        4.687791101402073e-06,
+        0.3244626993128017
+      ],
+      "two_sided_ci95_percent": [
+        1.2496229491419386,
+        4.147218265709883
+      ],
+      "upper95_percent": 3.8724370585410446
+    }
+  ]
+}
