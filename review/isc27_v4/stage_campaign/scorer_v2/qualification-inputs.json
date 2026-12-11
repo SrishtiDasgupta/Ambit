@@ -1,0 +1,32 @@
+{
+  "temp/campaign-site/q2-replay/shell-receipts.json": {
+    "bytes": 312977,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/shell-receipts.json",
+    "sha256": "e2d558171593e0215fc7705a6dc7be79be762fbf1a3b681dc77b4d041a58e3f7"
+  },
+  "temp/campaign-site/q2-replay/white-lion-login-evidence.tar.gz": {
+    "bytes": 34429981,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/white-lion-login-evidence.tar.gz",
+    "sha256": "fd170d6914829aab26d04952c227b118900a9c5ee54e98a9a32f201dc4ef0c72"
+  },
+  "temp/campaign-site/q2-replay/white-lion-node1-evidence.tar.gz": {
+    "bytes": 1419003,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+    "sha256": "5a67a5e744d5610b4dd0e76a1fc694a241f1be7d6bb647db4bb0bd2d58e45078"
+  },
+  "temp/campaign-site/q2-replay/white-lion-node2-evidence.tar.gz": {
+    "bytes": 1210489,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/white-lion-node2-evidence.tar.gz",
+    "sha256": "27f27616e111e18a41ce1b243cc04c16e04ca82731040b1b47d88731f72e0d40"
+  },
+  "temp/campaign-site/q2-replay/white-lion-node3-evidence.tar.gz": {
+    "bytes": 1168512,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+    "sha256": "8510c639a1869924332ff7bef571138df5de7167995c6dfabbd35020fa2a24fa"
+  },
+  "temp/campaign-site/q2-replay/white-lion-node4-evidence.tar.gz": {
+    "bytes": 1128314,
+    "canonical": "review/isc27_v4/stage_f24/qualification/round/white-lion-node4-evidence.tar.gz",
+    "sha256": "d01501bce6d7fed4da780e65f65900b39d2e84eca9c69ae93c384cda786ac78a"
+  }
+}

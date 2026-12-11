@@ -1,0 +1,30 @@
+{
+  "artifacts": {
+    "README.md": "5b42453825d4265c87537fff20eb86e02a880645b13b0ecd400ecbb9f52f435e",
+    "compare_qualification.py": "be55af0640a848f499cf2b6b25130f2d29d222f3b5f76127d5ee97cb1dff2e95",
+    "freeze.json": "6ec6101e1875206bea6d3776bf41251d45bde2943e5ebb3a510b0badc1b4eb35",
+    "freeze.py": "44ce31c21bfac233dc5fd634132733250d7983b5e06f25d6ecf78f2696de195b",
+    "freeze.sha256": "ce81e5fedafe6a88a4413f8e7df739a9f016e9626095944144a7777afb7bf9bb",
+    "qualification-comparison.json": "91a116c2a3d56267c11bf383d0b00809e3f6006f9524756a9bce6992f61ac643",
+    "qualification-inputs.json": "4d7fc942b4a74ae037b790d695643f53be761ebe9329c61e8dccdef945edd80f",
+    "qualification-rescore.json.gz": "8909b7db4a4babfc42dc9bb6f86018a91d1279a4c8ee9d127d5217d8241b8771",
+    "rehearsal-queue.log.gz": "c17eba2119bae30651dca3716bd4cfb14521c56540042535e8c8af6b5782d8d3",
+    "rehearsal-storage.log.gz": "c9bea558b67e68e153a73a815b4082a5b8bc4ddf1b55da704abf2b3f359ccbf8",
+    "replay_scenarios.py": "14e171e7bf82beb6f2f0d6ac20abd0373c8946b196dd25e4da9c7eb3eb10eee9",
+    "scenario-comparison.json": "8002cb3aaa11742283856b559bfb58e7e1dd0730801e11bd944bc8f5c8dad981",
+    "scenarios-rescore.json.gz": "9b6c36c727b4c803542ad7777848e6be98c2a3fe61a0fd564ea5932cd444d34e"
+  },
+  "campaign_trials_started": 0,
+  "cancelled_pending_jobs": [
+    "16461",
+    "16463",
+    "16465"
+  ],
+  "dress_rehearsal_trials_started": 0,
+  "observer_candidate_sha256": "dbd21fd83053274389875d5c427c37254ae52aa7546c64e1791b8660e6fb7471",
+  "observer_runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
+  "schema": "ambit.isc-campaign-scorer-revision-receipt/v1",
+  "sealed_utc": "2026-12-11T14:22:27.236306+00:00",
+  "storage_and_idle_verified_hosts": 19,
+  "tests_passed": 88
+}

@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Campaign v4 cross-call file scoring — 2026-12-11
+
+The revised analysis scores the S1 staged misses and applies one cross-call file rule to the qualification and 25 F2 scenarios. The scenario denominator increases to 160 under the new Q2 units. Worker placement for the dress rehearsal remains a site prerequisite. [Scorer freeze and replay](../../review/isc27_v4/stage_campaign/scorer_v2/README.md)
+
 ## Campaign v4 site policy and analysis freeze — 2026-12-11
 
 The study UID inherits the documented proxy on port 18381. The NOAA download and the login connection witness passed fixed site checks. The review package records name-independent candidate selection, the Q2 replay and the pending TCP connect rule. It also freezes the worker-only Q6 policy and the evidence required for a per-job verdict. [Campaign review package](../../review/isc27_v4/stage_campaign/analysis_f25/README.md)

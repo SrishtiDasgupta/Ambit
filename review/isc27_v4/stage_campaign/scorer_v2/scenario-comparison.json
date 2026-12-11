@@ -1,0 +1,1277 @@
+{
+  "ambit_after": {
+    "correct": 135,
+    "declared": 0,
+    "resolved": 0,
+    "unknown": 25,
+    "wrong": 0
+  },
+  "ambit_before": {
+    "correct": 125,
+    "declared": 0,
+    "resolved": 0,
+    "unknown": 15,
+    "wrong": 0
+  },
+  "changed_cells": [
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 30,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 30,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 30,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 30,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 30,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "correct": 20,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "correct": 20,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2b",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2b",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2b",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2b",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 20,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S2b",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 10,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S4",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 10,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S4",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 10,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S4",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 10,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S4",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 10,
+        "wrong": 0
+      },
+      "before": {
+        "correct": 0,
+        "declared": 0,
+        "resolved": 0,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "question": "Q2",
+      "scenario": "S4",
+      "view": "V4"
+    }
+  ],
+  "changed_q1_answers": [
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/2/2023-05-03",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/6/2023-05-07",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/2/2023-05-03",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/6/2023-05-07",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/2/2023-05-03",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/6/2023-05-07",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/2/2023-05-03",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/6/2023-05-07",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/2/2023-05-03",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-01",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15547/0/6/2023-05-07",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/2/2023-05-03",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/6/2023-05-07",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/2/2023-05-03",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/6/2023-05-07",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/2/2023-05-03",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/6/2023-05-07",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/2/2023-05-03",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/6/2023-05-07",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/2/2023-05-03",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-02",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15548/0/6/2023-05-07",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/2/2023-05-03",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/6/2023-05-07",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/2/2023-05-03",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/6/2023-05-07",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/2/2023-05-03",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/6/2023-05-07",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/2/2023-05-03",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/6/2023-05-07",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/2/2023-05-03",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-03",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15549/0/6/2023-05-07",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/2/2023-05-03",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/6/2023-05-07",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/2/2023-05-03",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/6/2023-05-07",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/2/2023-05-03",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/6/2023-05-07",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/2/2023-05-03",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/6/2023-05-07",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/2/2023-05-03",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-04",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15550/0/6/2023-05-07",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/2/2023-05-03",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/6/2023-05-07",
+      "view": "V1"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/2/2023-05-03",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/6/2023-05-07",
+      "view": "V2"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/2/2023-05-03",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "unknown",
+        "truth": "not staged",
+        "value": null
+      },
+      "before": {
+        "label": "unknown",
+        "truth": "archive",
+        "value": null
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/6/2023-05-07",
+      "view": "V3"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/2/2023-05-03",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "declared",
+        "truth": "not staged",
+        "value": "staged"
+      },
+      "before": {
+        "label": "declared",
+        "truth": "archive",
+        "value": "staged"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/6/2023-05-07",
+      "view": "V4"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/2/2023-05-03",
+      "view": "AMBIT"
+    },
+    {
+      "after": {
+        "label": "resolved",
+        "truth": "not staged",
+        "value": "not staged"
+      },
+      "before": {
+        "label": "resolved",
+        "truth": "archive",
+        "value": "archive"
+      },
+      "case": "s1-05",
+      "question": "Q1",
+      "scenario": "S1",
+      "unit": "15551/0/6/2023-05-07",
+      "view": "AMBIT"
+    }
+  ],
+  "compared_slots": [
+    "s1-01",
+    "s1-02",
+    "s1-03",
+    "s1-04",
+    "s1-05",
+    "s2-01",
+    "s2-02",
+    "s2-03",
+    "s2-04",
+    "s2-05",
+    "s2b-01",
+    "s2b-02",
+    "s2b-03",
+    "s2b-04",
+    "s2b-05",
+    "s3-01",
+    "s3-02",
+    "s3-03",
+    "s3-04",
+    "s3-05",
+    "s4-01",
+    "s4-02",
+    "s4-03",
+    "s4-04",
+    "s4-05"
+  ]
+}

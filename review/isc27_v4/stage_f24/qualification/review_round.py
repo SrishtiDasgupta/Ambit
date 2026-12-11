@@ -40,13 +40,14 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
     groups = json.loads(receipt_path.read_bytes())
     calls = {key: call_view(groups, item, key) for key, item in indexed.items()
              if key.startswith(workflow + "-") and item["status"] != "unresolved"}
-    operations, native_receipts, _ = read_operations(source, calls, root, {"files": {}})
+    operations, native_receipts, _ = read_operations(source, calls, root, {"files": {}, "shared_filesystem_roots": ["/nfshome"]})
     proofs = defaultdict(list)
     for job, witness in native_receipts:
         proofs[job].append((None, witness))
     with TemporaryDirectory() as output, tarfile.open(login) as archive:
         staged = Path(output)
         files, notices, job_rows, snapshots = {}, [], [], defaultdict(list)
+        staging_inventories = {}
 
         def copy(member: str, target: str) -> None:
             path = staged / target
@@ -70,6 +71,24 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
             stderr = f"{prefix}/jobs/{job}.stderr"
             if stderr in archive.getnames():
                 copy(stderr, f"{folder}/{job}.stderr")
+            if workflow == "noaa":
+                launch = json.loads((staged / folder / "launch.json").read_bytes())
+                source = next((line.split(":", 1)[0] for line in launch.get("binds", [])
+                               if ":/job-inputs" in line), "")
+                if source.endswith("/" + prefix.removeprefix("harness/") + "/stage"):
+                    tree = prefix + "/stage"
+                    contents = {member.name for member in archive.getmembers() if member.isfile()}
+                    entries = {f"2023-05-{day:02d}":
+                               "present" if f"{tree}/oisst-avhrr-v02r01.202305{day:02d}.nc" in contents
+                               else "absent" for day in range(1, 9)}
+                    target = f"scheduler/jobs/{job}/staging-inventory.json"
+                    inventory = staged / target
+                    inventory.parent.mkdir(parents=True, exist_ok=True)
+                    receipt = dict(verified=tree in archive.getnames(), entries=entries,
+                                   archive=str(login), directory=tree, bind_source=source)
+                    staging_inventories[target] = receipt
+                    inventory.write_text(json.dumps(receipt))
+                    files[target] = {"sha256": digest_file(inventory)}
             account = scheduler(report, job)
             checker = unit["verdict"]
             recipe = json.loads((staged / folder / "recipe.json").read_bytes())
@@ -89,7 +108,10 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
                 path = root / f"{host}-evidence.tar.gz"
                 replay = read_transport(path, expected_host=host, expected_job=job,
                                         expected_transport_sha256=digest_file(path), directory=f"job-{job}")
-                events, witnesses, rank_notices = read_operations(replay, calls, staged, {"files": files})
+                events, witnesses, rank_notices = read_operations(replay, calls, staged, {"files": files, "shared_filesystem_roots": ["/nfshome"]})
+                for event in events:
+                    # These sealed fixed scientific fixtures carry the checked first-step allocation.
+                    event["initial_step"] = event["step"] == "0" and event["rank"] is not None
                 operations.extend(events)
                 notices.extend((host, item) for item in rank_notices)
                 for other_job, witness in witnesses:
@@ -98,6 +120,24 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
                 with tarfile.open(path) as worker:
                     snapshots[job].append((parse_snapshot(worker.extractfile(member).read().decode()),
                                            {"file": path.name, "member": member}))
+        # The operator exported the contents of the fixture workspace after the
+        # run. Join its regular member types only to a witnessed same-object pair.
+        remote_root = Path(json.loads((staged / "fixture.json").read_bytes())["runtime"]).parent
+        typed = defaultdict(list)
+        members = {str(remote_root / member.name.removeprefix("harness/")): member
+                   for member in archive.getmembers() if member.isfile() and member.name.startswith("harness/")}
+        for operation in operations:
+            path = operation.get("resolved_host_path")
+            identity = operation.get("object_id")
+            if operation["operation"] == "open" and operation["success"] and identity and path in members:
+                typed[path, operation["host"], operation["boot"], *identity[-3:]].append(operation)
+        for (path, *_), events in typed.items():
+            if any(row.get("write") for row in events) and any(row.get("read") for row in events):
+                witness = {"file": str(login), "member": members[path].name, "type": "regular"}
+                for row in events:
+                    row["regular"] = True
+                    row["regular_evidence"] = witness
+
         archive_failures = sorted({host for unit in smokes for host, item in unit["worker_delivery"].items()
                                    if item["status"] not in ("closed", "missing")})
         links, _, bindings, creators = link_submissions(job_rows, snapshots, proofs, operations, archive_failures)
@@ -118,7 +158,8 @@ def projection(root: Path, report: dict, workflow: str, smokes: list[dict]) -> d
                            for host, job, rank, address, port, errno in (key,)]
         return dict(score=score([unit for unit in units if unit["question"] in QUESTIONS], questions=QUESTIONS),
                     eligibility=eligible, bindings=bindings, hosts_by_job={r["job"]: r["hosts"] for r in job_rows},
-                    scheduler=job_rows, receipt_issues=issues, observed_network_connects=connect_summary)
+                    scheduler=job_rows, receipt_issues=issues, observed_network_connects=connect_summary,
+                    staging_inventories=staging_inventories)
 
 
 def delays(rows: list[dict]) -> dict:

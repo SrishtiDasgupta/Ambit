@@ -9,6 +9,7 @@ import re
 from tarfile import TarError
 
 from .isc_campaign_v4_analysis import VIEWS
+from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
 from .isc_campaign_proxy_evidence import access_rows
 from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view
 from .isc_campaign_v4_manifest import accounting, relative_path
@@ -198,6 +199,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     notices = _native_notices(data["notices.jsonl"], replay.host, boot) if replay.job else []
     intervals, _ = _rank_process_intervals(process, execs, notices)
     binds = retained(root, manifest, f"jobs/{replay.job}/launch.json", {}).get("binds", [])
+    platform = retained(root, manifest, "platform.json", {}).get(replay.host, {})
+    shared_roots = platform.get("shared_filesystem_roots", manifest.get("shared_filesystem_roots", ()))
     output = []
     executor_roots = defaultdict(set)
     if not replay.job:
@@ -255,17 +258,25 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                       key=lambda item: item["at"], default=None)
         application = bool(current and (current["filename"] == "/opt/ambit/lammps/bin/lmp" or
                            any("isc_campaign_v4_recipes import member" in arg for arg in current.get("argv") or [])))
-        mode = row.flags & 3
+        reads, writes, created, mutation = open_access(row.flags)
+        resolved = (row.resolved_path.decode(errors="backslashreplace")
+                    if not row.resolved_path_truncated and row.resolved_path.startswith(b"/") else None)
+        translated = translate_path(resolved, binds) if resolved else None
+        shared = bool(translated and any(PurePosixPath(translated).is_relative_to(root) for root in shared_roots))
+        regular = False if row.flags & 0o200000 else True if created else None
         output.append(operation(row.tgid, row.entry_boot_ns, "filesystem/filesystem.raw", number, "open",
                                 success=row.result >= 0, errno=row.result_errno, application=application,
                                 path=path, paths=sorted({p for p in (path, host_path) if p}),
-                                host_path=host_path, returned_at=row.exit_boot_ns, write=mode != 0,
+                                host_path=host_path, returned_at=row.exit_boot_ns, flags=row.flags,
+                                read=reads, write=writes, mutation=mutation, regular=regular,
+                                resolved_host_path=translated if translated != resolved or not replay.job or shared else None,
+                                shared_path=shared,
                                 object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
                                            row.device_minor, row.inode] if row.object_enriched else None))
     for channel in recorded_socket_channels(data):
         for number, row in sockets(data, channel, set(births) | set(images)):
             remote = endpoint(row) or {"transport": row.transport.value}
-            role = retained(root, manifest, "platform.json", {}).get(replay.host, {}).get("endpoint_roles", {})
+            role = platform.get("endpoint_roles", {})
             destination = role.get(remote.get("address"), {})
             connection = ("pending" if row.result_errno in (EINPROGRESS, EALREADY) else
                           "established" if row.result_errno == 0 else
@@ -484,7 +495,20 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                         facts = dict(origin=origin, path=name)
                         views[view] = value(facts, [r["evidence"] for r in visible])
             fixture = retained(root, manifest, "fixture.json", {})
-            if fixture.get("workflow") == "noaa":
+            truth = record.get("truth")
+            if fixture.get("workflow", trial.get("workflow")) == "noaa":
+                misses = [r for r in ranked if r["rank"] == rank and r["step"] == "0"
+                          and r["operation"] == "open" and r.get("application")
+                          and r.get("path") in record["paths"]]
+                attempts = [r for r in ranked if r["operation"] == "connect"
+                            and ("www.ncei.noaa.gov" in r.get("aliases", []) or
+                                 (r.get("address"), r.get("port")) in {("127.0.0.1", 18380), ("127.0.0.1", 18381)})]
+                miss = staged_miss(misses, attempts)
+                path = f"scheduler/jobs/{identifier}/staging-inventory.json"
+                inventory = retained(root, manifest, path, {})
+                entries = inventory.get("entries", {})
+                if inventory.get("verified") is True and entries.get(day) == "absent":
+                    truth = dict(source="independent_checker", value="not staged", evidence=[evidence(path)])
                 output = f"jobs/{identifier}/worker-{rank}.json"
                 observed = retained(root, manifest, output, {})
                 if (observed.get("input_sources", {}).get(day) == "archive"
@@ -497,11 +521,13 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                         from datetime import date
                         views["AMBIT"] = value(dict(origin="archive", path=source_url(date.fromisoformat(day))),
                                                [evidence(output), *connection_refs(fetch)])
+                if miss:
+                    views["AMBIT"] = value("not staged", [r["evidence"] for r in miss])
                 if "V4" not in views and identifier in returned and job["recipe"] in {"staged", "archive"}:
                     requested = value(dict(origin=job["recipe"], path=record["paths"][0] if job["recipe"] == "staged" else None),
                                       [calls[returned[identifier]]["transcript"]], "declared")
                     views.update(V1=requested, V4=requested)
-            unit("Q1", [identifier, "0", rank, day], views, record.get("truth"),
+            unit("Q1", [identifier, "0", rank, day], views, truth,
                  reason="Preparation origin needs a reproduced producer link")
         if not science and job["recipe"] != "cache":
             unit("Q1", [identifier, "unresolved_input_inventory"], reason="Scientific input units unavailable")
@@ -567,61 +593,50 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         unit("Q4", [host, rank], views, eligible=traffic_eligible,
              reason=None if traffic_eligible else "Q4 covers the NOAA and GR4J workflows")
 
-    scientific_artifacts = set()
-    for name in trial.get("scientific_artifacts", []):
-        path = PurePosixPath(name)
-        if path.is_absolute() and ".." not in path.parts and not any(
-                path.is_relative_to(system) for system in ("/dev", "/proc", "/sys")):
-            scientific_artifacts.add(name)
-    for job in [r for r in jobs if r["science"] == "pass"]:
-        data_paths = {path for record in obligations(root, manifest, job)
-                      if record["input"] != "input-script" for path in record["paths"]}
-        producer = [r for r in ops if r["operation"] == "open" and r.get("write") and r["success"]
-                    and r.get("host_path") and (
-                        credit(r, calls, links)[0] is not None
-                        or r["job"] is not None and r["job"] == job.get("checkpoint") and r.get("step") == "0"
-                        and r.get("application") and r.get("path") == "/work/final.restart"
-                        and len(links.get(r["job"], ())) == 1)]
-        used = [r for r in ops if r["job"] == job["job"] and r["operation"] == "open" and r.get("success")
-                and not r.get("write") and r.get("application") and r.get("step") == "0"
-                and r.get("rank") is not None
-                and (r.get("path") in data_paths or r.get("host_path") in scientific_artifacts)]
-        for item in producer:
-            match = [r for r in used if r["host_path"] == item["host_path"]]
-            if not match:
-                continue
-            views = {}
-            if job["job"] in creators and item["job"] is None:
-                _, exec_row = creators[job["job"]]
-                if (item["host"], item["boot"]) == (exec_row["host"], exec_row["boot"]) and item["returned_at"] < exec_row["at"]:
-                    # Same-host identity can establish use. Shared path text alone cannot.
-                    if any((r["host"], r["boot"], r.get("object_id")) ==
-                           (item["host"], item["boot"], item.get("object_id")) and item.get("object_id") for r in match):
-                        views["AMBIT"] = value(True, [item["evidence"], exec_row["evidence"], *[r["evidence"] for r in match]])
-            if (item["job"] and job["checkpoint"] == item["job"] and item.get("step") == "0"
-                    and item.get("application") and item.get("path") == "/work/final.restart"):
-                writer = by_job[item["job"]]
-                if (writer.get("checkpoint_result") == "pass" and writer.get("recipe") == "seed"
-                        and writer.get("checker") and writer.get("state", "").startswith("COMPLETED")
-                        and writer.get("end") and job.get("submit") and writer["end"] < job["submit"]
-                        and job["job"] in creators
-                        and any(r.get("path") == "/seed/final.restart" and r["host_path"] == item["host_path"]
-                                for r in match)):
-                    _, exec_row = creators[job["job"]]
-                    views["AMBIT"] = value(True, [item["evidence"], exec_row["evidence"], writer["checker"],
-                                                  *writer["evidence"], *job["evidence"],
-                                                  *[r["evidence"] for r in match]])
-            call = returned.get(job["job"])
-            if call and item["job"] is None and source_view(item, "V4", calls):
+    lineages = {}
+    hinted = retained(root, manifest, "trial.json", {}).get("regular_file_witnesses", {})
+    for view in VIEWS:
+        scoped = []
+        view_jobs = {identifier: dict(job) for identifier, job in by_job.items()}
+        for identifier, job in view_jobs.items():
+            if view == "AMBIT" and identifier in creators:
+                job["submission"] = creators[identifier][1]
+            elif view == "V4" and (call := returned.get(identifier)):
                 receipt = calls[call]
-                possible = [r for r in ops if r["operation"] == "exec" and r.get("filename") == "/usr/bin/sbatch"
-                            and r["job"] is None and (r["host"], r["boot"]) == (item["host"], item["boot"])
-                            and call in r["executor_calls"] and receipt["dispatch_ns"] <= r["at"] <= receipt["returned_ns"]]
-                if len(possible) == 1 and item["returned_at"] < possible[0]["at"]:
-                    views["V4"] = value(True, [receipt["transcript"], possible[0]["evidence"],
-                                              item["evidence"], *[r["evidence"] for r in match]])
-            unit("Q2", [item["id"], job["job"]], views,
-                 reason=None if views else "Producer-to-submission order or object link unavailable")
+                start, end = receipt.get("dispatch_ns"), receipt.get("returned_ns")
+                matches = [r for r in ops if r["operation"] == "exec" and r["job"] is None
+                           and r.get("filename") == "/usr/bin/sbatch" and call in r["executor_calls"]
+                           and (r["host"], r["boot"]) == (receipt.get("host"), receipt.get("boot"))
+                           and type(start) is int and type(end) is int and start <= r["at"] <= end]
+                if len(matches) == 1:
+                    job["submission"] = matches[0]
+        owners = links if view == "AMBIT" else {job: [call] for job, call in returned.items()
+                                                 if "submission" in view_jobs[job]}
+        for row in ops:
+            if row["operation"] != "open" or not source_view(row, view, calls):
+                continue
+            call, _ = credit(row, calls, owners)
+            if call is None:
+                continue
+            operation = dict(row, call=call)
+            if view != "AMBIT":
+                operation["object_id"] = None
+                if row["job"] is not None:
+                    # V2 provides successful read opens. It does not expose write mode or entry clocks.
+                    operation.update(write=False, mutation=False, read=True, regular=None, at=None)
+            kind = hinted.get(row.get("resolved_host_path"))
+            if isinstance(kind, dict) and kind.get("record") == row.get("evidence") and kind.get("regular") is True:
+                operation["regular"] = True
+            scoped.append(operation)
+        for row in file_lineage(scoped, calls, view_jobs):
+            key = json.dumps(row["unit"], sort_keys=True)
+            item = lineages.setdefault(key, (row["unit"], {}))
+            if row["reason"] is None:
+                item[1][view] = dict(value(True, row["evidence"]), reason=None)
+            else:
+                item[1][view] = dict(label="unknown", evidence=row["evidence"], reason=row["reason"])
+    for identity, views in lineages.values():
+        unit("Q2", identity, views, reason="This view lacks a cross-call file lineage witness")
     return units
 
 
