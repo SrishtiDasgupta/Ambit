@@ -27,11 +27,11 @@ def prepare(root: Path) -> dict:
     host = os.uname().nodename
     request = json.loads((root / "restoration.json").read_bytes())
     candidate = json.loads((root/"candidate.json").read_bytes())
-    gate = candidate.get("version") == "F2.3"
+    gate = candidate.get("version") in {"F2.3", "F2.4"}
     if gate:
         gate_config = json.loads((F23_STATE / "config.json").read_bytes())
-        if gate_config.get("watchdog_seconds") != 55:
-            raise ValueError("The F2.3 qualification requires the 55 s watchdog")
+        if gate_config.get("watchdog_seconds") != candidate.get("gate_watchdog_seconds", 55):
+            raise ValueError("The active watchdog differs from the qualification release")
         request["expected"][host]["slurm_sha256"] = (F23_STATE / "slurm.candidate.sha256").read_text().strip()
     setup = collect(host, request)
     if gate:
@@ -61,6 +61,8 @@ def prepare(root: Path) -> dict:
     storage = dict(profile["storage"], spool=f"/var/lib/ambit/{root.name}", archive=f"/nfshome/{root.name}-{host}")
     if gate:
         storage.update(success_segment_seconds=1, success_segment_bytes=16 * 1024)
+        if "delivery_worker_stop_seconds" in candidate:
+            storage["worker_stop_seconds"] = candidate["delivery_worker_stop_seconds"]
     free = shutil.disk_usage("/var/lib/ambit").free
     if free <= storage["minimum_free_bytes"]:
         raise ValueError(f"{host} spool /var/lib/ambit has {free} free bytes; "
@@ -82,10 +84,13 @@ def prepare(root: Path) -> dict:
     (root/"cadence.json").write_text(json.dumps({"dns_adapter_sha256": sha(root/"poll100.so")}))
     (root/"pins.json").write_text(json.dumps(pins))
     (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
-    return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate)
+    return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
+                fail_open_on_setup_error=candidate.get("version") == "F2.4",
+                spool_reserve_bytes=storage["minimum_free_bytes"])
 
 
-def worker(root: Path, host: str, *, gate: bool = False) -> dict:
+def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
+           spool_reserve_bytes: int = 0) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -147,6 +152,13 @@ def worker(root: Path, host: str, *, gate: bool = False) -> dict:
             (subset/"scontrol.txt").write_text(raw.stdout)
             bound = {}
 
+            def unavailable(reason):
+                group = target.stat().st_ino
+                boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+                write_new(F23_STATE/"ready"/(job+".json"), json.dumps(dict(
+                    host=host, boot=boot, job=job, uid=user.pw_uid, admitted=True, cgroup_id=group,
+                    status="unavailable", failure_reason=reason, failed_ns=clock())).encode(), 0o400)
+
             def record_ready(binding):
                 bound.update(binding)
                 if gate:
@@ -159,8 +171,17 @@ def worker(root: Path, host: str, *, gate: bool = False) -> dict:
                         ready_publication_begin_ns=clock())).encode(), 0o400)
 
             try:
+                free = shutil.disk_usage("/var/lib/ambit").free
+                if fail_open_on_setup_error and free <= spool_reserve_bytes:
+                    unavailable("spool-reserve")
+                    jobs[job] = dict(status="failed", reason="spool-reserve", admission=verdict,
+                                     available_bytes=free, minimum_free_bytes=spool_reserve_bytes)
+                    (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
+                    continue
                 report = capture_worker_job(subset, job, record_ready,
                                             authority=authority, admission=verdict)
+                if fail_open_on_setup_error and not bound:
+                    unavailable("capture-setup-failed")
                 body_path = WORK / f"body-{job}.json"
                 body = json.loads(body_path.read_bytes()) if body_path.is_file() else {}
                 at = body.get("boottime_ns") if body.get("host") == host else None
@@ -203,7 +224,9 @@ def observed_worker(setup: dict, host: str) -> dict:
     write_new(ROOT/"idle-stack.backup", old)
     replace_stack(STACK, old, candidate, service_owner=svc)
     try:
-        result = worker(ROOT, host, gate=setup["gate"])
+        result = worker(ROOT, host, gate=setup["gate"],
+                        fail_open_on_setup_error=setup["fail_open_on_setup_error"],
+                        spool_reserve_bytes=setup["spool_reserve_bytes"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
     return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)

@@ -13,8 +13,9 @@
     - ansible.builtin.assert:
         that:
           - qualification_tag is match('^[a-z0-9]+$')
-          - (qualification_subset | default('all')) in ['all', 'science-recovery']
-          - (qualification_subset | default('all')) == 'all' or (qualification_fixture is defined and observer_stage == 'stage_f23')
+          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency']
+          - (qualification_subset | default('all')) != 'science-recovery' or (qualification_fixture is defined and observer_stage in ['stage_f23', 'stage_f24'])
+          - (qualification_subset | default('all')) != 'concurrency' or observer_stage in ['stage_f23', 'stage_f24']
           - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
     - ansible.builtin.command:
         argv: [/usr/bin/squeue, --noheader, '--nodelist=white-lion-node[1-4]',
@@ -70,7 +71,7 @@
           python, root = sys.argv[1:]
           bundle = Path(__file__).with_name("controls.pyz")
           fixture = bundle.with_name("scientific-fixture.tar.gz")
-          fixture_args = [str(fixture), {{ (qualification_subset | default('all')) | to_json }}] if fixture.is_file() else []
+          fixture_args = [str(fixture) if fixture.is_file() else "", {{ (qualification_subset | default('all')) | to_json }}]
           os.execv(python, [python, "-B", str(bundle), root, *fixture_args])
         dest: '{{ remote }}/control.py'
         mode: '0444'
@@ -81,7 +82,7 @@
     - ansible.builtin.command:
         argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
       register: run
-      async: '{{ 1120 if observer_stage == "stage_f23" else 520 }}'
+      async: '{{ 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
       poll: 5
       failed_when: false
     - ansible.builtin.copy:

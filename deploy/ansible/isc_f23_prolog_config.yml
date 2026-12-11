@@ -21,7 +21,7 @@
           - f23_mode in ['probe', 'gate']
           - f23_tag is match('^f23[a-z0-9]+$')
           - f23_action != 'enable' or (f23_uid | default(0) | int > 0)
-          - (f23_watchdog_seconds | int) in [10, 55]
+          - (f23_watchdog_seconds | int) in [10, 55, 120]
           - f23_job_prefix in ['acq-' + f23_tag + '-', 'e2-arm-b208-f23-on-']
           - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
           - groups['head'] == ['white-lion-mgmt']

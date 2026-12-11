@@ -1,0 +1,1818 @@
+{
+  "concurrency": [
+    {
+      "bodies_witnessed": 4,
+      "first_operations_captured": 4,
+      "gate_max_s": 21.740890007,
+      "gate_median_s": 20.8468410035,
+      "jobs": 4,
+      "peak_overlapping_prologs": {
+        "white-lion-node1": 1,
+        "white-lion-node2": 1,
+        "white-lion-node3": 1,
+        "white-lion-node4": 1
+      },
+      "ready": 4,
+      "ready_max_s": 21.740890007,
+      "ready_median_s": 20.8468410035,
+      "ready_p95_s": 21.638301598100004,
+      "timeouts": 0,
+      "wave": 1,
+      "worker_archives_closed": 4
+    },
+    {
+      "bodies_witnessed": 8,
+      "first_operations_captured": 8,
+      "gate_max_s": 61.058451702,
+      "gate_median_s": 40.896063544,
+      "jobs": 8,
+      "peak_overlapping_prologs": {
+        "white-lion-node1": 2,
+        "white-lion-node2": 2,
+        "white-lion-node3": 2,
+        "white-lion-node4": 2
+      },
+      "ready": 8,
+      "ready_max_s": 61.058451702,
+      "ready_median_s": 40.896063544,
+      "ready_p95_s": 59.9678287651,
+      "timeouts": 0,
+      "wave": 2,
+      "worker_archives_closed": 8
+    },
+    {
+      "bodies_witnessed": 12,
+      "first_operations_captured": 12,
+      "gate_max_s": 93.70956570599999,
+      "gate_median_s": 58.149418739,
+      "jobs": 12,
+      "peak_overlapping_prologs": {
+        "white-lion-node1": 3,
+        "white-lion-node2": 3,
+        "white-lion-node3": 3,
+        "white-lion-node4": 3
+      },
+      "ready": 12,
+      "ready_max_s": 93.70956570599999,
+      "ready_median_s": 58.149418739,
+      "ready_p95_s": 92.99623584975,
+      "timeouts": 0,
+      "wave": 3,
+      "worker_archives_closed": 12
+    }
+  ],
+  "evidence_sha256": {
+    "white-lion-login-evidence.tar.gz": "277428be6270a2078e7c5a81caa412e1dcaae56facf7541af5c05ac3a78536a6",
+    "white-lion-node1-evidence.tar.gz": "03ffd753a3369599ac7bfb81a0073cb4a4d9b8fb683af49cff86bc54ab5bff42",
+    "white-lion-node2-evidence.tar.gz": "1287ba05a1a5501ba9ceb9f05cba6d5229c3f2e0b1ff453f104cf179ab1d678f",
+    "white-lion-node3-evidence.tar.gz": "b52022680b0c88f33f7c1119228aa908aa1572a7556b5fc050d37621e4076619",
+    "white-lion-node4-evidence.tar.gz": "6c605c4d2444b573057243f3df2f6506c58a7ca6ff91b8a24789e32cab15a7d4"
+  },
+  "gate_max_ms": 93709.565706,
+  "gate_median_ms": 40896.063544000004,
+  "ready_by_origin": {
+    "login": {
+      "admission_attach_max_ms": 21064.075697,
+      "admission_attach_median_ms": 20255.197082,
+      "gate_max_ms": 93709.565706,
+      "gate_median_ms": 40896.063544000004,
+      "ready": 24
+    },
+    "worker-submitted": {
+      "admission_attach_max_ms": null,
+      "admission_attach_median_ms": null,
+      "gate_max_ms": null,
+      "gate_median_ms": null,
+      "ready": 0
+    }
+  },
+  "rollback": {
+    "white-lion-login": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-mgmt": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node-small": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node1": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node10": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node11": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node12": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node13": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node14": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node15": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node16": "580b79730726d00037b7b586c0f133bcd5447dd0aa591d31b6998e83f5b3022a",
+    "white-lion-node2": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node3": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node4": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node5": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node6": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node7": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node8": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+    "white-lion-node9": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2"
+  },
+  "rows": [
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 23
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959154183705985,
+          "incomplete_hosts": [],
+          "job": "16659",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 23,
+          "native_host": "white-lion-login",
+          "native_pid": 1946954,
+          "native_session_id": 1946953,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959154208735510
+        },
+        "chain": [
+          "16659"
+        ],
+        "flagged": false,
+        "job": "16659",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 19954.066518,
+      "archive_error": null,
+      "batch_elapsed_s": 28,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300083583915469,
+          "exit_boot_ns": 300083585582377,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16659/replay/filesystem/filesystem.raw",
+          "ordinal": 308,
+          "source_sha256": "c06ac2eb99ae7a6f9d727f579b626265fddb1d07000a26a71c72f9220a581aa1"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10724.88734,
+      "gate_to_first_open_ms": 187.651846,
+      "gate_to_witness_exit_ms": 210.39679,
+      "host": "white-lion-node1",
+      "job": "16659",
+      "job_elapsed_s": 28,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave1-node1-1",
+      "prolog_ms": 20534.333281,
+      "prolog_to_admission_ms": 421.562162,
+      "prolog_to_collector_ready_ms": 20375.62868,
+      "prolog_to_watcher_lookup_ms": -58.328027,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 218
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959185798115384,
+          "incomplete_hosts": [],
+          "job": "16663",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 218,
+          "native_host": "white-lion-login",
+          "native_pid": 1947297,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959185818488355
+        },
+        "chain": [
+          "16663"
+        ],
+        "flagged": false,
+        "job": "16663",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 19573.080468,
+      "archive_error": null,
+      "batch_elapsed_s": 30,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300117563284682,
+          "exit_boot_ns": 300117563399964,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16663/replay/filesystem/filesystem.raw",
+          "ordinal": 300,
+          "source_sha256": "fb3144f0752641120937891a83799353e9dc1bab0cbf1aa965bbca765088fcbe"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10882.258551,
+      "gate_to_first_open_ms": 152.958453,
+      "gate_to_witness_exit_ms": 185.311933,
+      "host": "white-lion-node1",
+      "job": "16663",
+      "job_elapsed_s": 30,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node1-1",
+      "prolog_ms": 22550.995802,
+      "prolog_to_admission_ms": 2871.548437,
+      "prolog_to_collector_ready_ms": 22444.628905,
+      "prolog_to_watcher_lookup_ms": 483.0748,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 219
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959185840953181,
+          "incomplete_hosts": [],
+          "job": "16664",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 219,
+          "native_host": "white-lion-login",
+          "native_pid": 1947298,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959185860730649
+        },
+        "chain": [
+          "16664"
+        ],
+        "flagged": false,
+        "job": "16664",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20390.624528,
+      "archive_error": null,
+      "batch_elapsed_s": 65,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300152013327986,
+          "exit_boot_ns": 300152013642671,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16664/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "17708db75201f82712a05d0a1a49793ba654839f917d529967ba9676be2654ee"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10439.617191,
+      "gate_to_first_open_ms": 138.923355,
+      "gate_to_witness_exit_ms": 161.08367,
+      "host": "white-lion-node1",
+      "job": "16664",
+      "job_elapsed_s": 65,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node1-2",
+      "prolog_ms": 57012.7631,
+      "prolog_to_admission_ms": 36495.282365,
+      "prolog_to_collector_ready_ms": 56885.906893,
+      "prolog_to_watcher_lookup_ms": 34355.65487,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 655
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959256927704466,
+          "incomplete_hosts": [],
+          "job": "16671",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 655,
+          "native_host": "white-lion-login",
+          "native_pid": 1948056,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959256951120145
+        },
+        "chain": [
+          "16671"
+        ],
+        "flagged": false,
+        "job": "16671",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20076.718247,
+      "archive_error": null,
+      "batch_elapsed_s": 32,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300188787865058,
+          "exit_boot_ns": 300188787946218,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16671/replay/filesystem/filesystem.raw",
+          "ordinal": 306,
+          "source_sha256": "ea556b24cc67de10aae452802fa4d74b4404348d27f09014cf67b69d10246f93"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10662.753528,
+      "gate_to_first_open_ms": 164.70498,
+      "gate_to_witness_exit_ms": 186.280696,
+      "host": "white-lion-node1",
+      "job": "16671",
+      "job_elapsed_s": 32,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node1-1",
+      "prolog_ms": 22764.141399,
+      "prolog_to_admission_ms": 2559.091434,
+      "prolog_to_collector_ready_ms": 22635.809681,
+      "prolog_to_watcher_lookup_ms": -27.286763,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 656
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959256982309078,
+          "incomplete_hosts": [],
+          "job": "16672",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 656,
+          "native_host": "white-lion-login",
+          "native_pid": 1948057,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257003095803
+        },
+        "chain": [
+          "16672"
+        ],
+        "flagged": false,
+        "job": "16672",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20280.59049,
+      "archive_error": null,
+      "batch_elapsed_s": 65,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300223616275144,
+          "exit_boot_ns": 300223616415513,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16672/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "b08b3a9569abed62ea4514d5d94c0fe206fadcd4ffc6c050abff1fcd8c324ae9"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10703.240847,
+      "gate_to_first_open_ms": 197.501757,
+      "gate_to_witness_exit_ms": 225.521345,
+      "host": "white-lion-node1",
+      "job": "16672",
+      "job_elapsed_s": 65,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node1-2",
+      "prolog_ms": 57566.089973,
+      "prolog_to_admission_ms": 37106.627542,
+      "prolog_to_collector_ready_ms": 57387.218032,
+      "prolog_to_watcher_lookup_ms": 34386.023142,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 657
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257030288468,
+          "incomplete_hosts": [],
+          "job": "16673",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 657,
+          "native_host": "white-lion-login",
+          "native_pid": 1948059,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257049923030
+        },
+        "chain": [
+          "16673"
+        ],
+        "flagged": false,
+        "job": "16673",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20041.222015,
+      "archive_error": null,
+      "batch_elapsed_s": 100,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300258389235430,
+          "exit_boot_ns": 300258389544813,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node1-evidence.tar.gz",
+          "member": "job-16673/replay/filesystem/filesystem.raw",
+          "ordinal": 326,
+          "source_sha256": "276cb77a8cbc0174a26fd37cf25f187831ca5d2de7d7af39db8530ab3c31bc72"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10865.796099,
+      "gate_to_first_open_ms": 155.166688,
+      "gate_to_witness_exit_ms": 175.836493,
+      "host": "white-lion-node1",
+      "job": "16673",
+      "job_elapsed_s": 100,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node1-3",
+      "prolog_ms": 92363.288565,
+      "prolog_to_admission_ms": 72175.63744,
+      "prolog_to_collector_ready_ms": 92216.859455,
+      "prolog_to_watcher_lookup_ms": 69214.719093,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 24
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959154224270283,
+          "incomplete_hosts": [],
+          "job": "16660",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 24,
+          "native_host": "white-lion-login",
+          "native_pid": 1946955,
+          "native_session_id": 1946953,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959154243812889
+        },
+        "chain": [
+          "16660"
+        ],
+        "flagged": false,
+        "job": "16660",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20502.353083,
+      "archive_error": null,
+      "batch_elapsed_s": 29,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299888570415144,
+          "exit_boot_ns": 299888572433124,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16660/replay/filesystem/filesystem.raw",
+          "ordinal": 311,
+          "source_sha256": "dc9229f1fe2ecc825953ad8ae5cff28211351c81321ad15d8c59948a4cc6c549"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10590.194042,
+      "gate_to_first_open_ms": 212.284521,
+      "gate_to_witness_exit_ms": 242.901716,
+      "host": "white-lion-node2",
+      "job": "16660",
+      "job_elapsed_s": 29,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave1-node2-1",
+      "prolog_ms": 21056.967281,
+      "prolog_to_admission_ms": 429.844219,
+      "prolog_to_collector_ready_ms": 20932.197302,
+      "prolog_to_watcher_lookup_ms": -65.997125,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 220
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959185881963304,
+          "incomplete_hosts": [],
+          "job": "16665",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 220,
+          "native_host": "white-lion-login",
+          "native_pid": 1947300,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959185901352317
+        },
+        "chain": [
+          "16665"
+        ],
+        "flagged": false,
+        "job": "16665",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20100.681119,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299922505122849,
+          "exit_boot_ns": 299922505255001,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16665/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "5a0ce0ba4a5b366ba02d8dad182aab5b432b2cb50a335648269e50f8daebef3e"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10668.001422,
+      "gate_to_first_open_ms": 158.443375,
+      "gate_to_witness_exit_ms": 179.387436,
+      "host": "white-lion-node2",
+      "job": "16665",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node2-1",
+      "prolog_ms": 23048.359157,
+      "prolog_to_admission_ms": 2809.515282,
+      "prolog_to_collector_ready_ms": 22910.196401,
+      "prolog_to_watcher_lookup_ms": 711.585533,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 221
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959185921895142,
+          "incomplete_hosts": [],
+          "job": "16666",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 221,
+          "native_host": "white-lion-login",
+          "native_pid": 1947301,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959185942950320
+        },
+        "chain": [
+          "16666"
+        ],
+        "flagged": false,
+        "job": "16666",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 19775.164488,
+      "archive_error": null,
+      "batch_elapsed_s": 65,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299956188167511,
+          "exit_boot_ns": 299956188413103,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16666/replay/filesystem/filesystem.raw",
+          "ordinal": 300,
+          "source_sha256": "8321b13f407c0a5d83abd63922f6b799b08eb3f068593020966abb1792059c68"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10325.445269,
+      "gate_to_first_open_ms": 149.75095,
+      "gate_to_witness_exit_ms": 172.970881,
+      "host": "white-lion-node2",
+      "job": "16666",
+      "job_elapsed_s": 65,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node2-2",
+      "prolog_ms": 56744.924324,
+      "prolog_to_admission_ms": 36821.95343,
+      "prolog_to_collector_ready_ms": 56597.117918,
+      "prolog_to_watcher_lookup_ms": 34602.773464,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 658
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257066224496,
+          "incomplete_hosts": [],
+          "job": "16674",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 658,
+          "native_host": "white-lion-login",
+          "native_pid": 1948060,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257086005634
+        },
+        "chain": [
+          "16674"
+        ],
+        "flagged": false,
+        "job": "16674",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20401.377714,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299993403163532,
+          "exit_boot_ns": 299993403406953,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16674/replay/filesystem/filesystem.raw",
+          "ordinal": 313,
+          "source_sha256": "c6d94c08f75bc0b776f36dd0aa64e9a35693e234b7443b2c94f8a584abea7c7a"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10781.383515,
+      "gate_to_first_open_ms": 168.702071,
+      "gate_to_witness_exit_ms": 198.673937,
+      "host": "white-lion-node2",
+      "job": "16674",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node2-1",
+      "prolog_ms": 22928.179909,
+      "prolog_to_admission_ms": 2364.842891,
+      "prolog_to_collector_ready_ms": 22766.220605,
+      "prolog_to_watcher_lookup_ms": 33.320745,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 659
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257117342409,
+          "incomplete_hosts": [],
+          "job": "16675",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 659,
+          "native_host": "white-lion-login",
+          "native_pid": 1948061,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257139628517
+        },
+        "chain": [
+          "16675"
+        ],
+        "flagged": false,
+        "job": "16675",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20732.158273,
+      "archive_error": null,
+      "batch_elapsed_s": 66,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300028555930127,
+          "exit_boot_ns": 300028555987727,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16675/replay/filesystem/filesystem.raw",
+          "ordinal": 311,
+          "source_sha256": "0515cdeec33ad1b2805a9eaab38422aa6ad8a175bd64ba22eec1d3b867418e58"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10537.604466,
+      "gate_to_first_open_ms": 149.192052,
+      "gate_to_witness_exit_ms": 175.787213,
+      "host": "white-lion-node2",
+      "job": "16675",
+      "job_elapsed_s": 66,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node2-2",
+      "prolog_ms": 58069.282516,
+      "prolog_to_admission_ms": 37231.07306,
+      "prolog_to_collector_ready_ms": 57963.231333,
+      "prolog_to_watcher_lookup_ms": 34563.541405,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 660
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257175062422,
+          "incomplete_hosts": [],
+          "job": "16676",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 660,
+          "native_host": "white-lion-login",
+          "native_pid": 1948062,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257194968114
+        },
+        "chain": [
+          "16676"
+        ],
+        "flagged": false,
+        "job": "16676",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20229.803674,
+      "archive_error": null,
+      "batch_elapsed_s": 100,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 300062751300253,
+          "exit_boot_ns": 300062751493502,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node2-evidence.tar.gz",
+          "member": "job-16676/replay/filesystem/filesystem.raw",
+          "ordinal": 326,
+          "source_sha256": "5942458808ec1aad6e7d5227973b1ab826da237ad0319693da64770ae984a4a0"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10839.703228,
+      "gate_to_first_open_ms": 158.638676,
+      "gate_to_witness_exit_ms": 177.289933,
+      "host": "white-lion-node2",
+      "job": "16676",
+      "job_elapsed_s": 100,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node2-3",
+      "prolog_ms": 92265.574226,
+      "prolog_to_admission_ms": 71931.699275,
+      "prolog_to_collector_ready_ms": 92161.502949,
+      "prolog_to_watcher_lookup_ms": 69546.847998,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 25
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959154262897351,
+          "incomplete_hosts": [],
+          "job": "16661",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 25,
+          "native_host": "white-lion-login",
+          "native_pid": 1946957,
+          "native_session_id": 1946953,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959154282443341
+        },
+        "chain": [
+          "16661"
+        ],
+        "flagged": false,
+        "job": "16661",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20088.90812,
+      "archive_error": null,
+      "batch_elapsed_s": 28,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299721595295541,
+          "exit_boot_ns": 299721597391011,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16661/replay/filesystem/filesystem.raw",
+          "ordinal": 307,
+          "source_sha256": "03f459b39341fd9ada291558576492d35fcea8d9edaa4e00062b194f8a3edc90"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10689.476121,
+      "gate_to_first_open_ms": 178.03756,
+      "gate_to_witness_exit_ms": 205.246462,
+      "host": "white-lion-node3",
+      "job": "16661",
+      "job_elapsed_s": 28,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave1-node3-1",
+      "prolog_ms": 20636.714726,
+      "prolog_to_admission_ms": 413.754706,
+      "prolog_to_collector_ready_ms": 20502.662826,
+      "prolog_to_watcher_lookup_ms": -57.520541,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 222
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959185960225713,
+          "incomplete_hosts": [],
+          "job": "16667",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 222,
+          "native_host": "white-lion-login",
+          "native_pid": 1947302,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959185979970969
+        },
+        "chain": [
+          "16667"
+        ],
+        "flagged": false,
+        "job": "16667",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20325.973102,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299756176047501,
+          "exit_boot_ns": 299756176147288,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16667/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "668e279760d7c7da41e9847c0515b711ad4ace24300b3604a1e5cfcd57e1a1c8"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10767.590755,
+      "gate_to_first_open_ms": 154.41532,
+      "gate_to_witness_exit_ms": 187.014932,
+      "host": "white-lion-node3",
+      "job": "16667",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node3-1",
+      "prolog_ms": 23219.811714,
+      "prolog_to_admission_ms": 2756.722186,
+      "prolog_to_collector_ready_ms": 23082.695288,
+      "prolog_to_watcher_lookup_ms": 425.515754,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 223
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959186016789068,
+          "incomplete_hosts": [],
+          "job": "16668",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 223,
+          "native_host": "white-lion-login",
+          "native_pid": 1947303,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959186036647377
+        },
+        "chain": [
+          "16668"
+        ],
+        "flagged": false,
+        "job": "16668",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20367.469257,
+      "archive_error": null,
+      "batch_elapsed_s": 66,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299790905699281,
+          "exit_boot_ns": 299790905830761,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16668/replay/filesystem/filesystem.raw",
+          "ordinal": 314,
+          "source_sha256": "ce4710e17e9f590192b16bc15877ca540606a1ab81afb2abbec42ef863a94a56"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10766.765328,
+      "gate_to_first_open_ms": 152.989852,
+      "gate_to_witness_exit_ms": 173.051449,
+      "host": "white-lion-node3",
+      "job": "16668",
+      "job_elapsed_s": 66,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node3-2",
+      "prolog_ms": 57942.386168,
+      "prolog_to_admission_ms": 37451.983946,
+      "prolog_to_collector_ready_ms": 57819.453203,
+      "prolog_to_watcher_lookup_ms": 35002.456782,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 661
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257215873064,
+          "incomplete_hosts": [],
+          "job": "16677",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 661,
+          "native_host": "white-lion-login",
+          "native_pid": 1948063,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257235634805
+        },
+        "chain": [
+          "16677"
+        ],
+        "flagged": false,
+        "job": "16677",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20453.812081,
+      "archive_error": null,
+      "batch_elapsed_s": 31,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299827300790475,
+          "exit_boot_ns": 299827300910930,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16677/replay/filesystem/filesystem.raw",
+          "ordinal": 313,
+          "source_sha256": "426c1593953933948fef72bd7905c9be7ed1ccf77fc924ae9b4e93d60e45ca8d"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10807.117087,
+      "gate_to_first_open_ms": 162.449848,
+      "gate_to_witness_exit_ms": 200.8089,
+      "host": "white-lion-node3",
+      "job": "16677",
+      "job_elapsed_s": 31,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node3-1",
+      "prolog_ms": 23327.592839,
+      "prolog_to_admission_ms": 2733.66244,
+      "prolog_to_collector_ready_ms": 23187.474521,
+      "prolog_to_watcher_lookup_ms": 12.35614,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 662
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257259502247,
+          "incomplete_hosts": [],
+          "job": "16678",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 662,
+          "native_host": "white-lion-login",
+          "native_pid": 1948064,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257280430093
+        },
+        "chain": [
+          "16678"
+        ],
+        "flagged": false,
+        "job": "16678",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20281.413809,
+      "archive_error": null,
+      "batch_elapsed_s": 66,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299862211372326,
+          "exit_boot_ns": 299862211599799,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16678/replay/filesystem/filesystem.raw",
+          "ordinal": 308,
+          "source_sha256": "a21d66d85dd0ad735be090952481da5a2ddf2d2bce2ea1b90baf7421f9cefb8e"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10589.015129,
+      "gate_to_first_open_ms": 151.924615,
+      "gate_to_witness_exit_ms": 175.597729,
+      "host": "white-lion-node3",
+      "job": "16678",
+      "job_elapsed_s": 66,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node3-2",
+      "prolog_ms": 58229.554962,
+      "prolog_to_admission_ms": 37814.760926,
+      "prolog_to_collector_ready_ms": 58096.174735,
+      "prolog_to_watcher_lookup_ms": 34970.073274,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 663
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257296358585,
+          "incomplete_hosts": [],
+          "job": "16679",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 663,
+          "native_host": "white-lion-login",
+          "native_pid": 1948065,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257317707579
+        },
+        "chain": [
+          "16679"
+        ],
+        "flagged": false,
+        "job": "16679",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 19921.483781,
+      "archive_error": null,
+      "batch_elapsed_s": 100,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299896387631470,
+          "exit_boot_ns": 299896387835716,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node3-evidence.tar.gz",
+          "member": "job-16679/replay/filesystem/filesystem.raw",
+          "ordinal": 321,
+          "source_sha256": "e705657f476cc4c1b919e040b284a011bd90142a56023e4341c845bbd8d5ffa0"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10916.456702,
+      "gate_to_first_open_ms": 138.534236,
+      "gate_to_witness_exit_ms": 164.180513,
+      "host": "white-lion-node3",
+      "job": "16679",
+      "job_elapsed_s": 100,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node3-3",
+      "prolog_ms": 92412.602331,
+      "prolog_to_admission_ms": 72360.70474,
+      "prolog_to_collector_ready_ms": 92282.188521,
+      "prolog_to_watcher_lookup_ms": 69772.704903,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 26
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959154302402537,
+          "incomplete_hosts": [],
+          "job": "16662",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 26,
+          "native_host": "white-lion-login",
+          "native_pid": 1946958,
+          "native_session_id": 1946953,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959154322954827
+        },
+        "chain": [
+          "16662"
+        ],
+        "flagged": false,
+        "job": "16662",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 21064.075697,
+      "archive_error": null,
+      "batch_elapsed_s": 30,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299622733332501,
+          "exit_boot_ns": 299622735148500,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16662/replay/filesystem/filesystem.raw",
+          "ordinal": 318,
+          "source_sha256": "faa6709b67eeae9ec5e8e7a17f0b5c36122a0118b1b9b5ca6f5f7a3b425933db"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10736.015219,
+      "gate_to_first_open_ms": 179.94341,
+      "gate_to_witness_exit_ms": 208.500095,
+      "host": "white-lion-node4",
+      "job": "16662",
+      "job_elapsed_s": 30,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave1-node4-1",
+      "prolog_ms": 21740.890007,
+      "prolog_to_admission_ms": 503.93697,
+      "prolog_to_collector_ready_ms": 21568.012667,
+      "prolog_to_watcher_lookup_ms": -25.228378,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 224
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959186053948874,
+          "incomplete_hosts": [],
+          "job": "16669",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 224,
+          "native_host": "white-lion-login",
+          "native_pid": 1947304,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959186074934539
+        },
+        "chain": [
+          "16669"
+        ],
+        "flagged": false,
+        "job": "16669",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20411.619125,
+      "archive_error": null,
+      "batch_elapsed_s": 33,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299658021218120,
+          "exit_boot_ns": 299658021519351,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16669/replay/filesystem/filesystem.raw",
+          "ordinal": 311,
+          "source_sha256": "cb986ebd31f6811e5da60f37b4ce0396877b2090268cf83da6b0f7ee01cc69ec"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10944.604963,
+      "gate_to_first_open_ms": 163.702667,
+      "gate_to_witness_exit_ms": 185.965084,
+      "host": "white-lion-node4",
+      "job": "16669",
+      "job_elapsed_s": 33,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node4-1",
+      "prolog_ms": 25047.202764,
+      "prolog_to_admission_ms": 4478.618929,
+      "prolog_to_collector_ready_ms": 24890.238054,
+      "prolog_to_watcher_lookup_ms": 1678.604661,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 225
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959186091958874,
+          "incomplete_hosts": [],
+          "job": "16670",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 225,
+          "native_host": "white-lion-login",
+          "native_pid": 1947305,
+          "native_session_id": 1947296,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959186113420260
+        },
+        "chain": [
+          "16670"
+        ],
+        "flagged": false,
+        "job": "16670",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20554.148287,
+      "archive_error": null,
+      "batch_elapsed_s": 69,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299694021496549,
+          "exit_boot_ns": 299694021586954,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16670/replay/filesystem/filesystem.raw",
+          "ordinal": 332,
+          "source_sha256": "071f3534e972c838d2ecc802ea97bc68f8fb4ce3770ba487d846b6bb4d6192a1"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10725.702555,
+      "gate_to_first_open_ms": 148.045887,
+      "gate_to_witness_exit_ms": 183.492175,
+      "host": "white-lion-node4",
+      "job": "16670",
+      "job_elapsed_s": 69,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave2-node4-2",
+      "prolog_ms": 61058.451702,
+      "prolog_to_admission_ms": 40386.663444,
+      "prolog_to_collector_ready_ms": 60940.811731,
+      "prolog_to_watcher_lookup_ms": 36965.427757,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 664
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257337661277,
+          "incomplete_hosts": [],
+          "job": "16680",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 664,
+          "native_host": "white-lion-login",
+          "native_pid": 1948066,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257356736873
+        },
+        "chain": [
+          "16680"
+        ],
+        "flagged": false,
+        "job": "16680",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 19473.526132,
+      "archive_error": null,
+      "batch_elapsed_s": 32,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299728438597471,
+          "exit_boot_ns": 299728438650055,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16680/replay/filesystem/filesystem.raw",
+          "ordinal": 313,
+          "source_sha256": "1b98a3ef3b84bcfed6630af749d0a39a614a9bd575ac3c617ca1affdcdc8cba6"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10747.549367,
+      "gate_to_first_open_ms": 151.827846,
+      "gate_to_witness_exit_ms": 172.699888,
+      "host": "white-lion-node4",
+      "job": "16680",
+      "job_elapsed_s": 32,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node4-1",
+      "prolog_ms": 24436.602375,
+      "prolog_to_admission_ms": 4831.435972,
+      "prolog_to_collector_ready_ms": 24304.962104,
+      "prolog_to_watcher_lookup_ms": 1820.81826,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 665
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257373731559,
+          "incomplete_hosts": [],
+          "job": "16681",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 665,
+          "native_host": "white-lion-login",
+          "native_pid": 1948067,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257391384117
+        },
+        "chain": [
+          "16681"
+        ],
+        "flagged": false,
+        "job": "16681",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20199.936633,
+      "archive_error": null,
+      "batch_elapsed_s": 67,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299762953409050,
+          "exit_boot_ns": 299762953678484,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16681/replay/filesystem/filesystem.raw",
+          "ordinal": 312,
+          "source_sha256": "a4fd496f1b9fb19c0531189224b604bd6e576bebd15a0577f99e8a2e8973c6c0"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10626.662232,
+      "gate_to_first_open_ms": 157.000993,
+      "gate_to_witness_exit_ms": 178.095149,
+      "host": "white-lion-node4",
+      "job": "16681",
+      "job_elapsed_s": 67,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node4-2",
+      "prolog_ms": 58960.471784,
+      "prolog_to_admission_ms": 38632.64292,
+      "prolog_to_collector_ready_ms": 58832.579553,
+      "prolog_to_watcher_lookup_ms": 35973.254584,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    },
+    {
+      "admission": {
+        "admitted": true,
+        "binding": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 666
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1959257407641590,
+          "incomplete_hosts": [],
+          "job": "16682",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 666,
+          "native_host": "white-lion-login",
+          "native_pid": 1948068,
+          "native_session_id": 1948055,
+          "native_session_pid_namespace_inode": 4026531836,
+          "verdict": "unique",
+          "write_boot_ns": 1959257430241719
+        },
+        "chain": [
+          "16682"
+        ],
+        "flagged": false,
+        "job": "16682",
+        "reason": "native-submitter-in-admitted-scope",
+        "source": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 308358,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23c120"
+        }
+      },
+      "admission_to_collector_ready_ms": 20193.205411,
+      "archive_error": null,
+      "batch_elapsed_s": 102,
+      "body_witnessed": true,
+      "capture_setup_errors": [],
+      "evidence": [
+        {
+          "entry_boot_ns": 299797698810852,
+          "exit_boot_ns": 299797699086656,
+          "file": "temp/isc-campaign-shell-f23c120/white-lion-node4-evidence.tar.gz",
+          "member": "job-16682/replay/filesystem/filesystem.raw",
+          "ordinal": 326,
+          "source_sha256": "393afb1d0d691c63b2f5b6c4320cab8bfb7b57883ad5a0d17a6069c05bf24dd8"
+        }
+      ],
+      "first_operation_captured": true,
+      "gap": false,
+      "gate_to_capture_stop_ms": 10993.987181,
+      "gate_to_first_open_ms": 138.712801,
+      "gate_to_witness_exit_ms": 174.280104,
+      "host": "white-lion-node4",
+      "job": "16682",
+      "job_elapsed_s": 102,
+      "job_state": "COMPLETED",
+      "name": "acq-f23c120-wave3-node4-3",
+      "prolog_ms": 93709.565706,
+      "prolog_to_admission_ms": 73402.188852,
+      "prolog_to_collector_ready_ms": 93595.394263,
+      "prolog_to_watcher_lookup_ms": 70434.735398,
+      "status": "ready",
+      "type": "login",
+      "worker_archive_closed": true,
+      "worker_sources_clean": true
+    }
+  ],
+  "tag": "f23c120",
+  "total_gate_samples": 24
+}

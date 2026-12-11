@@ -5,8 +5,7 @@ from pathlib import Path
 import shlex
 
 
-def cases(root: Path) -> list:
-    tag = root.name.removeprefix("isc-campaign-shell-")
+def first_operation(root: Path) -> str:
     source = root/"first-input.txt"
     source.write_text("first scientific input\n")
     witness = root/"first-operation.py"
@@ -23,12 +22,16 @@ payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=
                open_return_ns=after, path=str(root/"first-input.txt"))
 (root/f"body-{job}.json").write_text(json.dumps(payload) + "\\n")
 ''')
-    paths = lambda host: f"--nodelist=white-lion-node{host}"
-    first = shlex.join(["/usr/bin/python3", "-I", "-B", str(witness), str(root)])
+    return shlex.join(["/usr/bin/python3", "-I", "-B", str(witness), str(root)])
+
+
+def cases(root: Path) -> list:
+    tag = root.name.removeprefix("isc-campaign-shell-")
+    first = first_operation(root)
 
     def submit(name, node, script):
         return shlex.join(["/usr/bin/sbatch", "--parsable", "--requeue", "--nodes=1",
-                           "--ntasks=1", "--mem=128M", "--time=00:03:00", paths(node),
+                           "--ntasks=1", "--mem=128M", "--time=00:03:00", f"--nodelist=white-lion-node{node}",
                            "--job-name=acq-" + tag + "-" + name, "--chdir=" + str(root),
                            "--output=" + str(root/"%j.out"), "--error=" + str(root/"%j.err"),
                            "--wrap", script])
@@ -51,4 +54,32 @@ payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=
             'sacct -n -P -j "$j" -o JobIDRaw,State,ExitCode,ElapsedRaw'
         )
         rows.append((name, command, {"timeout": 150}))
+    return rows
+
+
+def concurrency_cases(root: Path) -> list:
+    tag = root.name.removeprefix("isc-campaign-shell-")
+    first = first_operation(root)
+    rows = []
+    for level in (1, 2, 3):
+        labels = []
+        commands = ["set -eu"]
+        for node in range(1, 5):
+            for member in range(1, level + 1):
+                label = f"wave{level}-node{node}-{member}"
+                destination = shlex.quote(str(root / (label + ".job")))
+                labels.append(destination)
+                argv = ["/usr/bin/sbatch", "--parsable", "--nodes=1", "--ntasks=1", "--mem=128M",
+                        "--time=00:04:00", f"--nodelist=white-lion-node{node}",
+                        f"--job-name=acq-{tag}-{label}", f"--chdir={root}",
+                        f"--output={root}/%j.out", f"--error={root}/%j.err",
+                        "--wrap", first + "; /usr/bin/sleep 8"]
+                commands.append(f"{shlex.join(argv)} > {destination}")
+        commands.extend(("ids=()", f"for path in {' '.join(labels)}; do",
+                         '  read -r job < "$path"; job="${job%%;*}"',
+                         '  case "$job" in *[!0-9]*|"") exit 65;; esac; ids+=("$job")',
+                         'done', 'joined=$(IFS=,; echo "${ids[*]}")',
+                         'while [ -n "$(squeue -h -j "$joined" 2>/dev/null)" ]; do sleep 0.3; done',
+                         'sacct -n -P -j "$joined" -o JobIDRaw,JobName,NodeList,State,ExitCode,ElapsedRaw'))
+        rows.append((f"concurrency-{level}", "\n".join(commands), {"timeout": 210}))
     return rows

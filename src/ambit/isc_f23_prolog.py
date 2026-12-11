@@ -15,11 +15,12 @@ import time
 JOB = re.compile(r"[1-9][0-9]{0,9}")
 CGROUPS = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope")
 WATCHDOG_SECONDS = 55
+SETUP_FAILURES = frozenset({"spool-reserve", "capture-setup-failed"})
 
 
 def allocation_budget_ns(watchdog_seconds: int) -> int:
     """Reserve time to persist the fail-open outcome before the hard watchdog."""
-    if type(watchdog_seconds) is not int or watchdog_seconds not in (10, 55):
+    if type(watchdog_seconds) is not int or watchdog_seconds not in (10, 55, 120):
         raise ValueError("Unsupported qualification watchdog")
     return watchdog_seconds * 1_000_000_000 - 250_000_000
 
@@ -68,13 +69,17 @@ def wait_for_recording(allocation: Allocation, start: int, read_cgroup, marker, 
             if not isinstance(exc, FileNotFoundError):
                 error = str(exc)
         observed = clock()
-        if (row and group is not None and all(row.get(key) == value for key, value in asdict(allocation).items())
-                and row.get("cgroup_id") == group and row.get("admitted") is True
-                and type(row.get("collectors_ready_ns")) is int
-                and 0 < row["collectors_ready_ns"] <= observed < start + budget_ns):
-            return dict(asdict(allocation), status="ready", cgroup_id=group, started_ns=start,
-                        cgroup_first_seen_ns=first_seen, collectors_ready_ns=row["collectors_ready_ns"],
-                        finished_ns=observed, gap=False)
+        if (row and group is not None and observed < start + budget_ns
+                and all(row.get(key) == value for key, value in asdict(allocation).items())
+                and row.get("cgroup_id") == group and row.get("admitted") is True):
+            common = dict(asdict(allocation), cgroup_id=group, started_ns=start,
+                          cgroup_first_seen_ns=first_seen, finished_ns=observed)
+            if (row.get("status") == "unavailable" and row.get("failure_reason") in SETUP_FAILURES
+                    and type(row.get("failed_ns")) is int and start <= row["failed_ns"] <= observed):
+                return dict(common, status="unavailable", gap=True, failure_reason=row["failure_reason"])
+            if (row.get("status") != "unavailable" and type(row.get("collectors_ready_ns")) is int
+                    and 0 < row["collectors_ready_ns"] <= observed):
+                return dict(common, status="ready", gap=False, collectors_ready_ns=row["collectors_ready_ns"])
         sleep(min(.05, max(0, (start + budget_ns - observed) / 1e9)))
     return dict(asdict(allocation), status="timeout", started_ns=start,
                 cgroup_first_seen_ns=first_seen, finished_ns=clock(), gap=True, last_marker_error=error)

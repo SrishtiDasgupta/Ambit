@@ -79,6 +79,23 @@ def test_qualification_budget_reserves_time_to_publish_gap():
         allocation_budget_ns(0)
 
 
+def test_gate_releases_early_only_for_matching_setup_failure():
+    from dataclasses import asdict
+    from src.ambit.isc_f23_prolog import Allocation, wait_for_recording
+
+    allocation = Allocation("node", "current-boot", "123", 100)
+    now = [1]
+    witness = dict(asdict(allocation), admitted=True, status="unavailable", cgroup_id=20,
+                   failure_reason="spool-reserve", failed_ns=1)
+    markers = iter((dict(witness, cgroup_id=21), witness))
+    result = wait_for_recording(allocation, 1, lambda: 20, lambda: next(markers),
+                                clock=lambda: now[0], sleep=lambda _: now.__setitem__(0, now[0] + 5),
+                                budget_ns=100)
+    assert result["status"] == "unavailable"
+    assert result["gap"] and result["failure_reason"] == "spool-reserve"
+    assert result["finished_ns"] == 6
+
+
 def test_noaa_predecessor_preserves_the_original_staging_receipt(tmp_path, monkeypatch):
     import json
     from pathlib import Path
