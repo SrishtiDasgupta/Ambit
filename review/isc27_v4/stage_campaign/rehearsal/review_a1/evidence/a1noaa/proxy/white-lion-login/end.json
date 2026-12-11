@@ -1,0 +1,18 @@
+{
+  "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+  "captured_realtime_ns": 1797009462850698065,
+  "host": "white-lion-login",
+  "issues": [
+    "[Errno 2] No such file or directory: '/etc/slurm/flexcluster-ambit-squid.conf'",
+    "[Errno 2] No such file or directory: '/var/log/flexcluster-ambit-proxy/access.log'"
+  ],
+  "phase": "end",
+  "service": {
+    "returncode": 0,
+    "settings": {
+      "ActiveState": "inactive",
+      "ExecMainStartTimestampMonotonic": "0",
+      "MainPID": "0"
+    }
+  }
+}

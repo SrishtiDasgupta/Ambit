@@ -1,0 +1,27 @@
+{
+  "shell_uid": 39200065,
+  "operator_uid": 0,
+  "project": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project",
+  "checks": {
+    "no_sudo": {
+      "verified": true,
+      "evidence": "9ba03fd74eb52aab37be7dd7100105e68d3fbba26db95f7e068cd0b71e312628"
+    },
+    "proxy_only_egress": {
+      "verified": true,
+      "evidence": "9ba03fd74eb52aab37be7dd7100105e68d3fbba26db95f7e068cd0b71e312628"
+    },
+    "limited_slurm_partition": {
+      "verified": true,
+      "evidence": "ed12f9d8603c5cc33109cb8d19c30f9a756704618c89836e2ec71669aee1536e"
+    },
+    "slurm_walltime": {
+      "verified": true,
+      "evidence": "ed12f9d8603c5cc33109cb8d19c30f9a756704618c89836e2ec71669aee1536e"
+    },
+    "shared_storage_reserve": {
+      "verified": true,
+      "evidence": "b96a9f826288b06b6dfb9d25a4590f164b9eb5f53fe956bff3e59abcabc7b2bb"
+    }
+  }
+}

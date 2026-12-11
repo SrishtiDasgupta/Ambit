@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/sacct, -XnP, -u, user_srishti, -S, '{{ since_utc }}', -E, '{{ until_utc }}', '--format=JobIDRaw,JobName%90,Partition,State,ExitCode,Submit,Start,End,AllocNodes,NodeList']
+      environment:
+        TZ: UTC
+      changed_when: false
+      register: jobs
+    - debug: var=jobs.stdout_lines

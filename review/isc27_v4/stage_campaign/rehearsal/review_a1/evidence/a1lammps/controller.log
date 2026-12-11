@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/var/tmp/isc-campaign-shell-f23rha1lammps/controls.pyz/__main__.py", line 48, in <module>
+    run(work,home/"evidence",root/"policy.json",root/"launch.json",hashlib.sha256((root/"launch.json").read_bytes()).hexdigest(),
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        info["task"],read(root/"hermes-pin.json")["runtime"],root/"plugin",provider_fd=fd,assignment=flow)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/isc-campaign-shell-f23rha1lammps/controls.pyz/src/ambit/isc_campaign_shell_agent.py", line 81, in run
+    raise ValueError("Campaign launcher or runtime approval is missing")
+ValueError: Campaign launcher or runtime approval is missing

@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        LC_ALL=C awk '$1>=1797008921.202253 && $1<=1797009462.850698 && $1 ~ /^[0-9]+\./ {print $4,$5}' /var/log/ambit-campaign-login-proxy/access.log | sort | uniq -c
+        stat -c 'login_proxy_log_inode=%i bytes=%s' /var/log/ambit-campaign-login-proxy/access.log
+        journalctl -k --since="@1797008922" --until="@1797009462" --no-pager -o cat | awk '/AMBIT.*Q4/{n++} END{print "kernel Q4 matching lines", n+0}'
+        TZ=UTC sacct -XnP -u user_srishti -S 2026-12-11T17:07:00 -E 2026-12-11T17:19:00 --format=JobIDRaw,Submit,Start,End,State,Partition > /dev/stdout
+        echo 'end of accounting'
+      register: audit
+      changed_when: false
+    - debug: var=audit.stdout_lines

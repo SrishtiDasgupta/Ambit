@@ -1,0 +1,31 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  18:30:47 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  18:31:03 +0100 (0:00:16.428)       0:00:16.436 ******* 
+ok: [white-lion-login] => {
+    "diagnostics.stdout_lines": [
+        "mismatched fields ['distributions']",
+        "extra [('pip', '25.3')] missing []",
+        "location pip /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/lib/python3.14/site-packages/pip-25.3.dist-info",
+        "authorized True freeze 1ee016b6013545ba1fdafd52b9603a40d84b183c219704d8cb0acdb2d1bf72ac",
+        "mismatched fields ['distributions']",
+        "extra [('pip', '25.3')] missing []",
+        "location pip /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/lib/python3.14/site-packages/pip-25.3.dist-info",
+        "authorized True freeze 1ee016b6013545ba1fdafd52b9603a40d84b183c219704d8cb0acdb2d1bf72ac"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:31:03 +0100 (0:00:00.026)       0:00:16.462 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------ 16.43s
+debug ------------------------------------------------------------------- 0.03s

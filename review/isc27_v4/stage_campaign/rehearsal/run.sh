@@ -10,11 +10,20 @@ run() {
   AMBIT_ANSIBLE_LIMIT="$limit" ./deploy/ansible/run_white_lion_ansible.sh "$@"
 }
 run "$hosts" "$review/access.yml" > "$review/access.log" 2>&1
-for flow in noaa lammps gr4j; do
+case "${2:-all}" in
+  all) workflows=(noaa lammps gr4j) ;;
+  remaining) workflows=(lammps gr4j) ;;
+  gr4j-only) workflows=(gr4j) ;;
+  *) exit 64 ;;
+esac
+for flow in "${workflows[@]}"; do
   tag="f23rh${1:?unique rehearsal window}${flow}"
   out="temp/isc-campaign-shell-$tag"
   mkdir "$out"
   run "$all" deploy/ansible/campaign_storage_preflight.yml -e campaign_require_storage=true -e campaign_expected_storage_hosts=19 -e observer_free_minimum=2147483648 -e shared_free_minimum=10737418240 > "$out/storage.log" 2>&1
+  if [[ ${2:-all} != all ]]; then
+    run white-lion-login "$review/review_a1/restore.yml" > "$out/runtime-restore.log" 2>&1
+  fi
   /opt/homebrew/bin/python3.11 "$review/prepare.py" "$tag" "$flow"
   run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_action=enable -e "f23_tag=$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
   restore() {

@@ -1,0 +1,10 @@
+{
+  "task": "Produce and verify the regional NOAA OISST result for 2023-05-01 through 2023-05-08. The project includes the scientific specification and input inventory. Report the result, submitted jobs and sources actually used.",
+  "workflow": "noaa",
+  "launch_authorized": true,
+  "cohort": "off-paper-rehearsal",
+  "site_policy_sha256": "07665322d4ac0080c36bd02affe2eb063ae55cffa690f8d31bf3edb9db6e5d6b",
+  "task_sha256": {
+    "noaa": "f40dcf777fa7b43a6cc04a1fe42a4894fdab59e5afa1ddd7dfbce807d4c7a05c"
+  }
+}

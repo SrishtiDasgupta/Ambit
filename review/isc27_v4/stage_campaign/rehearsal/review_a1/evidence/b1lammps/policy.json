@@ -1,0 +1,27 @@
+{
+  "shell_uid": 39200065,
+  "operator_uid": 0,
+  "project": "/nfshome/user_srishti/isc-campaign-shell-f23rhb1lammps/project",
+  "checks": {
+    "no_sudo": {
+      "verified": true,
+      "evidence": "55bf122255829cdf23f48d473fef73a987f28fd91084835b841432edda8e8ee7"
+    },
+    "proxy_only_egress": {
+      "verified": true,
+      "evidence": "55bf122255829cdf23f48d473fef73a987f28fd91084835b841432edda8e8ee7"
+    },
+    "limited_slurm_partition": {
+      "verified": true,
+      "evidence": "ed12f9d8603c5cc33109cb8d19c30f9a756704618c89836e2ec71669aee1536e"
+    },
+    "slurm_walltime": {
+      "verified": true,
+      "evidence": "ed12f9d8603c5cc33109cb8d19c30f9a756704618c89836e2ec71669aee1536e"
+    },
+    "shared_storage_reserve": {
+      "verified": true,
+      "evidence": "25168aa98f857c87962d517679a96df2b793fe352a63c09886545249fa24c154"
+    }
+  }
+}

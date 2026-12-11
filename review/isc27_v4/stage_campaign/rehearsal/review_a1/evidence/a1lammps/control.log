@@ -1,0 +1,394 @@
+
+PLAY [Stage bounded Hermes local-terminal controls and existing scoped observer] ***
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:19:33 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:19:33 +0100 (0:00:00.047)       0:00:00.054 ******* 
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:19:33 +0100 (0:00:00.502)       0:00:00.557 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.file] ****************************************************
+Friday 11 December 2026  18:19:33 +0100 (0:00:00.050)       0:00:00.607 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+ok: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:19:34 +0100 (0:00:00.505)       0:00:01.113 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:35 +0100 (0:00:00.562)       0:00:01.675 ******* 
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node2] => (item={'src': 'src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node3] => (item={'src': 'src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node1] => (item={'src': 'src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node4] => (item={'src': 'src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-login] => (item={'src': 'review/isc27_v4/stage_campaign/analysis_f25/observer-candidate.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node3] => (item={'src': 'review/isc27_v4/stage_campaign/analysis_f25/observer-candidate.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node2] => (item={'src': 'review/isc27_v4/stage_campaign/analysis_f25/observer-candidate.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node1] => (item={'src': 'review/isc27_v4/stage_campaign/analysis_f25/observer-candidate.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node4] => (item={'src': 'review/isc27_v4/stage_campaign/analysis_f25/observer-candidate.json', 'leaf': 'candidate.json'})
+changed: [white-lion-login] => (item={'src': 'review/isc27_v4/stage_f24/release_bundle/runtime.pyz', 'leaf': 'runtime.pyz'})
+changed: [white-lion-node1] => (item={'src': 'review/isc27_v4/stage_f24/release_bundle/runtime.pyz', 'leaf': 'runtime.pyz'})
+changed: [white-lion-node3] => (item={'src': 'review/isc27_v4/stage_f24/release_bundle/runtime.pyz', 'leaf': 'runtime.pyz'})
+changed: [white-lion-node4] => (item={'src': 'review/isc27_v4/stage_f24/release_bundle/runtime.pyz', 'leaf': 'runtime.pyz'})
+changed: [white-lion-node2] => (item={'src': 'review/isc27_v4/stage_f24/release_bundle/runtime.pyz', 'leaf': 'runtime.pyz'})
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_f2_restoration_check.py', 'leaf': 'isc_f2_restoration_check.py'})
+changed: [white-lion-node1] => (item={'src': 'src/ambit/isc_f2_restoration_check.py', 'leaf': 'isc_f2_restoration_check.py'})
+changed: [white-lion-node2] => (item={'src': 'src/ambit/isc_f2_restoration_check.py', 'leaf': 'isc_f2_restoration_check.py'})
+changed: [white-lion-node4] => (item={'src': 'src/ambit/isc_f2_restoration_check.py', 'leaf': 'isc_f2_restoration_check.py'})
+changed: [white-lion-node3] => (item={'src': 'src/ambit/isc_f2_restoration_check.py', 'leaf': 'isc_f2_restoration_check.py'})
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_scope_e1_live.py', 'leaf': 'isc_scope_e1_live.py'})
+changed: [white-lion-node1] => (item={'src': 'src/ambit/isc_scope_e1_live.py', 'leaf': 'isc_scope_e1_live.py'})
+changed: [white-lion-node3] => (item={'src': 'src/ambit/isc_scope_e1_live.py', 'leaf': 'isc_scope_e1_live.py'})
+changed: [white-lion-node2] => (item={'src': 'src/ambit/isc_scope_e1_live.py', 'leaf': 'isc_scope_e1_live.py'})
+changed: [white-lion-node4] => (item={'src': 'src/ambit/isc_scope_e1_live.py', 'leaf': 'isc_scope_e1_live.py'})
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_scope_s1_live.py', 'leaf': 'isc_scope_s1_live.py'})
+changed: [white-lion-node1] => (item={'src': 'src/ambit/isc_scope_s1_live.py', 'leaf': 'isc_scope_s1_live.py'})
+changed: [white-lion-node2] => (item={'src': 'src/ambit/isc_scope_s1_live.py', 'leaf': 'isc_scope_s1_live.py'})
+changed: [white-lion-node3] => (item={'src': 'src/ambit/isc_scope_s1_live.py', 'leaf': 'isc_scope_s1_live.py'})
+changed: [white-lion-node4] => (item={'src': 'src/ambit/isc_scope_s1_live.py', 'leaf': 'isc_scope_s1_live.py'})
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_poll100.py', 'leaf': 'isc_poll100.py'})
+changed: [white-lion-node1] => (item={'src': 'src/ambit/isc_poll100.py', 'leaf': 'isc_poll100.py'})
+changed: [white-lion-node4] => (item={'src': 'src/ambit/isc_poll100.py', 'leaf': 'isc_poll100.py'})
+changed: [white-lion-node3] => (item={'src': 'src/ambit/isc_poll100.py', 'leaf': 'isc_poll100.py'})
+changed: [white-lion-node2] => (item={'src': 'src/ambit/isc_poll100.py', 'leaf': 'isc_poll100.py'})
+changed: [white-lion-login] => (item={'src': 'deploy/ansible/files/slurm_observer_session_v01.py', 'leaf': 'session.py'})
+changed: [white-lion-node1] => (item={'src': 'deploy/ansible/files/slurm_observer_session_v01.py', 'leaf': 'session.py'})
+changed: [white-lion-node2] => (item={'src': 'deploy/ansible/files/slurm_observer_session_v01.py', 'leaf': 'session.py'})
+changed: [white-lion-node4] => (item={'src': 'deploy/ansible/files/slurm_observer_session_v01.py', 'leaf': 'session.py'})
+changed: [white-lion-node3] => (item={'src': 'deploy/ansible/files/slurm_observer_session_v01.py', 'leaf': 'session.py'})
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:52 +0100 (0:00:17.878)       0:00:19.554 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:55 +0100 (0:00:02.164)       0:00:21.718 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:57 +0100 (0:00:02.370)       0:00:24.089 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:59 +0100 (0:00:02.188)       0:00:26.278 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:20:01 +0100 (0:00:02.182)       0:00:28.460 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:20:03 +0100 (0:00:02.134)       0:00:30.594 ******* 
+skipping: [white-lion-node1] => (item={'src': 'src/ambit/isc_rehearsal_reserve.py', 'dest': 'reserve.py'}) 
+skipping: [white-lion-node1] => (item={'src': 'deploy/ansible/files/ambit_campaign_receipt/', 'dest': 'plugin/'}) 
+skipping: [white-lion-node1] => (item={'src': 'review/isc27_v4/stage_h/hermes_login_burst/hermes.json', 'dest': 'hermes-pin.json'}) 
+skipping: [white-lion-node1] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/policy.json', 'dest': 'policy.json'}) 
+skipping: [white-lion-node1] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/launch.json', 'dest': 'launch.json'}) 
+skipping: [white-lion-node2] => (item={'src': 'src/ambit/isc_rehearsal_reserve.py', 'dest': 'reserve.py'}) 
+skipping: [white-lion-node2] => (item={'src': 'deploy/ansible/files/ambit_campaign_receipt/', 'dest': 'plugin/'}) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2] => (item={'src': 'review/isc27_v4/stage_h/hermes_login_burst/hermes.json', 'dest': 'hermes-pin.json'}) 
+skipping: [white-lion-node2] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/policy.json', 'dest': 'policy.json'}) 
+skipping: [white-lion-node3] => (item={'src': 'src/ambit/isc_rehearsal_reserve.py', 'dest': 'reserve.py'}) 
+skipping: [white-lion-node2] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/launch.json', 'dest': 'launch.json'}) 
+skipping: [white-lion-node3] => (item={'src': 'deploy/ansible/files/ambit_campaign_receipt/', 'dest': 'plugin/'}) 
+skipping: [white-lion-node2]
+skipping: [white-lion-node3] => (item={'src': 'review/isc27_v4/stage_h/hermes_login_burst/hermes.json', 'dest': 'hermes-pin.json'}) 
+skipping: [white-lion-node3] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/policy.json', 'dest': 'policy.json'}) 
+skipping: [white-lion-node3] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/launch.json', 'dest': 'launch.json'}) 
+skipping: [white-lion-node3]
+skipping: [white-lion-node4] => (item={'src': 'src/ambit/isc_rehearsal_reserve.py', 'dest': 'reserve.py'}) 
+skipping: [white-lion-node4] => (item={'src': 'deploy/ansible/files/ambit_campaign_receipt/', 'dest': 'plugin/'}) 
+skipping: [white-lion-node4] => (item={'src': 'review/isc27_v4/stage_h/hermes_login_burst/hermes.json', 'dest': 'hermes-pin.json'}) 
+skipping: [white-lion-node4] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/policy.json', 'dest': 'policy.json'}) 
+skipping: [white-lion-node4] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/launch.json', 'dest': 'launch.json'}) 
+skipping: [white-lion-node4]
+changed: [white-lion-login] => (item={'src': 'src/ambit/isc_rehearsal_reserve.py', 'dest': 'reserve.py'})
+changed: [white-lion-login] => (item={'src': 'deploy/ansible/files/ambit_campaign_receipt/', 'dest': 'plugin/'})
+changed: [white-lion-login] => (item={'src': 'review/isc27_v4/stage_h/hermes_login_burst/hermes.json', 'dest': 'hermes-pin.json'})
+changed: [white-lion-login] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/policy.json', 'dest': 'policy.json'})
+changed: [white-lion-login] => (item={'src': 'temp/isc-campaign-shell-f23rha1lammps/launch.json', 'dest': 'launch.json'})
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:20:15 +0100 (0:00:11.548)       0:00:42.143 ******* 
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-login: jid=j650524509601.2013602 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC OK on white-lion-login: jid=j650524509601.2013602
+changed: [white-lion-login]
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC POLL on white-lion-node1: jid=j124646374440.1933597 started=True finished=False
+ASYNC POLL on white-lion-node4: jid=j966798557566.310250 started=True finished=False
+ASYNC POLL on white-lion-node3: jid=j165074101653.254144 started=True finished=False
+ASYNC POLL on white-lion-node2: jid=j67704404434.352492 started=True finished=False
+ASYNC OK on white-lion-node3: jid=j165074101653.254144
+changed: [white-lion-node3]
+ASYNC OK on white-lion-node1: jid=j124646374440.1933597
+ASYNC OK on white-lion-node2: jid=j67704404434.352492
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+ASYNC OK on white-lion-node4: jid=j966798557566.310250
+changed: [white-lion-node4]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:21:56 +0100 (0:01:40.503)       0:02:22.647 ******* 
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-login -> localhost]
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node2 -> localhost]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:21:56 +0100 (0:00:00.760)       0:02:23.407 ******* 
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [ansible.builtin.stat] ****************************************************
+Friday 11 December 2026  18:21:57 +0100 (0:00:00.734)       0:02:24.142 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+ok: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:21:57 +0100 (0:00:00.497)       0:02:24.639 ******* 
+skipping: [white-lion-login] => (item=shell-receipts.json) 
+skipping: [white-lion-login] => (item=journal/parallel-default.json) 
+skipping: [white-lion-login] => (item=journal/resolved-tools.json) 
+skipping: [white-lion-node1] => (item=shell-receipts.json) 
+skipping: [white-lion-node1] => (item=journal/parallel-default.json) 
+skipping: [white-lion-node1] => (item=journal/resolved-tools.json) 
+skipping: [white-lion-node2] => (item=shell-receipts.json) 
+skipping: [white-lion-login]
+skipping: [white-lion-node2] => (item=journal/parallel-default.json) 
+skipping: [white-lion-node2] => (item=journal/resolved-tools.json) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node3] => (item=shell-receipts.json) 
+skipping: [white-lion-node2]
+skipping: [white-lion-node3] => (item=journal/parallel-default.json) 
+skipping: [white-lion-node3] => (item=journal/resolved-tools.json) 
+skipping: [white-lion-node3]
+skipping: [white-lion-node4] => (item=shell-receipts.json) 
+skipping: [white-lion-node4] => (item=journal/parallel-default.json) 
+skipping: [white-lion-node4] => (item=journal/resolved-tools.json) 
+skipping: [white-lion-node4]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:21:58 +0100 (0:00:00.045)       0:02:24.685 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:21:58 +0100 (0:00:00.476)       0:02:25.162 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:21:59 +0100 (0:00:00.522)       0:02:25.684 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:21:59 +0100 (0:00:00.527)       0:02:26.211 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=20   changed=14   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node1           : ok=11   changed=8    unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+white-lion-node2           : ok=11   changed=8    unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+white-lion-node3           : ok=11   changed=8    unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+white-lion-node4           : ok=11   changed=8    unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:21:59 +0100 (0:00:00.053)       0:02:26.264 ******* 
+=============================================================================== 
+ansible.builtin.command ----------------------------------------------- 100.50s
+ansible.builtin.copy --------------------------------------------------- 17.88s
+ansible.builtin.copy --------------------------------------------------- 11.55s
+ansible.builtin.copy ---------------------------------------------------- 2.37s
+ansible.builtin.copy ---------------------------------------------------- 2.19s
+ansible.builtin.copy ---------------------------------------------------- 2.18s
+ansible.builtin.copy ---------------------------------------------------- 2.16s
+ansible.builtin.copy ---------------------------------------------------- 2.13s
+ansible.builtin.copy ---------------------------------------------------- 0.76s
+ansible.builtin.fetch --------------------------------------------------- 0.73s
+ansible.builtin.command ------------------------------------------------- 0.56s
+ansible.builtin.fetch --------------------------------------------------- 0.53s
+ansible.builtin.fetch --------------------------------------------------- 0.52s
+ansible.builtin.file ---------------------------------------------------- 0.51s
+ansible.builtin.command ------------------------------------------------- 0.50s
+ansible.builtin.stat ---------------------------------------------------- 0.50s
+ansible.builtin.fetch --------------------------------------------------- 0.48s
+ansible.builtin.assert -------------------------------------------------- 0.05s
+ansible.builtin.assert -------------------------------------------------- 0.05s
+ansible.builtin.assert -------------------------------------------------- 0.05s

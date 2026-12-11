@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile:
+        state: directory
+        prefix: ambit-runtime-repair.
+      register: repair
+    - file:
+        path: '{{ repair.path }}'
+        mode: '0755'
+    - copy:
+        src: restore_runtime.py
+        dest: '{{ repair.path }}/verify-and-restore.py'
+        mode: '0444'
+    - command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python, -B,
+               '{{ repair.path }}/verify-and-restore.py', /var/tmp/isc-campaign-shell-f23rha1lammps, /nfshome/user_srishti/ambit-hermes-v0233-001/source]
+      register: result
+    - debug: var=result.stdout

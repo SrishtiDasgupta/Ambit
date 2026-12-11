@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        r=/var/tmp/isc-campaign-shell-f23rha1lammps
+        hermes=/nfshome/user_srishti/ambit-hermes-v0233-001/source
+        for opt in -B -s; do
+          runuser -u user_srishti -- "$hermes/.venv/bin/python" "$opt" -B -c '
+        import sys,json,collections,hashlib,importlib.metadata as md
+        from pathlib import Path
+        r,h=map(Path,sys.argv[1:])
+        sys.path[:0]=[str(h),str(r/"controls.pyz")]
+        from src.ambit.hermes_science_trial import _runtime_provenance
+        p=json.loads((r/"hermes-pin.json").read_bytes())["runtime"]; a=_runtime_provenance()
+        print("mismatched fields", [k for k in p if p[k]!=a[k]])
+        old,new=[collections.Counter(map(tuple,x["distributions"])) for x in (p,a)]
+        print("extra",list((new-old).elements()),"missing",list((old-new).elements()))
+        for d in md.distributions():
+            if (d.metadata["Name"],d.version) in new-old:print("location",d.metadata["Name"],str(d._path))
+        print("authorized",json.loads((r/"launch.json").read_bytes())["launch_authorized"],"freeze",hashlib.sha256((r/"launch.json").read_bytes()).hexdigest())
+        ' "$r" "$hermes"
+        done
+        TZ=UTC sacct -XnP -u user_srishti -S 2026-12-11T17:07:00 -E 2026-12-11T17:19:00 --format=JobIDRaw,Submit,Start,End,State,Partition
+      register: diagnostics
+      changed_when: false
+    - debug: var=diagnostics.stdout_lines

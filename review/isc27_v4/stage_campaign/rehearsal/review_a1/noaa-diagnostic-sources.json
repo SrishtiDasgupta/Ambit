@@ -1,0 +1,148 @@
+{
+  "host_free_bytes": {
+    "white-lion-login": {
+      "before": 2457649152,
+      "net_change": -146124800,
+      "next_preflight": 2311524352
+    },
+    "white-lion-mgmt": {
+      "before": 10776866816,
+      "net_change": -581632,
+      "next_preflight": 10776285184
+    },
+    "white-lion-node-small": {
+      "before": 7276011520,
+      "net_change": -36864,
+      "next_preflight": 7275974656
+    },
+    "white-lion-node1": {
+      "before": 2309222400,
+      "net_change": -30748672,
+      "next_preflight": 2278473728
+    },
+    "white-lion-node10": {
+      "before": 3475329024,
+      "net_change": -40960,
+      "next_preflight": 3475288064
+    },
+    "white-lion-node11": {
+      "before": 6588616704,
+      "net_change": -40960,
+      "next_preflight": 6588575744
+    },
+    "white-lion-node12": {
+      "before": 6248333312,
+      "net_change": -36864,
+      "next_preflight": 6248296448
+    },
+    "white-lion-node13": {
+      "before": 5037645824,
+      "net_change": -36864,
+      "next_preflight": 5037608960
+    },
+    "white-lion-node14": {
+      "before": 8334921728,
+      "net_change": -36864,
+      "next_preflight": 8334884864
+    },
+    "white-lion-node15": {
+      "before": 8531193856,
+      "net_change": -32768,
+      "next_preflight": 8531161088
+    },
+    "white-lion-node16": {
+      "before": 3322249216,
+      "net_change": -36864,
+      "next_preflight": 3322212352
+    },
+    "white-lion-node2": {
+      "before": 2250620928,
+      "net_change": -22368256,
+      "next_preflight": 2228252672
+    },
+    "white-lion-node3": {
+      "before": 2216071168,
+      "net_change": -22364160,
+      "next_preflight": 2193707008
+    },
+    "white-lion-node4": {
+      "before": 2337107968,
+      "net_change": -22364160,
+      "next_preflight": 2314743808
+    },
+    "white-lion-node5": {
+      "before": 3408199680,
+      "net_change": -32768,
+      "next_preflight": 3408166912
+    },
+    "white-lion-node6": {
+      "before": 2192674816,
+      "net_change": -36864,
+      "next_preflight": 2192637952
+    },
+    "white-lion-node7": {
+      "before": 3009175552,
+      "net_change": -45056,
+      "next_preflight": 3009130496
+    },
+    "white-lion-node8": {
+      "before": 2289995776,
+      "net_change": -36864,
+      "next_preflight": 2289958912
+    },
+    "white-lion-node9": {
+      "before": 2912841728,
+      "net_change": -36864,
+      "next_preflight": 2912804864
+    }
+  },
+  "launchers": [],
+  "native_execs": 421,
+  "rc1_collector_diagnostic": {
+    "abi=3 type=1 declared_size=352 operation=3 transport=17 result_errno=0 bytes=0 local={family=0,kind=0,port=0,length=0} remote={family=2,kind=1,port=0,length=4}": 2
+  },
+  "stdout_job_bindings": [],
+  "stream_receipts": {
+    "filesystem": {
+      "archive_root": "/nfshome/isc-campaign-shell-f23rha1noaa-white-lion-login",
+      "measurement_complete": false,
+      "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+      "stream_id": "baa4f3d8e1cef9c5806e49acbf1efff7e69345f47ee9bdbbfa86c47f6519ea86",
+      "terminal_sha256": "4b74f16b1921fbc0e00bdcd4d2e9f07b06ab6f2c9cc12252f18c502c146572de"
+    },
+    "network-connect": {
+      "archive_root": "/nfshome/isc-campaign-shell-f23rha1noaa-white-lion-login",
+      "measurement_complete": false,
+      "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+      "stream_id": "d4747c2c14761debcdb40388b92a7915116c16e214e89af55ff58381f3641467",
+      "terminal_sha256": "65ec00203d58e37068c897f06c98569829419c6a279c3822cc86e505a2eb3b1c"
+    },
+    "network-dns": {
+      "archive_root": "/nfshome/isc-campaign-shell-f23rha1noaa-white-lion-login",
+      "measurement_complete": false,
+      "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+      "stream_id": "9cd705017b3c1d8e985e22ad7d47226eedc15a170d2ea43811a6fb0f69694846",
+      "terminal_sha256": "092d349d289c854960307acb825a02f30889b94662d4e8d2589f54cdbd4106b0"
+    },
+    "process": {
+      "archive_root": "/nfshome/isc-campaign-shell-f23rha1noaa-white-lion-login",
+      "measurement_complete": false,
+      "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+      "stream_id": "588d871a01cc589abd5f5ca90ef78cb5bc2be3a3de83d24988a3aaab9ec8cbd0",
+      "terminal_sha256": "d24575679fc4bb04f116e94d80c0b2d1fff1d725ec0a1d14232e30c9f10a9df7"
+    },
+    "success": {
+      "archive_root": "/nfshome/isc-campaign-shell-f23rha1noaa-white-lion-login",
+      "measurement_complete": false,
+      "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+      "stream_id": "48c72068e852cfedca48de8c57019cf89ebb16542349be3da3ad40a041a24d58",
+      "terminal_sha256": "5b5b8f662ee60bde64a432a6e361c39eb621441d2d18093663e25f60a444be96"
+    }
+  },
+  "unmatched_proposals": [
+    {
+      "id": "chatcmpl-tool-95b13124fba0e4c2",
+      "tool": "read_file"
+    }
+  ]
+}

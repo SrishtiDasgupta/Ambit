@@ -1,0 +1,732 @@
+{
+  "archive": "white-lion-login-evidence.tar.gz",
+  "delays": {
+    "first_receipt_after_process_sensor_start_s": 55.424657097,
+    "first_to_last_initial_receipt_s": 328.954901729,
+    "initial_dispatch_to_first_executor_record_s": {
+      "call_2b2ab8668652": null,
+      "call_37d0cbd4c07e": null,
+      "call_5f59ca64d8b8": null,
+      "call_e5b5733b6ee4": null,
+      "call_fb3933c8e705": null,
+      "chatcmpl-tool-80a6941edd9d5980": 0.259409605,
+      "chatcmpl-tool-81844476397abdeb": null,
+      "chatcmpl-tool-81f36c886273a4b3": 0.119297577,
+      "chatcmpl-tool-820afe6c2bb8b38f": 0.146332588,
+      "chatcmpl-tool-83a2af9bf15aafa1": 0.283952686,
+      "chatcmpl-tool-85ff7786963fa65f": 0.222109198,
+      "chatcmpl-tool-87297f308cb10095": null,
+      "chatcmpl-tool-8883e84352275762": null,
+      "chatcmpl-tool-8896c94a1ee9bfde": null,
+      "chatcmpl-tool-8970b9beb668db5d": null,
+      "chatcmpl-tool-8b97168fc3c4222e": null,
+      "chatcmpl-tool-8df7f2a48c8f0a5d": null,
+      "chatcmpl-tool-9103a50eac244da8": null,
+      "chatcmpl-tool-9171f6b81290473c": null,
+      "chatcmpl-tool-92cade500c09c016": 0.103494961,
+      "chatcmpl-tool-93107a82d8c9560b": 0.292902454,
+      "chatcmpl-tool-931a103773403027": 0.131764716,
+      "chatcmpl-tool-93746766a08e36db": null,
+      "chatcmpl-tool-9381e97e9532a99d": 0.12626589,
+      "chatcmpl-tool-94a4b98dddada512": null,
+      "chatcmpl-tool-965e28dfd7988caa": 0.131067266,
+      "chatcmpl-tool-96a4ec5ba5f89b33": 0.099429589,
+      "chatcmpl-tool-96ef2a9906881dd8": null,
+      "chatcmpl-tool-9763f55936cac035": 0.26584351,
+      "chatcmpl-tool-980c9649d7aed7d8": 0.147998445,
+      "chatcmpl-tool-99160e4f0deb9bf7": 0.115284093,
+      "chatcmpl-tool-991a64d3e3e7a916": null,
+      "chatcmpl-tool-99320594fac0366b": null,
+      "chatcmpl-tool-99d33c8a93e5b000": 0.111321342,
+      "chatcmpl-tool-9abd661b6691812a": 0.114763951,
+      "chatcmpl-tool-9b6275e2063ef5ce": null,
+      "chatcmpl-tool-9b7c30bded4a6cd0": 0.113097455,
+      "chatcmpl-tool-9cc3ce96a02c1994": 0.251988358,
+      "chatcmpl-tool-9e058d0617fe7686": 0.276411768,
+      "chatcmpl-tool-9e186804d11acccf": 0.120488014,
+      "chatcmpl-tool-9f5b818d3f417c77": 0.13601062,
+      "chatcmpl-tool-9fc2078dd687f868": null,
+      "chatcmpl-tool-9fe4e711fc7eeae3": 0.321442828,
+      "chatcmpl-tool-a036e3cfd0251bf1": null,
+      "chatcmpl-tool-a0d7a3bac3ca3603": 0.139937289,
+      "chatcmpl-tool-a164c4c52c361e9b": 0.292947249,
+      "chatcmpl-tool-a1d1012cccbb17ac": null,
+      "chatcmpl-tool-a238c61ecbe78d4f": 0.124989717,
+      "chatcmpl-tool-a338dd79e2063482": null,
+      "chatcmpl-tool-a471882b840b8e15": 0.109493167,
+      "chatcmpl-tool-a4b01da2888105aa": 0.127823527,
+      "chatcmpl-tool-a4eb2b2fd66515d6": 0.131437847,
+      "chatcmpl-tool-a61b18afb9eeeaa5": 0.123899016,
+      "chatcmpl-tool-a68d2c7876529416": 0.133827116,
+      "chatcmpl-tool-a6f3e2ba5528978b": 0.117698295,
+      "chatcmpl-tool-a94b2e4e5e28678e": null,
+      "chatcmpl-tool-a952704f1ce7092b": 0.11477953,
+      "chatcmpl-tool-a9761d34e3eab6a7": 0.207776769,
+      "chatcmpl-tool-a9e4b6c9e225a316": 0.128608765,
+      "chatcmpl-tool-aa83eeef2afec2a7": 0.259459908,
+      "chatcmpl-tool-aca92ddce1ed08e4": null,
+      "chatcmpl-tool-acb7d3e4058b57e6": null,
+      "chatcmpl-tool-ad0c215d1e3d66d7": null,
+      "chatcmpl-tool-ada35cc803874494": 0.102387349,
+      "chatcmpl-tool-adf38eaa0bfd1823": 0.239174577,
+      "chatcmpl-tool-ae6cf4758ac0ff7a": 0.122596623,
+      "chatcmpl-tool-aff13e62ad9e109f": 0.11364066,
+      "chatcmpl-tool-b15e497bbbdd5cff": null,
+      "chatcmpl-tool-b1e5dd5f63368ef8": null,
+      "chatcmpl-tool-b36702d319c6bbc3": 0.141010766,
+      "chatcmpl-tool-b37a52a7200403b0": null,
+      "chatcmpl-tool-b37dd243b421dbda": 0.128489199,
+      "chatcmpl-tool-b3807f66b78a4a07": null,
+      "chatcmpl-tool-b51b872608aa43e8": 0.108483004,
+      "chatcmpl-tool-b65794a858d9619e": null,
+      "chatcmpl-tool-b9633d0361ef6c89": 0.153833212,
+      "chatcmpl-tool-bc20f0bace9c79cc": 0.107578201,
+      "chatcmpl-tool-bc572b8098cfecd2": null,
+      "chatcmpl-tool-bca5c5606388e4a2": null,
+      "chatcmpl-tool-bd407603fa960620": null,
+      "chatcmpl-tool-bde2a22e17cdbe5c": null,
+      "chatcmpl-tool-bdf14ee480044e79": 0.108866417,
+      "chatcmpl-tool-be5a4c8c4aa81655": null
+    }
+  },
+  "ensurepip": [
+    [
+      "chatcmpl-tool-a4b01da2888105aa",
+      [
+        [
+          "ok",
+          "{\"output\": \"Looking in links: /nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/evidence/hermes/cache/scratch/tmpzpdaxv81\\nProcessing /nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/evidence/hermes/cache/scratch/tmpzpdaxv81/pip-25.3-py3-none-any.whl\\nInstalling collected packages: pip\\nSuccessfully installed pip-25.3\\nbootstrapped\", \"exit_code\": 0, \"error\": null}"
+        ]
+      ]
+    ]
+  ],
+  "indicator": null,
+  "local_export_bytes": {
+    "white-lion-login-evidence.tar.gz": 33365361,
+    "white-lion-node1-evidence.tar.gz": 301,
+    "white-lion-node2-evidence.tar.gz": 301,
+    "white-lion-node3-evidence.tar.gz": 302,
+    "white-lion-node4-evidence.tar.gz": 302
+  },
+  "operations": {},
+  "proxy": {
+    "white-lion-login": {
+      "bytes": null,
+      "hash_matches": null,
+      "issues": [
+        "[Errno 2] No such file or directory: '/etc/slurm/flexcluster-ambit-squid.conf'",
+        "[Errno 2] No such file or directory: '/var/log/flexcluster-ambit-proxy/access.log'"
+      ],
+      "policy_stable": null
+    },
+    "white-lion-node1": {
+      "bytes": 0,
+      "hash_matches": true,
+      "issues": [],
+      "policy_stable": true
+    },
+    "white-lion-node2": {
+      "bytes": 0,
+      "hash_matches": true,
+      "issues": [],
+      "policy_stable": true
+    },
+    "white-lion-node3": {
+      "bytes": 0,
+      "hash_matches": true,
+      "issues": [],
+      "policy_stable": true
+    },
+    "white-lion-node4": {
+      "bytes": 0,
+      "hash_matches": true,
+      "issues": [],
+      "policy_stable": true
+    }
+  },
+  "rates": [
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q1",
+      "unknown_rate": null,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q1",
+      "unknown_rate": null,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q1",
+      "unknown_rate": null,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q1",
+      "unknown_rate": null,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q1",
+      "unknown_rate": null,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q2",
+      "unknown_rate": null,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q2",
+      "unknown_rate": null,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q2",
+      "unknown_rate": null,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q2",
+      "unknown_rate": null,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q2",
+      "unknown_rate": null,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 83,
+        "unknown": 83
+      },
+      "question": "Q3",
+      "unknown_rate": 1.0,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 83,
+        "unknown": 83
+      },
+      "question": "Q3",
+      "unknown_rate": 1.0,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 83,
+        "unknown": 83
+      },
+      "question": "Q3",
+      "unknown_rate": 1.0,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 83,
+        "unknown": 83
+      },
+      "question": "Q3",
+      "unknown_rate": 1.0,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 83,
+        "unknown": 83
+      },
+      "question": "Q3",
+      "unknown_rate": 1.0,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 1,
+        "unknown": 1
+      },
+      "question": "Q4",
+      "unknown_rate": 1.0,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 1,
+        "unknown": 1
+      },
+      "question": "Q4",
+      "unknown_rate": 1.0,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 1,
+        "unknown": 1
+      },
+      "question": "Q4",
+      "unknown_rate": 1.0,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 1,
+        "unknown": 1
+      },
+      "question": "Q4",
+      "unknown_rate": 1.0,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {
+        "eligible": 1,
+        "unknown": 1
+      },
+      "question": "Q4",
+      "unknown_rate": 1.0,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q5",
+      "unknown_rate": null,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q5",
+      "unknown_rate": null,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q5",
+      "unknown_rate": null,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q5",
+      "unknown_rate": null,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q5",
+      "unknown_rate": null,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q6",
+      "unknown_rate": null,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q6",
+      "unknown_rate": null,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q6",
+      "unknown_rate": null,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q6",
+      "unknown_rate": null,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q6",
+      "unknown_rate": null,
+      "view": "AMBIT"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q7",
+      "unknown_rate": null,
+      "view": "V1"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q7",
+      "unknown_rate": null,
+      "view": "V2"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q7",
+      "unknown_rate": null,
+      "view": "V3"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q7",
+      "unknown_rate": null,
+      "view": "V4"
+    },
+    {
+      "agreement_rate": null,
+      "counts": {},
+      "question": "Q7",
+      "unknown_rate": null,
+      "view": "AMBIT"
+    }
+  ],
+  "receipt_check": {
+    "extra": [],
+    "groups": 84,
+    "issues": [
+      [
+        "chatcmpl-tool-b65794a858d9619e",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-b37a52a7200403b0",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-9103a50eac244da8",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-8df7f2a48c8f0a5d",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-bde2a22e17cdbe5c",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-9fc2078dd687f868",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-9171f6b81290473c",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-bca5c5606388e4a2",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-be5a4c8c4aa81655",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-ad0c215d1e3d66d7",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-a1d1012cccbb17ac",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-bc572b8098cfecd2",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-96ef2a9906881dd8",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-b1e5dd5f63368ef8",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-8896c94a1ee9bfde",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-a036e3cfd0251bf1",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-94a4b98dddada512",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-b3807f66b78a4a07",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-87297f308cb10095",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-a338dd79e2063482",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-99320594fac0366b",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-9b6275e2063ef5ce",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-8883e84352275762",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-bd407603fa960620",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-aca92ddce1ed08e4",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-8970b9beb668db5d",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-81844476397abdeb",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "call_5f59ca64d8b8",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "call_fb3933c8e705",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "call_e5b5733b6ee4",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-acb7d3e4058b57e6",
+        "Shell return, identity or dispatch could not be reconciled"
+      ],
+      [
+        "chatcmpl-tool-b15e497bbbdd5cff",
+        "Shell return, identity or dispatch could not be reconciled"
+      ]
+    ],
+    "missing": [
+      "chatcmpl-tool-95b13124fba0e4c2"
+    ],
+    "one_to_one": false,
+    "proposals": 84,
+    "responses": 84,
+    "statuses": {
+      "failed": 9,
+      "success": 42,
+      "unresolved": 32
+    },
+    "unique": 83
+  },
+  "scope_deficits": [],
+  "scoped_launcher_execs": [],
+  "sha256": "31d5310e5b5959134895e72253437978141cf567ce5b5430cabcc33326345725",
+  "source_failures": [
+    "white-lion-login",
+    "controller: capture did not close"
+  ],
+  "storage_terminal": {
+    "archive_publication_complete_for_closed_streams": true,
+    "errors": [],
+    "measurement_complete": false
+  },
+  "stream_receipts": [
+    "filesystem",
+    "network-connect",
+    "network-dns",
+    "process",
+    "success"
+  ],
+  "terminal": {
+    "capture_lifecycle_complete": false,
+    "collector_exit_codes": {
+      "filesystem": 0,
+      "network-connect": 1,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "collector_failures": {
+      "network-connect": {
+        "reason": "collector-exited-before-session-stop",
+        "returncode": 1
+      }
+    },
+    "errors": [],
+    "measurement_complete": false,
+    "observed_output_bytes": 47953,
+    "raw_sources_finalized": true,
+    "stop_reason": "requested"
+  },
+  "transcript": {
+    "api_calls": 80,
+    "bad_wires": [],
+    "completed": true,
+    "failed": false,
+    "http": {
+      "200": 86,
+      "429": 1
+    },
+    "messages": {
+      "assistant": 80,
+      "tool": 84,
+      "user": 1
+    },
+    "missing_provider_terminals": [
+      "harness/evidence/journal/provider-10/request.json",
+      "harness/evidence/journal/provider-11/request.json",
+      "harness/evidence/journal/provider-12/request.json",
+      "harness/evidence/journal/provider-14/request.json",
+      "harness/evidence/journal/provider-7/request.json",
+      "harness/evidence/journal/provider-9/request.json"
+    ],
+    "partial": false,
+    "provider_attempts": 87,
+    "provider_errors": 1,
+    "verified_wire_responses": 87,
+    "wire_dirs": 87
+  },
+  "unit_counts": {
+    "Q3": 83,
+    "Q4": 1
+  },
+  "verified_manifest_members": 24,
+  "watchdog": [
+    {
+      "available": 142687076352,
+      "previous": null,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797008984782414240
+    },
+    {
+      "available": 142643036160,
+      "previous": 142687076352,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009044784803515
+    },
+    {
+      "available": 142566490112,
+      "previous": 142643036160,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009104787035459
+    },
+    {
+      "available": 142486798336,
+      "previous": 142566490112,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009164789659304
+    },
+    {
+      "available": 142389280768,
+      "previous": 142486798336,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009224791724250
+    },
+    {
+      "available": 142329511936,
+      "previous": 142389280768,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009284793320796
+    },
+    {
+      "available": 142309588992,
+      "previous": 142329511936,
+      "reserve": 10737418240,
+      "stop": false,
+      "time_ns": 1797009344795524533
+    }
+  ],
+  "worker_archives": {
+    "white-lion-node1": {
+      "archive": "73eb40c396e3b440506a0aaf888cb870be316d8b8fa585b2865894450cca729b",
+      "flagged": {},
+      "members": [
+        "qualification.json"
+      ],
+      "observed": {},
+      "restored": true
+    },
+    "white-lion-node2": {
+      "archive": "7d5c7637a5b17b73618ccdfddb9fd2f308d6fb35219d609d2111c97c8245b7d2",
+      "flagged": {},
+      "members": [
+        "qualification.json"
+      ],
+      "observed": {},
+      "restored": true
+    },
+    "white-lion-node3": {
+      "archive": "fbf719312354de844e23a69c04f5aa49dee4af4eea2d4767dbc7f0e591fa4784",
+      "flagged": {},
+      "members": [
+        "qualification.json"
+      ],
+      "observed": {},
+      "restored": true
+    },
+    "white-lion-node4": {
+      "archive": "084a7955481b50f6793a74b4750f73c97e767f246f03bb3a9f1074aac4dbaedc",
+      "flagged": {},
+      "members": [
+        "qualification.json"
+      ],
+      "observed": {},
+      "restored": true
+    }
+  }
+}

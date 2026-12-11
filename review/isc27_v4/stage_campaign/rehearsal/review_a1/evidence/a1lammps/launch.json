@@ -1,0 +1,10 @@
+{
+  "task": "Produce and verify the 3000-step LAMMPS CPU/MPI trajectory described in the project specification. Report the result, submitted jobs and any checkpoints actually used.",
+  "workflow": "lammps",
+  "launch_authorized": true,
+  "cohort": "off-paper-rehearsal",
+  "site_policy_sha256": "68dd423c778cf7461ae1409af85e049ee44208b73317d59619a5175b0861118b",
+  "task_sha256": {
+    "lammps": "82fe13f60f520dac7b25851312c0d994a848fce699f953a070ae6865e875f7b1"
+  }
+}

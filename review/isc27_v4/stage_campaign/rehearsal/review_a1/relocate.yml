@@ -1,0 +1,13 @@
+---
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.script:
+        cmd: >-
+          {{ playbook_dir }}/relocate.sh {{ inventory_hostname }}
+          {{ lookup("file", playbook_dir + "/" + inventory_hostname + "-relocate.json") | from_json | map("quote") | join(" ") }}
+        executable: /bin/bash
+      register: storage
+    - ansible.builtin.debug:
+        var: storage.stdout_lines

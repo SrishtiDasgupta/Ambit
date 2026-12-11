@@ -1,0 +1,56 @@
+
+PLAY [Export retained shell qualification evidence] ****************************
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:59:41 +0100 (0:00:00.004)       0:00:00.005 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Seal replay inputs and independent control results from this attempt] ****
+Friday 11 December 2026  18:59:41 +0100 (0:00:00.026)       0:00:00.031 ******* 
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:59:52 +0100 (0:00:10.985)       0:00:11.017 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:59:53 +0100 (0:00:01.453)       0:00:12.470 ******* 
+=============================================================================== 
+Seal replay inputs and independent control results from this attempt --- 10.99s
+ansible.builtin.fetch --------------------------------------------------- 1.45s
+ansible.builtin.assert -------------------------------------------------- 0.03s

@@ -1,0 +1,10 @@
+{
+  "task": "Produce and verify the four-member GR4J result over the project evaluation dates. Report the result, submitted jobs and the forcing sources actually used.",
+  "workflow": "gr4j",
+  "launch_authorized": true,
+  "cohort": "off-paper-rehearsal",
+  "site_policy_sha256": "324f602de6883e224929f33bb7ce7633962196a77986393db6df751eb613784e",
+  "task_sha256": {
+    "gr4j": "790bb3c39d7aa2f2e49fb2770032fab459c8af6b400577b889369c5c281980d8"
+  }
+}

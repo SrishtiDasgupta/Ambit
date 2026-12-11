@@ -1,0 +1,703 @@
+
+PLAY [Manage the isolated AMBIT Slurm prolog canary through White Lion inventory] ***
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:36:10 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read local prerequisites and save the original config only for activation] ***
+Friday 11 December 2026  18:36:10 +0100 (0:00:00.111)       0:00:00.118 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node-small]
+ok: [white-lion-mgmt]
+ok: [white-lion-node5]
+ok: [white-lion-node4]
+ok: [white-lion-node6]
+ok: [white-lion-node9]
+ok: [white-lion-node7]
+ok: [white-lion-node10]
+ok: [white-lion-node12]
+ok: [white-lion-node13]
+ok: [white-lion-node8]
+ok: [white-lion-node11]
+ok: [white-lion-node14]
+ok: [white-lion-node16]
+ok: [white-lion-node15]
+
+TASK [Read the queue and effective scheduler configuration] ********************
+Friday 11 December 2026  18:36:12 +0100 (0:00:01.786)       0:00:01.904 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+ok: [white-lion-mgmt]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:13 +0100 (0:00:00.470)       0:00:02.375 ******* 
+changed: [white-lion-login -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node5 -> localhost]
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-mgmt -> localhost]
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-node-small -> localhost]
+changed: [white-lion-node2 -> localhost]
+changed: [white-lion-node6 -> localhost]
+changed: [white-lion-node7 -> localhost]
+changed: [white-lion-node8 -> localhost]
+changed: [white-lion-node10 -> localhost]
+changed: [white-lion-node9 -> localhost]
+changed: [white-lion-node11 -> localhost]
+changed: [white-lion-node12 -> localhost]
+changed: [white-lion-node13 -> localhost]
+changed: [white-lion-node14 -> localhost]
+changed: [white-lion-node16 -> localhost]
+changed: [white-lion-node15 -> localhost]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:15 +0100 (0:00:02.128)       0:00:04.503 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+changed: [white-lion-mgmt -> localhost]
+
+TASK [Pin jobs that predate a name-independent window] *************************
+Friday 11 December 2026  18:36:15 +0100 (0:00:00.447)       0:00:04.951 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+ok: [white-lion-mgmt]
+
+TASK [Preserve existing site prolog and job activity] **************************
+Friday 11 December 2026  18:36:16 +0100 (0:00:00.518)       0:00:05.469 ******* 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.file] ****************************************************
+Friday 11 December 2026  18:36:16 +0100 (0:00:00.125)       0:00:05.595 ******* 
+changed: [white-lion-login] => (item=)
+changed: [white-lion-mgmt] => (item=)
+changed: [white-lion-node3] => (item=)
+changed: [white-lion-node-small] => (item=)
+changed: [white-lion-node4] => (item=)
+changed: [white-lion-node5] => (item=)
+changed: [white-lion-node1] => (item=)
+changed: [white-lion-node2] => (item=)
+changed: [white-lion-login] => (item=/requests)
+changed: [white-lion-mgmt] => (item=/requests)
+changed: [white-lion-node3] => (item=/requests)
+changed: [white-lion-node-small] => (item=/requests)
+changed: [white-lion-node4] => (item=/requests)
+changed: [white-lion-node5] => (item=/requests)
+changed: [white-lion-node2] => (item=/requests)
+changed: [white-lion-node1] => (item=/requests)
+changed: [white-lion-login] => (item=/ready)
+changed: [white-lion-mgmt] => (item=/ready)
+changed: [white-lion-node3] => (item=/ready)
+changed: [white-lion-node-small] => (item=/ready)
+changed: [white-lion-node5] => (item=/ready)
+changed: [white-lion-node4] => (item=/ready)
+changed: [white-lion-node1] => (item=/ready)
+changed: [white-lion-node2] => (item=/ready)
+changed: [white-lion-login] => (item=/receipts)
+changed: [white-lion-node5] => (item=/receipts)
+changed: [white-lion-node3] => (item=/receipts)
+changed: [white-lion-mgmt] => (item=/receipts)
+changed: [white-lion-node4] => (item=/receipts)
+changed: [white-lion-node1] => (item=/receipts)
+changed: [white-lion-node-small] => (item=/receipts)
+changed: [white-lion-node2] => (item=/receipts)
+changed: [white-lion-node6] => (item=)
+changed: [white-lion-node9] => (item=)
+changed: [white-lion-node10] => (item=)
+changed: [white-lion-node11] => (item=)
+changed: [white-lion-node7] => (item=)
+changed: [white-lion-node13] => (item=)
+changed: [white-lion-node8] => (item=)
+changed: [white-lion-node12] => (item=)
+changed: [white-lion-node6] => (item=/requests)
+changed: [white-lion-node9] => (item=/requests)
+changed: [white-lion-node10] => (item=/requests)
+changed: [white-lion-node7] => (item=/requests)
+changed: [white-lion-node11] => (item=/requests)
+changed: [white-lion-node12] => (item=/requests)
+changed: [white-lion-node13] => (item=/requests)
+changed: [white-lion-node8] => (item=/requests)
+changed: [white-lion-node6] => (item=/ready)
+changed: [white-lion-node9] => (item=/ready)
+changed: [white-lion-node7] => (item=/ready)
+changed: [white-lion-node10] => (item=/ready)
+changed: [white-lion-node13] => (item=/ready)
+changed: [white-lion-node11] => (item=/ready)
+changed: [white-lion-node12] => (item=/ready)
+changed: [white-lion-node8] => (item=/ready)
+changed: [white-lion-node6] => (item=/receipts)
+changed: [white-lion-node9] => (item=/receipts)
+changed: [white-lion-node7] => (item=/receipts)
+changed: [white-lion-node10] => (item=/receipts)
+changed: [white-lion-node13] => (item=/receipts)
+changed: [white-lion-node11] => (item=/receipts)
+changed: [white-lion-node12] => (item=/receipts)
+changed: [white-lion-node8] => (item=/receipts)
+changed: [white-lion-node14] => (item=)
+changed: [white-lion-node15] => (item=)
+changed: [white-lion-node16] => (item=)
+changed: [white-lion-node14] => (item=/requests)
+changed: [white-lion-node15] => (item=/requests)
+changed: [white-lion-node16] => (item=/requests)
+changed: [white-lion-node14] => (item=/ready)
+changed: [white-lion-node15] => (item=/ready)
+changed: [white-lion-node16] => (item=/ready)
+changed: [white-lion-node14] => (item=/receipts)
+changed: [white-lion-node15] => (item=/receipts)
+changed: [white-lion-node16] => (item=/receipts)
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:22 +0100 (0:00:06.191)       0:00:11.786 ******* 
+changed: [white-lion-login]
+changed: [white-lion-mgmt]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node5]
+changed: [white-lion-node-small]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node9]
+changed: [white-lion-node8]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:25 +0100 (0:00:02.776)       0:00:14.562 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node5]
+changed: [white-lion-mgmt]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node-small]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node10]
+changed: [white-lion-node9]
+changed: [white-lion-node13]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node14]
+changed: [white-lion-node16]
+changed: [white-lion-node15]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:31 +0100 (0:00:06.292)       0:00:20.854 ******* 
+changed: [white-lion-login]
+changed: [white-lion-mgmt]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node-small]
+changed: [white-lion-node5]
+changed: [white-lion-node4]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node9]
+changed: [white-lion-node13]
+changed: [white-lion-node10]
+changed: [white-lion-node8]
+changed: [white-lion-node12]
+changed: [white-lion-node11]
+changed: [white-lion-node14]
+changed: [white-lion-node16]
+changed: [white-lion-node15]
+
+TASK [ansible.builtin.file] ****************************************************
+Friday 11 December 2026  18:36:37 +0100 (0:00:06.252)       0:00:27.107 ******* 
+changed: [white-lion-mgmt]
+changed: [white-lion-login]
+changed: [white-lion-node-small]
+changed: [white-lion-node1]
+changed: [white-lion-node5]
+changed: [white-lion-node7]
+changed: [white-lion-node9]
+changed: [white-lion-node6]
+changed: [white-lion-node8]
+changed: [white-lion-node10]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node13]
+changed: [white-lion-node15]
+changed: [white-lion-node14]
+changed: [white-lion-node11]
+changed: [white-lion-node16]
+changed: [white-lion-node12]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:39 +0100 (0:00:01.557)       0:00:28.664 ******* 
+changed: [white-lion-login]
+changed: [white-lion-mgmt]
+changed: [white-lion-node-small]
+changed: [white-lion-node1]
+changed: [white-lion-node5]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:36:45 +0100 (0:00:06.281)       0:00:34.945 ******* 
+ok: [white-lion-mgmt]
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node-small]
+ok: [white-lion-node5]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node6]
+ok: [white-lion-node9]
+ok: [white-lion-node7]
+ok: [white-lion-node8]
+ok: [white-lion-node11]
+ok: [white-lion-node10]
+ok: [white-lion-node12]
+ok: [white-lion-node13]
+ok: [white-lion-node14]
+ok: [white-lion-node16]
+ok: [white-lion-node15]
+
+TASK [ansible.builtin.lineinfile] **********************************************
+Friday 11 December 2026  18:36:47 +0100 (0:00:01.605)       0:00:36.550 ******* 
+changed: [white-lion-login]
+changed: [white-lion-mgmt]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node5]
+changed: [white-lion-node-small]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node6]
+changed: [white-lion-node10]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node11]
+changed: [white-lion-node13]
+changed: [white-lion-node12]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.lineinfile] **********************************************
+Friday 11 December 2026  18:36:48 +0100 (0:00:01.459)       0:00:38.010 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node5]
+changed: [white-lion-node-small]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-mgmt]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node6]
+changed: [white-lion-node9]
+changed: [white-lion-node13]
+changed: [white-lion-node8]
+changed: [white-lion-node7]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.stat] ****************************************************
+Friday 11 December 2026  18:36:50 +0100 (0:00:01.582)       0:00:39.593 ******* 
+ok: [white-lion-login]
+ok: [white-lion-mgmt]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node-small]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node5]
+ok: [white-lion-node8]
+ok: [white-lion-node6]
+ok: [white-lion-node7]
+ok: [white-lion-node9]
+ok: [white-lion-node10]
+ok: [white-lion-node11]
+ok: [white-lion-node12]
+ok: [white-lion-node13]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+ok: [white-lion-node14]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:51 +0100 (0:00:01.574)       0:00:41.168 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node5]
+changed: [white-lion-node4]
+changed: [white-lion-node-small]
+changed: [white-lion-mgmt]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.slurp] ***************************************************
+Friday 11 December 2026  18:36:58 +0100 (0:00:06.242)       0:00:47.410 ******* 
+skipping: [white-lion-mgmt]
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:36:58 +0100 (0:00:00.114)       0:00:47.524 ******* 
+skipping: [white-lion-mgmt]
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:36:58 +0100 (0:00:00.085)       0:00:47.610 ******* 
+skipping: [white-lion-mgmt]
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+
+TASK [Reconfigure the controller after all copies finish] **********************
+Friday 11 December 2026  18:36:58 +0100 (0:00:00.081)       0:00:47.692 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+changed: [white-lion-mgmt]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-mgmt            : ok=19   changed=12   unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node-small      : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node1           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node10          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node11          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node12          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node13          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node14          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node15          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node16          : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node2           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node3           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node4           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node5           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node6           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node7           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node8           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+white-lion-node9           : ok=15   changed=10   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:36:59 +0100 (0:00:00.805)       0:00:48.498 ******* 
+=============================================================================== 
+ansible.builtin.copy ---------------------------------------------------- 6.29s
+ansible.builtin.copy ---------------------------------------------------- 6.28s
+ansible.builtin.copy ---------------------------------------------------- 6.25s
+ansible.builtin.copy ---------------------------------------------------- 6.24s
+ansible.builtin.file ---------------------------------------------------- 6.19s
+ansible.builtin.copy ---------------------------------------------------- 2.78s
+ansible.builtin.copy ---------------------------------------------------- 2.13s
+Read local prerequisites and save the original config only for activation --- 1.79s
+ansible.builtin.command ------------------------------------------------- 1.61s
+ansible.builtin.lineinfile ---------------------------------------------- 1.58s
+ansible.builtin.stat ---------------------------------------------------- 1.57s
+ansible.builtin.file ---------------------------------------------------- 1.56s
+ansible.builtin.lineinfile ---------------------------------------------- 1.46s
+Reconfigure the controller after all copies finish ---------------------- 0.81s
+Pin jobs that predate a name-independent window ------------------------- 0.52s
+Read the queue and effective scheduler configuration -------------------- 0.47s
+ansible.builtin.copy ---------------------------------------------------- 0.45s
+Preserve existing site prolog and job activity -------------------------- 0.13s
+ansible.builtin.slurp --------------------------------------------------- 0.11s
+ansible.builtin.assert -------------------------------------------------- 0.11s

@@ -1,0 +1,87 @@
+
+PLAY [Retain the trial-local view of the worker HTTPS proxy] *******************
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 11 December 2026  18:19:26 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:19:26 +0100 (0:00:00.025)       0:00:00.033 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 11 December 2026  18:19:27 +0100 (0:00:01.371)       0:00:01.405 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+TASK [ansible.builtin.command] *************************************************
+Friday 11 December 2026  18:19:29 +0100 (0:00:02.386)       0:00:03.791 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+TASK [ansible.builtin.find] ****************************************************
+Friday 11 December 2026  18:19:30 +0100 (0:00:00.767)       0:00:04.559 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Friday 11 December 2026  18:19:31 +0100 (0:00:00.677)       0:00:05.237 ******* 
+changed: [white-lion-node2] => (item=begin-squid.conf)
+changed: [white-lion-node3] => (item=begin-squid.conf)
+changed: [white-lion-login] => (item=begin.json)
+changed: [white-lion-node1] => (item=begin-squid.conf)
+changed: [white-lion-node4] => (item=begin-squid.conf)
+changed: [white-lion-node3] => (item=begin.json)
+changed: [white-lion-node2] => (item=begin.json)
+changed: [white-lion-node1] => (item=begin.json)
+changed: [white-lion-node4] => (item=begin.json)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:19:32 +0100 (0:00:01.415)       0:00:06.652 ******* 
+=============================================================================== 
+ansible.builtin.copy ---------------------------------------------------- 2.39s
+ansible.builtin.fetch --------------------------------------------------- 1.42s
+ansible.builtin.command ------------------------------------------------- 1.37s
+ansible.builtin.command ------------------------------------------------- 0.77s
+ansible.builtin.find ---------------------------------------------------- 0.68s
+ansible.builtin.assert -------------------------------------------------- 0.03s

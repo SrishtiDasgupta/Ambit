@@ -1,0 +1,9 @@
+{"time_ns": 1797010688323799620, "available": 142276034560, "previous": null, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797010748325828415, "available": 142256111616, "previous": 142276034560, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797010808328675867, "available": 142221508608, "previous": 142256111616, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797010868333004199, "available": 142200537088, "previous": 142221508608, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797010928334834883, "available": 142144962560, "previous": 142200537088, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797010988336171469, "available": 142096728064, "previous": 142144962560, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797011048338221216, "available": 141972996096, "previous": 142096728064, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797011108339375721, "available": 141883867136, "previous": 141972996096, "reserve": 10737418240, "stop": false}
+{"time_ns": 1797011168340764441, "available": 141731823616, "previous": 141883867136, "reserve": 10737418240, "stop": false}

@@ -1,0 +1,23 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [ansible.builtin.script] **************************************************
+Friday 11 December 2026  18:49:37 +0100 (0:00:00.007)       0:00:00.007 ******* 
+[ERROR]: Task failed: Action failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/rehearsal/review_a1/relocate.yml:6:7
+
+4   become: true
+5   tasks:
+6     - ansible.builtin.script:
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "msg": "non-zero return code", "rc": 1, "stderr": "Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed.\r\n", "stderr_lines": ["Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed."], "stdout": "before_bytes=1687384064 target_bytes=2483027968\r\n/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rha1noaa.tar.gz: OK\r\nb6416714e21d980ad0a6e6a9504aa671a32e449fcd6e89d8a203ebfeb7a3318e  /nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rha1noaa.tar.gz\r\n/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rhb1lammps.tar.gz: OK\r\nae9601957763bf91858d8ca4b2cca8a49a8e7cfea1a430016d15cc7a57bf3928  /nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rhb1lammps.tar.gz\r\nafter_bytes=2351599616\r\n", "stdout_lines": ["before_bytes=1687384064 target_bytes=2483027968", "/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rha1noaa.tar.gz: OK", "b6416714e21d980ad0a6e6a9504aa671a32e449fcd6e89d8a203ebfeb7a3318e  /nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rha1noaa.tar.gz", "/nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rhb1lammps.tar.gz: OK", "ae9601957763bf91858d8ca4b2cca8a49a8e7cfea1a430016d15cc7a57bf3928  /nfshome/ambit-preserved-campaign-site-spool-20261211/white-lion-login/isc-campaign-shell-f23rhb1lammps.tar.gz", "after_bytes=2351599616"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:49:59 +0100 (0:00:21.887)       0:00:21.895 ******* 
+=============================================================================== 
+ansible.builtin.script ------------------------------------------------- 21.89s

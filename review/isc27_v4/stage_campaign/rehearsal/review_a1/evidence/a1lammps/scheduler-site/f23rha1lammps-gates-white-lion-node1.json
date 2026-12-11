@@ -1,0 +1,18 @@
+{
+    "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23rha1lammps-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+    },
+    "ready": [],
+    "receipts": [],
+    "requests": []
+}
