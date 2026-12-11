@@ -87,6 +87,16 @@ def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all"
     if os.getuid() == 0 or root.parent != Path("/nfshome/user_srishti") or not root.name.startswith("isc-campaign-shell-"):
         raise ValueError("The fixed qualification requires the study account and its own test directory")
     root.mkdir(mode=0o700)
+    if subset == "sustained":
+        from . import isc_f24_sustained_publication as publication
+
+        try:
+            worker = root / "publication-worker.py"
+            worker.write_bytes(publication.__loader__.get_data(publication.__file__))
+            publication.controller(root, WORKERS)
+        finally:
+            save_record(root / "agent-done.json", {"sustained": True})
+        return
     journal = root / "journal"
     journal.mkdir(mode=0o700)
     home = root / "hermes"
@@ -123,7 +133,8 @@ def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all"
         elif subset == "qualification":
             from .isc_f23_prolog_controls import cases, concurrency_cases
             from .isc_campaign_shell_science import science_controls
-            actions = concurrency_cases(root) + cases(root) + science_controls(root, scientific_fixture)
+            actions = concurrency_cases(root, globally_limited=True) + cases(root) + science_controls(
+                root, scientific_fixture, include_gr4j_recovery=True)
         elif gate_controls:
             from .isc_f23_prolog_controls import cases
             actions = cases(root)

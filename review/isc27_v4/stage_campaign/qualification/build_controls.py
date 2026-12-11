@@ -33,7 +33,7 @@ def build(base: Path, target: Path, *, f23: bool = False) -> str:
                 add(name, (ROOT/name).read_bytes() if name in overlay else old.read(name))
         add("__main__.py", entry.encode())
         for module in ("isc_campaign_shell_control", "isc_campaign_shell_receipts", "isc_campaign_shell_agent",
-                       "isc_campaign_shell_science", "isc_f23_prolog_controls"):
+                       "isc_campaign_shell_science", "isc_f23_prolog_controls", "isc_f24_sustained_publication"):
             source = Path("src/ambit") / (module + ".py")
             add(source.as_posix(), (ROOT/source).read_bytes())
     return sha256(target.read_bytes()).hexdigest()

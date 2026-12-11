@@ -1,0 +1,63 @@
+---
+- name: Qualify F2.4 provider response retention with one live Hermes conversation
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    hermes: /nfshome/user_srishti/ambit-hermes-v0233-001/source
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - live_probe_output is defined
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: isc-f24-live-provider.
+      register: probe
+    - ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: user_srishti
+        mode: '0700'
+      loop: ['{{ probe.path }}', '{{ probe.path }}/plugin']
+    - ansible.builtin.copy:
+        src: '{{ repo }}/{{ item.src }}'
+        dest: '{{ probe.path }}/{{ item.dest }}'
+        owner: user_srishti
+        mode: '0400'
+      loop:
+        - {src: temp/isc-f24-qualification/formal-controls.pyz, dest: controls.pyz}
+        - {src: review/isc27_v4/stage_f24/qualification/probe_provider.py, dest: probe.py}
+        - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes-pin.json}
+        - {src: deploy/ansible/files/ambit_campaign_receipt/__init__.py, dest: plugin/__init__.py}
+        - {src: deploy/ansible/files/ambit_campaign_receipt/plugin.yaml, dest: plugin/plugin.yaml}
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, '{{ hermes }}/.venv/bin/python',
+               -I, -B, '{{ probe.path }}/probe.py', '{{ probe.path }}', '{{ hermes }}']
+      register: live
+      failed_when: false
+      async: 120
+      poll: 6
+    - ansible.builtin.find:
+        paths: '{{ probe.path }}/journal'
+        recurse: true
+        file_type: file
+      register: files
+    - ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ live_probe_output }}/{{ item.path | relpath(probe.path + "/journal") }}'
+        flat: true
+      loop: '{{ files.files }}'
+      loop_control:
+        label: '{{ item.path | basename }}'
+    - ansible.builtin.copy:
+        content: '{{ live | to_nice_json }}'
+        dest: '{{ live_probe_output }}/receipt.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
+    - ansible.builtin.assert:
+        that: live.rc == 0

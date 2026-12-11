@@ -57,14 +57,16 @@ def cases(root: Path) -> list:
     return rows
 
 
-def concurrency_cases(root: Path) -> list:
+def concurrency_cases(root: Path, *, globally_limited: bool = False) -> list:
     tag = root.name.removeprefix("isc-campaign-shell-")
     first = first_operation(root)
     rows = []
-    for level in (1, 2, 3):
+    waves = [(level, node) for level in (1, 2, 3) for node in range(1, 5)] if globally_limited else [
+        (level, None) for level in (1, 2, 3)]
+    for level, pinned_node in waves:
         labels = []
         commands = ["set -eu"]
-        for node in range(1, 5):
+        for node in (pinned_node,) if pinned_node else range(1, 5):
             for member in range(1, level + 1):
                 label = f"wave{level}-node{node}-{member}"
                 destination = shlex.quote(str(root / (label + ".job")))
@@ -81,5 +83,6 @@ def concurrency_cases(root: Path) -> list:
                          'done', 'joined=$(IFS=,; echo "${ids[*]}")',
                          'while [ -n "$(squeue -h -j "$joined" 2>/dev/null)" ]; do sleep 0.3; done',
                          'sacct -n -P -j "$joined" -o JobIDRaw,JobName,NodeList,State,ExitCode,ElapsedRaw'))
-        rows.append((f"concurrency-{level}", "\n".join(commands), {"timeout": 210}))
+        identifier = f"concurrency-{level}" + (f"-node{pinned_node}" if pinned_node else "")
+        rows.append((identifier, "\n".join(commands), {"timeout": 210}))
     return rows

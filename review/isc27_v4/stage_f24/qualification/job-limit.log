@@ -1,0 +1,77 @@
+
+PLAY [login] *******************************************************************
+
+TASK [ansible.builtin.shell] ***************************************************
+Friday 11 December 2026  11:18:12 +0100 (0:00:00.007)       0:00:00.007 *******
+changed: [white-lion-login]
+
+TASK [ansible.builtin.debug] ***************************************************
+Friday 11 December 2026  11:18:12 +0100 (0:00:00.766)       0:00:00.773 *******
+ok: [white-lion-login] => {
+    "limit.stdout_lines": [
+        "AccountingStorageEnforce = associations,limits,qos",
+        "white-lion|default|user_srishti||",
+        " Modified user associations...",
+        "  C = white-lion A = default              U = user_srishti",
+        "white-lion|default|user_srishti||3",
+        "Current Association Manager state",
+        "",
+        "Association Records",
+        "",
+        "ClusterName=white-lion Account=root UserName= Partition= Priority=0 ID=1",
+        "    SharesRaw/Norm/Level/Factor=1/18446744073709551616.00/1/0.00",
+        "    UsageRaw/Norm/Efctv=0.00/1.00/0.00",
+        "    ParentAccount= Lineage=/ DefAssoc=No",
+        "    GrpJobs=N(0) GrpJobsAccrue=N(0)",
+        "    GrpSubmitJobs=N(3) GrpWall=N(0.00)",
+        "    GrpTRES=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESRunMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    MaxJobs= MaxJobsAccrue= MaxSubmitJobs= MaxWallPJ=",
+        "    MaxTRESPJ=",
+        "    MaxTRESPN=",
+        "    MaxTRESMinsPJ=",
+        "    MinPrioThresh=",
+        "    Comment=(null)",
+        "ClusterName=white-lion Account=default UserName= Partition= Priority=0 ID=3",
+        "    SharesRaw/Norm/Level/Factor=1/18446744073709551616.00/1/0.00",
+        "    UsageRaw/Norm/Efctv=0.00/1.00/0.00",
+        "    ParentAccount=root(1) Lineage=/default/ DefAssoc=No",
+        "    GrpJobs=N(0) GrpJobsAccrue=N(0)",
+        "    GrpSubmitJobs=N(3) GrpWall=N(0.00)",
+        "    GrpTRES=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESRunMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    MaxJobs= MaxJobsAccrue= MaxSubmitJobs= MaxWallPJ=",
+        "    MaxTRESPJ=",
+        "    MaxTRESPN=",
+        "    MaxTRESMinsPJ=",
+        "    MinPrioThresh=",
+        "    Comment=(null)",
+        "ClusterName=white-lion Account=default UserName=user_srishti(39200065) Partition= Priority=0 ID=8",
+        "    SharesRaw/Norm/Level/Factor=1/18446744073709551616.00/1/0.00",
+        "    UsageRaw/Norm/Efctv=0.00/1.00/0.00",
+        "    ParentAccount= Lineage=/default/0-user_srishti/ DefAssoc=Yes",
+        "    GrpJobs=3(0) GrpJobsAccrue=N(0)",
+        "    GrpSubmitJobs=N(3) GrpWall=N(0.00)",
+        "    GrpTRES=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    GrpTRESRunMins=cpu=N(0),mem=N(0),energy=N(0),node=N(0),billing=N(0),fs/disk=N(0),vmem=N(0),pages=N(0)",
+        "    MaxJobs= MaxJobsAccrue= MaxSubmitJobs= MaxWallPJ=",
+        "    MaxTRESPJ=",
+        "    MaxTRESPN=",
+        "    MaxTRESMinsPJ=",
+        "    MinPrioThresh=",
+        "    Comment=(null)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  11:18:12 +0100 (0:00:00.019)       0:00:00.793 *******
+===============================================================================
+ansible.builtin.shell --------------------------------------------------- 0.77s
+ansible.builtin.debug --------------------------------------------------- 0.02s

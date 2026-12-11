@@ -47,7 +47,7 @@
                             jobs.append(fields[0])
                     for job in sorted(set(jobs)):
                         response = subprocess.run(["/usr/bin/sacct", "--noheader", "--parsable2", "--jobs="+job,
-                            "--format=JobIDRaw,JobName%120,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,SubmitLine%16384"],
+                            "--format=JobIDRaw,JobName%120,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,SubmitLine%16384,Submit,Start,End"],
                             capture_output=True, text=True, timeout=12)
                         (root/("sacct-"+job+".json")).write_text(json.dumps(
                             dict(rc=response.returncode, stdout=response.stdout, stderr=response.stderr)))

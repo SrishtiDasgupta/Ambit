@@ -13,7 +13,8 @@ from .isc_campaign_shell_control import WORKERS
 RETAINED = Path("/nfshome/user_srishti/ambit-oisst-20261120t205347z")
 
 
-def science_controls(root: Path, bundle: Path, *, redo_missing: bool = False) -> list:
+def science_controls(root: Path, bundle: Path, *, redo_missing: bool = False,
+                     include_gr4j_recovery: bool = False) -> list:
     """Stage input conditions, then return commands for the off-campaign controls."""
     source = root / "smoke-fixtures"
     source.mkdir(mode=0o700)
@@ -34,7 +35,7 @@ def science_controls(root: Path, bundle: Path, *, redo_missing: bool = False) ->
     for workflow, phases in (("noaa", ("staged",)), ("lammps", ("seed", "restart")), ("gr4j", ("cache", "node-local"))):
         if redo_missing and workflow == "noaa":
             continue
-        if redo_missing and workflow == "gr4j":
+        if (redo_missing or include_gr4j_recovery) and workflow == "gr4j":
             phases = (*phases, "shared")
         inputs = {}
         for group, files in manifest[workflow].items():

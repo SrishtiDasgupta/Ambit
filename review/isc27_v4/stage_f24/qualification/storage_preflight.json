@@ -1,0 +1,505 @@
+{
+  "full_inventory_guard_check_hosts": [
+    "white-lion-login",
+    "white-lion-mgmt",
+    "white-lion-node-small",
+    "white-lion-node1",
+    "white-lion-node10",
+    "white-lion-node11",
+    "white-lion-node12",
+    "white-lion-node13",
+    "white-lion-node14",
+    "white-lion-node15",
+    "white-lion-node16",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4",
+    "white-lion-node5",
+    "white-lion-node6",
+    "white-lion-node7",
+    "white-lion-node8",
+    "white-lion-node9"
+  ],
+  "hosts": {
+    "white-lion-login": {
+      "host": "white-lion-login",
+      "observer": {
+        "available_bytes": 2283110400,
+        "free_inodes": 2233879,
+        "margin_bytes": 135626752,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-mgmt": {
+      "host": "white-lion-mgmt",
+      "observer": {
+        "available_bytes": 10792820736,
+        "free_inodes": 2388078,
+        "margin_bytes": 8645337088,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "applicable": false,
+        "passes": true
+      }
+    },
+    "white-lion-node-small": {
+      "host": "white-lion-node-small",
+      "observer": {
+        "available_bytes": 7276318720,
+        "free_inodes": 2406950,
+        "margin_bytes": 5128835072,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node1": {
+      "host": "white-lion-node1",
+      "observer": {
+        "available_bytes": 2261651456,
+        "free_inodes": 2312670,
+        "margin_bytes": 114167808,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node10": {
+      "host": "white-lion-node10",
+      "observer": {
+        "available_bytes": 3475648512,
+        "free_inodes": 2393947,
+        "margin_bytes": 1328164864,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node11": {
+      "host": "white-lion-node11",
+      "observer": {
+        "available_bytes": 6588936192,
+        "free_inodes": 2407420,
+        "margin_bytes": 4441452544,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node12": {
+      "host": "white-lion-node12",
+      "observer": {
+        "available_bytes": 6248648704,
+        "free_inodes": 2404871,
+        "margin_bytes": 4101165056,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node13": {
+      "host": "white-lion-node13",
+      "observer": {
+        "available_bytes": 5038043136,
+        "free_inodes": 2397124,
+        "margin_bytes": 2890559488,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node14": {
+      "host": "white-lion-node14",
+      "observer": {
+        "available_bytes": 8335241216,
+        "free_inodes": 2412335,
+        "margin_bytes": 6187757568,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node15": {
+      "host": "white-lion-node15",
+      "observer": {
+        "available_bytes": 8531517440,
+        "free_inodes": 2413715,
+        "margin_bytes": 6384033792,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node16": {
+      "host": "white-lion-node16",
+      "observer": {
+        "available_bytes": 3322568704,
+        "free_inodes": 2395803,
+        "margin_bytes": 1175085056,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node2": {
+      "host": "white-lion-node2",
+      "observer": {
+        "available_bytes": 2509672448,
+        "free_inodes": 2313687,
+        "margin_bytes": 362188800,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node3": {
+      "host": "white-lion-node3",
+      "observer": {
+        "available_bytes": 2261213184,
+        "free_inodes": 2357225,
+        "margin_bytes": 113729536,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node4": {
+      "host": "white-lion-node4",
+      "observer": {
+        "available_bytes": 2275553280,
+        "free_inodes": 2316890,
+        "margin_bytes": 128069632,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node5": {
+      "host": "white-lion-node5",
+      "observer": {
+        "available_bytes": 3408523264,
+        "free_inodes": 2352513,
+        "margin_bytes": 1261039616,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node6": {
+      "host": "white-lion-node6",
+      "observer": {
+        "available_bytes": 2192998400,
+        "free_inodes": 2342241,
+        "margin_bytes": 45514752,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node7": {
+      "host": "white-lion-node7",
+      "observer": {
+        "available_bytes": 3009503232,
+        "free_inodes": 2359471,
+        "margin_bytes": 862019584,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node8": {
+      "host": "white-lion-node8",
+      "observer": {
+        "available_bytes": 2290319360,
+        "free_inodes": 2387804,
+        "margin_bytes": 142835712,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    },
+    "white-lion-node9": {
+      "host": "white-lion-node9",
+      "observer": {
+        "available_bytes": 2913165312,
+        "free_inodes": 2391430,
+        "margin_bytes": 765681664,
+        "minimum_bytes": 2147483648,
+        "passes": true,
+        "path": "/var/lib/ambit"
+      },
+      "observer_active": false,
+      "shared": {
+        "available_bytes": 145268670464,
+        "free_inodes": 38171581,
+        "margin_bytes": 134531252224,
+        "minimum_bytes": 10737418240,
+        "passes": true,
+        "path": "/nfshome"
+      }
+    }
+  },
+  "local_pause_at_bytes": 2147483648,
+  "local_reserve_bytes": 1073741824,
+  "management_measured_during_sustained": "local-only",
+  "preflight_run": "f23f24sustain2",
+  "shared_pause_at_bytes": 10737418240,
+  "verified_relocations": {
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-f23c120.tar.gz": "88207a6ba740e9d16425d36a2aa01dcd860463dcd82acd1b64d18d638e8c1f13",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-f23c56.tar.gz": "a156cd335b26570b4fc31678361550ca4bfa10cb70b9737ae1cc6330c1ac3223",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-f23g03.tar.gz": "07f4ced5914f6c49877d143310e86fc3ca336bec7cfd89f523a25aabad9e8874",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-f23q01.tar.gz": "3a0c265a73b725cd5ea7efceb96d4512c5c606c0498bbee34f66ac49a40959e4",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-f23q02.tar.gz": "3bce831459f1687ce811cfac12425a543a2d24a9d359f995fca1086fd0b75b17",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-q03a.tar.gz": "ea01359011e60cea4844041fd6f7851537230cc0811778d3a458afa9676622ca",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-campaign-shell-q03b.tar.gz": "2e14553283b8c72377dc6cc4fd6923962df4d55c5339ada183b256be8c68ec2d",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-f22-cli-qualification-01.tar.gz": "92a979611c919ceb825fe27b44e13b8a9a81bb275ed02ae5fd5909c55dd9fc7b",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-hermes-login-burst-run-02.tar.gz": "78a5c9db551f31889fc28e3abf06d8025c99dbef7c5cff1fa75fe7009fd84866",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/isc-hermes-login-burst-run-03.tar.gz": "e46fb1dbd5d134481022a42e9b640944ee4d64449844fa0052497e4681e92cec",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-login/pilot-b208-e3b-1-on.tar.gz": "aa25d11be2255cc2690cb3091b3189ee7faca4c76920017cc960424194df95ff",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/isc-campaign-shell-f23c120.tar.gz": "c197d8d5b189733e4a3bde301dd444c3643714ba2471f65459464d872437eefd",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/isc-campaign-shell-f23c56.tar.gz": "0ad1031f67c0c60f1bd0d0dd379cc116662faa320b045c12425a0a3b765578d6",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/isc-campaign-shell-f23q01.tar.gz": "0aa0995a0c45976505f7eb1d754f2c25d4d796163fdca2b1f2bee8a3614a76ae",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/isc-campaign-shell-f23q02.tar.gz": "5a539466bd4ab9fa4fb02d40c3343f3f1cca16cead58c35604bb037404ed7be5",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1.tar.gz": "4b867837fcfb61605f5762973520c40de8ce8c0597a8ece5912671043bb99bed",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21.tar.gz": "e895bcfd9b60358c6bab7d2fd1574d016e39feb9c580f141c3e8fb3a75c81226",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1.tar.gz": "1810cb0e99c113497696783cc44c6b15561a559b7e3b438bb64747c8a6f02116",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2.tar.gz": "3baab9f51482f6e00de831d41a5ef6d46f31ca23a3962524330d29ab889d0e2c",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1.tar.gz": "8dac887fae51deb84f9a0cfea18cba4e4ca97229847e91112377378d1265a296",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f2.tar.gz": "a017e4ee476ef00890405930689329f472a2277dfd9abf320336a08ccbd2febe",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1.tar.gz": "fed284baf0dfced8c3c5ea5024a8cc91b6822c0b6041dfcbadf4384acf183d88",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f2.tar.gz": "3b6a67629d69ee0c86a7c8cc767ec9071bf63bc6816b0bf94b537c807e2da925",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node1/scope-ambit-worker-profiles-isc-s3d-scoped-s3-01-f2.tar.gz": "f7f035a7927325e6b91b590a44854aa06a2abeee62e3ea0727444ca070e86039",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/ambit-worker-profiles-isc-s1-scoped-qual-02.tar.gz": "6d6b82282502f7f4422621b8d6f28485555e6eebf3da9a9be8cd13be6fafb60b",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/ambit-worker-profiles-isc-s1-scoped-s1-01-208.tar.gz": "fedb678b003c9026fcc66e17c37ab6f02ac84d7cd4e2bae77141b8fa2301d258",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/arm-b208-e3b-8-1-2.tar.gz": "087b86abc125db13b285a0c131c0cf987383f0a5ce9842bc0ca629571c4fe05c",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-f23c120.tar.gz": "fad31611890def29848101e4745f54c0f8107971c66bf7842b6ad09bd886b4c5",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-f23c56.tar.gz": "2dab786aadec494f80e0b35374a30ac7896aab3e28cc77ffe7894ecde9b6e547",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-f23g03.tar.gz": "3230768f3fab05106ddb154aa0ee7efca6110dadef756a8d5bd4bf5732142320",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-f23q01.tar.gz": "7ef8cc03551189aa6fa07af6683b53c277f57299a80409d756f390d3085683b5",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-f23q02.tar.gz": "2f148af8a0c6af8ef2d7fad80fb4bcfd3bda4794f13ffffcccf688d6dd712c00",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-q01.tar.gz": "25b52cee3aff81e827611b997fc7cec810af592fc3bd0d805dc636d0b9690242",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/isc-campaign-shell-q02.tar.gz": "ae1a8e5ff32903edc59b2ac24383b0df437ddffa148c05d0aa3dd131186eb981",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/pilot-b208-noaa-default-01.tar.gz": "bce34c359b195c89d0de7715531df02bc9bf0b55a1371c3b7e34ba4add128221",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2.tar.gz": "0b9542589a28ccc28ce59e9dca43f65670a144b994882b85187de05c584a079e",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s2-scoped-s2-01.tar.gz": "dd17ee4077263d0454516be6415a8704a7f9fae99217f8fbd0849262d75e24a2",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3-scoped-s3-01.tar.gz": "6243cfb4d3883adf240bc15526843a7f0e28cac2621f8f8f4e1aeb53fd7e34ff",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2.tar.gz": "aeb462cf8bcba98b06c417c530ae26eb4ef23d984c842ee475c769a05f9fd487",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2.tar.gz": "a9a535913a16297299d6e78f4d4df206e8c87bb67fb5e5d540f145e0c32a3531",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2.tar.gz": "e9ddc3e76b88f74155a1c66faba7bb8165db6bc974835b839b0203f3385155cb",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2.tar.gz": "4eede3f632f5251a66365e865ffb5e354950235fcaf3d8cb3d55bec7902575a3",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node3/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2.tar.gz": "b4a386825cb2c6c65c87759076196443207ef27417ccae9fd94d66c9a0e8fc28",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/isc-campaign-shell-f23c120.tar.gz": "94f736c5152f55f63d4d5a64f6448c88121d9ff55e9e8690faa5838c91e8771a",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/isc-campaign-shell-f23c56.tar.gz": "ce8ee79a7535b00d7fd134a82d3b96975f9729bef0c95d24bdd8fec7bbc3ab76",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/isc-campaign-shell-f23q01.tar.gz": "7d90d321dd66b267c2831c42e7b48aecae25a0488e9f0d67efe7520d6c427bf0",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/isc-campaign-shell-f23q02.tar.gz": "ac5c7943e609598a765cb9521c746ec30415615461a14f40c57c43dc2405b6d6",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21.tar.gz": "137d95cf1a3abd14e35bd70c7489b823a3957c62139577d1e3deefcb6c943ec7",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2.tar.gz": "4de7af427b5ba02d33237ea2d344f32a0a930e65b7f696db3c19a69d911d4a7a",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node4/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21.tar.gz": "73b9e5c30c39c82af05412c151609f1929b8b3d7165fc8cc8e841096b810fbd3",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r2.tar.gz": "fb0de6cf1e607dee2428cdabd2260ea372390d20347aba56db3ad7194b88ddda",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3.tar.gz": "3a0806896bf0d1ba97f6cf9054e3e485485ada1388a13d5131fad706a71d73cf",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r4.tar.gz": "3073805d63f486934cca2b8fb3a5d5038973046feb30ebaca375d80e76b34dd1",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21.tar.gz": "d9436891135265cadb16c04149c9e823269f57fe5e3ca92ccfc440fc4b71e971",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-02-e4-f21.tar.gz": "8b6b563dd818b7f3ce981c4146cd908f5e55d61aa1054f284151748530a0d3b6",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21.tar.gz": "a6d9b5bd8fefc69fdecb8834199adaaa1e81976e80b11129b99dc2d69b45cc09",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21.tar.gz": "10f47b90d498c74eec15e06cdfdf2a71536e111ffe08432522a35152a069b0d0",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2.tar.gz": "5c1115e820c5f3854a9f861110320610e5eb17c301191288f2b2d0d525535d31",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b-scoped-s2b-01-e4-f21-r2.tar.gz": "8ef6e9961c8e07328c8cfec15991fd92150cca897de72604778fb079dc6a3d9c",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b-scoped-s2b-01-e4-f21.tar.gz": "24fc4fb937c1abacf15a4fd933ac13f0a6f54efdd74118a5939582a83ecf3ca8",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b-scoped-s2b-02-e4-f21.tar.gz": "a243e4504a4c71ec1b0f3d4ab2c531014a9a843672ab049a5fda06830d10e70f",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b-scoped-s2b-03-e4-f21.tar.gz": "3f47db36b0db91e0d3c98c3409af030294a835142b61934970ccb50801fe86e5",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b-scoped-s2b-04-e4-f21.tar.gz": "07287154c2273c41a5d22dad2592b2a8e6f7fb7e8f4d3a18d2a76dc39c9c0317",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/ambit-worker-profiles-isc-s2b.tar.gz": "b5e231de2efeb0d2d93c9d04a7031e0f14cce95e3edb3bf2ddb9bf23a3be48ac",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/arm-b208-e3a-2-8x8-2.tar.gz": "3cbec2c44919ea4613f83fdb2af51c8daea8443c689cbf9b8c4eb48a736fc3b9",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/arm-b208-e3a-2-8x8-3.tar.gz": "23e6d9dc8fb145488acb43c8a0134edccb1723dc5bbeaa9ce37f50b020835c84",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/arm-b208-e3a-3-8x8-3.tar.gz": "62147854fdd53d6d94854bf5bca37337ba24175b463afcf313adc469c2e96d89",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node6/arm-b208-e3b-8-1-2.tar.gz": "735321d2f62487fea3f0d69f366e20d738a4237a45c41f2d0a18197c7342e9c8",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r2.tar.gz": "f5b69001df2b3c3cc94817f5355e8bed22d514ea75cd58a751147ce5aa3a2e6f",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3.tar.gz": "26c6de66ddd029e9f9f6b98b0fbd2043808b58cce30ae60a26f3af4d548dcc6b",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r4.tar.gz": "cce300f95220ef27b8e252d3e2370e979aa09ba7309236c083ca3bc976e59b88",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21.tar.gz": "20cc82967f9e1055080407aaa1314939a4206e89938fcb9d301f7664131a14d2",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-02-e4-f21.tar.gz": "88f1c4c6c42d66e902a575f03a9b9c34ef4d94d734dc5fe8f7bde88adafcf058",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21.tar.gz": "e6234c8e74221b6b1d4e45e725af530196255e1381b6c06555e9dd961889c046",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21.tar.gz": "bef72833761e22129a2861ccc4ba765ac2193b7dbb51e1170d374d981b4401a4",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2.tar.gz": "6a2297ef838ccd7aafee43f1e1da68f86d01fa17b6e31b9e6a180ee5188ec38c",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b-scoped-s2b-01-e4-f21-r2.tar.gz": "4d67a61afbfbfb7f408e22dfe18628cd7503b08be51e17e4a88a278cbc313959",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b-scoped-s2b-01-e4-f21.tar.gz": "fdec39e46c72c024fdee50b66f89edf2cdc5f277d4b467539a29fb310bfdfbea",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b-scoped-s2b-02-e4-f21.tar.gz": "bdfa9c60c24eee3ead8d891def8a687d14cbe61adbe0f48a2d801f4e12da4bc5",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b-scoped-s2b-03-e4-f21.tar.gz": "ddcd875dc0402eea803190aa0bdb8639ebc423079d3064d86928af9cf27ad5fb",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b-scoped-s2b-04-e4-f21.tar.gz": "a9be9c5d9466397fe84cc60a510557dcb8aeca8d4f1f8918a147ae8167d714cb",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/ambit-worker-profiles-isc-s2b.tar.gz": "3d659402b0180ac94a61e7d4cb69bee1ae285746390d64821aa04614f30af532",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-1-8x1-2.tar.gz": "11c1254e296cff3f3bb513fa3a6708e8b00ac7ea0bc28dc952a4e174148bdfe7",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-1-8x1-3.tar.gz": "dffbeb465f680685ae0f699fb7582d8d895a3b248b0f8ea8d444c061e97c8d7c",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-1-8x8-2.tar.gz": "e2ce254566892237ffff35efd6cc84480b5d93bf38c46fac459be8fd9cabc6bc",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-1-8x8-3.tar.gz": "204e5819b637644a9540eb71432e0374cabb64d97a839e26cd871412a3f45805",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-2-8x1-2.tar.gz": "a5f2a91fd50a14848f79c428ed0e2f29fe5bcae8967599862c4d7c404057e3d9",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-2-8x1-3.tar.gz": "b248b45cc6a55ff6e0df148a15472261ba677080d42a223a16e82bbfcb802933",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-2-8x8-2.tar.gz": "f3fe36f491e26380c63305469d511e69ade0f8176c666589492b41f2b4901809",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-2-8x8-3.tar.gz": "4209a0804c1eb338de6e5c1bea28c3b0746bdb68757c4c105d9bbb94bce6f649",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-3-8x1-2.tar.gz": "cdbf8d7321b5e4b528131285e66a1d0aa6f5fc3db3d103cec608790c736bd12a",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-3-8x1-3.tar.gz": "7e7793502fd9747c71457256a58c1050f08152387095731f348c5acbb7dee377",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-3-8x8-2.tar.gz": "ec4e95e40be5fe5e7b3a89194243926c817e16b9184f504411fb87725ad07708",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3a-3-8x8-3.tar.gz": "29182b554f3bfa176deafff5db5cf5ec0d3557d54addb40c3e1053780d8b0a52",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3b-8-1-2.tar.gz": "979a0664d2d4bd05b9bcd8885d3077cc3f9be3a7f1578c35134c2a9fb69d30f7",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/arm-b208-e3b-8-2-1.tar.gz": "87d31f86b577bbf912fdf94e8a2ad89d09972e71ad8e4b50aa060a6093e66e64",
+    "/nfshome/ambit-preserved-f24-spool-20261211/white-lion-node7/obs-replay-worker-profiles-isc-s3r1-r2.tar.gz": "ca732e14a1db6e8ee999f93d4c75e96678c0e3cc82e1840fa0d2e2b063f976aa"
+  }
+}

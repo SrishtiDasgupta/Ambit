@@ -1,12 +1,22 @@
 ---
 - name: Measure observer and shared-storage headroom before campaign dispatch
-  hosts: login:compute
+  hosts: head:login:compute
   gather_facts: false
   become: true
   vars:
     observer_free_minimum: 1409286144
     shared_free_minimum: 1073741824
   tasks:
+    - name: Require the full site inventory for the between-trial check
+      when: campaign_expected_storage_hosts is defined
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == campaign_expected_storage_hosts | int
+          - ansible_play_hosts_all | sort == expected | sort
+      vars:
+        expected: >-
+          {{ ['white-lion-mgmt', 'white-lion-login', 'white-lion-node-small'] +
+             (range(1, 17) | map('string') | map('regex_replace', '^', 'white-lion-node') | list) }}
     - name: Measure space, inode availability and observer ownership
       ansible.builtin.command:
         argv:
@@ -24,13 +34,15 @@
                             margin_bytes=available - minimum, free_inodes=usage.f_favail,
                             passes=available > minimum and (usage.f_files == 0 or usage.f_favail > 0))
 
-            local_min, shared_min = map(int, sys.argv[1:])
+            local_min, shared_min = map(int, sys.argv[1:3])
+            shared = space("/nfshome", shared_min) if sys.argv[3] == "shared" else dict(passes=True, applicable=False)
             print(json.dumps(dict(host=socket.gethostname(), observer=space("/var/lib/ambit", local_min),
-                                  shared=space("/nfshome", shared_min),
+                                  shared=shared,
                                   observer_active=any(os.path.lexists("/run/ambit-slurm-observer/" + name)
                                                       for name in ("owner.json", "s")))))
           - '{{ observer_free_minimum | string }}'
           - '{{ shared_free_minimum | string }}'
+          - '{{ "local" if inventory_hostname == "white-lion-mgmt" else "shared" }}'
       changed_when: false
       register: disk
     - name: Report each host and preserve its status in the Ansible log

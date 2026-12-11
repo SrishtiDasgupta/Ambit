@@ -52,15 +52,23 @@ def prepare(root: Path) -> dict:
     if (installed["artifacts"] != native or native["observer.so"] != candidate["unchanged_observer_sha256"]
             or sha(root/"runtime.pyz") != candidate["runtime_sha256"]):
         raise ValueError("Observer artifacts differ from F2.2")
+    control = json.loads((root / "control-input.json").read_bytes())
+    sustained = control.get("kind") == "sustained"
+    if sustained and candidate.get("version") != "F2.4":
+        raise ValueError("Sustained qualification requires F2.4")
     for launcher in ("isc_scope_e1_live.py", "isc_scope_s1_live.py"):
-        if sha(root / launcher) != manifest["launchers_sha256"][launcher]:
+        expected = manifest["launchers_sha256"][launcher]
+        if launcher == "isc_scope_e1_live.py" and sustained:
+            expected = control["worker_launcher_sha256"]
+        if sha(root / launcher) != expected:
             raise ValueError("Frozen operator helper differs")
     if sha(root/"isc_poll100.py") != manifest["poll_launcher_sha256"]:
         raise ValueError("Frozen cadence helper differs")
     profile = installed["capture_profile"]
     storage = dict(profile["storage"], spool=f"/var/lib/ambit/{root.name}", archive=f"/nfshome/{root.name}-{host}")
     if gate:
-        storage.update(success_segment_seconds=1, success_segment_bytes=16 * 1024)
+        storage.update(success_segment_seconds=candidate["success_segment_seconds"],
+                       success_segment_bytes=candidate["success_segment_bytes"])
         if "delivery_worker_stop_seconds" in candidate:
             storage["worker_stop_seconds"] = candidate["delivery_worker_stop_seconds"]
     free = shutil.disk_usage("/var/lib/ambit").free
@@ -86,11 +94,12 @@ def prepare(root: Path) -> dict:
     (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
     return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
-                spool_reserve_bytes=storage["minimum_free_bytes"])
+                spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
+                qualification=control.get("kind") == "qualification")
 
 
 def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
-           spool_reserve_bytes: int = 0) -> dict:
+           spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -101,7 +110,8 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
     folders = ("staged.json", "pins.json", "observer.so", "runtime.pyz", "poll100.so", "cadence.json")
     states = "CONFIGURING,RUNNING,COMPLETING" if gate else "RUNNING,COMPLETING"
     prefix = "acq-" + root.name.removeprefix("isc-campaign-shell-") + "-"
-    deadline = time.monotonic() + (1050 if gate else 420 if "-q03" in ROOT.name else 180)
+    window = 2450 if sustained or qualification else 1050 if gate else 420 if "-q03" in ROOT.name else 180
+    deadline = time.monotonic() + window
     done_grace = None
     status, jobs, seen = {}, {}, {}
     authority = authority_directory(AUTHORITY)
@@ -178,8 +188,9 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
                                      available_bytes=free, minimum_free_bytes=spool_reserve_bytes)
                     (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
                     continue
+                options = {"notice_seconds": 2260} if sustained else {}
                 report = capture_worker_job(subset, job, record_ready,
-                                            authority=authority, admission=verdict)
+                                            authority=authority, admission=verdict, **options)
                 if fail_open_on_setup_error and not bound:
                     unavailable("capture-setup-failed")
                 body_path = WORK / f"body-{job}.json"
@@ -226,7 +237,8 @@ def observed_worker(setup: dict, host: str) -> dict:
     try:
         result = worker(ROOT, host, gate=setup["gate"],
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
-                        spool_reserve_bytes=setup["spool_reserve_bytes"])
+                        spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
+                        qualification=setup["qualification"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
     return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)
@@ -256,7 +268,8 @@ def main() -> None:
 
             wait_for(ready, seconds=90)
             supervisor.LABEL, supervisor.SPOOL, supervisor.GATES = ROOT.name, WORK, AUTHORITY
-            timeout = 975 if setup["gate"] else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140
+            timeout = (2340 if setup["sustained"] or setup["qualification"] else 975 if setup["gate"]
+                       else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140)
             result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
         else:
             result = observed_worker(setup, host)

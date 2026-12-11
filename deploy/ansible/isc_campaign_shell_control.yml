@@ -9,11 +9,14 @@
     observer_stage: '{{ qualification_observer_stage | default("stage_f22") }}'
     run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
     local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
+    worker_helper: '{{ qualification_worker_helper | default("src/ambit/isc_scope_e1_live.py") }}'
   tasks:
     - ansible.builtin.assert:
         that:
           - qualification_tag is match('^[a-z0-9]+$')
-          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification']
+          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification', 'sustained']
+          - (qualification_subset | default('all')) != 'sustained' or observer_stage == 'stage_f24'
+          - (qualification_subset | default('all')) != 'sustained' or qualification_worker_helper is defined
           - (qualification_subset | default('all')) != 'science-recovery' or (qualification_fixture is defined and observer_stage in ['stage_f23', 'stage_f24'])
           - (qualification_subset | default('all')) != 'concurrency' or observer_stage in ['stage_f23', 'stage_f24']
           - (qualification_subset | default('all')) != 'qualification' or (qualification_fixture is defined and observer_stage == 'stage_f24')
@@ -45,7 +48,7 @@
         - {src: 'review/isc27_v4/{{ observer_stage }}/candidate.json', leaf: candidate.json}
         - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
-        - {src: src/ambit/isc_scope_e1_live.py, leaf: isc_scope_e1_live.py}
+        - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
         - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
@@ -77,13 +80,15 @@
         dest: '{{ remote }}/control.py'
         mode: '0444'
     - ansible.builtin.copy:
-        content: '{}'
+        content: >-
+          {{ {"kind": qualification_subset | default("all"),
+              "worker_launcher_sha256": lookup("file", repo + "/" + worker_helper, rstrip=false) | hash("sha256")} | to_json }}
         dest: '{{ remote }}/control-input.json'
         mode: '0444'
     - ansible.builtin.command:
         argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
       register: run
-      async: '{{ 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
+      async: '{{ 2550 if (qualification_subset | default("all")) in ["sustained", "qualification"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
       poll: 5
       failed_when: false
     - ansible.builtin.copy:

@@ -1,0 +1,17 @@
+---
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.shell: |
+        set -eu
+        test "$(sacctmgr -nP show assoc where cluster=white-lion user=user_srishti format=Cluster,Account,User,Partition)" = 'white-lion|default|user_srishti|'
+        scontrol show config | awk '/AccountingStorageEnforce/'
+        sacctmgr -nP show assoc where cluster=white-lion user=user_srishti format=Cluster,Account,User,Partition,GrpJobs
+        sacctmgr -i modify user where cluster=white-lion account=default name=user_srishti set GrpJobs=3
+        test "$(sacctmgr -nP show assoc where cluster=white-lion user=user_srishti format=GrpJobs)" = 3
+        sacctmgr -nP show assoc where cluster=white-lion user=user_srishti format=Cluster,Account,User,Partition,GrpJobs
+        scontrol show assoc_mgr users=user_srishti flags=assoc
+      register: limit
+    - ansible.builtin.debug:
+        var: limit.stdout_lines
