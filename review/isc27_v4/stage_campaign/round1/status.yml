@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json,os,shutil,subprocess
+        from pathlib import Path
+        root=Path('/opt/ambit-option-b/site-root')
+        private=Path('/var/lib/ambit-option-b/trials')
+        slots=['h-v4-noaa-01','h-v4-lammps-01','h-v4-gr4j-01']
+        cmd=lambda *args: subprocess.check_output(args,text=True).strip()
+        print(json.dumps(dict(bubblewrap=shutil.which('bwrap'),site_root_exists=root.is_dir(),
+            mountpoint=os.path.ismount(root),site_bash=(root/'bin/bash').exists(),
+            accounting=cmd('sacct','-X','-nP','-u','user_srishti','-S','2026-12-11T22:37:20','-o','JobIDRaw,Submit,State'),
+            queue=cmd('squeue','-h','-p','ambit'),fixture_present={s:(private/s/'project.json').is_file() for s in slots})))
+        PY
+      register: evidence
+      changed_when: false
+    - debug: var=evidence.stdout
