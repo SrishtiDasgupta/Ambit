@@ -1,0 +1,18 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /var/lib/ambit-call-boundaries,state: directory,owner: root,mode: '0700'}
+    - tempfile: {path: /opt,state: directory,prefix: ambit-call-control-}
+      register: temp
+    - block:
+        - file: {path: '{{ temp.path }}', mode: '0755'}
+        - file: {path: '{{ temp.path }}/ambit',state: directory,mode: '0755'}
+        - copy: {src: '../../../../src/ambit/{{ item }}.py', dest: '{{ temp.path }}/ambit/{{ item }}.py', mode: '0444'}
+          loop: [isc_campaign_call_witness,isc_campaign_shell_receipts,common_agent_terminal,noaa_oisst_workflow,worker_execution_profiles]
+        - copy: {src: controls.py,dest: '{{ temp.path }}/controls.py',mode: '0444'}
+        - command: /usr/bin/python3.10 -IB {{ temp.path }}/controls.py supervise
+          register: result
+        - debug: var=result.stdout_lines
+      always:
+        - file: {path: '{{ temp.path }}',state: absent}

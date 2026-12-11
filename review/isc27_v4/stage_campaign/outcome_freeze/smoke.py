@@ -14,7 +14,7 @@ def replay(root):
     name='background-exit'
     stale={**indexed[name],'status':'success'}
     stale.pop('background_exits',None)
-    view=call_inventory(root,{'files':{path.name:{}},'calls':{name:stale}})[0][name]
+    view=call_inventory(root,{'files':{path.name:{}},'calls':{name:stale}},historical=True)[0][name]
     assert indexed[name]['status']==view['status']=='failed'
     assert view['background_exits']=={'proc_97b755e9e054':17}
     return dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),index=indexed[name],normalization=view,issues=issues)

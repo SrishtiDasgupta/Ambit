@@ -1,0 +1,44 @@
+{
+  "sha256": "980fb8597065c159b6c9fa670b6b0c150f34478a41422a12fcec240a5ac1a12b",
+  "index": {
+    "path": "shell-receipts.json",
+    "status": "failed",
+    "group": 0,
+    "format": "hermes-shell",
+    "background_exits": {
+      "proc_97b755e9e054": 17
+    }
+  },
+  "normalization": {
+    "command": "sleep 2; exit 17",
+    "pid": null,
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "dispatch_ns": 2003595658372316,
+    "returned_ns": 2003597145222016,
+    "status": "failed",
+    "background_exits": {
+      "proc_97b755e9e054": 17
+    },
+    "stdout": "Background process started",
+    "transcript": {
+      "message": "background-exit",
+      "field": "arguments.command",
+      "start": 0,
+      "end": 16,
+      "text": "sleep 2; exit 17",
+      "file": "shell-receipts.json",
+      "group": 0
+    },
+    "executor_windows": [
+      {
+        "pid": 2044654,
+        "host": "white-lion-login",
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "begin": 2003596871010326,
+        "end": 2003597085897714
+      }
+    ]
+  },
+  "issues": []
+}

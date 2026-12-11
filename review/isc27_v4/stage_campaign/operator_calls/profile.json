@@ -1,0 +1,37 @@
+{
+  "allowed_tools": [
+    "terminal",
+    "process_manage"
+  ],
+  "argument_dependent_path_on_truncation": "unknown",
+  "argv_capacity_bytes_including_separators": 1024,
+  "cohorts": [
+    "plain",
+    "variant"
+  ],
+  "controller_playbook_sha256": "29de3bb017833268aa42601885175f2a870d6faf65d68b4f56000875d0afa3d5",
+  "deadline_seconds": {
+    "gr4j": 1800,
+    "lammps": 2700,
+    "noaa": 1800
+  },
+  "interpreter_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc",
+  "login_ptrace_scope_minimum": 1,
+  "model": "openai/gpt-oss-120b",
+  "operator_transport": "Linux AF_UNIX datagram socketpair; per-message SCM_CREDENTIALS and pidfd",
+  "operator_witnessed_call_boundaries": true,
+  "project_credential_scope_verified": false,
+  "provider": "Blablador",
+  "reader_sha256": "fe21c8646999f93ce2d4b06feb70d1f361ee3e78ad36f98cbf36206caa7faa08",
+  "required_lammps_outputs": [
+    "log.lammps",
+    "final.data",
+    "final.restart"
+  ],
+  "sampling_source": "https://github.com/openai/gpt-oss/blob/main/README.md",
+  "stop_rules_sha256": "c2bfadf46709decb465f6464aa237c5a700b57dadc138295d986e198d4187bc7",
+  "temperature": 1.0,
+  "terminal": "same-user native shell",
+  "tool_bridges": [],
+  "top_p": 1.0
+}

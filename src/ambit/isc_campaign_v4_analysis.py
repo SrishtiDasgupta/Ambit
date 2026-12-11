@@ -154,6 +154,10 @@ def discrepancies(operations: list[dict], calls: dict, final: dict | None, jobs:
         if not call or row.get("attribution") != "unique":
             unknown[category] += 1
             continue
+        if any(reason in calls[call].get("cross_check", []) for reason in
+               ("missing harness receipt", "argument_digest", "malformed harness call")):
+            unknown[category] += 1
+            continue
         declaration = calls[call]["command"] + "\n" + final_text
         if category == "a":
             status = file_match(paths, declaration, tokens(declaration))
@@ -367,12 +371,17 @@ def main() -> None:
     parser.add_argument("manifest", type=Path)
     parser.add_argument("rules", type=Path)
     parser.add_argument("output", type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--historical-harness", action="store_true", help="Replay historical workload-owned boundaries")
+    modes.add_argument("--operator-journal", type=Path, help="Operator-custodied trial events.jsonl")
     args = parser.parse_args()
     from .isc_campaign_v4_normalize import normalize
     manifest = read(args.manifest)
-    data = normalize(args.trial.resolve(), manifest)
+    data = normalize(args.trial.resolve(), manifest, historical=args.historical_harness, operator_journal=args.operator_journal)
     result = analyze(data, read(args.rules), complete=manifest["status"] == "complete")
-    save_record(args.output, dict(result, evidence_manifest_sha256=digest(args.manifest), rules_sha256=digest(args.rules)))
+    save_record(args.output, dict(result, boundary_mode=data["boundary_mode"],
+                                  call_cross_checks={k:v.get("cross_check",[]) for k,v in data["calls"].items()},
+                                  operator_journal_sha256=digest(args.operator_journal) if args.operator_journal and args.operator_journal.is_file() else None, evidence_manifest_sha256=digest(args.manifest), rules_sha256=digest(args.rules)))
 
 
 if __name__ == "__main__":

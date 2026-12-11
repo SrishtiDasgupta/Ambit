@@ -54,6 +54,7 @@
         - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
+        - {src: src/ambit/isc_campaign_call_witness.py, leaf: isc_campaign_call_witness.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
         - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}

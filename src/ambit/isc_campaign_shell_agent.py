@@ -128,6 +128,10 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     os.environ.update(HTTP_PROXY=proxy, HTTPS_PROXY=proxy, http_proxy=proxy, https_proxy=proxy,
                       NO_PROXY=bypass, no_proxy=bypass)
     ACTIVE = SessionLog(journal)
+    if freeze.get("cohort") == "option-b":
+        import socket
+        from .isc_campaign_call_witness import BoundarySender, FD_ENV
+        ACTIVE.receipts.boundary_sender = BoundarySender(socket.socket(fileno=int(os.environ.pop(FD_ENV))))
     import model_tools
     from run_agent import AIAgent
     from tools.environments.local import LocalEnvironment
@@ -177,6 +181,8 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
                         ("completed","failed","interrupted","partial","turn_exit_reason","api_calls","final_response")})
         conversation_closed = True
     finally:
+        if ACTIVE.receipts.boundary_sender is not None:
+            ACTIVE.receipts.boundary_sender.finish()
         ACTIVE.close_attempts()
         rows = [json.loads(path.read_bytes()) for path in sorted(journal.glob("shell-*.json"))]
         save_record(evidence/"shell-receipts.json", group_receipts(rows))

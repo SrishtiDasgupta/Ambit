@@ -1,0 +1,34 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    live: /nfshome/ambit-live-round1
+    operator: /nfshome/ambit-operator-95475e6f
+    repo: '{{ playbook_dir }}/../../../..'
+    evidence: '{{ operator }}/review/isc27_v4/stage_campaign/operator_calls'
+  tasks:
+    - file: {path: '{{ evidence }}', state: directory, owner: root, mode: '0700'}
+    - copy: {src: '{{ repo }}/src/ambit/{{ item }}.py', dest: '{{ live }}/src/ambit/{{ item }}.py', mode: '0400', owner: root}
+      loop: [isc_campaign_call_witness, isc_campaign_shell_receipts, isc_campaign_shell_agent, isc_scope_s1_live, isc_campaign_shell_site]
+    - copy: {src: '{{ repo }}/src/ambit/{{ item }}.py', dest: '{{ operator }}/src/ambit/{{ item }}.py', mode: '0400', owner: root}
+      loop: [isc_campaign_v4_analysis, isc_campaign_v4_normalize, isc_campaign_call_witness]
+    - copy: {src: reader-freeze.json, dest: '{{ operator }}/reader-freeze.json', mode: '0400', owner: root}
+    - copy: {src: profile.json, dest: /var/lib/ambit-readiness/profile.json, mode: '0400', owner: root}
+    - copy: {src: '{{ item }}', dest: '{{ evidence }}/{{ item }}', mode: '0400', owner: root}
+      loop: [verify.py, profile.json, reader-freeze.json, historical.json, tests.log, final-controls.log]
+    - copy: {src: ../readiness_round1/pretrial.yml, dest: '{{ operator }}/review/isc27_v4/stage_campaign/readiness_round1/pretrial.yml', mode: '0400', owner: root}
+    - command:
+        argv: [/usr/bin/python3.10, -B, '{{ evidence }}/verify.py', '{{ four_journal }}', '{{ kill_journal }}']
+      environment: {PYTHONPATH: '{{ operator }}'}
+      register: replay
+      changed_when: false
+    - debug: var=replay.stdout_lines
+    - fetch:
+        src: '{{ item.path }}'
+        dest: '{{ playbook_dir }}/{{ item.label }}.jsonl'
+        flat: true
+      loop:
+        - {label: four, path: '{{ four_journal }}'}
+        - {label: killed, path: '{{ kill_journal }}'}
+        - {label: bench, path: '{{ bench_journal }}'}
+- import_playbook: ../round1/install.yml

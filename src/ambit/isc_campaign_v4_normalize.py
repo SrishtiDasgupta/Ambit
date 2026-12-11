@@ -12,7 +12,7 @@ from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
 from .isc_campaign_proxy_evidence import access_rows
-from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view, index_groups
+from .isc_campaign_shell_index import SHELL_RECEIPTS, call_view, index_groups, return_payload
 from .isc_campaign_v4_manifest import accounting, relative_path
 from .isc_campaign_v4_recipes import digest, read
 from .isc_e1_native import binding_for, submission_witnesses
@@ -74,11 +74,80 @@ def value(item, records: list, label="resolved") -> dict:
     return dict(label=label, value=item, evidence=records)
 
 
-def call_inventory(root: Path, manifest: dict) -> tuple[dict, list, dict | None]:
+def cross_check_receipts(groups: list, calls: dict, transcript: list) -> None:
+    from .isc_campaign_call_witness import argument_digest
+    try:
+        index, issues = index_groups(groups)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        index, issues = {}, [('', 'malformed harness receipts')]
+    for identifier, view in calls.items():
+        differences = []
+        if identifier in index:
+            item = index[identifier]
+            try:
+                comparison = call_view(groups, item, identifier)
+                for field in ('dispatch_ns', 'returned_ns', 'status', 'background_exits'):
+                    if comparison[field] != view[field]:
+                        differences.append(field)
+                def windows(value):
+                    return sorted((w['host'], w['boot'], w['pid'], w['begin'], w['end'])
+                                  for w in value['executor_windows'])
+                if windows(comparison) != windows(view):
+                    differences.append('executor_windows')
+                group = groups[item['group']]
+                starts = [r for r in group['records'] if r.get('event') == 'dispatch']
+                ends = [r for r in group['records'] if r.get('event') == 'hermes-return']
+                if view.get('request_id') != group.get('api_request_id'):
+                    differences.append('request_id')
+                if len(starts) != 1 or starts[0].get('tool') != view.get('tool'):
+                    differences.append('tool')
+                if len(ends) == 1:
+                    end = ends[0]
+                    payload = return_payload(end)
+                    if view.get('exit_code') != payload.get('exit_code'):
+                        differences.append('exit_code')
+                    if view.get('end_status') != (end.get('status') or payload.get('status')):
+                        differences.append('end_status')
+                    sid = payload.get('session_id') if end.get('tool') == 'terminal' else None
+                    sessions = {w['session_id'] for w in group.get('executors', []) if w.get('session_id')}
+                    if sid:
+                        sessions.add(sid)
+                    if sorted(sessions) != view.get('sessions', []):
+                        differences.append('sessions')
+                if len(starts) == 1 and argument_digest(starts[0].get('args', {})) == view.get('args_sha256'):
+                    view['command'] = comparison['command']
+                else:
+                    differences.append('argument_digest')
+                # The transcript is a separate harness-reported view.
+                view['stdout'] = comparison['stdout']
+                transcript.append(comparison['transcript'])
+            except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+                differences.append('malformed harness call')
+        else:
+            differences.append('missing harness receipt')
+        if view['dispatch_ns'] is None:
+            differences.append('missing complete operator boundary')
+        differences.extend(message for key, message in issues if key in ('', identifier))
+        view['cross_check'] = differences
+
+
+def call_inventory(root: Path, manifest: dict, *, historical=False, operator_journal=None, trial_id=None) -> tuple[dict, list, dict | None]:
     calls, transcript = {}, []
-    groups = retained(root, manifest, SHELL_RECEIPTS, [])
-    current, _ = index_groups(groups)
-    for identifier, item in manifest["calls"].items():
+    try:
+        groups = retained(root, manifest, SHELL_RECEIPTS, [])
+    except (OSError, ValueError):
+        if historical:
+            raise
+        groups = None
+    if not historical:
+        from .isc_campaign_call_witness import read_journal, unknown_view
+        if operator_journal is not None and operator_journal.is_file():
+            calls = read_journal(operator_journal, trial_id)
+        for identifier in manifest["calls"]:
+            calls.setdefault(identifier, unknown_view(identifier))
+        cross_check_receipts(groups, calls, transcript)
+    current, _ = index_groups(groups) if historical else ({}, [])
+    for identifier, item in (manifest["calls"].items() if historical else ()):
         if item.get("format") == "hermes-shell":
             calls[identifier] = call_view(groups, current[identifier], identifier)
             transcript.append(calls[identifier]["transcript"])
@@ -697,12 +766,12 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
     return units
 
 
-def normalize(root: Path, manifest: dict) -> dict:
+def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None) -> dict:
     for name, metadata in manifest["files"].items():
         if digest(relative_path(root, name)) != metadata["sha256"]:
             raise ValueError(f"Sealed trial file changed: {name}")
     trial = retained(root, manifest, "trial.json", {})
-    calls, transcript, final = call_inventory(root, manifest)
+    calls, transcript, final = call_inventory(root, manifest, historical=historical, operator_journal=operator_journal, trial_id=trial.get("id"))
     jobs, snapshots = scheduler_inventory(root, manifest)
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
@@ -741,7 +810,7 @@ def normalize(root: Path, manifest: dict) -> dict:
     proxy = {host: dict(item, **access_rows(relative_path(root, item["access_log"]).read_bytes()))
              if item["status"] == "retained" else item for host, item in manifest.get("proxy", {}).items()}
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
-                calls=calls, final=final, transcript=transcript, jobs=jobs, operations=operations, job_calls=links,
+                boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=operations, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
                 patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),

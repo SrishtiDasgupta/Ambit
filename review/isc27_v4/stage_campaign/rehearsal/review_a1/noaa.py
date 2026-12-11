@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp, tarfile.open(login) as t:
     files={k:staged(k,v) for k,v in {'shell-receipts.json':groups,'journal/hermes-outcome.json':outcome,'trial.json':dict(id="isc-campaign-shell-f23rha1noaa",workflow='noaa',cohort='ordinary')}.items()}
     calls,issues=read_groups(path/'shell-receipts.json')
     manifest=dict(files=files,calls=calls,jobs={},archives=[dict(path=login.name,sha256=digest,host='white-lion-login',job=None)],unmatched=[])
-    data=normalize(path,manifest)
+    data=normalize(path,manifest,historical=True)
     assert any('capture did not close' in x for x in data['source_failures'])
     report=analyze(data,load(Path('review/isc27_v4/stage_h/agent_campaign_v4_refined_discrepancies.json')),complete=False)
     scores=report['questions']

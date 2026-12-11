@@ -12,7 +12,12 @@
     - name: Require a qualified operator source for the attribution root before provisioning a campaign slot
       assert:
         that: (lookup('file', playbook_dir + '/site.json') | from_json).operator_witnessed_call_boundaries
-        fail_msg: 'Frozen reader derives Hermes call boundaries from workload-writable receipts'
+        fail_msg: 'Missing qualified operator call boundaries'
+      when: slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots
+    - name: Require issuer confirmation of the active project credential for campaign slots
+      assert:
+        that: (lookup('file', playbook_dir + '/site.json') | from_json).project_credential_scope_verified
+        fail_msg: 'Active campaign credential scope has not been verified'
       when: slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots
     - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
       changed_when: false

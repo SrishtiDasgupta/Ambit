@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as work:
     path = root/'shell-receipts.json'
     path.write_bytes(receipt)
     calls, _ = read_groups(path)
-    views, _, _ = call_inventory(root, {'files':{path.name:{}},'calls':calls})
+    views, _, _ = call_inventory(root, {'files':{path.name:{}},'calls':calls},historical=True)
     print(json.dumps(dict(archive=archive.name,member=member.name,sha256=hashlib.sha256(receipt).hexdigest(),
                           calls={k:{field:v[field] for field in ('dispatch_ns','returned_ns')}
                                  for k,v in views.items()}), indent=2))

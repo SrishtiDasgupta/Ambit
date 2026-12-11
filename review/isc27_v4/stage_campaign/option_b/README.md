@@ -18,7 +18,7 @@ The module deployment consumes an operator-reviewed wheelhouse and the qualified
 
 ## Runtime and site policy
 
-Hermes and its terminal run as user_srishti inside the account's capped login slice. The terminal uses the ordinary site shell. Permissions protect the operator archives and scorer. The controller's files carry the workload identity, including its grouped shell receipts. The frozen Hermes reader derives call boundaries from these receipts. Scheduled trials are held until the operator-controlled collector independently establishes those boundaries. [Validation](../same_user_check/REVIEW.md).
+Hermes and its terminal run as user_srishti inside the account's capped login slice. The terminal uses the ordinary site shell. Permissions protect the operator archives and scorer. The controller's files carry the workload identity, including its grouped shell receipts. The prospective reader derives call boundaries and executor bindings from a root-owned receiver that checks each sending process. The grouped receipts supply harness-reported cross-checks. The historical reader mode preserves the earlier receipt-based analysis. [Operator qualification](../operator_calls/REVIEW.md), [historical gap](../same_user_check/REVIEW.md).
 
 ## Model and stop settings
 

@@ -1,0 +1,67 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  00:25:14 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  00:25:14 +0100 (0:00:00.480)       0:00:00.487 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  00:25:15 +0100 (0:00:00.499)       0:00:00.987 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  00:25:15 +0100 (0:00:00.456)       0:00:01.443 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  00:25:16 +0100 (0:00:00.619)       0:00:02.063 ***** 
+changed: [white-lion-login] => (item=isc_campaign_call_witness)
+changed: [white-lion-login] => (item=isc_campaign_shell_receipts)
+changed: [white-lion-login] => (item=common_agent_terminal)
+changed: [white-lion-login] => (item=noaa_oisst_workflow)
+changed: [white-lion-login] => (item=worker_execution_profiles)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  00:25:25 +0100 (0:00:09.586)       0:00:11.649 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  00:25:27 +0100 (0:00:01.963)       0:00:13.613 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  00:26:31 +0100 (0:01:04.033)       0:01:17.646 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"mode\": \"four\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-four-1797031528314811327/events.jsonl\", \"rc\": 0, \"close\": {\"record\": \"closed\", \"controller_rc\": 0, \"complete\": true}, \"accepted\": 4, \"rejected\": [{\"record\": \"rejected\", \"pid\": 2056163, \"uid\": 39200065, \"reason\": \"sender identity\"}]}",
+        "{\"call-0\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2009299298072362, \"returned_ns\": 2009300488070864, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2056105, \"begin\": 2009300367218264, \"end\": 2009300393703580}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-0\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"args_sha256\": \"1fae1737e021618f8ccd9c2488a8b8e5f6a227707fa54de3737adb8bbf0f9cf5\", \"exit_code\": 0, \"sessions\": []}, \"call-1\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2009300506479091, \"returned_ns\": 2009300610493069, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2056117, \"begin\": 2009300541343399, \"end\": 2009300567673181}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-1\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"args_sha256\": \"13c76770415cddd7b42ccc58c65f68073dd2e7674afcc79bedc6be2da91f1e89\", \"exit_code\": 0, \"sessions\": []}, \"call-2\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2009300621799633, \"returned_ns\": 2009300715280705, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2056127, \"begin\": 2009300652227006, \"end\": 2009300704793696}], \"status\": \"failed\", \"background_exits\": {\"proc_16f48f3c1826\": 17}, \"transcript\": {\"message\": \"call-2\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"args_sha256\": \"4fcfd923259d2b8d23637ce021794218ea6173510032b703abed747ca4f733a9\", \"exit_code\": 0, \"sessions\": [\"proc_16f48f3c1826\"]}, \"call-3\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2009300725608784, \"returned_ns\": 2009300830659365, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2056143, \"begin\": 2009300759472817, \"end\": 2009300786875303}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-3\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"args_sha256\": \"09186084dc7212715239a0cf4fa7c334568696f1cb18c9e3396b500b6e34ff53\", \"exit_code\": 0, \"sessions\": []}}",
+        "{\"mode\": \"kill\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-kill-1797031562773884937/events.jsonl\", \"rc\": -15, \"close\": {\"record\": \"closed\", \"controller_rc\": -15, \"complete\": false}, \"accepted\": 0, \"rejected\": []}",
+        "{\"mode\": \"bench\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-bench-1797031572507722782/events.jsonl\", \"rc\": 0, \"close\": {\"record\": \"closed\", \"controller_rc\": 0, \"complete\": true}, \"accepted\": 40, \"rejected\": []}",
+        "{\"unit\": \"milliseconds\", \"samples\": {\"baseline\": [108.460023, 110.394032, 111.702013, 112.485916, 113.121262, 108.623596, 121.286992, 110.383071, 146.169261, 119.806215, 113.951747, 116.503302, 135.011472, 115.843196, 119.156172, 117.245919, 115.135686, 111.752239, 120.01867, 115.580421, 114.043544, 114.183746, 128.184658, 115.147212, 115.93061, 116.022719, 116.394718, 114.476309, 113.395326, 115.967508, 111.791193, 144.137248, 116.760671, 115.383578, 114.548816, 122.161341, 116.300648, 117.306868, 115.09605, 124.841152], \"protected\": [104.474456, 116.486384, 151.485698, 108.878859, 111.329716, 114.438755, 116.191619, 113.936991, 126.276112, 117.426884, 119.16788, 117.094775, 114.853938, 114.784604, 114.54534, 127.641571, 119.537791, 109.981561, 118.025628, 113.172666, 116.255114, 122.620182, 119.351507, 113.004896, 112.510419, 117.646269, 113.409667, 122.502445, 118.830799, 114.402552, 114.310137, 113.176788, 116.548524, 114.910505, 120.016955, 115.206873, 119.05166, 118.467282, 118.649654, 116.048224]}, \"summary\": {\"baseline\": {\"median\": 115.7118085, \"p95\": 135.011472}, \"protected\": {\"median\": 116.2233665, \"p95\": 126.276112}}}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  00:26:31 +0100 (0:00:00.026)       0:01:17.672 ***** 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=9    changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  00:26:32 +0100 (0:00:00.452)       0:01:18.125 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 64.03s
+copy -------------------------------------------------------------------- 9.59s
+copy -------------------------------------------------------------------- 1.96s
+file -------------------------------------------------------------------- 0.62s
+tempfile ---------------------------------------------------------------- 0.50s
+file -------------------------------------------------------------------- 0.48s
+file -------------------------------------------------------------------- 0.46s
+file -------------------------------------------------------------------- 0.45s
+debug ------------------------------------------------------------------- 0.03s

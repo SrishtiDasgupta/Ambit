@@ -26,8 +26,9 @@ def boot_ns() -> int:
 class ShellReceipts:
     """A tool call can spawn several processes and can return before they exit."""
 
-    def __init__(self, journal: Path, *, boot: str | None = None, clock=boot_ns):
+    def __init__(self, journal: Path, *, boot: str | None = None, clock=boot_ns, boundary_sender=None):
         self.journal = journal
+        self.boundary_sender = boundary_sender
         self.sessions = {}
         self.completed_sessions = {}
         self.session_lock = threading.Lock()
@@ -36,9 +37,11 @@ class ShellReceipts:
         self.host = socket.gethostname()
 
     def emit(self, event: str, **fields: object) -> None:
-        save_record(self.journal / f"shell-{uuid4().hex}.json",
-                    dict(event=event, host=self.host, boot_id=self.boot, boot_ns=self.clock(),
-                         dispatch_tid=threading.get_native_id(), **fields))
+        row = dict(event=event, host=self.host, boot_id=self.boot, boot_ns=self.clock(),
+                   dispatch_tid=threading.get_native_id(), **fields)
+        if self.boundary_sender is not None:
+            self.boundary_sender.event(row)
+        save_record(self.journal / f"shell-{uuid4().hex}.json", row)
 
     def event(self, event: str, **fields: object) -> None:
         """A storage exception is visible without changing a tool's result."""
@@ -119,7 +122,7 @@ class ShellReceipts:
                 CALL.reset(token)
         return record
 
-    def process(self, pid: int | None, argv: object, start: int, role: str) -> None:
+    def process(self, pid: int | None, argv: object, start: int, role: str, session_id: str | None = None) -> None:
         identity = CALL.get()
         if identity is None:
             return
@@ -133,7 +136,7 @@ class ShellReceipts:
                 # The native fork inside the measured spawn window remains available.
                 pass
         self.event("executor", pid=pid, argv=argv, start_ticks=ticks, cgroup=cgroup,
-                   spawn_begin_ns=start, role=role, **identity)
+                   spawn_begin_ns=start, role=role, session_id=session_id, **identity)
 
     def foreground(self, function):
         @wraps(function)
@@ -152,7 +155,7 @@ class ShellReceipts:
             process = getattr(session, "process", None)
             pty = getattr(session, "_pty", None)
             argv = getattr(process, "args", None) if process is not None else getattr(pty, "argv", None)
-            self.process(getattr(session, "pid", None), argv, start, "background")
+            self.process(getattr(session, "pid", None), argv, start, "background", getattr(session, "id", None))
             return session
         return record
 

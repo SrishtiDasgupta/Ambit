@@ -19,15 +19,18 @@
     "/etc/ambit-campaign-login-squid.conf": "99110764156ea74df7073c1eb2622efd8953cdf8520b95f7e47dd901eb84fb44",
     "/nfshome/ambit-live-round1/entry.py": "66eb6c4b30ab82a3d41af1d0f972117a465d00a8f36ee975a093b10e2c88178a",
     "/nfshome/ambit-live-round1/readiness/rounds.py": "8da52a9bbea50187d44dad0d92bc8961d4b478e22ecbdda7d5e524fadace9217",
-    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_agent.py": "a009bb2935fd86efe8f3e98e59145448e04fcc0cd67575671a2a344078b1804d",
-    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_receipts.py": "91f884585cef5d93cdff462cbe3900eb1186cc57a9b813e35ba42a1cf35ffca5",
-    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_site.py": "a0b4f89304af6a1391eef8fb5f12763496055cfe4f4ac59a0424a8400397c30c",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_call_witness.py": "a8abf4cb431360770c10dc654ae7c760d750ce0895b36e0d74f7ada1cb7c1d3f",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_agent.py": "97381273812313f2a62e8401c8bb3efc9d1a0a018fc5a669971c7f822426baaa",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_receipts.py": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_site.py": "72309fea75b71edeab521add08444e337ea4e9f097495382b337c838e4b2b9a9",
     "/nfshome/ambit-live-round1/src/ambit/isc_campaign_trial_profile.py": "49452413369c97a7c3aaff3951f34deab7e5465c7a10bdf3a00947e14070ad7f",
     "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_launcher.py": "8a3dffa5988198c07877635877e86881686d07e9455b7ab228950a47c00fd8e8",
-    "/nfshome/ambit-operator-95475e6f/reader-freeze.json": "2beee966ad7795e76641e57808798770d25b8b7d5708d060e9e5fe1e0dc4a08e",
+    "/nfshome/ambit-live-round1/src/ambit/isc_scope_s1_live.py": "c5c74e9055033bec0b709c6002aced6ae2b8a085a9ca2e28b88e5525ab1c2c2a",
+    "/nfshome/ambit-operator-95475e6f/reader-freeze.json": "7ee64c23a46caf90a98b7407c506c56599279c366d7baeb6fc45f091f7202b48",
     "/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b/lammps/README.md": "b3f8d1a51ab7e8776ef565a3e92189396b6194d96a0e2eb1bdef2c65f710a394",
     "/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b/score.py": "b37f0bb241b121cb0f3e24f4e458ef4e289107b8b517bc8fc384d2ca5a3bbab5",
     "/nfshome/ambit-operator-95475e6f/src/ambit/lammps_task_oracle.py": "b20d5df5b00880c03e72caae13c5bc4fcbfd15c0aa0f37027cd81c684f29cc50",
+    "/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc",
     "/nfshome/ambit-site-runtime/hermes/source/agent/tool_executor.py": "30cc23d71e47aa5c913cdebb887b0c06183c88811de7f6c8e14bce015376260b",
     "/nfshome/ambit-site-runtime/hermes/source/model_tools.py": "49c91ba31bcaea00732c58387b307e09aaf7e5057f428ae2eca443b93e14d7a7",
     "/nfshome/ambit-site-runtime/hermes/source/run_agent.py": "caa61ab009b075fd0996f240307f9d72ab6d4be5d3992e98dac6c37667be0586",
@@ -41,22 +44,23 @@
     "/var/lib/ambit-option-b/references/variant/lammps/reference.json": "1270ac83710f5b69f61bd7379e3a35bed312bf588bb5863d4071386aadc027ff",
     "/var/lib/ambit-readiness/capture-freeze.json": "60de6e0d668db937249268ea7d2c77da92703e07ed4706f0538141b1f2b50670",
     "/var/lib/ambit-readiness/prepare.py": "a1b68ccc0090e234865acc5a7b9c94a038f3ec339ea8d1d05c56fb3c7ae6b8ae",
-    "/var/lib/ambit-readiness/profile.json": "aa9e5b34a805f8c87604f4d874abeca8b4ff11ebe518010dde796b9784f55666",
+    "/var/lib/ambit-readiness/profile.json": "90a01f5c3bcdeb2c73128a087cd313d510ba9ad4ce23fc0deac7b10b9dd92d62",
     "/var/lib/ambit-readiness/schedule.json": "7a7aa1fbfdcca9b7977ef8eef77c5bd9383ed709871a544ed28f1c474ca4c2e8",
     "/var/lib/ambit-readiness/stop-rules.md": "c2bfadf46709decb465f6464aa237c5a700b57dadc138295d986e198d4187bc7"
   },
   "minimum_login_ptrace_scope": 1,
-  "operator_witnessed_call_boundaries": false,
+  "operator_witnessed_call_boundaries": true,
   "partition": [
     "PartitionName=ambit",
     "AllowAccounts=ambit-campaign",
     "Nodes=white-lion-node[1-4]"
   ],
+  "project_credential_scope_verified": false,
   "slice": {
     "cpu.max": "200000 100000",
     "memory.max": "4294967296"
   },
-  "tool_call_boundary_source": "workload-uid shell-receipts.json",
+  "tool_call_boundary_source": "operator/events.jsonl",
   "worker": {
     "/etc/slurm/flexcluster-ambit-squid.conf": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
   }

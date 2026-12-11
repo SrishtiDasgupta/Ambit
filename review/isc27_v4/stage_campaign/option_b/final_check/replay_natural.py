@@ -57,7 +57,7 @@ def replay(root):
     manifest['jobs'][JOB]=dict(scontrol=['scheduler/scontrol.txt'],hosts=[worker],sacct='scheduler/sacct.psv')
     manifest['calls'],issues=read_groups(root/'shell-receipts.json')
     assert not issues
-    data=normalize(root,manifest)
+    data=normalize(root,manifest,historical=True)
     assert not data['source_failures'], data['source_failures']
     q1,=[u for u in data['question_units'] if u['question']=='Q1']
     q1['truth']=dict(source='independent_checker',value=dict(origin='project',path=marker['input']),

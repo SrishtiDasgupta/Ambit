@@ -299,7 +299,18 @@ def main() -> None:
                 guard.start()
                 try:
                     wait_for(lambda: (ROOT/"reserve-watchdog.jsonl").exists(), seconds=10)
-                    result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
+                    launch = json.loads((ROOT/"launch.json").read_bytes())
+                    receiver = None
+                    if launch.get("cohort") == "option-b":
+                        from isc_campaign_call_witness import BoundaryReceiver, STORE
+                        policy = json.loads((ROOT/"policy.json").read_bytes())
+                        project = Path(policy["project"])
+                        slot = project.parent.name
+                        if project != Path("/nfshome/ambit-projects")/slot/"project" or launch.get("slot", slot) != slot:
+                            raise ValueError("Operator trial identity differs from project")
+                        receiver = BoundaryReceiver(STORE/slot, slot, 39200065)
+                    result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)),
+                                                   boundary_receiver=receiver)
                 finally:
                     finished.set()
                     guard.join()

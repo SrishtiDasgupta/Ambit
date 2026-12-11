@@ -56,7 +56,7 @@ def authority_directory(gates: Path) -> Path:
     return directory
 
 
-def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",)) -> dict:
+def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",), boundary_receiver=None) -> dict:
     acct = pwd.getpwnam("user_srishti")
     parent = Path("/sys/fs/cgroup/ambit-observed")
     parent.mkdir(mode=0o755, exist_ok=True)
@@ -75,7 +75,11 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
         with (root / "control-input.json").open("rb") as source, (root / "controller.log").open("xb") as log:
             process = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(root / "control.py"), *arguments],
                 stdin=source, stdout=log, stderr=subprocess.STDOUT, preexec_fn=enter,
-                env=dict(ENV, HOME=acct.pw_dir))
+                pass_fds=(boundary_receiver.tx.fileno(),) if boundary_receiver else (),
+                env=dict(ENV, HOME=acct.pw_dir, **({"AMBIT_OPERATOR_CALL_FD": str(boundary_receiver.tx.fileno())}
+                         if boundary_receiver else {})))
+            if boundary_receiver:
+                boundary_receiver.enroll(process.pid)
 
     start = time.monotonic()
     def done() -> bool:
@@ -93,6 +97,8 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
         if process is not None and process.poll() is None:
             process.terminate()
             process.wait(timeout=10)
+        if boundary_receiver:
+            boundary_receiver.close(process.returncode if process else None)
         scope_path.rmdir()
 
 
