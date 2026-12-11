@@ -1,0 +1,16 @@
+batch host=white-lion-node2 job=16734 uid=39200065
+205.167.25.172  STREAM ncei.noaa.gov
+Slurmctld(primary) at white-lion-mgmt is UP
+curl: (7) Failed to connect to www.ncei.noaa.gov port 443 after 2 ms: No route to host
+direct IPv4 HTTPS rejected
+explicit proxy HTTP 200
+policy-denied proxy CONNECT HTTP 403
+IPv6 OUTPUT rejection errno 13
+step host=white-lion-node2 job=16734 uid=39200065
+205.167.25.168  STREAM ncei.noaa.gov
+Slurmctld(primary) at white-lion-mgmt is UP
+curl: (7) Failed to connect to www.ncei.noaa.gov port 443 after 1 ms: No route to host
+direct IPv4 HTTPS rejected
+explicit proxy HTTP 200
+policy-denied proxy CONNECT HTTP 403
+IPv6 OUTPUT rejection errno 13

@@ -1,0 +1,155 @@
+{
+  "campaign_started": false,
+  "frozen_utc": "2026-12-11T13:27:31.963430+00:00",
+  "hosts": {
+    "white-lion-node1": {
+      "access_log_sha256": "e76c4f75926f19f739f4422f53a264c68e15e3e29faf987b21b96593d1714913",
+      "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "direct_ipv4_reject_cursors": [
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2ec;b=921856cb9d90420a89f0f057c5de37e1;m=492990313a;t=6625ba3382a38;x=12dd8e3ddea67178",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2ed;b=921856cb9d90420a89f0f057c5de37e1;m=492990324e;t=6625ba3382b4d;x=3b05a84959227945",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2ee;b=921856cb9d90420a89f0f057c5de37e1;m=4929903299;t=6625ba3382b97;x=f7f0ce5416f7e8f5",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2ef;b=921856cb9d90420a89f0f057c5de37e1;m=49299032da;t=6625ba3382bd8;x=6d0e9f7ee707fd87",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f0;b=921856cb9d90420a89f0f057c5de37e1;m=492990332b;t=6625ba3382c29;x=a224d856c518b7d4",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f1;b=921856cb9d90420a89f0f057c5de37e1;m=492990336a;t=6625ba3382c68;x=6ad410d963422bce",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f8;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac8294;t=6625ba3547b92;x=38c63c8bbd950644",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f9;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac8375;t=6625ba3547c73;x=db8aee970b3f5ffc",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2fa;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac83bb;t=6625ba3547cba;x=79268e673c7781ea",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2fb;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac83f2;t=6625ba3547cf1;x=c6043aad7766b9b5",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2fc;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac8451;t=6625ba3547d4f;x=d32a8966e9cc8c5a",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2fd;b=921856cb9d90420a89f0f057c5de37e1;m=4929ac8497;t=6625ba3547d95;x=72c7b0ec4cd20ef3"
+      ],
+      "firewall_sha256": "53ff7e31ffb7053bb27c3df4c4a163b34c0264ac0a779a274d2c3dad31713d2d",
+      "ipv6_loopback_reject_cursors": [
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f2;b=921856cb9d90420a89f0f057c5de37e1;m=49299a6284;t=6625ba3425b82;x=4258396ce7b253ee",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2f3;b=921856cb9d90420a89f0f057c5de37e1;m=4929a9b52a;t=6625ba351ae28;x=da3c6aceff0d3e5",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2fe;b=921856cb9d90420a89f0f057c5de37e1;m=4929b721db;t=6625ba35f1ad9;x=b927b02049c8144d",
+        "s=01173bff18ab444c9dc9dbafda3dfbe1;i=6e2ff;b=921856cb9d90420a89f0f057c5de37e1;m=4929c683ef;t=6625ba36e7ced;x=42e9ae807a4d75ab"
+      ],
+      "job": "16733",
+      "proxy_allowed_lines": [
+        1,
+        3
+      ],
+      "proxy_denied_lines": [
+        2,
+        4
+      ],
+      "service_sha256": "9b7b4fd17dead29224726cb63a3c06235cd6d915969c4f50885900e0373f3b6b",
+      "squid_policy_sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "white-lion-node2": {
+      "access_log_sha256": "7c6152e0d39b8a4b7402a91ffe6f5a6740a23eb454cf022f758f1ef935ced6f6",
+      "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "direct_ipv4_reject_cursors": [
+        "s=44b4632316b543fcb770752415623a53;i=60121;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c311c;t=6625ba3cc48fe;x=1c87455b6695d311",
+        "s=44b4632316b543fcb770752415623a53;i=60122;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c3226;t=6625ba3cc4a07;x=cfe70530092a3400",
+        "s=44b4632316b543fcb770752415623a53;i=60123;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c3265;t=6625ba3cc4a46;x=2c6e7efd70ccdde8",
+        "s=44b4632316b543fcb770752415623a53;i=60124;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c32ac;t=6625ba3cc4a8d;x=da5389da6df24c22",
+        "s=44b4632316b543fcb770752415623a53;i=60125;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c32e0;t=6625ba3cc4ac2;x=6fc462fa41b658f",
+        "s=44b4632316b543fcb770752415623a53;i=60126;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e7c3313;t=6625ba3cc4af4;x=2e2a207646d80d80",
+        "s=44b4632316b543fcb770752415623a53;i=6012d;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa5fd;t=6625ba3eabdde;x=9d9f03fb2ccdd9e4",
+        "s=44b4632316b543fcb770752415623a53;i=6012e;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa6f7;t=6625ba3eabed8;x=75fcd98cdae93381",
+        "s=44b4632316b543fcb770752415623a53;i=6012f;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa73f;t=6625ba3eabf20;x=be805df5c718a258",
+        "s=44b4632316b543fcb770752415623a53;i=60130;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa776;t=6625ba3eabf58;x=d686a93799405997",
+        "s=44b4632316b543fcb770752415623a53;i=60131;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa7be;t=6625ba3eabf9f;x=152517104e67a633",
+        "s=44b4632316b543fcb770752415623a53;i=60132;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e9aa7fb;t=6625ba3eabfdc;x=7e7e216da293fd11"
+      ],
+      "firewall_sha256": "53ff7e31ffb7053bb27c3df4c4a163b34c0264ac0a779a274d2c3dad31713d2d",
+      "ipv6_loopback_reject_cursors": [
+        "s=44b4632316b543fcb770752415623a53;i=60127;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e87f925;t=6625ba3d81106;x=75f8194b1803264c",
+        "s=44b4632316b543fcb770752415623a53;i=60128;b=7e93a313b85f4377aef4120ac1c2cae3;m=491e976aed;t=6625ba3e782ce;x=db24e3234c7cc86",
+        "s=44b4632316b543fcb770752415623a53;i=60133;b=7e93a313b85f4377aef4120ac1c2cae3;m=491ea554b3;t=6625ba3f56c94;x=fe7f029bca24d66a",
+        "s=44b4632316b543fcb770752415623a53;i=60134;b=7e93a313b85f4377aef4120ac1c2cae3;m=491eb4b6de;t=6625ba404cebf;x=32ab022f535dae43"
+      ],
+      "job": "16734",
+      "proxy_allowed_lines": [
+        1,
+        3
+      ],
+      "proxy_denied_lines": [
+        2,
+        4
+      ],
+      "service_sha256": "9b7b4fd17dead29224726cb63a3c06235cd6d915969c4f50885900e0373f3b6b",
+      "squid_policy_sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "white-lion-node3": {
+      "access_log_sha256": "a7ba92aef0901e51173d1cbe3c5bd3d6d127607dec78a0ff81814bc808785da0",
+      "boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "direct_ipv4_reject_cursors": [
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d06;b=70409850366746048454d51ad8b6a14a;m=49153bf7f4;t=6625ba478ce84;x=70576c8445981728",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d07;b=70409850366746048454d51ad8b6a14a;m=49153bf901;t=6625ba478cf92;x=65623f649a6ab14a",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d08;b=70409850366746048454d51ad8b6a14a;m=49153bf944;t=6625ba478cfd5;x=55ef57ebb72da999",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d09;b=70409850366746048454d51ad8b6a14a;m=49153bf97e;t=6625ba478d00e;x=41e3bbcd77619c2e",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d0a;b=70409850366746048454d51ad8b6a14a;m=49153bf9ff;t=6625ba478d090;x=45eb8de13541a05a",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d0b;b=70409850366746048454d51ad8b6a14a;m=49153bfa41;t=6625ba478d0d2;x=2d5aa65d1ad8da0e",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d12;b=70409850366746048454d51ad8b6a14a;m=49155a1e22;t=6625ba496f4b3;x=29b4ad5222e82e37",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d13;b=70409850366746048454d51ad8b6a14a;m=49155a1f2e;t=6625ba496f5be;x=c0cdb34c7aa07080",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d14;b=70409850366746048454d51ad8b6a14a;m=49155a1fa1;t=6625ba496f632;x=5f4c84301bc64b7f",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d15;b=70409850366746048454d51ad8b6a14a;m=49155a1fed;t=6625ba496f67e;x=672e7553b923544f",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d16;b=70409850366746048454d51ad8b6a14a;m=49155a2041;t=6625ba496f6d2;x=f92460da160c8b43",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d17;b=70409850366746048454d51ad8b6a14a;m=49155a21fd;t=6625ba496f88d;x=a96dbdc4e1b9be58"
+      ],
+      "firewall_sha256": "53ff7e31ffb7053bb27c3df4c4a163b34c0264ac0a779a274d2c3dad31713d2d",
+      "ipv6_loopback_reject_cursors": [
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d0c;b=70409850366746048454d51ad8b6a14a;m=491547a062;t=6625ba48476f3;x=36087f76290d577e",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d0d;b=70409850366746048454d51ad8b6a14a;m=49155721b6;t=6625ba493f847;x=e442f01ed282510e",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d18;b=70409850366746048454d51ad8b6a14a;m=491564bd6e;t=6625ba4a193fe;x=650435c138971a15",
+        "s=6ed5ea9976c942d5bcd2e73151902fa7;i=67d19;b=70409850366746048454d51ad8b6a14a;m=4915746d9d;t=6625ba4b1442e;x=24e1acd92b4975ce"
+      ],
+      "job": "16735",
+      "proxy_allowed_lines": [
+        1,
+        3
+      ],
+      "proxy_denied_lines": [
+        2,
+        4
+      ],
+      "service_sha256": "9b7b4fd17dead29224726cb63a3c06235cd6d915969c4f50885900e0373f3b6b",
+      "squid_policy_sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    },
+    "white-lion-node4": {
+      "access_log_sha256": "8afa331a4694de3b61c303a937b26f108c593f93c6a8d3f7c7947beeade672d0",
+      "boot_id": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "direct_ipv4_reject_cursors": [
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ea;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe033f3;t=6625ba5129252;x=f9877a4eed0f4717",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4eb;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe03503;t=6625ba5129362;x=fb89d9055a6bc595",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ec;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe03543;t=6625ba51293a2;x=1a73cc7fde95c8d2",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ed;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe0357a;t=6625ba51293d9;x=731f8a301023c6ef",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ee;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe035c0;t=6625ba512941e;x=c94c95bbc8c666cd",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ef;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe0365b;t=6625ba51294b9;x=368cf7c607fbd2c0",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f6;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf2fe;t=6625ba52f515d;x=dcd2411538041de6",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f7;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf3f3;t=6625ba52f5251;x=9b9fdd8ce401465a",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f8;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf43a;t=6625ba52f5299;x=d76877321303dae7",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f9;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf47e;t=6625ba52f52dd;x=7955cb03c6e5669e",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fa;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf53f;t=6625ba52f539e;x=25f60f41c7315332",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fb;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf595;t=6625ba52f53f4;x=66558db9a60c3039"
+      ],
+      "firewall_sha256": "53ff7e31ffb7053bb27c3df4c4a163b34c0264ac0a779a274d2c3dad31713d2d",
+      "ipv6_loopback_reject_cursors": [
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f0;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fea9458;t=6625ba51cf2b6;x=d2bc99b1ff8a252e",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f1;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ff9e6b8;t=6625ba52c4517;x=2bafd11a2f61dabc",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fc;b=841fc13bc2fc4bc78213aea01bcdc514;m=4910062a5a;t=6625ba53888b9;x=f603354e8b35ca70",
+        "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fd;b=841fc13bc2fc4bc78213aea01bcdc514;m=491015bbb6;t=6625ba5481a14;x=5e519bf8c0dd972"
+      ],
+      "job": "16736",
+      "proxy_allowed_lines": [
+        1,
+        3
+      ],
+      "proxy_denied_lines": [
+        2,
+        4
+      ],
+      "service_sha256": "9b7b4fd17dead29224726cb63a3c06235cd6d915969c4f50885900e0373f3b6b",
+      "squid_policy_sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f"
+    }
+  },
+  "ordinary_worker_proxy": "http://127.0.0.1:18381",
+  "peer_mesh_job": "16737",
+  "rehearsal_started": false,
+  "schema": "ambit.campaign-worker-egress-policy/v1",
+  "uid": 39200065
+}

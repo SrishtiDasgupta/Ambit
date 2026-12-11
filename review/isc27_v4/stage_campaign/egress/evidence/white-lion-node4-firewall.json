@@ -1,0 +1,785 @@
+{
+    "counters": {
+        "nftables": [
+            {
+                "metainfo": {
+                    "json_schema_version": 1,
+                    "release_name": "Lester Gooch",
+                    "version": "1.0.2"
+                }
+            },
+            {
+                "table": {
+                    "family": "inet",
+                    "handle": 20,
+                    "name": "ambit_campaign_egress"
+                }
+            },
+            {
+                "chain": {
+                    "family": "inet",
+                    "handle": 1,
+                    "hook": "output",
+                    "name": "output",
+                    "policy": "accept",
+                    "prio": -5,
+                    "table": "ambit_campaign_egress",
+                    "type": "filter"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "output",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "skuid"
+                                    }
+                                },
+                                "op": "==",
+                                "right": 39200065
+                            }
+                        },
+                        {
+                            "jump": {
+                                "target": "campaign"
+                            }
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 8,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "chain": {
+                    "family": "inet",
+                    "handle": 2,
+                    "name": "campaign",
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "oifname"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "lo"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "127.0.0.1"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "tcp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "set": [
+                                        18381,
+                                        18382
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 4060,
+                                "packets": 40
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 9,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "oifname"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "lo"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "127.0.0.53"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "udp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": 53
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 444,
+                                "packets": 6
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 10,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "oifname"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "lo"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "127.0.0.53"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "tcp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": 53
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 0,
+                                "packets": 0
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 11,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "10.0.1.155"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "tcp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "set": [
+                                        2049,
+                                        6817
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 2351,
+                                "packets": 20
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 12,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "set": [
+                                        "10.0.1.37",
+                                        "10.0.1.41",
+                                        "10.0.1.158",
+                                        "10.0.1.216"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "tcp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "set": [
+                                        6818,
+                                        {
+                                            "range": [
+                                                32768,
+                                                60999
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 9923,
+                                "packets": 55
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 13,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "set": [
+                                        "10.0.1.37",
+                                        "10.0.1.41",
+                                        "10.0.1.158",
+                                        "10.0.1.216"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "udp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "range": [
+                                        32768,
+                                        60999
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 0,
+                                "packets": 0
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 14,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "oifname"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "lo"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "127.0.0.1"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "tcp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "range": [
+                                        32768,
+                                        60999
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 0,
+                                "packets": 0
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 15,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "match": {
+                                "left": {
+                                    "meta": {
+                                        "key": "oifname"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "lo"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "daddr",
+                                        "protocol": "ip"
+                                    }
+                                },
+                                "op": "==",
+                                "right": "127.0.0.1"
+                            }
+                        },
+                        {
+                            "match": {
+                                "left": {
+                                    "payload": {
+                                        "field": "dport",
+                                        "protocol": "udp"
+                                    }
+                                },
+                                "op": "==",
+                                "right": {
+                                    "range": [
+                                        32768,
+                                        60999
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "counter": {
+                                "bytes": 0,
+                                "packets": 0
+                            }
+                        },
+                        {
+                            "accept": null
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 16,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "limit": {
+                                "burst": 40,
+                                "per": "second",
+                                "rate": 20
+                            }
+                        },
+                        {
+                            "log": {
+                                "flags": "skuid",
+                                "prefix": "AMBIT_CAMPAIGN_REJECT "
+                            }
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 17,
+                    "table": "ambit_campaign_egress"
+                }
+            },
+            {
+                "rule": {
+                    "chain": "campaign",
+                    "expr": [
+                        {
+                            "counter": {
+                                "bytes": 1040,
+                                "packets": 16
+                            }
+                        },
+                        {
+                            "reject": {
+                                "expr": "admin-prohibited",
+                                "type": "icmpx"
+                            }
+                        }
+                    ],
+                    "family": "inet",
+                    "handle": 18,
+                    "table": "ambit_campaign_egress"
+                }
+            }
+        ]
+    },
+    "kernel_journal": [
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.177 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=21932 DF PROTO=TCP SPT=49734 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370030",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ea;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe033f3;t=6625ba5129252;x=f9877a4eed0f4717",
+            "__MONOTONIC_TIMESTAMP": "313798964211",
+            "__REALTIME_TIMESTAMP": "1796995611267666"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.172 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=6462 DF PROTO=TCP SPT=49160 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370361",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4eb;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe03503;t=6625ba5129362;x=fb89d9055a6bc595",
+            "__MONOTONIC_TIMESTAMP": "313798964483",
+            "__REALTIME_TIMESTAMP": "1796995611267938"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.167 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=22735 DF PROTO=TCP SPT=47330 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370590",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ec;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe03543;t=6625ba51293a2;x=1a73cc7fde95c8d2",
+            "__MONOTONIC_TIMESTAMP": "313798964547",
+            "__REALTIME_TIMESTAMP": "1796995611268002"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.178 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=23811 DF PROTO=TCP SPT=36618 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370697",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ed;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe0357a;t=6625ba51293d9;x=731f8a301023c6ef",
+            "__MONOTONIC_TIMESTAMP": "313798964602",
+            "__REALTIME_TIMESTAMP": "1796995611268057"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.168 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=50919 DF PROTO=TCP SPT=34584 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370799",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ee;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe035c0;t=6625ba512941e;x=c94c95bbc8c666cd",
+            "__MONOTONIC_TIMESTAMP": "313798964672",
+            "__REALTIME_TIMESTAMP": "1796995611268126"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.171 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=46363 DF PROTO=TCP SPT=43890 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313800370897",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4ef;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fe0365b;t=6625ba51294b9;x=368cf7c607fbd2c0",
+            "__MONOTONIC_TIMESTAMP": "313798964827",
+            "__REALTIME_TIMESTAMP": "1796995611268281"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=lo SRC=0000:0000:0000:0000:0000:0000:0000:0001 DST=0000:0000:0000:0000:0000:0000:0000:0001 LEN=80 TC=0 HOPLIMIT=64 FLOWLBL=851700 PROTO=TCP SPT=57378 DPT=443 WINDOW=43690 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313801050312",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f0;b=841fc13bc2fc4bc78213aea01bcdc514;m=490fea9458;t=6625ba51cf2b6;x=d2bc99b1ff8a252e",
+            "__MONOTONIC_TIMESTAMP": "313799644248",
+            "__REALTIME_TIMESTAMP": "1796995611947702"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=lo SRC=0000:0000:0000:0000:0000:0000:0000:0001 DST=0000:0000:0000:0000:0000:0000:0000:0001 LEN=80 TC=0 HOPLIMIT=64 FLOWLBL=381525 PROTO=TCP SPT=57378 DPT=443 WINDOW=43690 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802054566",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f1;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ff9e6b8;t=6625ba52c4517;x=2bafd11a2f61dabc",
+            "__MONOTONIC_TIMESTAMP": "313800648376",
+            "__REALTIME_TIMESTAMP": "1796995612951831"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.178 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=15301 DF PROTO=TCP SPT=36620 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802251865",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f6;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf2fe;t=6625ba52f515d;x=dcd2411538041de6",
+            "__MONOTONIC_TIMESTAMP": "313800848126",
+            "__REALTIME_TIMESTAMP": "1796995613151581"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.172 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=42157 DF PROTO=TCP SPT=49176 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802252039",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f7;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf3f3;t=6625ba52f5251;x=9b9fdd8ce401465a",
+            "__MONOTONIC_TIMESTAMP": "313800848371",
+            "__REALTIME_TIMESTAMP": "1796995613151825"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.168 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=11297 DF PROTO=TCP SPT=34592 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802252086",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f8;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf43a;t=6625ba52f5299;x=d76877321303dae7",
+            "__MONOTONIC_TIMESTAMP": "313800848442",
+            "__REALTIME_TIMESTAMP": "1796995613151897"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.167 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=5316 DF PROTO=TCP SPT=47342 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802252125",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4f9;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf47e;t=6625ba52f52dd;x=7955cb03c6e5669e",
+            "__MONOTONIC_TIMESTAMP": "313800848510",
+            "__REALTIME_TIMESTAMP": "1796995613151965"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.171 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=58050 DF PROTO=TCP SPT=43894 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802252160",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fa;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf53f;t=6625ba52f539e;x=25f60f41c7315332",
+            "__MONOTONIC_TIMESTAMP": "313800848703",
+            "__REALTIME_TIMESTAMP": "1796995613152158"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.216 DST=205.167.25.177 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=16973 DF PROTO=TCP SPT=49744 DPT=443 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802252195",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fb;b=841fc13bc2fc4bc78213aea01bcdc514;m=490ffcf595;t=6625ba52f53f4;x=66558db9a60c3039",
+            "__MONOTONIC_TIMESTAMP": "313800848789",
+            "__REALTIME_TIMESTAMP": "1796995613152244"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=lo SRC=0000:0000:0000:0000:0000:0000:0000:0001 DST=0000:0000:0000:0000:0000:0000:0000:0001 LEN=80 TC=0 HOPLIMIT=64 FLOWLBL=127378 PROTO=TCP SPT=43336 DPT=443 WINDOW=43690 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313802856933",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fc;b=841fc13bc2fc4bc78213aea01bcdc514;m=4910062a5a;t=6625ba53888b9;x=f603354e8b35ca70",
+            "__MONOTONIC_TIMESTAMP": "313801452122",
+            "__REALTIME_TIMESTAMP": "1796995613755577"
+        },
+        {
+            "MESSAGE": "AMBIT_CAMPAIGN_REJECT IN= OUT=lo SRC=0000:0000:0000:0000:0000:0000:0000:0001 DST=0000:0000:0000:0000:0000:0000:0000:0001 LEN=80 TC=0 HOPLIMIT=64 FLOWLBL=286429 PROTO=TCP SPT=43336 DPT=443 WINDOW=43690 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+            "PRIORITY": "4",
+            "SYSLOG_FACILITY": "0",
+            "SYSLOG_IDENTIFIER": "kernel",
+            "_BOOT_ID": "841fc13bc2fc4bc78213aea01bcdc514",
+            "_HOSTNAME": "white-lion-node4",
+            "_MACHINE_ID": "6531fab401554741b3d40f04d99c9374",
+            "_SOURCE_MONOTONIC_TIMESTAMP": "313803878554",
+            "_TRANSPORT": "kernel",
+            "__CURSOR": "s=d290089aa7264a8f9cd80caffcc23f8e;i=6e4fd;b=841fc13bc2fc4bc78213aea01bcdc514;m=491015bbb6;t=6625ba5481a14;x=5e519bf8c0dd972",
+            "__MONOTONIC_TIMESTAMP": "313802472374",
+            "__REALTIME_TIMESTAMP": "1796995614775828"
+        }
+    ]
+}

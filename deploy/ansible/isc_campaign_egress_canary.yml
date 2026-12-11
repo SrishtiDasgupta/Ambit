@@ -1,0 +1,60 @@
+---
+- name: Verify the worker policy from ordinary Slurm jobs
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    workers: [white-lion-node1, white-lion-node2, white-lion-node3, white-lion-node4]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - egress_output is defined
+    - ansible.builtin.shell: |
+        set -eu
+        test -z "$(squeue -h -w {{ workers | join(',') }} -t CONFIGURING,RUNNING,COMPLETING -o '%i')"
+        mktemp -d /nfshome/ambit-campaign-egress-canary.XXXXXXXX
+      register: canary
+    - ansible.builtin.file:
+        path: '{{ canary.stdout }}'
+        mode: '0755'
+    - ansible.builtin.copy:
+        src: '{{ playbook_dir }}/files/isc_campaign_egress/canary.sh'
+        dest: '{{ canary.stdout }}/canary.sh'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mktemp, -d,
+               /nfshome/user_srishti/ambit-campaign-v4-trials/.firewall-canary.XXXXXXXX]
+      register: work
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/sbatch, --parsable, --wait,
+               --job-name=ambit-policy-canary, --partition=batch, --nodes=1, --ntasks=1, --time=00:03:00,
+               '--nodelist={{ item }}', '--chdir={{ work.stdout }}',
+               '--output={{ work.stdout }}/{{ item }}.log', '{{ canary.stdout }}/canary.sh', '{{ canary.stdout }}/canary.sh']
+      loop: '{{ workers }}'
+      register: checks
+      failed_when: false
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/sbatch, --parsable, --wait,
+               --job-name=ambit-policy-peer-canary, --partition=batch, --nodes=4, --ntasks=4,
+               --ntasks-per-node=1, --time=00:03:00, '--nodelist={{ workers | join(",") }}',
+               '--chdir={{ work.stdout }}', '--output={{ work.stdout }}/peer-mesh.log', '{{ canary.stdout }}/canary.sh', peer-mesh]
+      register: mesh
+      failed_when: false
+      when: checks.results | selectattr('rc', 'ne', 0) | list | length == 0
+    - ansible.builtin.copy:
+        content: '{{ {"workspace": work.stdout, "worker_jobs": checks.results, "peer_mesh": mesh} | to_nice_json }}'
+        dest: '{{ egress_output }}/jobs.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.fetch:
+        src: '{{ work.stdout }}/{{ item }}.log'
+        dest: '{{ egress_output }}/{{ item }}.log'
+        flat: true
+        fail_on_missing: false
+      loop: '{{ workers + ["peer-mesh"] }}'
+    - ansible.builtin.assert:
+        that:
+          - checks.results | selectattr('rc', 'ne', 0) | list | length == 0
+          - mesh.rc | default(1) == 0

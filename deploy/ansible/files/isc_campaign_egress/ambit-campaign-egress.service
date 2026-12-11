@@ -1,0 +1,12 @@
+[Unit]
+Description=AMBIT campaign worker UID egress policy
+After=nftables.service ufw.service
+Before=slurmd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/ambit-campaign-egress.nft
+
+[Install]
+WantedBy=multi-user.target

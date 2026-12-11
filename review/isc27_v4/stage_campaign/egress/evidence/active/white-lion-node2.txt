@@ -1,0 +1,26 @@
+enabled
+active
+active
+53ff7e31ffb7053bb27c3df4c4a163b34c0264ac0a779a274d2c3dad31713d2d  /etc/ambit-campaign-egress.nft
+9b7b4fd17dead29224726cb63a3c06235cd6d915969c4f50885900e0373f3b6b  /etc/systemd/system/ambit-campaign-egress.service
+0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f  /etc/slurm/flexcluster-ambit-squid.conf
+table inet ambit_campaign_egress {
+	chain output {
+		type filter hook output priority filter - 5; policy accept;
+		meta skuid 39200065 jump campaign
+	}
+
+	chain campaign {
+		oifname "lo" ip daddr 127.0.0.1 tcp dport { 18381, 18382 } counter accept
+		oifname "lo" ip daddr 127.0.0.53 udp dport 53 counter accept
+		oifname "lo" ip daddr 127.0.0.53 tcp dport 53 counter accept
+		ip daddr 10.0.1.155 tcp dport { 2049, 6817 } counter accept
+		ip daddr { 10.0.1.37, 10.0.1.41, 10.0.1.158, 10.0.1.216 } tcp dport { 6818, 32768-60999 } counter accept
+		ip daddr { 10.0.1.37, 10.0.1.41, 10.0.1.158, 10.0.1.216 } udp dport 32768-60999 counter accept
+		oifname "lo" ip daddr 127.0.0.1 tcp dport 32768-60999 counter accept
+		oifname "lo" ip daddr 127.0.0.1 udp dport 32768-60999 counter accept
+		limit rate 20/second burst 40 packets log prefix "AMBIT_CAMPAIGN_REJECT " flags skuid
+		counter reject with icmpx admin-prohibited
+	}
+}
+7e93a313-b85f-4377-aef4-120ac1c2cae3

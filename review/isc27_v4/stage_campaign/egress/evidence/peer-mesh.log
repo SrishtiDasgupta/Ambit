@@ -1,0 +1,4 @@
+rank 0 on 10.0.1.37 verified a cross-worker TCP exchange
+rank 1 on 10.0.1.158 verified a cross-worker TCP exchange
+rank 2 on 10.0.1.41 verified a cross-worker TCP exchange
+rank 3 on 10.0.1.216 verified a cross-worker TCP exchange

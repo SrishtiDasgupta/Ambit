@@ -1,0 +1,76 @@
+---
+- name: Apply or inspect the AMBIT campaign worker-only UID firewall
+  hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    assets: '{{ playbook_dir }}/files/isc_campaign_egress'
+    peer_addresses:
+      white-lion-node1: '10.0.1.37'
+      white-lion-node2: '10.0.1.158'
+      white-lion-node3: '10.0.1.41'
+      white-lion-node4: '10.0.1.216'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | difference(peer_addresses.keys() | list) | length == 0
+          - egress_action in ['apply', 'inspect']
+          - egress_output is defined
+    - name: Check that the selected workers match the pinned policy and are idle
+      when: egress_action == 'apply'
+      ansible.builtin.shell: |
+        set -eu
+        test "$(id -u user_srishti)" = 39200065
+        test -z "$(squeue -h -w {{ inventory_hostname | quote }} -t CONFIGURING,RUNNING,COMPLETING -o '%i')"
+        for peer in {{ peer_addresses.keys() | join(' ') }}; do
+          getent ahostsv4 "$peer" | awk 'NR==1 {print $1}'
+        done
+        getent ahostsv4 white-lion-mgmt | awk 'NR==1 {print $1}'
+        findmnt -rn -o SOURCE /nfshome | cut -d: -f1
+        sysctl -n net.ipv4.ip_local_port_range | xargs
+        systemctl is-active flexcluster-ambit-proxy.service
+        ss -H -ltn 'sport = :18381' | grep -q '127.0.0.1:18381'
+        ss -H -ltn 'sport = :18382' | grep -q '127.0.0.1:18382'
+      changed_when: false
+      register: platform
+    - ansible.builtin.assert:
+        that: platform.stdout_lines == (peer_addresses.values() | list + ['10.0.1.155', '10.0.1.155', '32768 60999', 'active'])
+      when: egress_action == 'apply'
+    - name: Atomically replace only the campaign table and enable it for boot
+      when: egress_action == 'apply'
+      block:
+        - ansible.builtin.copy:
+            src: '{{ assets }}/worker.nft'
+            dest: /etc/ambit-campaign-egress.nft
+            owner: root
+            group: root
+            mode: '0644'
+            validate: '/usr/sbin/nft --check -f %s'
+        - ansible.builtin.copy:
+            src: '{{ assets }}/ambit-campaign-egress.service'
+            dest: /etc/systemd/system/ambit-campaign-egress.service
+            owner: root
+            group: root
+            mode: '0644'
+        - ansible.builtin.systemd_service:
+            name: ambit-campaign-egress.service
+            daemon_reload: true
+            enabled: true
+            state: restarted
+    - name: Read back effective firewall and policy hashes
+      ansible.builtin.shell: |
+        set -eu
+        systemctl is-enabled ambit-campaign-egress.service
+        systemctl is-active ambit-campaign-egress.service flexcluster-ambit-proxy.service
+        sha256sum /etc/ambit-campaign-egress.nft /etc/systemd/system/ambit-campaign-egress.service /etc/slurm/flexcluster-ambit-squid.conf
+        nft --stateless list table inet ambit_campaign_egress
+        cat /proc/sys/kernel/random/boot_id
+      register: active
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ active.stdout }}'
+        dest: '{{ egress_output }}/{{ inventory_hostname }}.txt'
+        mode: '0600'
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,25 @@
+{
+  "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+  "captured_realtime_ns": 1796995570691068725,
+  "host": "white-lion-node4",
+  "issues": [],
+  "log_cursor": {
+    "device": 64513,
+    "inode": 270123,
+    "offset": 119289,
+    "preceding_bytes_sha256": "9abb9365424539ff8d14bf7de28932d4a41feb04ac44d1570ffec8f31a491e6d"
+  },
+  "phase": "begin",
+  "policy_inode": 794933,
+  "policy_mtime_ns": 1795284293490694270,
+  "policy_sha256": "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f",
+  "service": {
+    "returncode": 0,
+    "settings": {
+      "ActiveState": "active",
+      "ExecMainStartTimestampMonotonic": "11749086",
+      "ExecStart": "{ path=/usr/sbin/squid ; argv[]=/usr/sbin/squid -N -f /etc/slurm/flexcluster-ambit-squid.conf ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+      "MainPID": "802"
+    }
+  }
+}

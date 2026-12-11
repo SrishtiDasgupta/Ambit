@@ -1,0 +1,29 @@
+---
+- name: Retain kernel rejection witnesses and effective worker firewall counters
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    window: '{{ lookup("file", egress_output + "/proxy/" + inventory_hostname + "/begin.json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4']
+          - window.host == inventory_hostname
+    - ansible.builtin.command:
+        argv: [/usr/sbin/nft, -j, list, table, inet, ambit_campaign_egress]
+      register: rules
+      changed_when: false
+    - ansible.builtin.command:
+        argv: [/usr/bin/journalctl, -k, --no-pager, -o, json,
+               '--since=@{{ (window.captured_realtime_ns | int) // 1000000000 }}',
+               --grep=AMBIT_CAMPAIGN_REJECT]
+      register: reject_log
+      changed_when: false
+      failed_when: reject_log.rc not in [0, 1]
+    - ansible.builtin.copy:
+        content: '{{ {"counters": rules.stdout | from_json, "kernel_journal": reject_log.stdout_lines | map("from_json") | list} | to_nice_json }}'
+        dest: '{{ egress_output }}/{{ inventory_hostname }}-firewall.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
