@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "README.md": "30e99354e6803fc123c27bcf1a03be55bcb39f40dc5e2e352c718bc1e89de518",
+    "freeze.json": "badfd092d0c4162b8247bbcc29275df6aa75ea71a8a26e9cc340a1d678133b6b",
+    "freeze.py": "efc502d7648ac72cbbbb862031760c86d537f3c8ad1cc726d9db009461e985ae",
+    "freeze.sha256": "0aed6f331851c30af0e713700160e03ac25c172beb2f98b4c92949da21e7eaa8",
+    "s4-exit-order.json": "7ec1bb189feb01d0a983f9ece706b44a810121a952523149b41b8df2f2f7910e",
+    "scenarios-rescore.json.gz": "25fb9859e2334455f7aebb1204eecdf9747606027dce819204a058e42134b319"
+  },
+  "previous_replay": "review/isc27_v4/stage_campaign/scorer_v2/scenarios-rescore.json.gz",
+  "previous_replay_sha256": "9b6c36c727b4c803542ad7777848e6be98c2a3fe61a0fd564ea5932cd444d34e",
+  "s4_resolved": 0,
+  "s4_units": 10,
+  "scenario_rows_identical": true,
+  "schema": "ambit.isc-campaign-s4-exit-check/v1",
+  "sealed_utc": "2026-12-11T14:36:59.957743+00:00",
+  "slots": 25,
+  "tests_passed": 89
+}

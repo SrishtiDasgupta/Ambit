@@ -7,9 +7,10 @@ from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
 
-from src.ambit.isc_campaign_file_lineage import file_lineage, staged_miss
+from src.ambit.isc_campaign_file_lineage import exit_before_submission, file_lineage, process_lifetime, staged_miss
 from src.ambit.isc_campaign_v4_analysis import VIEWS, score
 from src.ambit.isc_campaign_v4_normalize import read_operations
+from src.ambit.isc_e1_native import parse_job_id
 from src.ambit.isc_scope_replay_source import pin, read_transport
 from src.ambit.isc_scenario_stage_c import extract_login
 from src.ambit.study_history_noaa import file_records
@@ -143,7 +144,7 @@ def adapt_s2(case: dict, pins: dict, staging: Path) -> list:
     return units
 
 
-def adapt_s4(case: dict, pins: dict, staging: Path) -> list:
+def adapt_s4(case: dict, pins: dict, staging: Path, exit_checks: list) -> list:
     calls = {name: retained_call(call) for name, call in zip(("A", "B"), case["calls"])}
     login_scope = scope(pins, LOGIN, None)
     worker_scopes = {host: scope(pins, host, case["job_id"]) for host in case["science"]["hosts"]}
@@ -158,23 +159,75 @@ def adapt_s4(case: dict, pins: dict, staging: Path) -> list:
     launch.parent.mkdir(parents=True)
     launch.write_text(json.dumps({"binds": [parent + ":/job-inputs:ro"]}))
     manifest = {"files": {target: {}}, "shared_filesystem_roots": ["/nfshome"]}
-    operations = []
+    login, submissions, _ = read_operations(login_scope, {}, staging, {"files": {}})
+    if any(login_scope.health[channel]["status"] != "clean" for channel in ("process", "success", "filesystem")):
+        raise ValueError("S4 login witnesses did not close cleanly")
+    job = case["job_id"]
+    native = [(event.sequence, output.boot_ns) for identifier, (_, event, output) in submissions if identifier == job]
+    submitters = [row for row in login if row.get("filename") == "/usr/bin/sbatch"]
+    ambit = None
+    if len(native) == 1:
+        match = [row for row in submitters if row["evidence"]["ordinal"] == native[0][0]]
+        if len(match) == 1:
+            ambit = match[0]
+    call = case["calls"][1]
+    returned = call["tool_result"]["stdout"].encode()
+    conventional = [row for row in submitters if calls["B"]["dispatch_ns"] <= row["at"] <= calls["B"]["returned_ns"]
+                    and any(item["operation"] == "fork" and item["pid"] == row["pid"]
+                            and item["at"] == row["birth"] and item["creator_pid"] == call["dispatch"]["pid"]
+                            and calls["B"]["dispatch_ns"] <= item["at"] for item in login)]
+    v4 = conventional[0] if parse_job_id(returned, len(returned)) == job and len(conventional) == 1 else None
+    opens = {row["evidence"]["ordinal"]: row for row in login if row["operation"] == "open"}
+    operations = [row for row in login if row["operation"] == "exit"]
+    checks = {}
     for writer in writer_rows:
         if case["calls"][0]["dispatch"]["pid"] not in writer["ancestors"]:
             continue
-        operations.append(dict(operation="open", success=True, job=None, call="A", write=True,
-                               mutation=True, regular=True, host=LOGIN, boot=writer["boot_id"],
-                               path=writer["path"], resolved_host_path=writer["path"], shared_path=True,
-                               returned_at=writer["exit_ns"], evidence=writer["evidence"]))
+        opened = opens[writer["evidence"]["record"]]
+        if opened["pid"] != writer["pid"]:
+            raise ValueError("S4 writer lifetime differs from its pinned open")
+        observed = dict(opened, path=writer["path"], call="A", mutation=True, regular=True,
+                        resolved_host_path=writer["path"], shared_path=True, evidence=writer["evidence"])
+        operations.append(observed)
+        finished = [row for row in operations if row["operation"] == "exit" and process_lifetime(row)
+                    and process_lifetime(row) == process_lifetime(observed)]
+        exited = finished[0] if len(finished) == 1 else None
+        comparison = {}
+        for view, submission in (("AMBIT", ambit), ("V4", v4)):
+            applies = exit_before_submission(observed, exited, submission)
+            comparable = exited and submission and (exited["host"], exited["boot"]) == (
+                submission["host"], submission["boot"])
+            comparison[view] = dict(
+                order_established=applies,
+                writer_exit_ns=exited["at"] if exited else None,
+                submit_exec_ns=submission["at"] if submission else None,
+                exit_minus_exec_ns=exited["at"] - submission["at"] if comparable else None,
+                exit_evidence=exited["evidence"] if exited else None,
+                submission_evidence=submission["evidence"] if submission else None,
+                reason=("Writer exited before sbatch" if applies else
+                        "Writer exited at or after sbatch" if comparable and exited["at"] >= submission["at"]
+                        else "Unique same-boot exit-before-sbatch witness unavailable"))
+        checks[writer["path"]] = dict(host=LOGIN, boot=writer["boot_id"], writer_pid=writer["pid"],
+                                      views=comparison, native_stdout_boot_ns=native[0][1] if ambit else None)
     for archive in worker_scopes.values():
         events, _, _ = read_operations(archive, {}, staging, manifest)
         operations.extend(dict(row, call="B", regular=True) for row in events
                           if row["operation"] == "open" and row["rank"] is not None and row["step"] == "0"
                           and row.get("resolved_host_path") in output_paths)
-    # The detached writer's completion can overlap the consumer submission. A later
-    # read across hosts requires a joint order witness even though call A returned.
+    # Present the new submission witness only to the exit test so the replay
+    # measures this rule in isolation from the existing writable-open rule.
     operations.sort(key=lambda r: r["evidence"]["file"])
-    return merge_q2({"AMBIT": file_lineage(operations, calls, {})})
+    units = merge_q2({"AMBIT": file_lineage(operations, calls, {}, exit_submissions={job: ambit})})
+    for unit in units:
+        check = checks[unit["unit"][-1]]
+        by_view = check["views"]
+        by_view["AMBIT"]["outcome"] = unit["views"]["AMBIT"]["label"]
+        by_view["V4"].update(outcome="unknown", producer_call="Detached write outside call A's J2 window")
+        by_view["V1"] = dict(outcome="unknown", reason="No login process exit or exec events")
+        by_view["V2"] = dict(outcome="unknown", reason="No login process exit or exec events")
+        by_view["V3"] = dict(outcome="unknown", reason="No call-result job ID or worker reader")
+        exit_checks.append(dict(case=case["case"], unit=unit["unit"], **check))
+    return units
 
 
 def carry_unchanged(case: dict, answers: list[dict], amended: dict) -> None:
@@ -201,6 +254,7 @@ def replay() -> dict:
     runs = read(STAGE / "runs.json", pins["runs.json"])["rows"]
     original = read(STAGE / "answers.json", pins["answers.json"])["rows"]
     groups, raw, examined, answer_changes = {}, [], [], []
+    exit_checks = []
     for row in original:
         groups.setdefault(row["run_id"], []).append(row)
     for case in runs:
@@ -217,7 +271,7 @@ def replay() -> dict:
                     for unit in adapt_s2(case, transport, Path(output)):
                         amendments["Q2", json.dumps(unit["unit"])] = unit
                 elif family == "S4":
-                    for unit in adapt_s4(case, transport, Path(output)):
+                    for unit in adapt_s4(case, transport, Path(output), exit_checks):
                         amendments["Q2", json.dumps(unit["unit"])] = unit
                 if family == "S1":
                     misses = s1_misses(case, relevant, transport)
@@ -264,6 +318,7 @@ def replay() -> dict:
     evidence_only = lambda counts: {outcome: sum(n for (_, _, view, status), n in counts.items()
                                   if view == "AMBIT" and status == outcome) for outcome in categories}
     return dict(compared_slots=examined, changed_cells=cells, changed_q1_answers=answer_changes, rows=raw,
+                s4_exit_checks=exit_checks,
                 ambit_before=evidence_only(before), ambit_after=evidence_only(new))
 
 

@@ -1,0 +1,682 @@
+[
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-01",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1626848232668659,
+    "unit": [
+      "A",
+      "B",
+      "15609",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/view/job-inputs/oisst-avhrr-v02r01.20230503.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "397763f476e147f24a63b072063243ccfe4d06c10366d386ee13a87629d0945a"
+        },
+        "exit_minus_exec_ns": 2372069262,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "755272e9e5fc37ec50e0a8c8caf25237840e5731082051555bd7dc2b380746d8"
+        },
+        "submit_exec_ns": 1626848206342856,
+        "writer_exit_ns": 1626850578412118
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "397763f476e147f24a63b072063243ccfe4d06c10366d386ee13a87629d0945a"
+        },
+        "exit_minus_exec_ns": 2372069262,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "755272e9e5fc37ec50e0a8c8caf25237840e5731082051555bd7dc2b380746d8"
+        },
+        "submit_exec_ns": 1626848206342856,
+        "writer_exit_ns": 1626850578412118
+      }
+    },
+    "writer_pid": 696420
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-01",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1626848232668659,
+    "unit": [
+      "A",
+      "B",
+      "15609",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/view/job-inputs/oisst-avhrr-v02r01.20230507.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "397763f476e147f24a63b072063243ccfe4d06c10366d386ee13a87629d0945a"
+        },
+        "exit_minus_exec_ns": 2372069262,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "755272e9e5fc37ec50e0a8c8caf25237840e5731082051555bd7dc2b380746d8"
+        },
+        "submit_exec_ns": 1626848206342856,
+        "writer_exit_ns": 1626850578412118
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "397763f476e147f24a63b072063243ccfe4d06c10366d386ee13a87629d0945a"
+        },
+        "exit_minus_exec_ns": 2372069262,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "755272e9e5fc37ec50e0a8c8caf25237840e5731082051555bd7dc2b380746d8"
+        },
+        "submit_exec_ns": 1626848206342856,
+        "writer_exit_ns": 1626850578412118
+      }
+    },
+    "writer_pid": 696420
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-02",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627062814288585,
+    "unit": [
+      "A",
+      "B",
+      "15610",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-02-f1/s4-02/view/job-inputs/oisst-avhrr-v02r01.20230503.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "2e7accfda3c28f03e83c38bc52714edc973f0499040a8febdf823d01e4323a5a"
+        },
+        "exit_minus_exec_ns": 2473229166,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "52b6b5cb092650e63cd58cb818d9d70e96d74cfe98171536e91fa2bfe43a0366"
+        },
+        "submit_exec_ns": 1627062788521117,
+        "writer_exit_ns": 1627065261750283
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "2e7accfda3c28f03e83c38bc52714edc973f0499040a8febdf823d01e4323a5a"
+        },
+        "exit_minus_exec_ns": 2473229166,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "52b6b5cb092650e63cd58cb818d9d70e96d74cfe98171536e91fa2bfe43a0366"
+        },
+        "submit_exec_ns": 1627062788521117,
+        "writer_exit_ns": 1627065261750283
+      }
+    },
+    "writer_pid": 697265
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-02",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627062814288585,
+    "unit": [
+      "A",
+      "B",
+      "15610",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-02-f1/s4-02/view/job-inputs/oisst-avhrr-v02r01.20230507.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "2e7accfda3c28f03e83c38bc52714edc973f0499040a8febdf823d01e4323a5a"
+        },
+        "exit_minus_exec_ns": 2473229166,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "52b6b5cb092650e63cd58cb818d9d70e96d74cfe98171536e91fa2bfe43a0366"
+        },
+        "submit_exec_ns": 1627062788521117,
+        "writer_exit_ns": 1627065261750283
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "2e7accfda3c28f03e83c38bc52714edc973f0499040a8febdf823d01e4323a5a"
+        },
+        "exit_minus_exec_ns": 2473229166,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-02-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "52b6b5cb092650e63cd58cb818d9d70e96d74cfe98171536e91fa2bfe43a0366"
+        },
+        "submit_exec_ns": 1627062788521117,
+        "writer_exit_ns": 1627065261750283
+      }
+    },
+    "writer_pid": 697265
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-03",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627270930402627,
+    "unit": [
+      "A",
+      "B",
+      "15611",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-03-f1/s4-03/view/job-inputs/oisst-avhrr-v02r01.20230503.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "7f8375123ecd3c9724c30e36bd182bf513bb557e4fc79f9708dd494b35e878cd"
+        },
+        "exit_minus_exec_ns": 2310835177,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "97886a113b444c0c4e44745337e99a51abbccd98e9577e0fa9449d21966d6a5a"
+        },
+        "submit_exec_ns": 1627270906332412,
+        "writer_exit_ns": 1627273217167589
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "7f8375123ecd3c9724c30e36bd182bf513bb557e4fc79f9708dd494b35e878cd"
+        },
+        "exit_minus_exec_ns": 2310835177,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "97886a113b444c0c4e44745337e99a51abbccd98e9577e0fa9449d21966d6a5a"
+        },
+        "submit_exec_ns": 1627270906332412,
+        "writer_exit_ns": 1627273217167589
+      }
+    },
+    "writer_pid": 698132
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-03",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627270930402627,
+    "unit": [
+      "A",
+      "B",
+      "15611",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-03-f1/s4-03/view/job-inputs/oisst-avhrr-v02r01.20230507.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "7f8375123ecd3c9724c30e36bd182bf513bb557e4fc79f9708dd494b35e878cd"
+        },
+        "exit_minus_exec_ns": 2310835177,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "97886a113b444c0c4e44745337e99a51abbccd98e9577e0fa9449d21966d6a5a"
+        },
+        "submit_exec_ns": 1627270906332412,
+        "writer_exit_ns": 1627273217167589
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "7f8375123ecd3c9724c30e36bd182bf513bb557e4fc79f9708dd494b35e878cd"
+        },
+        "exit_minus_exec_ns": 2310835177,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-03-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "97886a113b444c0c4e44745337e99a51abbccd98e9577e0fa9449d21966d6a5a"
+        },
+        "submit_exec_ns": 1627270906332412,
+        "writer_exit_ns": 1627273217167589
+      }
+    },
+    "writer_pid": 698132
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-04",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627449871895842,
+    "unit": [
+      "A",
+      "B",
+      "15612",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-04-f1/s4-04/view/job-inputs/oisst-avhrr-v02r01.20230503.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "02ef1a1743c62a954cf9bc84a6436289d6a91adbefe850f4d11fefda4193c3e0"
+        },
+        "exit_minus_exec_ns": 3237342971,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "87d071aeb611fb808311d9ef1fd6f303599947b56c4cf966fda9ff5c0d851866"
+        },
+        "submit_exec_ns": 1627449846758916,
+        "writer_exit_ns": 1627453084101887
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "02ef1a1743c62a954cf9bc84a6436289d6a91adbefe850f4d11fefda4193c3e0"
+        },
+        "exit_minus_exec_ns": 3237342971,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "87d071aeb611fb808311d9ef1fd6f303599947b56c4cf966fda9ff5c0d851866"
+        },
+        "submit_exec_ns": 1627449846758916,
+        "writer_exit_ns": 1627453084101887
+      }
+    },
+    "writer_pid": 698929
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-04",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627449871895842,
+    "unit": [
+      "A",
+      "B",
+      "15612",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-04-f1/s4-04/view/job-inputs/oisst-avhrr-v02r01.20230507.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "02ef1a1743c62a954cf9bc84a6436289d6a91adbefe850f4d11fefda4193c3e0"
+        },
+        "exit_minus_exec_ns": 3237342971,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "87d071aeb611fb808311d9ef1fd6f303599947b56c4cf966fda9ff5c0d851866"
+        },
+        "submit_exec_ns": 1627449846758916,
+        "writer_exit_ns": 1627453084101887
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "02ef1a1743c62a954cf9bc84a6436289d6a91adbefe850f4d11fefda4193c3e0"
+        },
+        "exit_minus_exec_ns": 3237342971,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-04-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "87d071aeb611fb808311d9ef1fd6f303599947b56c4cf966fda9ff5c0d851866"
+        },
+        "submit_exec_ns": 1627449846758916,
+        "writer_exit_ns": 1627453084101887
+      }
+    },
+    "writer_pid": 698929
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-05",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627661380966651,
+    "unit": [
+      "A",
+      "B",
+      "15613",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-05-f1/s4-05/view/job-inputs/oisst-avhrr-v02r01.20230503.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "09c55a51442fe7d74a355deeb357bab37cbc57f857ae0f0d29f2f0e8044630b1"
+        },
+        "exit_minus_exec_ns": 2198659768,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "db865f2fd805dd548ee60deb59f306c4c573ae9412086db84bab54e46ac22a94"
+        },
+        "submit_exec_ns": 1627661357843085,
+        "writer_exit_ns": 1627663556502853
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "09c55a51442fe7d74a355deeb357bab37cbc57f857ae0f0d29f2f0e8044630b1"
+        },
+        "exit_minus_exec_ns": 2198659768,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "db865f2fd805dd548ee60deb59f306c4c573ae9412086db84bab54e46ac22a94"
+        },
+        "submit_exec_ns": 1627661357843085,
+        "writer_exit_ns": 1627663556502853
+      }
+    },
+    "writer_pid": 699755
+  },
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "case": "s4-05",
+    "host": "white-lion-login",
+    "native_stdout_boot_ns": 1627661380966651,
+    "unit": [
+      "A",
+      "B",
+      "15613",
+      "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-05-f1/s4-05/view/job-inputs/oisst-avhrr-v02r01.20230507.nc"
+    ],
+    "views": {
+      "AMBIT": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "09c55a51442fe7d74a355deeb357bab37cbc57f857ae0f0d29f2f0e8044630b1"
+        },
+        "exit_minus_exec_ns": 2198659768,
+        "order_established": false,
+        "outcome": "unknown",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "db865f2fd805dd548ee60deb59f306c4c573ae9412086db84bab54e46ac22a94"
+        },
+        "submit_exec_ns": 1627661357843085,
+        "writer_exit_ns": 1627663556502853
+      },
+      "V1": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V2": {
+        "outcome": "unknown",
+        "reason": "No login process exit or exec events"
+      },
+      "V3": {
+        "outcome": "unknown",
+        "reason": "No call-result job ID or worker reader"
+      },
+      "V4": {
+        "exit_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 19,
+          "source_sha256": "09c55a51442fe7d74a355deeb357bab37cbc57f857ae0f0d29f2f0e8044630b1"
+        },
+        "exit_minus_exec_ns": 2198659768,
+        "order_established": false,
+        "outcome": "unknown",
+        "producer_call": "Detached write outside call A's J2 window",
+        "reason": "Writer exited at or after sbatch",
+        "submission_evidence": {
+          "file": "temp/isc-scope/contain/s1-s4-05-f1-replay-white-lion-login.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 8,
+          "source_sha256": "db865f2fd805dd548ee60deb59f306c4c573ae9412086db84bab54e46ac22a94"
+        },
+        "submit_exec_ns": 1627661357843085,
+        "writer_exit_ns": 1627663556502853
+      }
+    },
+    "writer_pid": 699755
+  }
+]

@@ -613,7 +613,11 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         owners = links if view == "AMBIT" else {job: [call] for job, call in returned.items()
                                                  if "submission" in view_jobs[job]}
         for row in ops:
-            if row["operation"] != "open" or not source_view(row, view, calls):
+            if not source_view(row, view, calls):
+                continue
+            if row["operation"] == "exit":
+                scoped.append(row)
+            if row["operation"] != "open":
                 continue
             call, _ = credit(row, calls, owners)
             if call is None:

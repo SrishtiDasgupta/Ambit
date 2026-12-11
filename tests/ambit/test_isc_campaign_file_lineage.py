@@ -58,3 +58,23 @@ def test_not_staged_uses_attempt_by_same_rank_and_boot_after_enoent():
     assert staged_miss([opened], [attempt]) == (opened, attempt)
     assert staged_miss([opened], [dict(attempt, rank=3), dict(attempt, boot="boot-b"),
                                   dict(attempt, at=22)]) is None
+
+
+def test_exit_order_requires_same_writer_lifetime_and_precedes_bound_sbatch():
+    path = "/shared/output"
+    writer = opened(call="A", job=None, pid=20, birth=3, at=11, returned_at=12,
+                    write=True, mutation=True, resolved_host_path=path, shared_path=True)
+    reader = opened(call="B", job="41", host="node2", boot="other-boot", at=4, read=True,
+                    resolved_host_path=path, shared_path=True)
+    exited = dict(operation="exit", job=None, host="node1", boot="worker-boot", pid=20,
+                  birth=3, at=13, evidence={"ordinal": 2})
+    submission = dict(operation="exec", filename="/usr/bin/sbatch", host="node1",
+                      boot="worker-boot", at=14, evidence={"ordinal": 3})
+    calls = {"A": call(1, 3), "B": call(4, 9)}
+    for candidate in (dict(exited, at=14), dict(exited, at=15), dict(exited, birth=8),
+                      dict(exited, boot="previous-boot"), dict(exited, host="node2")):
+        unresolved, = file_lineage([writer, reader, candidate], calls, {}, exit_submissions={"41": submission})
+        assert unresolved["reason"] == "Producer-to-consumer order unavailable"
+    resolved, = file_lineage([writer, reader, exited], calls, {}, exit_submissions={"41": submission})
+    assert resolved["reason"] is None
+    assert resolved["evidence"][-2:] == [exited["evidence"], submission["evidence"]]

@@ -65,11 +65,32 @@ def _earlier(a: dict, b: dict, calls: dict) -> bool:
             and left["returned_ns"] <= right["dispatch_ns"])
 
 
-def file_lineage(operations: list[dict], calls: dict, jobs: dict) -> list[dict]:
+def process_lifetime(row: dict) -> tuple | None:
+    host, boot = _node(row)
+    if host and boot and row.get("pid") and row.get("birth") is not None:
+        return host, boot, row["job"], row["pid"], row["birth"]
+    return None
+
+
+def exit_before_submission(writer: dict, exited: dict | None, submission: dict | None) -> bool:
+    """Compare a witnessed writer exit to the reading job's bound sbatch exec."""
+    lifetime = process_lifetime(writer)
+    return bool(lifetime and exited and submission
+                and exited["operation"] == "exit" and process_lifetime(exited) == lifetime
+                and submission["operation"] == "exec" and submission["filename"] == "/usr/bin/sbatch"
+                and _node(submission) == _node(writer)
+                and writer["returned_at"] <= exited["at"] < submission["at"])
+
+
+def file_lineage(operations: list[dict], calls: dict, jobs: dict, *,
+                 exit_submissions: dict | None = None) -> list[dict]:
     """Return co-observed candidates and the evidence missing from each answer."""
     writes_by_identity, writes_by_path = defaultdict(list), defaultdict(list)
+    exits = defaultdict(list)
     reads = []
     for row in operations:
+        if row.get("operation") == "exit" and (lifetime := process_lifetime(row)):
+            exits[lifetime].append(row)
         if (row.get("operation") != "open" or not row.get("success") or row.get("call") not in calls
                 or not data_path(row.get("path")) or
                 (row.get("host_path") and not data_path(row["host_path"])) or row.get("regular") is False):
@@ -118,6 +139,12 @@ def file_lineage(operations: list[dict], calls: dict, jobs: dict) -> list[dict]:
                         and writer["returned_at"] < submission["at"]):
                     order = True
                     refs.append(submission["evidence"])
+            if not order:
+                finished = exits.get(process_lifetime(writer), ())
+                submission = (exit_submissions or {}).get(reader["job"], jobs.get(reader["job"], {}).get("submission"))
+                if len(finished) == 1 and exit_before_submission(writer, finished[0], submission):
+                    order = True
+                    refs.extend([finished[0]["evidence"], submission["evidence"]])
             reason = None
             if not regular:
                 reason = "Regular-file type unavailable"
