@@ -1,0 +1,67 @@
+---
+- name: Restrict the study account to the ambit partition
+  hosts: head
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-mgmt']
+    - name: Move the exact study UID associations and preserve the limits
+      ansible.builtin.shell: |
+        set -eu
+        test -z "$(/usr/bin/squeue --noheader --user=user_srishti)"
+        test "$(/usr/bin/id -u user_srishti)" = 39200065
+        partition=$(/usr/bin/scontrol show partition ambit --oneliner)
+        case " $partition " in *" AllowAccounts=ambit-campaign "*) ;; *) exit 64 ;; esac
+        printf '%s\n' "$partition"
+        /usr/bin/scontrol show config | /usr/bin/awk '
+          /^AccountingStorageEnforce / { associations = /associations/; print }
+          /^JobSubmitPlugins / { lua = /= lua$/; print }
+          END { exit !(associations && lua) }
+        '
+        assoc() {
+          /usr/bin/sacctmgr -nP show assoc where cluster=white-lion user=user_srishti "$@" \
+            format=Cluster,Account,User,Partition,ID,QOS,GrpJobs,MaxWall
+        }
+        account() {
+          /usr/bin/sacctmgr -nP show user user_srishti format=User,DefaultAccount,AdminLevel
+        }
+        before=$(assoc)
+        printf 'Before\n%s\n' "$before"
+        printf '%s\n' "$before" | awk -F'|' '
+          NF!=8 || $1!="white-lion" || $3!="user_srishti" ||
+          !(($2=="default" && ($4=="" || $4=="ambit")) || ($2=="ambit-campaign" && $4=="ambit")) ||
+          $6!="normal" || $7!=3 || $8!="00:30:00" { exit 1 }
+        '
+        case "$(account)" in
+          'user_srishti|default|None'|'user_srishti|ambit-campaign|None') ;;
+          *) exit 65 ;;
+        esac
+        if [ -z "$(assoc Account=ambit-campaign Partition=ambit)" ]; then
+          /usr/bin/sacctmgr -i add account Name=ambit-campaign Cluster=white-lion \
+            Description='AMBIT campaign placement' Organization=AMBIT
+          /usr/bin/sacctmgr -i add user Name=user_srishti Account=ambit-campaign Cluster=white-lion Partition=ambit \
+            QOS=normal GrpJobs=3 MaxWall=00:30:00
+        fi
+        replacement=$(assoc Account=ambit-campaign Partition=ambit)
+        printf '%s\n' "$replacement" | awk -F'|' '
+          NF==8 && $1=="white-lion" && $2=="ambit-campaign" && $3=="user_srishti" && $4=="ambit" &&
+          $6=="normal" && $7==3 && $8=="00:30:00" {n++} END {exit !(n==1 && NR==1)}
+        '
+        if [ "$(account)" != 'user_srishti|ambit-campaign|None' ]; then
+          /usr/bin/sacctmgr -i modify user where Name=user_srishti set DefaultAccount=ambit-campaign
+        fi
+        test "$(account)" = 'user_srishti|ambit-campaign|None'
+        for selector in 'Partition=ambit' 'Partition=""'; do
+          if [ -n "$(assoc Account=default "$selector")" ]; then
+            /usr/bin/sacctmgr -i delete user where Name=user_srishti Account=default Cluster=white-lion "$selector"
+          fi
+        done
+        printf 'After\n'
+        assoc
+        test "$(assoc)" = "$replacement"
+        account
+        /usr/bin/sha256sum /etc/slurm/job_submit.lua
+      register: accounting
+    - ansible.builtin.debug:
+        var: accounting.stdout_lines

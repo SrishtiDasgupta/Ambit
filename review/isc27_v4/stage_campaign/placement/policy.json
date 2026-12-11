@@ -1,0 +1,44 @@
+{
+  "account": "ambit-campaign",
+  "accounting_storage_enforce": [
+    "associations",
+    "limits",
+    "qos"
+  ],
+  "association_id": 14,
+  "capture_changes": false,
+  "controls": {
+    "batch": "rejected at submission",
+    "in_job": {
+      "child": 16750,
+      "node": "white-lion-node1",
+      "parent": 16749,
+      "submit_host": "white-lion-node2"
+    },
+    "initial_held_probe": 16747,
+    "mixed_partition_node5": "rejected at submission",
+    "node5": "rejected at submission",
+    "plain": {
+      "job": 16748,
+      "node": "white-lion-node1"
+    }
+  },
+  "default_partition": "ambit",
+  "hosts": 19,
+  "job_limit": 3,
+  "job_submit_lua_sha256": "17d026f372d2c7749bb45640b89c21116177f61bedbdc399a62eb8bed617dbfc",
+  "max_walltime": "00:30:00",
+  "nodes": [
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4"
+  ],
+  "partition": "ambit",
+  "recorded_utc": "2026-12-11T15:27:29.916302+00:00",
+  "rehearsal_trials_started": 0,
+  "schema": "ambit.white-lion-study-placement/v1",
+  "site_default_partition": "batch",
+  "uid": 39200065,
+  "user": "user_srishti"
+}

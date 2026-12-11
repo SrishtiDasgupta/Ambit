@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## White Lion campaign placement — 2026-12-11
+
+Slurm assigns the study account to the `ambit` partition on nodes 1–4. Plain and worker-origin submissions completed in that partition, and the controller rejected requests for `batch` and node5. The deployment retained the existing job and walltime limits. [Configuration and control receipts](../../review/isc27_v4/stage_campaign/placement/README.md)
+
 ## Campaign v4 cross-call file scoring — 2026-12-11
 
 The revised analysis scores the S1 staged misses and applies one cross-call file rule to the qualification and 25 F2 scenarios. The scenario denominator increases to 160 under the new Q2 units. Worker placement for the dress rehearsal remains a site prerequisite. [Scorer freeze and replay](../../review/isc27_v4/stage_campaign/scorer_v2/README.md)

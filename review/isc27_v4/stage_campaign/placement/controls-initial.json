@@ -1,0 +1,43 @@
+{
+    "controls": {
+        "ansible_job_id": "j6843633151.2005800",
+        "changed": true,
+        "cmd": [
+            "/usr/sbin/runuser",
+            "-u",
+            "user_srishti",
+            "--",
+            "/usr/bin/env",
+            "-i",
+            "HOME=/nfshome/user_srishti",
+            "USER=user_srishti",
+            "LOGNAME=user_srishti",
+            "PATH=/usr/bin:/bin",
+            "/bin/bash",
+            "/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA/verify.sh",
+            "/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA"
+        ],
+        "delta": "0:00:00.297055",
+        "end": "2026-12-11 15:21:07.089231",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "finished": true,
+        "msg": "non-zero return code",
+        "rc": 1,
+        "results_file": "/root/.ansible_async/j6843633151.2005800",
+        "start": "2026-12-11 15:21:06.792176",
+        "started": true,
+        "stderr": "node5 unexpectedly accepted",
+        "stderr_lines": [
+            "node5 unexpectedly accepted"
+        ],
+        "stdout": "batch exit=1\nsbatch: error: Batch job submission failed: Invalid account or account/partition combination specified\nJobId=16747 JobName=wrap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=0 Nice=0 Account=ambit-campaign QOS=normal JobState=PENDING Reason=JobHeldUser Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:30:00 TimeMin=N/A SubmitTime=2026-12-11T15:21:06 EligibleTime=Unknown AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-11T15:21:06 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2005802 ReqNodeList=white-lion-node5 ExcNodeList=(null) NodeList= NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=(null) WorkDir=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA StdErr=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA/slurm-16747.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA/slurm-16747.out ",
+        "stdout_lines": [
+            "batch exit=1",
+            "sbatch: error: Batch job submission failed: Invalid account or account/partition combination specified",
+            "JobId=16747 JobName=wrap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=0 Nice=0 Account=ambit-campaign QOS=normal JobState=PENDING Reason=JobHeldUser Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:30:00 TimeMin=N/A SubmitTime=2026-12-11T15:21:06 EligibleTime=Unknown AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-11T15:21:06 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2005802 ReqNodeList=white-lion-node5 ExcNodeList=(null) NodeList= NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=(null) WorkDir=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA StdErr=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA/slurm-16747.out StdIn=/dev/null StdOut=/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA/slurm-16747.out "
+        ]
+    },
+    "workspace": "/nfshome/user_srishti/ambit-campaign-v4-trials/.placement.CXk5l2EA"
+}

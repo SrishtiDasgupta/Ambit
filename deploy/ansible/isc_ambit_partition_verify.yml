@@ -1,0 +1,39 @@
+---
+- name: Verify the study UID can schedule only on the ambit workers
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - placement_output is defined
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mktemp, -d,
+               /nfshome/user_srishti/ambit-campaign-v4-trials/.placement.XXXXXXXX]
+      register: work
+    - ansible.builtin.copy:
+        src: files/isc_ambit_partition/verify.sh
+        dest: '{{ work.stdout }}/verify.sh'
+        owner: user_srishti
+        mode: '0700'
+    - name: Run as the study UID with a clean client environment
+      ansible.builtin.command:
+        chdir: '{{ work.stdout }}'
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/env, -i,
+               HOME=/nfshome/user_srishti, USER=user_srishti, LOGNAME=user_srishti,
+               'PATH=/usr/bin:/bin', /bin/bash, '{{ work.stdout }}/verify.sh', '{{ work.stdout }}']
+      register: controls
+      failed_when: false
+      async: 280
+      poll: 4
+    - ansible.builtin.copy:
+        content: '{{ { "workspace": work.stdout, "controls": controls } | to_nice_json }}'
+        dest: '{{ placement_output }}/controls.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.debug:
+        var: controls.stdout_lines
+    - ansible.builtin.assert:
+        that: controls.rc == 0

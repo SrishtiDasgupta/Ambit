@@ -1,0 +1,78 @@
+---
+- name: Add the White Lion study partition without replacing the site default
+  hosts: head:login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - groups['head'] == ['white-lion-mgmt']
+          - ansible_play_hosts_all | length == 19
+          - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+    - name: Confirm the maintenance window and association enforcement
+      ansible.builtin.shell: |
+        set -eu
+        test -z "$(/usr/bin/squeue -h)"
+        test -f /usr/lib/x86_64-linux-gnu/slurm/job_submit_lua.so
+        /usr/bin/scontrol show config | /usr/bin/awk '
+          /^AccountingStorageEnforce / { associations = /associations/; print }
+          /^JobSubmitPlugins / { plugins = /\(null\)|= lua$/; print }
+          END { exit !(associations && plugins) }
+        '
+      when: inventory_hostname == 'white-lion-mgmt'
+      changed_when: false
+    - name: Record and validate local Slurm configuration before editing
+      ansible.builtin.shell: |
+        set -eu
+        sha256sum /etc/slurm/slurm.conf
+        awk '
+          /^JobSubmitPlugins[[:space:]]*=/ { invalid = ($0 != "JobSubmitPlugins=lua") }
+          /^PartitionName=batch[[:space:]]/ { batch++; print }
+          /^PartitionName=ambit[[:space:]]/ { ambit++; print }
+          /^PrologFlags[[:space:]]*=/ { print }
+          END { exit (invalid || batch != 1 || ambit > 1) }
+        ' /etc/slurm/slurm.conf
+      register: before
+      changed_when: false
+    - ansible.builtin.debug:
+        var: before.stdout_lines
+    - name: Install the UID-specific controller default
+      ansible.builtin.copy:
+        src: files/isc_ambit_partition/job_submit.lua
+        dest: /etc/slurm/job_submit.lua
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+      register: submit_hook
+      when: inventory_hostname == 'white-lion-mgmt'
+    - name: Keep the existing batch and prolog configuration intact
+      ansible.builtin.blockinfile:
+        path: /etc/slurm/slurm.conf
+        marker: '# {mark} AMBIT study partition'
+        block: |
+          JobSubmitPlugins=lua
+          PartitionName=ambit Nodes=white-lion-node[1-4] Default=NO AllowAccounts=ambit-campaign MaxTime=00:30:00 State=UP
+        backup: true
+      register: config
+    - ansible.builtin.debug:
+        var: config.backup_file
+      when: config.backup_file is defined
+    - name: Reload Slurm after every host has its new configuration
+      ansible.builtin.command: /usr/bin/scontrol reconfigure
+      when: inventory_hostname == 'white-lion-mgmt' and (config.changed or submit_hook.changed)
+    - name: Verify the controller accepted the new partition
+      ansible.builtin.command: /usr/bin/scontrol show partition ambit --oneliner
+      register: partition
+      changed_when: false
+      until: partition.rc == 0 and 'Nodes=white-lion-node[1-4]' in partition.stdout
+      retries: 5
+      delay: 2
+      when: inventory_hostname == 'white-lion-mgmt'
+    - name: Record the new host fingerprint
+      ansible.builtin.command: /usr/bin/sha256sum /etc/slurm/slurm.conf
+      register: after
+      changed_when: false
+    - ansible.builtin.debug:
+        var: after.stdout

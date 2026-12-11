@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "README.md": "85326b9c86097b22e84df915eab2af02b4b59131a2e0803c289878ed45e4d16b",
+    "associations-initial.log.gz": "ba1e72672f51af65f77040fe6b63ce4a5e9466bcd04b72d778f5afba251bfc63",
+    "associations.log.gz": "7249387c7fda8d156ca20ce1b87bc06308b78912f1ac967397fca55a8521c2bf",
+    "before.log.gz": "e4fc05006d465acbaeb629c87b3f4a4308e03b6a5d212170fa38ca61d920b7ce",
+    "controls-initial.json": "0f79f3428e981ed335a5a34f2550a9ff7d00724b71917547b2cdc53e5bdb4731",
+    "controls.json": "ca84eab87e8017d69155a8ed7f945ed4edf8fc802de6a4c5f6ca24243124b4fd",
+    "controls.log.gz": "9c1232427ee6380d9c63f75981461c8eeb140065bd9c8333e9d47386c39db3d0",
+    "deploy-account.log.gz": "9ef76dc041774b03041e801f589dbf2719a78e5dfd0eb509367c3d22af9f296f",
+    "deploy-initial.log.gz": "71360c5aa9e4cd2e5f6c3ccecba22642c1edad39344f14217f70c1cfb87b0f86",
+    "deploy.log.gz": "aa6e3b68e4e180ba5103917dd358c0d166c04cb1c59869e86efe8abc0c3b0b76",
+    "final.txt": "a8046c91ca34cc5b471192dad95316d82a9297fd3a4228665bee8cbc4e51df20",
+    "policy.json": "4139fcc7ef993332b0f7e95a38d95b99bf51825ed0f751258b4fa5d8af3bfe03",
+    "readback.log.gz": "6b758a46cd8b238517720568a5d8ae6bbe61266e703000883e65fda6bbade013",
+    "slurm-conf-hashes.json": "cb4fb29e7daf9b620f31d1d6e8cd83795f7929aa85e16a9d928f1967fa3e86be"
+  },
+  "recorded_utc": "2026-12-11T15:27:46.066388+00:00"
+}
