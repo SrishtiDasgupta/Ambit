@@ -1,0 +1,65 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Friday 11 December 2026  18:07:36 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  18:07:39 +0100 (0:00:03.287)       0:00:03.296 ******* 
+ok: [white-lion-login] => {
+    "policy.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "User user_srishti is not allowed to run sudo on white-lion-login."
+    ]
+}
+ok: [white-lion-node1] => {
+    "policy.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "User user_srishti is not allowed to run sudo on white-lion-node1.",
+        "active",
+        "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f  /etc/slurm/flexcluster-ambit-squid.conf"
+    ]
+}
+ok: [white-lion-node2] => {
+    "policy.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "User user_srishti is not allowed to run sudo on white-lion-node2.",
+        "active",
+        "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f  /etc/slurm/flexcluster-ambit-squid.conf"
+    ]
+}
+ok: [white-lion-node3] => {
+    "policy.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "User user_srishti is not allowed to run sudo on white-lion-node3.",
+        "active",
+        "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f  /etc/slurm/flexcluster-ambit-squid.conf"
+    ]
+}
+ok: [white-lion-node4] => {
+    "policy.stdout_lines": [
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)",
+        "User user_srishti is not allowed to run sudo on white-lion-node4.",
+        "active",
+        "0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f  /etc/slurm/flexcluster-ambit-squid.conf"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  18:07:39 +0100 (0:00:00.035)       0:00:03.331 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.29s
+debug ------------------------------------------------------------------- 0.04s

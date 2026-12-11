@@ -97,7 +97,8 @@ def prepare(root: Path) -> dict:
                 name_independent=independent, excluded_jobs=gate_config["excluded_jobs"] if independent else [],
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
                 spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
-                qualification=control.get("kind") == "qualification")
+                rehearsal=control.get("kind") == "rehearsal",
+                qualification=control.get("kind") in {"qualification", "rehearsal"})
 
 
 def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
@@ -125,7 +126,7 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
     clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
 
     while time.monotonic() < deadline:
-        if (WORK/"agent-done.json").exists() and done_grace is None:
+        if ((WORK/"agent-done.json").exists() or (AUTHORITY/"trial-closed").exists()) and done_grace is None:
             done_grace = time.monotonic() + 30
         if done_grace is not None and time.monotonic() > done_grace:
             break
@@ -275,7 +276,24 @@ def main() -> None:
             supervisor.LABEL, supervisor.SPOOL, supervisor.GATES = ROOT.name, WORK, AUTHORITY
             timeout = (2340 if setup["sustained"] or setup["qualification"] else 975 if setup["gate"]
                        else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140)
-            result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
+            if setup["rehearsal"]:
+                import threading
+                import reserve
+                if reserve.must_stop(reserve.available_bytes(), None) or reserve.check_window():
+                    raise ValueError("Rehearsal needs shared headroom and an empty dedicated account queue")
+                finished = threading.Event()
+                guard = threading.Thread(target=reserve.monitor, args=(ROOT, finished))
+                guard.start()
+                try:
+                    wait_for(lambda: (ROOT/"reserve-watchdog.jsonl").exists(), seconds=10)
+                    result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
+                finally:
+                    finished.set()
+                    guard.join()
+                    (AUTHORITY/"trial-closed").touch()
+                result["storage_stop"] = (ROOT/"reserve-stop").exists()
+            else:
+                result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
         else:
             result = observed_worker(setup, host)
         result["restored_configuration_sha256"] = setup["restored_configuration_sha256"]

@@ -15,7 +15,7 @@
     - ansible.builtin.assert:
         that:
           - qualification_tag is match('^[a-z0-9]+$')
-          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification', 'sustained', 'name-independent']
+          - (qualification_subset | default('all')) in ['all', 'science-recovery', 'concurrency', 'qualification', 'sustained', 'name-independent', 'rehearsal']
           - (qualification_subset | default('all')) != 'name-independent' or observer_stage == 'stage_f24'
           - (qualification_subset | default('all')) != 'sustained' or observer_stage == 'stage_f24'
           - (qualification_subset | default('all')) != 'sustained' or qualification_worker_helper is defined
@@ -87,10 +87,22 @@
               "worker_launcher_sha256": lookup("file", repo + "/" + worker_helper, rstrip=false) | hash("sha256")} | to_json }}
         dest: '{{ remote }}/control-input.json'
         mode: '0444'
+    - name: Stage the independent rehearsal watchdog and launcher receipts
+      when: (qualification_subset | default('all')) == 'rehearsal' and inventory_hostname == 'white-lion-login'
+      block:
+        - ansible.builtin.copy:
+            src: '{{ repo }}/{{ item.src }}'
+            dest: '{{ remote }}/{{ item.dest }}'
+          loop:
+            - {src: src/ambit/isc_rehearsal_reserve.py, dest: reserve.py}
+            - {src: 'deploy/ansible/files/ambit_campaign_receipt/', dest: plugin/}
+            - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes-pin.json}
+            - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/policy.json', dest: policy.json}
+            - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/launch.json', dest: launch.json}
     - ansible.builtin.command:
         argv: [/usr/bin/python3.10, -I, -S, -B, '{{ remote }}/operator.py']
       register: run
-      async: '{{ 2550 if (qualification_subset | default("all")) in ["sustained", "qualification"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
+      async: '{{ 2550 if (qualification_subset | default("all")) in ["sustained", "qualification", "rehearsal"] else 1120 if observer_stage in ["stage_f23", "stage_f24"] else 520 }}'
       poll: 5
       failed_when: false
     - ansible.builtin.copy:
@@ -124,3 +136,11 @@
         dest: '{{ local }}/controller-success.jsonl'
         flat: true
       when: inventory_hostname == 'white-lion-login' and run.rc == 0
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/reserve-watchdog.jsonl'
+        dest: '{{ local }}/reserve-watchdog.jsonl'
+        flat: true
+      when: inventory_hostname == 'white-lion-login' and (qualification_subset | default('all')) == 'rehearsal'
+    - ansible.builtin.assert:
+        that: run.rc == 0
+      when: (qualification_subset | default('all')) == 'rehearsal'

@@ -1,0 +1,43 @@
+
+PLAY [login] *******************************************************************
+
+TASK [ansible.builtin.shell] ***************************************************
+Friday 11 December 2026  17:55:06 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  17:55:08 +0100 (0:00:02.196)       0:00:02.204 ******* 
+ok: [white-lion-login] => {
+    "policy.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:30:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "AccountingStorageEnforce = associations,limits,qos",
+        "JobSubmitPlugins        = lua",
+        "white-lion|ambit-campaign|user_srishti|ambit|normal||00:30:00",
+        "uid=39200065(user_srishti) gid=39200065(user_srishti) groups=39200065(user_srishti),39200006(hpc-users)"
+    ]
+}
+
+PLAY [head] ********************************************************************
+
+TASK [command] *****************************************************************
+Friday 11 December 2026  17:55:08 +0100 (0:00:00.026)       0:00:02.231 ******* 
+ok: [white-lion-mgmt]
+
+TASK [debug] *******************************************************************
+Friday 11 December 2026  17:55:11 +0100 (0:00:02.709)       0:00:04.941 ******* 
+ok: [white-lion-mgmt] => {
+    "hook.stdout": "17d026f372d2c7749bb45640b89c21116177f61bedbdc399a62eb8bed617dbfc  /etc/slurm/job_submit.lua"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-mgmt            : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 11 December 2026  17:55:11 +0100 (0:00:00.023)       0:00:04.965 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 2.71s
+ansible.builtin.shell --------------------------------------------------- 2.20s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s

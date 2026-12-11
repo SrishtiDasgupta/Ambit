@@ -1,0 +1,7 @@
+- hosts: login
+  gather_facts: false
+  tasks:
+    - command: /usr/bin/squeue --noheader --format=%i|%u|%P|%T|%N
+      register: jobs
+      changed_when: false
+    - debug: var=jobs.stdout_lines

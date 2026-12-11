@@ -1,0 +1,18 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        for d in /var/tmp/isc-campaign-shell-f23rh*; do
+          test -d "$d" || continue
+          h="/nfshome/user_srishti/${d##*/}"
+          echo "$d"
+          if test -f "$d/reserve-watchdog.jsonl"; then tail -1 "$d/reserve-watchdog.jsonl"; fi
+          if test -d "$h/evidence/journal"; then find "$h/evidence/journal" -name 'wire-*' -type d | wc -l; fi
+          if test -f "$d/controller.log"; then grep -E '^([A-Za-z]+Error|Traceback|Exception):' "$d/controller.log" | tail -4; fi
+          if test -f "$h/agent-done.json"; then echo agent-done; fi
+        done
+        squeue -hu user_srishti -o '%i|%P|%T|%N'
+      changed_when: false
+      register: progress
+    - debug: var=progress.stdout_lines

@@ -1,0 +1,14 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        id user_srishti
+        sudo -n -l -U user_srishti 2>&1 || true
+        if test "$(hostname -s)" != white-lion-login; then
+          systemctl is-active ambit-campaign-egress
+          sha256sum /etc/slurm/flexcluster-ambit-squid.conf
+        fi
+      changed_when: false
+      register: policy
+    - debug: var=policy.stdout_lines

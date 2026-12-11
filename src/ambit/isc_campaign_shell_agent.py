@@ -21,7 +21,7 @@ ACTIVE = None
 
 def verify_account(work: Path, policy: dict, uid: int) -> None:
     """Check the operator's attestation and the actual dedicated shell identity."""
-    required = ("no_sudo", "project_quota", "limited_slurm_partition", "slurm_walltime", "proxy_only_egress")
+    required = ("no_sudo", "shared_storage_reserve", "limited_slurm_partition", "slurm_walltime", "proxy_only_egress")
     if uid == 0 or uid == policy.get("operator_uid") or uid != policy.get("shell_uid"):
         raise ValueError("The campaign shell requires the independently attested workload identity")
     if work.resolve() != Path(policy["project"]).resolve() or work.stat().st_uid != uid:
