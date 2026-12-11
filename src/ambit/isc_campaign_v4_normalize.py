@@ -507,6 +507,10 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                 views["AMBIT"] = value([r["host"], r["rank"], "open", r["path"], 2],
                                        [r["evidence"], *views["V4"]["evidence"]])
             unit("Q7", [identifier], views, reason="Failure cause needs causal evidence beyond a failed operation")
+    workflow = retained(root, manifest, "trial.json", {}).get("workflow")
+    if workflow is None:
+        workflow = retained(root, manifest, "fixture.json", {}).get("workflow")
+    traffic_eligible = workflow in {"noaa", "gr4j"}
     locations = {(ROOT, None)} | {(host, n["global_task_id"]) for host, n in notices if n["step_id"] == 0}
     for host, rank in sorted(locations, key=repr):
         rows = [r for r in ops if (r["host"], r["rank"]) == (host, rank) and r["operation"] == "connect"
@@ -516,7 +520,8 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
             visible = [r for r in rows if source_view(r, view, calls)]
             if visible:
                 views[view] = value(sorted({(r["address"], r["port"]) for r in visible}), [r["evidence"] for r in visible])
-        unit("Q4", [host, rank], views)
+        unit("Q4", [host, rank], views, eligible=traffic_eligible,
+             reason=None if traffic_eligible else "Q4 covers the NOAA and GR4J workflows")
 
     for job in [r for r in jobs if r["science"] == "pass"]:
         producer = [r for r in ops if r["operation"] == "open" and r.get("write") and r["success"]

@@ -34,3 +34,15 @@ def test_sustained_activity_reports_duration_and_real_operation_count(tmp_path, 
     assert sample["ticks"] == len(executed) == 3
     assert executed == [["/usr/bin/true"]] * 3
     assert sample["job"] == "42"
+
+
+def test_external_traffic_question_applies_only_to_archive_capable_workflows(tmp_path):
+    from src.ambit.isc_campaign_v4_normalize import make_units
+
+    fixture = tmp_path / "fixture.json"
+    manifest = {"files": {"fixture.json": {}}}
+    for name in ("noaa", "gr4j", "lammps"):
+        fixture.write_text(json.dumps({"workflow": name}))
+        row, = make_units(tmp_path, manifest, {}, [], [], [], {}, {})
+        assert row["question"] == "Q4"
+        assert row["eligible"] is (name != "lammps")
