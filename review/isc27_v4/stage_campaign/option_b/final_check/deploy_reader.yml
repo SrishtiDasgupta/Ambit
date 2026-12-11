@@ -9,8 +9,8 @@
         dest: '{{ release }}/src/ambit/{{ item }}'
         mode: '0400'
         owner: root
-      loop: [isc_campaign_public_inputs.py, isc_campaign_v4_normalize.py]
-    - copy: {src: reader-freeze.json, dest: '{{ release }}/reader-freeze.json', mode: '0400', owner: root}
+      loop: [isc_campaign_submission_guard.py, isc_campaign_public_inputs.py, isc_campaign_v4_normalize.py]
+    - copy: {src: ../../strict_admission/reader-freeze.json, dest: '{{ release }}/reader-freeze.json', mode: '0400', owner: root}
     - copy:
         src: ../verification/trial.yml
         dest: '{{ release }}/review/isc27_v4/stage_campaign/option_b/verification/trial.yml'

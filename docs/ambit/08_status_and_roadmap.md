@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Strict campaign reader admission, 11 December 2026
+
+The frozen campaign reader credits F2.4 children 16712, 16742 and 16746 to call `injob`. Strict admission yields 130 correct, zero wrong and 30 unknown on the historical main table and ten unknown S3c creating calls. The post-campaign plan preserves those results and adds five S3 and ten S3c assignments. [Evidence, freeze and rerun plan](../../review/isc27_v4/stage_campaign/strict_admission/REVIEW.md).
+
 ## Public-input reader and workload-account isolation, 11 December 2026
 
 The five host inventories and packaged-source access probes passed after isolating the working checkout and historical study files. The root-owned operator copy verified the README-based Q1 reader. It reproduced 135 correct, zero wrong and 25 unknown on the committed 25-scenario regression and the adapter's ten view judgments for job 16760. The two S3c admission baselines are reported separately. [Qualification and restoration](../../review/isc27_v4/stage_campaign/option_b/final_check/REVIEW.md).

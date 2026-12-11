@@ -5,11 +5,11 @@ from src.ambit.isc_campaign_v4_analysis import score
 def test_transitive_credit_needs_one_root_and_verified_submitter_scope():
     root = (None, {"executor_calls": ["call-A"]})
     def submit(parent, step):
-        return parent, {"step": step, "verified_job_scope": parent}
+        return parent, {"step": step, "verified_job_scope": parent, "batch_origin": {"verified": True}}
     graph = {"4": submit("3", "7"), "3": submit("2", None), "2": root,
              "5": ("2", {"step": None}), "6": submit("7", "0"), "7": submit("6", "0"),
-             "8": (None, {"executor_calls": ["A", "B"]}), "9": submit("2","extern")}
-    assert submission_owners(graph) == {"2":["call-A"], "3":["call-A"], "4":["call-A"]}
+             "8": (None, {"executor_calls": ["A", "B"]}), "9": ("2", {"step":"extern","verified_job_scope":"2"})}
+    assert submission_owners(graph, {"2": [], "3": []}) == {"2":["call-A"], "3":["call-A"], "4":["call-A"]}
 
 
 def test_q1_bind_equivalence_preserves_origin_and_raw_answer():

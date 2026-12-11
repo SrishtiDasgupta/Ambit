@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
+from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
 from .isc_campaign_proxy_evidence import access_rows
@@ -235,17 +236,21 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                     evidence=source, **fields)
 
     images = defaultdict(list)
+    lineage_clean = all(replay.health.get(channel, {}).get("status") == "clean"
+                        for channel in ("process", "success", "filesystem"))
     for row in execs:
         argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
         name = row.filename.decode(errors="backslashreplace")
         item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv,
-                         verified_job_scope=replay.job)
+                         cgroup=row.cgroup_id, verified_job_scope=replay.job, lineage_clean=lineage_clean, uid=row.uid, realtime_min_ns=row.realtime_min_ns,
+                         realtime_max_ns=row.realtime_max_ns)
         output.append(item)
         images[row.tgid].append(item)
     for row in process:
         if isinstance(row.event, ForkEvent):
             output.append(operation(row.event.child_pid, row.common.boot_ns, "process/events.jsonl",
-                                    row.common.sequence, "fork", creator_pid=row.event.parent_pid))
+                                    row.common.sequence, "fork", creator_pid=row.event.parent_pid, creator_uid=row.common.uid,
+                                    creator_comm=row.event.parent_comm.decode(errors="replace")))
         elif isinstance(row.event, ExitEvent):
             # For an exit, the process is still alive at the instant of the event.
             output.append(operation(row.event.pid, row.common.boot_ns, "process/events.jsonl",
@@ -267,6 +272,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         regular = False if row.flags & 0o200000 else True if created else None
         output.append(operation(row.tgid, row.entry_boot_ns, "filesystem/filesystem.raw", number, "open",
                                 success=row.result >= 0, errno=row.result_errno, application=application,
+                                uid=row.uid, kernel_path=resolved,
                                 path=path, paths=sorted({p for p in (path, host_path) if p}),
                                 host_path=host_path, returned_at=row.exit_boot_ns, flags=row.flags,
                                 read=reads, write=writes, mutation=mutation, regular=regular,
@@ -320,16 +326,25 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures) -> t
         by_job[identifier] = (scope, matches[0])
         binding_rows.append(dict(job=identifier, status="unique", binding=binding, scheduler=source,
                                  evidence=matches[0]["evidence"]))
-    links = submission_owners(by_job)
+    job_rows = {row["job"]:row for row in jobs}
+    external = {}
+    for scope, process in by_job.values():
+        if scope is None:
+            continue
+        process["batch_origin"] = batch_origin(process, operations)
+        if scope in job_rows and scope not in external:
+            external[scope] = outside_launches(job_rows[scope], operations)
+    links = submission_owners(by_job, external)
     for row in binding_rows:
         job = row["job"]
         if job in by_job:
             scope, process = by_job[job]
-            row.update(submitter_job=scope, submitter_step=process["step"], credited_calls=links.get(job, []))
+            row.update(submitter_job=scope, submitter_step=process["step"], credited_calls=links.get(job, []),
+                       batch_origin=process.get("batch_origin"), outside_launches=external.get(scope))
     return links, exec_ids, binding_rows, by_job
 
 
-def submission_owners(by_job: dict) -> dict:
+def submission_owners(by_job: dict, external: dict) -> dict:
     """Propagate only exact submission execs obtained from uniquely bound scopes."""
     links = {}
     remaining = set(by_job)
@@ -339,11 +354,9 @@ def submission_owners(by_job: dict) -> dict:
             scope, process = by_job[job]
             if scope is None:
                 owners = process["executor_calls"]
-            elif (process.get("verified_job_scope") == scope
-                  and (process["step"] in (None, "batch") or (str(process["step"]).isdecimal()
-                       and int(process["step"]) <= 0xfffffff0))):
-                # A job-wide E1 archive witnesses membership even when the batch
-                # submitter has no SPANK rank. Never assign a numeric step here.
+            elif process.get("verified_job_scope") == scope:
+                if external.get(scope) != [] or not (process.get("batch_origin") or {}).get("verified"):
+                    continue
                 owners = links.get(scope, [])
             else:
                 continue
