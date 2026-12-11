@@ -61,6 +61,13 @@ def read_groups(path: Path) -> tuple[dict, list[tuple[str, str]]]:
         dispatches = [item for item in records if item.get('event') == 'dispatch']
         valid = all(item.get('api_request_id') == row['api_request_id'] and item.get('tool_call_id') == identifier for item in records)
         status = classify(completions[0], row.get('executors', [])) if valid and len(completions) == 1 and len(dispatches) <= 1 else 'unresolved'
+        if valid and len(completions) == 1 and len(dispatches) <= 1:
+            initial = return_payload(completions[0])
+            sid = initial.get('session_id')
+            if sid and initial.get('exit_code') is None:
+                exits = [r for r in records if r['event'] == 'session-exit' and r.get('session_id') == sid]
+                code = exits[0].get('exit_code') if len(exits) == 1 else None
+                status = ('success' if code == 0 else 'failed') if type(code) is int else 'unresolved'
         if status == 'unresolved':
             issues.append((identifier, 'Shell return, identity or dispatch could not be reconciled'))
         elif status == 'success' and completions[0].get('tool') == 'terminal' and not row.get('executors'):

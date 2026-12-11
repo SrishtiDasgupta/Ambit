@@ -78,8 +78,8 @@ def digest_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def observed_service() -> dict:
-    proc = subprocess.run(['/usr/bin/systemctl', 'show', SERVICE, '--property=ActiveState,MainPID,ExecStart,ExecMainStartTimestampMonotonic'],
+def observed_service(service_name=SERVICE) -> dict:
+    proc = subprocess.run(['/usr/bin/systemctl', 'show', service_name, '--property=ActiveState,MainPID,ExecStart,ExecMainStartTimestampMonotonic'],
                           capture_output=True, timeout=10, text=True, check=False)
     settings = dict(line.split('=', 1) for line in proc.stdout.splitlines() if '=' in line)
     return dict(returncode=proc.returncode, settings=settings)
@@ -89,13 +89,17 @@ def export(root: Path, phase: str) -> dict:
     if os.geteuid() != 0:
         raise ValueError('proxy evidence requires the trusted operator')
     host = socket.gethostname()
+    login = host.split('.')[0] == 'white-lion-login'
+    config = Path('/etc/ambit-campaign-login-squid.conf') if login else CONFIG
+    access = Path('/var/log/ambit-campaign-login-proxy/access.log') if login else ACCESS
+    service_name = 'ambit-campaign-login-proxy.service' if login else SERVICE
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
     if phase == 'begin':
         root.mkdir(mode=0o700)
     row = dict(host=host, boot=boot, phase=phase, captured_realtime_ns=time.time_ns(),
-               service=observed_service(), issues=[])
+               service=observed_service(service_name), issues=[])
     try:
-        with os.fdopen(descriptor(CONFIG), 'rb') as source:
+        with os.fdopen(descriptor(config), 'rb') as source:
             path = root / (phase + '-squid.conf')
             info = os.fstat(source.fileno())
             with path.open('xb') as sink:
@@ -104,12 +108,12 @@ def export(root: Path, phase: str) -> dict:
         row['policy_inode'] = info.st_ino
         row['policy_mtime_ns'] = info.st_mtime_ns
         service = row['service']['settings']
-        if service.get('ActiveState') != 'active' or str(CONFIG) not in service.get('ExecStart', ''):
+        if service.get('ActiveState') != 'active' or str(config) not in service.get('ExecStart', ''):
             row['issues'].append('running service and configuration path could not be verified')
     except (OSError, ValueError) as error:
         row['issues'].append(str(error))
     try:
-        with os.fdopen(descriptor(ACCESS), 'rb') as stream:
+        with os.fdopen(descriptor(access), 'rb') as stream:
             fd = stream.fileno()
             row['log_cursor'] = cursor(fd, os.fstat(fd).st_size)
             if phase == 'end':

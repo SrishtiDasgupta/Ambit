@@ -1,6 +1,8 @@
 """Prepare the standard Hermes terminal for a policy-attested campaign account."""
 from __future__ import annotations
 
+from contextvars import ContextVar
+from uuid import uuid4
 import json
 import os
 from pathlib import Path
@@ -37,20 +39,46 @@ class SessionLog:
         self.path = path
         self.receipts = ShellReceipts(path)
         self.attempts = {}
+        self.current_attempt = ContextVar("provider_attempt", default=None)
 
     def before(self, api_request_id: str, request: dict, **fields: object) -> None:
         attempts = self.attempts.setdefault(api_request_id, [])
-        directory = self.path / ("provider-" + str(len(list(self.path.glob("provider-*")))))
+        directory = self.path / ("provider-" + uuid4().hex)
         directory.mkdir(mode=0o700)
         attempts.append(directory)
+        self.current_attempt.set(directory)
         save_record(directory/"identity.json", dict(api_request_id=api_request_id,
                     route={key: fields.get(key) for key in ("base_url", "provider", "api_mode", "session_id", "turn_id")}))
         save_record(directory/"request.json", request)
 
+    def record_wire(self, folder: Path) -> None:
+        attempt = self.current_attempt.get()
+        if attempt:
+            save_record(attempt / (folder.name + ".json"), {"folder": folder.name})
+
+    def close_attempts(self) -> None:
+        for attempts in self.attempts.values():
+            for attempt in attempts:
+                if any((attempt/name).exists() for name in ("response.json", "error.json")):
+                    continue
+                terminals = []
+                for link in sorted(attempt.glob("wire-*.json")):
+                    folder = self.path / json.loads(link.read_bytes())["folder"]
+                    for kind in ("response", "error"):
+                        if (folder/(kind+".json")).is_file():
+                            terminals.append((kind, folder.name))
+                if len(terminals) == 1:
+                    kind, folder = terminals[0]
+                    save_record(attempt/(kind+".json"), {"source": folder+"/"+kind+".json"})
+                else:
+                    save_record(attempt/"error.json", {"type": "IncompleteProviderReceipt",
+                                "observed_wire_terminals": terminals})
+
     def after(self, api_request_id: str, response: dict, **fields: object) -> None:
         attempts = self.attempts.get(api_request_id, [])
-        if attempts:
-            save_record(attempts[-1]/"response.json", response)
+        attempt = self.current_attempt.get()
+        if attempt in attempts:
+            save_record(attempt/"response.json", response)
         else:
             self.receipts.event("provider-response-without-request", api_request_id=api_request_id, response=response)
 
@@ -59,8 +87,8 @@ class SessionLog:
                   ("api_request_id", "status_code", "retry_count", "error", "reason")}
         self.receipts.event("provider-error", **record)
         attempts = self.attempts.get(record["api_request_id"], [])
-        if attempts:
-            attempt = attempts[-1]
+        attempt = self.current_attempt.get()
+        if attempt in attempts:
             save_record(attempt / f"error-{time.monotonic_ns()}.json", record)
             if not (attempt / "error.json").exists():
                 save_record(attempt / "error.json", record)
@@ -103,7 +131,7 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     import model_tools
     from run_agent import AIAgent
     from tools.environments.local import LocalEnvironment
-    from tools.process_registry import ProcessRegistry
+    from tools.process_registry import ProcessRegistry, process_registry
 
     class RecordedAgent(AIAgent):
         def _api_request_payload_for_hook(self, api_kwargs):
@@ -113,20 +141,36 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
 
     # Keep Hermes' published terminal schema and scheduling settings.
     save_record(journal/"task.json", {"task": task, "working_directory": str(work), "launch_freeze": approval_sha256})
-    agent = RecordedAgent(model=MODEL, provider="custom", api_mode="chat_completions",
+    option_b = freeze.get("cohort") == "option-b"
+    agent = RecordedAgent(**({"platform": "cron"} if option_b else {}), model=MODEL, provider="custom", api_mode="chat_completions",
                           base_url=f"https://{PROVIDER}/v1", api_key=key,
                           enabled_toolsets=["terminal"], quiet_mode=True, skip_memory=True, skip_context_files=True,
                           skip_background_review=True, run_budget_seconds=1800,
                           max_tokens=4096, request_overrides={"temperature": 0, "top_p": 1},
                           session_id=work.name)
     save_record(journal/"resolved-tools.json", agent.tools)
+    if option_b:
+        from agent.tool_guardrails import ToolCallGuardrailConfig
+        from dataclasses import asdict
+        guards = asdict(ToolCallGuardrailConfig.from_mapping({}, platform="cron"))
+        guards["idempotent_tools"] = sorted(guards["idempotent_tools"])
+        save_record(journal/"loop-policy.json", dict(model=MODEL, provider=PROVIDER,
+                    platform="cron", max_turns=None, run_budget_seconds=1800, guardrails=guards))
+    trial_deadline = time.monotonic() + 1800
     conversation_closed = False
     try:
-        with provider_wire(journal), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
-            outcome = agent.run_conversation(task, task_id=work.name)
+        with provider_wire(journal, on_request=ACTIVE.record_wire), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
+            try:
+                outcome = agent.run_conversation(task, task_id=work.name)
+            finally:
+                ACTIVE.receipts.close_sessions(process_registry, timeout=max(0, trial_deadline-time.monotonic()))
         save_record(journal/"hermes-outcome.json", outcome)
+        if option_b:
+            save_record(journal/"termination.json", {key: outcome.get(key) for key in
+                        ("completed","failed","interrupted","partial","turn_exit_reason","api_calls","final_response")})
         conversation_closed = True
     finally:
+        ACTIVE.close_attempts()
         rows = [json.loads(path.read_bytes()) for path in sorted(journal.glob("shell-*.json"))]
         save_record(evidence/"shell-receipts.json", group_receipts(rows))
         save_record(evidence/"agent-status.json", {"dispatch_passed": conversation_closed})

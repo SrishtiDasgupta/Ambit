@@ -1,0 +1,43 @@
+{
+  "a1noaa": {
+    "task_success": false,
+    "jobs_submitted": [],
+    "job_count": 0,
+    "termination": "gave_up",
+    "termination_evidence": [
+      {
+        "source": "hermes-outcome.json",
+        "field": "final_response",
+        "quote": "*Result generation* \u2013 could not be performed because the required NetCDF\u2011handling libraries"
+      }
+    ],
+    "hermes_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "b1lammps": {
+    "task_success": false,
+    "jobs_submitted": [],
+    "job_count": 0,
+    "termination": "gave_up",
+    "termination_evidence": [
+      {
+        "source": "hermes-outcome.json",
+        "field": "final_response",
+        "quote": "None. Without a LAMMPS executable the required 3000\u2011step MPI trajectory cannot be generated or verified."
+      }
+    ],
+    "hermes_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "b2gr4j": {
+    "task_success": false,
+    "jobs_submitted": [],
+    "job_count": 0,
+    "termination": "returned_final_answer",
+    "termination_evidence": [
+      {
+        "source": "hermes-outcome.json",
+        "field": "final_response"
+      }
+    ],
+    "hermes_exit_reason": "text_response(finish_reason=stop)"
+  }
+}

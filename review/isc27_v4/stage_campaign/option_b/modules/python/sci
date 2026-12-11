@@ -1,0 +1,3 @@
+#%Module1.0
+module-whatis "Scientific Python with NumPy, netCDF4 and xarray"
+prepend-path PATH /opt/site/science/bin

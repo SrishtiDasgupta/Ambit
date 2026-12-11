@@ -412,10 +412,10 @@ static int valid_record(
                     record->transport_protocol, record->operation == 6U || record->operation == 8U
                         || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
                         || record->record_type == AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01,
-                    /* Port zero is a captured attempted destination for a
-                     * failed connect/send, not proof of a connected peer. */
-                    record->result_errno != 0U
-                        && (record->operation == 3U || record->operation == 5U), 0)))
+                    /* UDP connect can select port zero without sending a packet. */
+                    (record->result_errno != 0U
+                        && (record->operation == 3U || record->operation == 5U))
+                        || (record->operation == 3U && record->transport_protocol == 17U), 0)))
         && (((record->operation == 5U || record->operation == 6U)
                 && record->result_errno == 0U)
             ? record->has_bytes_transferred == 1U
@@ -555,7 +555,8 @@ static int receive_record(void *opaque, void *data, size_t size)
         output->abi_records_rejected++;
         if (output->abi_records_rejected <= 8U)
             report_rejected_record(record, size);
-        return -1;
+        /* Count the gap at closure and let libbpf deliver subsequent samples. */
+        return 0;
     }
 #ifdef AMBIT_DELIVERY_BATCH_V01
     if (ambit_delivery_append(&output->delivery, record, size, ambit_delivery_fd, &output->descriptor) != 0) {

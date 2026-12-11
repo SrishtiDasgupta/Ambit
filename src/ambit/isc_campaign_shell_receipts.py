@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from functools import wraps
 from hashlib import sha256
 from pathlib import Path
+import json
 import os
 import socket
 import threading
@@ -27,6 +28,9 @@ class ShellReceipts:
 
     def __init__(self, journal: Path, *, boot: str | None = None, clock=boot_ns):
         self.journal = journal
+        self.sessions = {}
+        self.completed_sessions = {}
+        self.session_lock = threading.Lock()
         self.clock = clock
         self.boot = boot or Path("/proc/sys/kernel/random/boot_id").read_text().strip()
         self.host = socket.gethostname()
@@ -48,6 +52,56 @@ class ShellReceipts:
         self.event("hermes-return", tool=tool_name, args=args, result=result,
                    **{key: metadata.get(key) for key in ("api_request_id", "tool_call_id", "turn_id",
                                                         "status", "error_type", "duration_ms")})
+
+        if tool_name == "terminal":
+            try:
+                payload = json.loads(result) if isinstance(result, str) else result
+            except ValueError:
+                return
+            if isinstance(payload, dict) and payload.get("session_id") and payload.get("exit_code") is None:
+                key = (metadata.get("api_request_id"), metadata.get("tool_call_id"))
+                sid = payload["session_id"]
+                with self.session_lock:
+                    self.sessions[key] = sid
+                    code = self.completed_sessions.get(sid)
+                if type(code) is int:
+                    self.record_exit(key, sid, code)
+
+    def record_exit(self, key: tuple, sid: str, code: int) -> None:
+        with self.session_lock:
+            if self.sessions.get(key) != sid:
+                return
+            del self.sessions[key]
+        self.event("session-exit", api_request_id=key[0], tool_call_id=key[1],
+                   session_id=sid, exit_code=code)
+
+    def close_sessions(self, registry, *, timeout: float = 30) -> None:
+        """Join the originating call to Hermes' terminal state by returned session ID."""
+        deadline = time.monotonic() + timeout
+        while True:
+            with self.session_lock:
+                pending = list(self.sessions.items())
+            if not pending:
+                return
+            for (request, call), sid in pending:
+                with self.session_lock:
+                    code = self.completed_sessions.get(sid)
+                if code is None:
+                    session = registry.get(sid)
+                    if session is not None and session.exited:
+                        code = session.exit_code
+                if type(code) is int:
+                    self.record_exit((request, call), sid, code)
+                elif time.monotonic() >= deadline:
+                    with self.session_lock:
+                        if self.sessions.pop((request, call), None) is None:
+                            continue
+                    self.event("session-exit-unobserved", api_request_id=request, tool_call_id=call,
+                               session_id=sid)
+                else:
+                    continue
+            if self.sessions:
+                time.sleep(0.1)
 
     def dispatch(self, function):
         @wraps(function)
@@ -101,6 +155,19 @@ class ShellReceipts:
             return session
         return record
 
+    def finished(self, function):
+        @wraps(function)
+        def record(registry, session):
+            result = function(registry, session)
+            if session.exited and type(session.exit_code) is int:
+                with self.session_lock:
+                    self.completed_sessions[session.id] = session.exit_code
+                    keys = [key for key, sid in self.sessions.items() if sid == session.id]
+                for key in keys:
+                    self.record_exit(key, session.id, session.exit_code)
+            return result
+        return record
+
     @contextmanager
     def instrument(self, model_tools, local_environment, process_registry_type):
         with ExitStack() as stack:
@@ -110,6 +177,9 @@ class ShellReceipts:
                                              self.foreground(local_environment._run_bash)))
             stack.enter_context(patch.object(process_registry_type, "spawn_local",
                                              self.background(process_registry_type.spawn_local)))
+            if hasattr(process_registry_type, "_move_to_finished"):
+                stack.enter_context(patch.object(process_registry_type, "_move_to_finished",
+                                                 self.finished(process_registry_type._move_to_finished)))
             yield
 
 

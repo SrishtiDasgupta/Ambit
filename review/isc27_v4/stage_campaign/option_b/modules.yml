@@ -1,0 +1,42 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    public: /opt/site
+  tasks:
+    - file:
+        path: '{{ public }}/{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [modules/python, lammps/bin, gr4j/lib]
+    - copy:
+        src: '{{ item.src }}'
+        dest: '{{ public }}/{{ item.dest }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+      loop:
+        - {src: modules/python/sci, dest: modules/python/sci, mode: '0444'}
+        - {src: modules/lammps, dest: modules/lammps, mode: '0444'}
+        - {src: modules/gr4j, dest: modules/gr4j, mode: '0444'}
+        - {src: lmp, dest: lammps/bin/lmp, mode: '0555'}
+        - {src: gr4j.py, dest: gr4j/lib/gr4j.py, mode: '0444'}
+    - name: Install scientific Python from the reviewed offline wheelhouse
+      pip:
+        name: ['numpy', 'netCDF4', 'xarray']
+        virtualenv: /opt/site/science
+        virtualenv_command: '/usr/bin/python3 -m venv'
+        extra_args: '--no-index --find-links=/opt/site/wheelhouse'
+    - copy:
+        dest: /etc/profile.d/ambit-site-modules.sh
+        content: |
+          if type module >/dev/null 2>&1; then module use /opt/site/modules; fi
+        mode: '0444'
+    - name: Verify the account can load each module
+      shell: |
+        set -eu
+        cd /tmp
+        runuser -l user_srishti -c 'module load python/sci gr4j lammps && python -c "import numpy,netCDF4,xarray,gr4j" && command -v lmp'
+      changed_when: false

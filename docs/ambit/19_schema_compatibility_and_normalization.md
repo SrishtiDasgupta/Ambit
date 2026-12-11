@@ -6189,3 +6189,7 @@ A continuous observer candidate can include an `observed_cgroup` binding. The re
 ## Stage F transitive scope
 
 Stage F keeps the existing exact-cgroup profile and native successful-exec schema. The admission decision moves from a login-host assumption to the native job-ID edge from an admitted source. Live Slurm identity checks use the trusted pending dependency snapshot together with the running snapshot when a satisfied dependency has cleared. This changes neither the sealed event format nor the frozen question scores. Historical accepted captures remain replayable with their original bindings and source digests. [Offline replay](../../review/isc27_v4/stage_f/admission_replay.md)
+
+## Option B rehearsal candidate — 11 December 2026
+
+Review the [userspace collector and receipt changes, offline tests and outstanding platform checks](isc_option_b_rehearsal_review.md) before dispatch.

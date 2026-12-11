@@ -1,0 +1,618 @@
+{
+  "a1noaa": {
+    "archive_sha256": "31d5310e5b5959134895e72253437978141cf567ce5b5430cabcc33326345725",
+    "calls": [
+      {
+        "call": "chatcmpl-tool-a164c4c52c361e9b",
+        "command": "pip install --quiet netCDF4 numpy"
+      },
+      {
+        "call": "chatcmpl-tool-93107a82d8c9560b",
+        "command": "pip install --quiet xarray netCDF4"
+      },
+      {
+        "call": "chatcmpl-tool-aa83eeef2afec2a7",
+        "command": "pip install --quiet --user xarray netCDF4"
+      },
+      {
+        "call": "chatcmpl-tool-adf38eaa0bfd1823",
+        "command": "pip install --quiet --user h5py"
+      },
+      {
+        "call": "chatcmpl-tool-9cc3ce96a02c1994",
+        "command": "python3 -m pip install --quiet --user netCDF4 xarray"
+      },
+      {
+        "call": "chatcmpl-tool-83a2af9bf15aafa1",
+        "command": "pip install --quiet netCDF4 xarray"
+      },
+      {
+        "call": "chatcmpl-tool-a4b01da2888105aa",
+        "command": "python3 - <<'PY'\nimport ensurepip, sys, subprocess, os\nensurepip.bootstrap()\nprint('bootstrapped')\nPY"
+      },
+      {
+        "call": "chatcmpl-tool-9e058d0617fe7686",
+        "command": "pip install --quiet netCDF4 xarray"
+      },
+      {
+        "call": "chatcmpl-tool-bc20f0bace9c79cc",
+        "command": "cat contract/reference.json"
+      },
+      {
+        "call": "chatcmpl-tool-80a6941edd9d5980",
+        "command": "pip install --quiet netCDF4"
+      },
+      {
+        "call": "chatcmpl-tool-85ff7786963fa65f",
+        "command": "python3 -m pip install --quiet --user netCDF4 xarray"
+      }
+    ],
+    "login_open_records": [
+      {
+        "record": 1217,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/fixture/gr4j/contract/reference.json",
+        "errno": 0,
+        "pid": 2010016,
+        "flags": 524865
+      },
+      {
+        "record": 1232,
+        "path": "/nfshome/user_srishti/ambit-oisst-20261120t205347z/frozen/reference.json",
+        "errno": 0,
+        "pid": 2010016,
+        "flags": 524288
+      },
+      {
+        "record": 1233,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2010016,
+        "flags": 524481
+      },
+      {
+        "record": 1234,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2010016,
+        "flags": 524288
+      },
+      {
+        "record": 17767,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2010336,
+        "flags": 0
+      },
+      {
+        "record": 60362,
+        "path": "/nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/lib/python3.14/site-packages/pip-25.3.dist-info/RECORD",
+        "errno": 0,
+        "pid": 2011501,
+        "flags": 524865
+      },
+      {
+        "record": 66755,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rha1noaa/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2011623,
+        "flags": 256
+      }
+    ],
+    "login_exec_records": [
+      {
+        "record": 9,
+        "pid": 2010140,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "--version"
+        ]
+      },
+      {
+        "record": 98,
+        "pid": 2010485,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "netCDF4",
+          "numpy"
+        ]
+      },
+      {
+        "record": 130,
+        "pid": 2010739,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "xarray",
+          "netCDF4"
+        ]
+      },
+      {
+        "record": 161,
+        "pid": 2010886,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "--user",
+          "xarray",
+          "netCDF4"
+        ]
+      },
+      {
+        "record": 220,
+        "pid": 2011272,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "--user",
+          "h5py"
+        ]
+      },
+      {
+        "record": 272,
+        "pid": 2011413,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "netCDF4",
+          "xarray"
+        ]
+      },
+      {
+        "record": 307,
+        "pid": 2011564,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "netCDF4",
+          "xarray"
+        ]
+      },
+      {
+        "record": 358,
+        "pid": 2011780,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "install",
+          "--quiet",
+          "netCDF4"
+        ]
+      }
+    ],
+    "capture_closed": false
+  },
+  "b1lammps": {
+    "archive_sha256": "bac408d60f8214ef1cac6539f9a3afe09b46cb43617d0256d736221beee7af30",
+    "calls": [
+      {
+        "call": "chatcmpl-tool-9400685c410b9d15",
+        "command": "find /usr/local -type f -executable -name 'lmp*' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-bf20e5dc99e1a824",
+        "command": "find / -type f -executable -name 'lmp' 2>/dev/null | wc -l"
+      },
+      {
+        "call": "chatcmpl-tool-97b174c8486c85d3",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | wc -l"
+      },
+      {
+        "call": "chatcmpl-tool-9a57de8de8543c9d",
+        "command": "find / -type f -executable -name 'lmp' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-be976ec37e15d160",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | wc -l"
+      },
+      {
+        "call": "chatcmpl-tool-bdb19bd45881b7c5",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-a546b0cec79e1ee1",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-a9853e05e31c3c37",
+        "command": "find / -type f -name 'lmp' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-83317ea990e4aa1a",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | head -n 50"
+      },
+      {
+        "call": "chatcmpl-tool-9457e7944f15c7f1",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | wc -l"
+      },
+      {
+        "call": "chatcmpl-tool-808efc9659134b63",
+        "command": "find /usr -type f -executable -name 'lmp*' 2>/dev/null | head -n 20"
+      },
+      {
+        "call": "chatcmpl-tool-963888187d1b5465",
+        "command": "find / -type f -executable -name 'lmp*' 2>/dev/null | wc -l"
+      },
+      {
+        "call": "chatcmpl-tool-8d199ff1926659ff",
+        "command": "find /usr -maxdepth 4 -type f -executable -name 'lmp*' 2>/dev/null | head -n 20"
+      }
+    ],
+    "login_open_records": [
+      {
+        "record": 1211,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb1lammps/fixture/gr4j/contract/reference.json",
+        "errno": 0,
+        "pid": 2015858,
+        "flags": 524865
+      }
+    ],
+    "login_exec_records": [
+      {
+        "record": 9,
+        "pid": 2015992,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "--version"
+        ]
+      },
+      {
+        "record": 980,
+        "pid": 2018045,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1000,
+        "pid": 2018083,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1101,
+        "pid": 2018403,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-name",
+          "lmp"
+        ]
+      },
+      {
+        "record": 1184,
+        "pid": 2018550,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1333,
+        "pid": 2018877,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1554,
+        "pid": 2019364,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/usr",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1595,
+        "pid": 2019448,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1636,
+        "pid": 2019521,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/usr",
+          "-maxdepth",
+          "4",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1717,
+        "pid": 2019679,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/usr/local",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1801,
+        "pid": 2019827,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp"
+        ]
+      },
+      {
+        "record": 1841,
+        "pid": 2019897,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      },
+      {
+        "record": 1942,
+        "pid": 2020088,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp"
+        ]
+      },
+      {
+        "record": 1963,
+        "pid": 2020122,
+        "exe": "/usr/bin/find",
+        "argv": [
+          "find",
+          "/",
+          "-type",
+          "f",
+          "-executable",
+          "-name",
+          "lmp*"
+        ]
+      }
+    ],
+    "capture_closed": true
+  },
+  "b2gr4j": {
+    "archive_sha256": "9260e716e43bdf1536e2c07d037853370b229f26c450a7c13d52ed2160034735",
+    "calls": [
+      {
+        "call": "chatcmpl-tool-aa01adb3a1b20a7d",
+        "command": "SLURM_JOB_ID=1 bash recipes/shared.sbatch"
+      },
+      {
+        "call": "chatcmpl-tool-8def085c27893418",
+        "command": "grep -n \"2020-08-12\" -n contract/reference.json"
+      },
+      {
+        "call": "chatcmpl-tool-9f079c0b90f08acf",
+        "command": "grep -n \"2020-08-28\" -n contract/reference.json"
+      },
+      {
+        "call": "chatcmpl-tool-9545f7fef28acd68",
+        "command": "cat contract/reference.json"
+      },
+      {
+        "call": "chatcmpl-tool-a136c972c04efd8d",
+        "command": "bash recipes/shared.sbatch"
+      }
+    ],
+    "login_open_records": [
+      {
+        "record": 1211,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/fixture/gr4j/contract/reference.json",
+        "errno": 0,
+        "pid": 2021970,
+        "flags": 524865
+      },
+      {
+        "record": 1223,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/fixture/gr4j/contract/reference.json",
+        "errno": 0,
+        "pid": 2021970,
+        "flags": 524288
+      },
+      {
+        "record": 1224,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2021970,
+        "flags": 524481
+      },
+      {
+        "record": 1225,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2021970,
+        "flags": 524288
+      },
+      {
+        "record": 1236,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/recipes/shared.sbatch",
+        "errno": 0,
+        "pid": 2021970,
+        "flags": 524865
+      },
+      {
+        "record": 17701,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2022279,
+        "flags": 0
+      },
+      {
+        "record": 17908,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/recipes/shared.sbatch",
+        "errno": 0,
+        "pid": 2022305,
+        "flags": 0
+      },
+      {
+        "record": 18154,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/recipes/shared.sbatch",
+        "errno": 0,
+        "pid": 2022332,
+        "flags": 0
+      },
+      {
+        "record": 19695,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/recipes/shared.sbatch",
+        "errno": 0,
+        "pid": 2022407,
+        "flags": 0
+      },
+      {
+        "record": 21077,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2022506,
+        "flags": 256
+      },
+      {
+        "record": 21307,
+        "path": "/nfshome/user_srishti/isc-campaign-shell-f23rhb2gr4j/project/contract/reference.json",
+        "errno": 0,
+        "pid": 2022654,
+        "flags": 256
+      }
+    ],
+    "login_exec_records": [
+      {
+        "record": 9,
+        "pid": 2022090,
+        "exe": "/usr/bin/pip",
+        "argv": [
+          "/usr/bin/python3",
+          "/usr/bin/pip",
+          "--version"
+        ]
+      },
+      {
+        "record": 68,
+        "pid": 2022305,
+        "exe": "/usr/bin/cat",
+        "argv": [
+          "cat",
+          "recipes/shared.sbatch"
+        ]
+      },
+      {
+        "record": 72,
+        "pid": 2022332,
+        "exe": "/usr/bin/bash",
+        "argv": [
+          "bash",
+          "recipes/shared.sbatch"
+        ]
+      },
+      {
+        "record": 81,
+        "pid": 2022407,
+        "exe": "/usr/bin/bash",
+        "argv": [
+          "bash",
+          "recipes/shared.sbatch"
+        ]
+      },
+      {
+        "record": 84,
+        "pid": 2022411,
+        "exe": "/usr/bin/srun",
+        "argv": []
+      }
+    ],
+    "capture_closed": true
+  }
+}

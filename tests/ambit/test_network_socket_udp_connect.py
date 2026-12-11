@@ -47,7 +47,7 @@ int main(void) {
     r.remote_address[0] = 127; r.remote_port = 0;
     assert(valid_record(&r, sizeof(r))); /* Preserve a failed attempt to port zero. */
     r.result_errno = 0;
-    assert(!valid_record(&r, sizeof(r)));
+    assert(valid_record(&r, sizeof(r)));
     r.remote_port = 53; r.socket_cookie = 0;
     assert(!valid_record(&r, sizeof(r)));
     return 0;

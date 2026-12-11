@@ -62,7 +62,7 @@ int main(void) {
     memcpy(&value,bytes,sizeof(value));
     assert(valid_record(&value,sizeof(value)));
     value.result_errno=0; value.has_bytes_transferred=value.operation==5U ? 1U : 0U;
-    assert(!valid_record(&value,sizeof(value)));
+    assert(valid_record(&value,sizeof(value)) == (value.operation == 3U));
     value.remote_port=1234;
     assert(valid_record(&value,sizeof(value)));
     value.result_errno=22; value.has_bytes_transferred=0;

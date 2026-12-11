@@ -227,7 +227,7 @@ class CampaignBinding(hermes_trial_binding.HermesBinding):
 
 
 @contextmanager
-def provider_wire(directory: Path):
+def provider_wire(directory: Path, *, on_request=None):
     from unittest.mock import patch
     from uuid import uuid4
 
@@ -242,6 +242,8 @@ def provider_wire(directory: Path):
             return original(client, request, **kwargs)
         folder = directory / ("wire-" + uuid4().hex)
         folder.mkdir(mode=0o700)
+        if on_request is not None:
+            on_request(folder)
         (folder / "request").write_bytes(request.read())
         save_record(folder / "request.json", dict(method=request.method, url=str(request.url), at_ns=clock()))
         try:

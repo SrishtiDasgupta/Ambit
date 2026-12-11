@@ -1,0 +1,43 @@
+# Apply after review to clean rehearsal hosts. Inputs are independently reviewed
+# images from site provisioning, outside all public mounts.
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - assert:
+        that:
+          - inventory_hostname in ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+          - public_image_sha256 is match('^[a-f0-9]{64}$')
+    - name: Require an operator-owned site image on a trusted path
+      shell: |
+        set -eu
+        cd /var/lib/ambit-option-b/images
+        for p in /var/lib/ambit-option-b /var/lib/ambit-option-b/images site.squashfs; do
+          test -z "$(find "$p" -maxdepth 0 \( ! -user root -o -perm /022 -o -type l \) -print)"
+        done
+        echo "{{ public_image_sha256 }}  site.squashfs" | sha256sum -c -
+      changed_when: false
+    - file: {path: /opt/ambit-option-b/site-root, state: directory, owner: root, mode: '0755'}
+    - name: Mount the reviewed OS and software read-only
+      mount:
+        path: /opt/ambit-option-b/site-root
+        src: /var/lib/ambit-option-b/images/site.squashfs
+        fstype: squashfs
+        opts: ro,loop,nosuid,nodev
+        state: mounted
+    - name: Set the aggregate login policy
+      command:
+        argv: [systemctl, set-property, user-39200065.slice, CPUQuota=200%, MemoryMax=4G]
+      when: inventory_hostname == 'white-lion-login'
+    - name: Verify the controller image before exposing it in the private operator namespace
+      when: inventory_hostname == 'white-lion-login'
+      block:
+        - assert:
+            that: harness_image_sha256 is match('^[a-f0-9]{64}$')
+        - shell: |
+            set -eu
+            cd /var/lib/ambit-option-b/images
+            test "$(stat -c '%u:%a:%F' harness.squashfs)" = '0:400:regular file'
+            test "$(stat -c '%u:%a' .)" = '0:700'
+            echo "{{ harness_image_sha256 }}  harness.squashfs" | sha256sum -c -
+          changed_when: false

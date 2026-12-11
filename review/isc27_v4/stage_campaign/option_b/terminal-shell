@@ -1,0 +1,19 @@
+#!/bin/sh
+# Installed inside the controller's private runtime only. Each terminal sees the
+# site root and public home. No bind mounts of the controller's / or /nfshome.
+set -eu
+# Root provisions public-slot beside this wrapper. Its value is never supplied
+# by the command or by model-controlled environment variables.
+IFS= read -r slot < "$(dirname "$0")/public-slot"
+case "$slot" in ''|*[!a-z0-9-]*) exit 64;; esac
+public="/nfshome/ambit-projects/$slot"
+user_home="$public/home"
+site=/opt/ambit-option-b/site-root
+exec /usr/bin/bwrap --die-with-parent --new-session --unshare-pid --unshare-ipc \
+  --ro-bind "$site" / --proc /proc --dev /dev --tmpfs /tmp \
+  --bind "$public" "$public" --ro-bind /etc/slurm /etc/slurm \
+  --ro-bind /sys/fs/cgroup /sys/fs/cgroup --ro-bind /run/munge /run/munge --chdir "$PWD" --clearenv \
+  --setenv HOME "$user_home" --setenv USER user_srishti --setenv LOGNAME user_srishti \
+  --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv MODULEPATH /opt/site/modules \
+  --setenv BASH_ENV /etc/profile.d/modules.sh --setenv HTTPS_PROXY http://127.0.0.1:18381 \
+  /bin/bash "$@"

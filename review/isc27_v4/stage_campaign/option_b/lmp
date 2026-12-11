@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/apptainer exec /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif /opt/ambit/lammps/bin/lmp "$@"
