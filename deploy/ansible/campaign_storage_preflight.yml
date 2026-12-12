@@ -2,6 +2,7 @@
 - name: Measure observer and shared-storage headroom before campaign dispatch
   hosts: head:login:compute
   gather_facts: false
+  any_errors_fatal: true
   become: true
   vars:
     observer_free_minimum: 1409286144

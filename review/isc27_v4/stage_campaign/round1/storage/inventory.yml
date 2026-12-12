@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        df -B1 /var/tmp /nfshome
+        du -x -B1 --max-depth=1 /var/tmp | sort -nr | head -55
+        du -x -B1 --max-depth=1 /var/lib/ambit | sort -nr | head -12
+        squeue -h -p ambit
+      changed_when: false
+      register: inventory
+    - debug: var=inventory.stdout_lines

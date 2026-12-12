@@ -1,0 +1,36 @@
+
+PLAY [login] *******************************************************************
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  11:08:08 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  11:09:29 +0100 (0:01:21.286)       0:01:21.294 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"relocated\": \"isc-campaign-shell-f23c55\", \"available\": 2110935040}",
+        "{\"relocated\": \"isc-campaign-shell-f23f25names\", \"available\": 2163834880}",
+        "{\"relocated\": \"isc-campaign-shell-f23f25names3\", \"available\": 2216574976}",
+        "{\"relocated\": \"isc-campaign-shell-f23grnatural02\", \"available\": 2250563584}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797069042\", \"available\": 2273751040}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797069333\", \"available\": 2329047040}",
+        "{\"relocated\": \"isc-campaign-shell-f23rha1lammps\", \"available\": 2363314176}",
+        "{\"relocated\": \"isc-campaign-shell-f23rhb2gr4j\", \"available\": 2413826048}",
+        "{\"relocated\": \"isc-campaign-shell-f23udpready01\", \"available\": 2449158144}",
+        "{\"relocated\": \"isc-campaign-shell-f23udpready02\", \"available\": 2484617216}",
+        "{\"relocated\": \"isc-campaign-shell-q01\", \"available\": 2523942912}",
+        "{\"relocated\": \"isc-campaign-shell-q02\", \"available\": 2563735552}",
+        "{\"before\": 2081710080, \"after\": 2563735552, \"archive\": \"/nfshome/ambit-closed-login-staging-20261212\", \"count\": 12}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  11:09:29 +0100 (0:00:00.029)       0:01:21.324 ***** 
+=============================================================================== 
+script ----------------------------------------------------------------- 81.29s
+debug ------------------------------------------------------------------- 0.03s

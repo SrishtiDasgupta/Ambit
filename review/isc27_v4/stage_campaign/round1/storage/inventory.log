@@ -1,0 +1,93 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  11:07:25 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  11:07:28 +0100 (0:00:02.396)       0:00:02.404 ***** 
+ok: [white-lion-login] => {
+    "inventory.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  18519375872   2081669120  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 477691379712 127893766144  79% /nfshome",
+        "3293941760\t/var/tmp",
+        "55308288\t/var/tmp/isc-campaign-shell-f23r11797069333",
+        "54149120\t/var/tmp/isc-f22-retained-e2b-archive-export",
+        "52903936\t/var/tmp/isc-campaign-shell-f23f25names",
+        "52744192\t/var/tmp/isc-campaign-shell-f23f25names3",
+        "50515968\t/var/tmp/isc-campaign-shell-f23rhb2gr4j",
+        "39796736\t/var/tmp/isc-campaign-shell-q02",
+        "39329792\t/var/tmp/isc-campaign-shell-q01",
+        "37818368\t/var/tmp/isc-campaign-shell-f23f24sustain2",
+        "35463168\t/var/tmp/isc-campaign-shell-f23udpready02",
+        "35336192\t/var/tmp/isc-campaign-shell-f23udpready01",
+        "34271232\t/var/tmp/isc-campaign-shell-f23rha1lammps",
+        "33992704\t/var/tmp/isc-campaign-shell-f23grnatural02",
+        "29229056\t/var/tmp/isc-campaign-shell-f23c55",
+        "26574848\t/var/tmp/isc-transit-f06",
+        "26025984\t/var/tmp/isc-e3-canary01",
+        "23240704\t/var/tmp/isc-campaign-shell-f23r11797069042",
+        "22937600\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-e4-f21",
+        "22929408\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21",
+        "22929408\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r4",
+        "22929408\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r2",
+        "22925312\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3",
+        "22921216\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21",
+        "22913024\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21",
+        "21962752\t/var/tmp/isc-transit-f08",
+        "19783680\t/var/tmp/isc-transit-f05",
+        "18911232\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2",
+        "18612224\t/var/tmp/isc-transit-f09",
+        "18452480\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01",
+        "18153472\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1",
+        "18145280\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1",
+        "18100224\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1",
+        "18051072\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1",
+        "17985536\t/var/tmp/isc-transit-f21",
+        "17973248\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21",
+        "17956864\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2",
+        "17870848\t/var/tmp/isc-transit-f10",
+        "17838080\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2",
+        "17547264\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc",
+        "17506304\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc",
+        "17506304\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc",
+        "17498112\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc",
+        "17485824\t/var/tmp/isc-transit-f03",
+        "17448960\t/var/tmp/isc-transit-f11",
+        "17444864\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1",
+        "17436672\t/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-01-f2",
+        "17432576\t/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2",
+        "17432576\t/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-02-f2",
+        "17403904\t/var/tmp/scope-ambit-worker-profiles-isc-s3d-scoped-s3-01-f2",
+        "17395712\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f2",
+        "17346560\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f2",
+        "17317888\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2",
+        "17305600\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f2",
+        "17276928\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21",
+        "17276928\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21",
+        "1196404736\t/var/lib/ambit",
+        "698077184\t/var/lib/ambit/deployment",
+        "180064256\t/var/lib/ambit/storage-qualification",
+        "131125248\t/var/lib/ambit/observer-sessions",
+        "31330304\t/var/lib/ambit/native-launch-evidence",
+        "23863296\t/var/lib/ambit/qualification-evidence",
+        "11546624\t/var/lib/ambit/isc-campaign-shell-f23f24sustain2",
+        "6516736\t/var/lib/ambit/isc-hermes-login-burst-run-02-b01-3",
+        "5771264\t/var/lib/ambit/qualification-inputs",
+        "3452928\t/var/lib/ambit/isc-campaign-shell-f23f24sustain5",
+        "3002368\t/var/lib/ambit/ambit-f23-arm-b208-f23-on-3-3-r3-white-lion-login",
+        "2994176\t/var/lib/ambit/isc-campaign-shell-f23f24qual1"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  11:07:28 +0100 (0:00:00.018)       0:00:02.422 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.40s
+debug ------------------------------------------------------------------- 0.02s
