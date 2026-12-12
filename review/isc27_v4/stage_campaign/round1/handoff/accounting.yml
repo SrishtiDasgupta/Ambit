@@ -1,0 +1,40 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "slot is match('^(qualification-handoff-[0-9]+|h-v4-(noaa|lammps|gr4j)-[0-9]+)$')"}
+    - name: Export all allocations for the dedicated account in the claimed interval
+      shell: |
+        python3 - '{{ slot }}' <<'PY'
+        import datetime,json,os,subprocess,sys
+        from pathlib import Path
+        base=Path('/var/lib/ambit-option-b/trials')/sys.argv[1]
+        dst=base/'accounting'
+        dst.mkdir(mode=0o700,exist_ok=True)
+        def local(ts): return datetime.datetime.fromtimestamp(ts).strftime('%Y-%m-%dT%H:%M:%S')
+        start=local((base/'dispatch-claimed').stat().st_mtime)
+        end=datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+        cmd=['sacct','-X','-nP','-u','user_srishti','-S',start,'-E',end,
+             '-o','JobIDRaw,Submit,Partition,State,ExitCode,NodeList']
+        raw=subprocess.check_output(cmd,text=True)
+        jobs=[]
+        for row in raw.splitlines():
+            job,submit,partition,state,code,nodes=row.split('|')
+            if submit < start: continue
+            assert job.isdecimal()
+            jobs.append(dict(job=job,submit=submit,partition=partition,state=state,exit_code=code,nodes=nodes))
+            for name,args in [('steps',['-nP','-o','JobIDRaw,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,Submit,Start,End,SubmitLine%16384']),
+                              ('batch-script',['--batch-script']),('env-vars',['--env-vars'])]:
+                content=subprocess.check_output(['sacct','-j',job,*args])
+                if not content.strip(): raise ValueError(f'Empty {name} for {job}')
+                path=dst/(job+'.'+name)
+                if path.exists() and path.read_bytes()!=content: raise ValueError(f'Conflicting {name} for {job}')
+                if not path.exists(): path.write_bytes(content)
+        summary=dict(start=start,end=end,jobs=jobs)
+        result=dst/'window.json'
+        if result.exists(): raise FileExistsError(result)
+        result.write_text(json.dumps(summary,indent=2))
+        print(json.dumps(summary))
+        PY
+      register: result
+    - debug: var=result.stdout

@@ -1,0 +1,43 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["slot is match('^h-v4-(noaa|gr4j|lammps)-[0-9]+$')", "tag is match('^f23r1[0-9]+$')"]}
+    - file: {path: '{{ item }}', state: directory, owner: root, group: root, mode: '0700'}
+      loop: [/nfshome/ambit-round1-sealed, '/nfshome/ambit-round1-sealed/{{ slot }}']
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - copy:
+        src: '/var/tmp/isc-campaign-shell-{{ tag }}/qualification-evidence.tar.gz'
+        remote_src: true
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/{{ inventory_hostname }}-evidence.tar.gz'
+        mode: '0400'
+        owner: root
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - copy:
+        src: '{{ playbook_dir }}/../../../../../temp/isc-campaign-shell-{{ tag }}/proxy/'
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/proxy/'
+        owner: root
+        mode: '0600'
+        directory_mode: '0700'
+    - copy: {src: reader.py, dest: '/nfshome/ambit-round1-sealed/{{ slot }}/reader.py', owner: root, mode: '0400'}
+    - command:
+        argv: [/usr/bin/python3.10, -B, '/nfshome/ambit-round1-sealed/{{ slot }}/reader.py', '{{ slot }}']
+      environment: {PYTHONPATH: /nfshome/ambit-operator-95475e6f}
+      register: analysis
+    - debug: var=analysis.stdout
+    - fetch:
+        src: '{{ item.src }}'
+        dest: '{{ output }}/{{ item.name }}'
+        flat: true
+      loop:
+        - {src: '/nfshome/ambit-round1-sealed/{{ slot }}/reader.json', name: reader.json}
+        - {src: '/var/lib/ambit-option-b/trials/{{ slot }}/science.json', name: science.json}
+        - {src: '/var/lib/ambit-option-b/trials/{{ slot }}/accounting/window.json', name: window.json}
+        - {src: '/var/lib/ambit-option-b/trials/{{ slot }}/project.json', name: fixture.json}

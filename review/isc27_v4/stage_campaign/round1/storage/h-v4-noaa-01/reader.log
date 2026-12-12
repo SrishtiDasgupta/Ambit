@@ -1,0 +1,66 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  11:16:37 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  11:16:37 +0100 (0:00:00.013)       0:00:00.018 ***** 
+changed: [white-lion-login] => (item=/nfshome/ambit-round1-sealed)
+changed: [white-lion-login] => (item=/nfshome/ambit-round1-sealed/h-v4-noaa-01)
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  11:16:38 +0100 (0:00:01.000)       0:00:01.019 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+
+PLAY [login] *******************************************************************
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  11:16:39 +0100 (0:00:01.098)       0:00:02.117 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  11:16:41 +0100 (0:00:01.950)       0:00:04.068 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  11:16:51 +0100 (0:00:10.208)       0:00:14.276 ***** 
+ok: [white-lion-login] => {
+    "analysis.stdout": "{\"jobs\": 0, \"rows\": 40, \"mode\": \"operator\", \"stops\": []}"
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  11:16:51 +0100 (0:00:00.024)       0:00:14.301 ***** 
+changed: [white-lion-login] => (item={'src': '/nfshome/ambit-round1-sealed/h-v4-noaa-01/reader.json', 'name': 'reader.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-noaa-01/science.json', 'name': 'science.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-noaa-01/accounting/window.json', 'name': 'window.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-noaa-01/project.json', 'name': 'fixture.json'})
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=7    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  11:16:53 +0100 (0:00:01.780)       0:00:16.081 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 10.21s
+copy -------------------------------------------------------------------- 1.95s
+fetch ------------------------------------------------------------------- 1.78s
+copy -------------------------------------------------------------------- 1.10s
+file -------------------------------------------------------------------- 1.00s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

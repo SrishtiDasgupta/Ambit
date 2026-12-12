@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  11:16:30 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Seal submitted output files and run the installed scientific scorer] *****
+Saturday 12 December 2026  11:16:30 +0100 (0:00:00.012)       0:00:00.017 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  11:16:36 +0100 (0:00:05.957)       0:00:05.975 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"task_success\": false, \"scientific_result\": \"fail\", \"reason\": \"[Errno 2] No such file or directory: '/var/lib/ambit-option-b/trials/h-v4-noaa-01/scientific-snapshot/result.csv'\"}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  11:16:36 +0100 (0:00:00.021)       0:00:05.996 ***** 
+=============================================================================== 
+Seal submitted output files and run the installed scientific scorer ----- 5.96s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

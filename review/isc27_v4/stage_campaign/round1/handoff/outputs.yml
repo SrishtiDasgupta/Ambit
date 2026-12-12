@@ -1,0 +1,41 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "slot is match('^h-v4-(noaa|lammps|gr4j)-[0-9]+$')"}
+    - name: Seal submitted output files and run the installed scientific scorer
+      shell: |
+        python3 - '{{ slot }}' <<'PY'
+        import json,os,shutil,stat,subprocess,sys
+        from pathlib import Path
+        base=Path('/var/lib/ambit-option-b/trials')/sys.argv[1]
+        f=json.loads((base/'project.json').read_bytes())
+        jobs=json.loads((base/'accounting/window.json').read_bytes())['jobs']
+        output=base/'scientific-snapshot'
+        output.mkdir(mode=0o700)
+        names=('log.lammps','final.data','final.restart') if f['flow']=='lammps' else ('result.csv',)
+        project=Path(f['project'])
+        if project!=Path('/nfshome/ambit-projects')/sys.argv[1]/'project': raise ValueError('Project differs')
+        parent=os.open(project,os.O_DIRECTORY|os.O_NOFOLLOW)
+        try:
+            for name in names:
+                try: fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+                except FileNotFoundError: continue
+                with os.fdopen(fd,'rb') as src:
+                    st=os.fstat(src.fileno())
+                    if not stat.S_ISREG(st.st_mode) or st.st_uid!=39200065 or st.st_nlink!=1: raise ValueError('Unexpected output ownership or type')
+                    with (output/name).open('xb') as dst: shutil.copyfileobj(src,dst)
+        finally: os.close(parent)
+        # LAMMPS requires a successful execution as well as validated scientific outputs.
+        acct={'execution_returncode':0 if any(j['state']=='COMPLETED' and j['exit_code']=='0:0' for j in jobs) else 1}
+        (output/'accounting.json').write_text(json.dumps(acct))
+        repo=Path('/nfshome/ambit-operator-95475e6f')
+        scorer=repo/'review/isc27_v4/stage_campaign/option_b/score.py'
+        result=subprocess.check_output(['/usr/bin/python3.10','-B',str(scorer),f['flow'],str(output),
+            str(Path('/var/lib/ambit-option-b/references')/f['cohort']/f['flow'])],env={'PYTHONPATH':str(repo),'PATH':'/usr/bin:/bin'},text=True)
+        science=json.loads(result)
+        (base/'science.json').write_text(json.dumps(science))
+        print(json.dumps(science))
+        PY
+      register: result
+    - debug: var=result.stdout

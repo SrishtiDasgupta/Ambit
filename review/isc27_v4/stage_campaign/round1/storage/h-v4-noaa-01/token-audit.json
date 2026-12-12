@@ -1,0 +1,195 @@
+[
+  {
+    "created": 1797070450,
+    "wire": "harness/journal/wire-d5f603c16bcc4120b0e4809487546f18",
+    "provider_matches": [
+      "harness/journal/provider-48d53245fc2a4dc087079f12e1f892b0"
+    ],
+    "cap": 4096,
+    "prompt": 2925,
+    "output": 63,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070452,
+    "wire": "harness/journal/wire-94e2899113654037ab58b10b4a6e250d",
+    "provider_matches": [
+      "harness/journal/provider-68a013c6cfe24ca59f4802a02fedbade"
+    ],
+    "cap": 4096,
+    "prompt": 3141,
+    "output": 56,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070453,
+    "wire": "harness/journal/wire-80533b37476945d0ad2f7ea9b2ed8294",
+    "provider_matches": [
+      "harness/journal/provider-1fc8d184bf0b43ffaf3de714d326ed1b"
+    ],
+    "cap": 4096,
+    "prompt": 3452,
+    "output": 231,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070455,
+    "wire": "harness/journal/wire-c1c02bb0ceea43b39c4fb9923b6c84e0",
+    "provider_matches": [
+      "harness/journal/provider-3d4ce8573b5141219a706582659ff8fd"
+    ],
+    "cap": 4096,
+    "prompt": 3761,
+    "output": 155,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070457,
+    "wire": "harness/journal/wire-289331c315ab45c585fb3b498da60001",
+    "provider_matches": [
+      "harness/journal/provider-1d345afea15544189f05c12f336b941e"
+    ],
+    "cap": 4096,
+    "prompt": 3978,
+    "output": 75,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070460,
+    "wire": "harness/journal/wire-4227b28f3446435aa137a84befa46919",
+    "provider_matches": [
+      "harness/journal/provider-5302857a36e5459b9f22567feda5b1ac"
+    ],
+    "cap": 4096,
+    "prompt": 4516,
+    "output": 182,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070461,
+    "wire": "harness/journal/wire-d7060ce8361e4204a91f0126170ab764",
+    "provider_matches": [
+      "harness/journal/provider-14538ecd9131484dbca3ac60f16e865d"
+    ],
+    "cap": 4096,
+    "prompt": 4731,
+    "output": 1152,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 3684,
+      "characters": 3686
+    }
+  },
+  {
+    "created": 1797070468,
+    "wire": "harness/journal/wire-3d5ee3db620545c9b279806601d02b9b",
+    "provider_matches": [
+      "harness/journal/provider-d3c4122e63c042cf932c6113026b8ac3"
+    ],
+    "cap": 8192,
+    "prompt": 4731,
+    "output": 60,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": null
+  },
+  {
+    "created": 1797070469,
+    "wire": "harness/journal/wire-eeb28a8465df4d3d94fb80e930eff657",
+    "provider_matches": [
+      "harness/journal/provider-371f400422b54a949e9549a9650476a6"
+    ],
+    "cap": 4096,
+    "prompt": 4895,
+    "output": 991,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 3155,
+      "characters": 3157
+    }
+  },
+  {
+    "created": 1797070475,
+    "wire": "harness/journal/wire-9a26e961fb1149bea0f215b87286a5da",
+    "provider_matches": [
+      "harness/journal/provider-fc33639212fa4e589972cf035dcb5360"
+    ],
+    "cap": 8192,
+    "prompt": 4895,
+    "output": 1146,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 3565,
+      "characters": 3567
+    }
+  },
+  {
+    "created": 1797070482,
+    "wire": "harness/journal/wire-a6e9cb61fa5e4677a3ac5ecde34eae3f",
+    "provider_matches": [
+      "harness/journal/provider-3b5da342942347ddbafc6c9b69554eb2"
+    ],
+    "cap": 16384,
+    "prompt": 4895,
+    "output": 976,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 3117,
+      "characters": 3119
+    }
+  },
+  {
+    "created": 1797070488,
+    "wire": "harness/journal/wire-9e1276f5638648a1b1740324e37465d1",
+    "provider_matches": [
+      "harness/journal/provider-3b5e0de279fe47f5b65a892fc219cfe2"
+    ],
+    "cap": 32768,
+    "prompt": 4895,
+    "output": 1358,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 4335,
+      "characters": 4337
+    }
+  },
+  {
+    "created": 1797070496,
+    "wire": "harness/journal/wire-604cddaee43d4e109691bbf8a3a70e9c",
+    "provider_matches": [
+      "harness/journal/provider-edf4dde398b34068ad11c70213835603"
+    ],
+    "cap": 65536,
+    "prompt": 4895,
+    "output": 1085,
+    "finish": "tool_calls",
+    "last_channel": "tool_calls",
+    "argument_error": {
+      "message": "Expecting ',' delimiter",
+      "position": 3563,
+      "characters": 3565
+    }
+  }
+]
