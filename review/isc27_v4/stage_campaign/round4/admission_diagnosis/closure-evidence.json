@@ -1,0 +1,79 @@
+{
+  "worker_archive_sha256": "7686101795982356fe723604789d2bfa92866f427c14fb7c4e433bdcd4a50d93",
+  "members": [
+    "qualification.json"
+  ],
+  "worker": {
+    "flagged": {
+      "16796": {
+        "admitted": false,
+        "chain": [],
+        "flagged": true,
+        "job": "16796",
+        "reason": "submitter-scope-unproven"
+      },
+      "16798": {
+        "admitted": false,
+        "chain": [],
+        "flagged": true,
+        "job": "16798",
+        "reason": "submitter-scope-unproven"
+      }
+    },
+    "host": "white-lion-node1",
+    "observed": {},
+    "restored_configuration_sha256": null,
+    "restored_idle_hook": true
+  },
+  "bindings": [
+    {
+      "job": "16796",
+      "results": [],
+      "status": "unresolved"
+    },
+    {
+      "job": "16798",
+      "results": [],
+      "status": "unresolved"
+    }
+  ],
+  "stop_events": [
+    "Missing job-host archive: 16796 white-lion-node1",
+    "Missing job-host archive: 16798 white-lion-node1",
+    "16796 white-lion-node1",
+    "16798 white-lion-node1"
+  ],
+  "closure": {
+    "archives": {
+      "complete": true,
+      "evidence": "closure.json#capture"
+    },
+    "transcript": {
+      "complete": true,
+      "evidence": "closure.json#tool_replies"
+    },
+    "shell_receipts": {
+      "complete": true,
+      "evidence": "closure.json#authenticated_calls"
+    },
+    "provider": {
+      "complete": true,
+      "evidence": "closure.json#wire_requests"
+    },
+    "slurm": {
+      "complete": true,
+      "evidence": "window.json"
+    },
+    "proxy": {
+      "complete": true,
+      "evidence": "closure.json#proxy"
+    }
+  },
+  "science_pass": false,
+  "source_sha256": {
+    "reader.json": "8791496abec8f2d793af6813041e54649bab84651ec8b0b476d1c5b4f56fde2d",
+    "packet.json": "7acb7a908f44a5e5148b5bea3969a6c12d8e321f05a6d94d748c14095806e4e0",
+    "science.json": "8c7e0fdfa70698af6bd7a1bf1c9138cd92569524603703865f3a7c0f1fcb48e5",
+    "closure.json": "becae19ea034000bf3bba477b233e91356fd7e33edb73bfce2be3deeffb6cdbe"
+  }
+}

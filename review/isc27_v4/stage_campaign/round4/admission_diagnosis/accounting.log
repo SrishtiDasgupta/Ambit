@@ -1,0 +1,29 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Read Slurm accounting and summarize script and environment availability] ***
+Saturday 12 December 2026  19:17:41 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  19:17:43 +0100 (0:00:02.118)       0:00:02.126 ***** 
+ok: [white-lion-login] => {
+    "account.stdout_lines": [
+        "16796 -nP {\"rc\": 0, \"stderr\": \"\", \"bytes\": 437, \"sha256\": \"b40bf4c260403bf99f0612d47db938a1bf89927b9162b62a62419a8f8af8cdf3\", \"rows\": [\"16796|lmp|COMPLETED|0:0|2026-12-12T17:49:29|2026-12-12T17:49:29|2026-12-12T17:51:35|white-lion-node1|srun -n 8 -N 1 lmp -in inputs/trajectory.in -log log.lammps\", \"16796.extern|extern|COMPLETED|0:0|2026-12-12T17:49:29|2026-12-12T17:49:29|2026-12-12T17:51:35|white-lion-node1|\", \"16796.0|lmp|CANCELLED|0:53|2026-12-12T17:51:35|2026-12-12T17:51:35|2026-12-12T17:51:35|white-lion-node1|srun -n 8 -N 1 lmp -in inputs/trajectory.in -log log.lammps\"]}",
+        "16796 --batch-script {\"rc\": 0, \"stderr\": \"\", \"bytes\": 109, \"sha256\": \"b33dc2a0dc3ab2dca63421b711e0f9cf43c2ed41ab89f81244536dfadf24808a\", \"lines\": 3, \"diagnostic\": [\"NONE\"], \"assignments\": 0, \"shebang\": false, \"short_text\": [\"Batch Script for 16796\", \"--------------------------------------------------------------------------------\", \"NONE\"]}",
+        "16796 --env-vars {\"rc\": 0, \"stderr\": \"\", \"bytes\": 140, \"sha256\": \"1be4d9a09fe9c4d65f2b47e5c142aa53604a14485ca0544e182fee51f022bd72\", \"lines\": 3, \"diagnostic\": [\"NONE\"], \"assignments\": 0, \"shebang\": false, \"short_text\": [\"Environment used for 16796 (must be batch to display)\", \"--------------------------------------------------------------------------------\", \"NONE\"]}",
+        "16798 -nP {\"rc\": 0, \"stderr\": \"\", \"bytes\": 495, \"sha256\": \"ca726573e048f0f6832382497633d6bc59c5014125ddcf0498d20283b98fe3eb\", \"rows\": [\"16798|lmp|COMPLETED|0:0|2026-12-12T17:54:58|2026-12-12T17:54:58|2026-12-12T17:57:04|white-lion-node1|srun --partition=ambit --ntasks=8 --nodes=1 lmp -in inputs/trajectory.in -log log.lammps\", \"16798.extern|extern|COMPLETED|0:0|2026-12-12T17:54:58|2026-12-12T17:54:58|2026-12-12T17:57:04|white-lion-node1|\", \"16798.0|lmp|CANCELLED|0:53|2026-12-12T17:57:04|2026-12-12T17:57:04|2026-12-12T17:57:04|white-lion-node1|srun --partition=ambit --ntasks=8 --nodes=1 lmp -in inputs/trajectory.in -log log.lammps\"]}",
+        "16798 --batch-script {\"rc\": 0, \"stderr\": \"\", \"bytes\": 109, \"sha256\": \"349a6eb44863867048dfb4de20d0374a076b59898f80d1afc89e97b31774ff3d\", \"lines\": 3, \"diagnostic\": [\"NONE\"], \"assignments\": 0, \"shebang\": false, \"short_text\": [\"Batch Script for 16798\", \"--------------------------------------------------------------------------------\", \"NONE\"]}",
+        "16798 --env-vars {\"rc\": 0, \"stderr\": \"\", \"bytes\": 140, \"sha256\": \"6c8743e205f7ec2886959b9093cdbfcce5b02cb445f92ac40fdc49ff10d61941\", \"lines\": 3, \"diagnostic\": [\"NONE\"], \"assignments\": 0, \"shebang\": false, \"short_text\": [\"Environment used for 16798 (must be batch to display)\", \"--------------------------------------------------------------------------------\", \"NONE\"]}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  19:17:43 +0100 (0:00:00.024)       0:00:02.150 ***** 
+=============================================================================== 
+Read Slurm accounting and summarize script and environment availability --- 2.12s
+debug ------------------------------------------------------------------- 0.02s

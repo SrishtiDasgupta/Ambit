@@ -1,0 +1,31 @@
+
+PLAY [head] ********************************************************************
+
+TASK [Read allocation RPC log lines for the two reviewed jobs] *****************
+Saturday 12 December 2026  19:21:54 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-mgmt]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  19:21:58 +0100 (0:00:04.200)       0:00:04.208 ***** 
+ok: [white-lion-mgmt] => {
+    "result.stdout_lines": [
+        "Source /var/log/slurm/slurmctld.log",
+        "[2026-12-12T17:49:29.125] sched: _slurm_rpc_allocate_resources JobId=16796 NodeList=white-lion-node1 usec=14963",
+        "[2026-12-12T17:51:35.509] _job_complete: JobId=16796 WEXITSTATUS 0",
+        "[2026-12-12T17:51:35.510] _job_complete: JobId=16796 done",
+        "[2026-12-12T17:54:58.532] sched: _slurm_rpc_allocate_resources JobId=16798 NodeList=white-lion-node1 usec=6902",
+        "[2026-12-12T17:57:04.896] _job_complete: JobId=16798 WEXITSTATUS 0",
+        "[2026-12-12T17:57:04.899] _job_complete: JobId=16798 done",
+        "[2026-12-12T17:58:50.551] Recovered JobId=16798 Assoc=14"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-mgmt            : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  19:21:58 +0100 (0:00:00.018)       0:00:04.227 ***** 
+=============================================================================== 
+Read allocation RPC log lines for the two reviewed jobs ----------------- 4.20s
+debug ------------------------------------------------------------------- 0.02s

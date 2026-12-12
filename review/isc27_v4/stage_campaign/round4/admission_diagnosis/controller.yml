@@ -1,0 +1,26 @@
+- hosts: head
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read allocation RPC log lines for the two reviewed jobs
+      ansible.builtin.shell: |
+        python3 - <<'PY'
+        import pathlib,re,subprocess
+        config=subprocess.check_output(['scontrol','show','config'],text=True)
+        path=re.search(r'^SlurmctldLogFile\s*=\s*(\S+)',config,re.M)
+        def selected(line):
+            return re.search(r'\b(?:16796|16798)\b',line) and any(k in line.lower() for k in ('alloc','rpc','step','jobid'))
+        if path and pathlib.Path(path[1]).is_file():
+            print('Source',path[1])
+            with open(path[1],errors='replace') as f:
+                for line in f:
+                    if selected(line):print(line.rstrip())
+        else:
+            p=subprocess.run(['journalctl','-u','slurmctld','--since','2026-12-12 17:45:00 UTC','--until','2026-12-12 18:00:00 UTC','--no-pager'],capture_output=True,text=True)
+            print('Source slurmctld journal',p.returncode)
+            for line in p.stdout.splitlines():
+                if selected(line):print(line)
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

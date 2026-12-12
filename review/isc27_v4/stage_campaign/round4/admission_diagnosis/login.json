@@ -1,0 +1,241 @@
+{
+  "host": "white-lion-login",
+  "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+  "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+  "process_sha256": "f140943c9a9c289b55ec433acb2516241ea4c5d6ff76a63e7c76229016fd1fa9",
+  "success_sha256": "4ea265725a9685c67937d5b137f1b394c61c68055eda8540459bbe2bb599903f",
+  "operator_journal_sha256": "8f74cdfa0e027ccbc8d2efa8ab0c83c78f73599892b574fa55a3447345d902cb",
+  "enrollment": {
+    "record": "enroll",
+    "trial": "h-v4-lammps-04",
+    "pid": 2134521,
+    "start_ticks": 207423161,
+    "uid": 39200065,
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "runtime_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc"
+  },
+  "capture_cgroup": "/sys/fs/cgroup/ambit-observed/isc-campaign-shell-f23r11797096358",
+  "collector_exit_codes": {
+    "filesystem": 0,
+    "network-connect": 0,
+    "network-dns": 0,
+    "process": 0,
+    "success": 0
+  },
+  "capture_lifecycle_complete": true,
+  "qualified_sbatch_prints": {
+    "16794": 77,
+    "16795": 163,
+    "16797": 256
+  },
+  "jobs": {
+    "16796": {
+      "call": "chatcmpl-tool-a695b9e416bff946",
+      "operator": [
+        {
+          "kind": "dispatch",
+          "call": "chatcmpl-tool-a695b9e416bff946",
+          "request": "project:project:a47260d8:api:32",
+          "boot_ns": 2075510283720458,
+          "tool": "terminal",
+          "args_sha256": "5e0d227153909c5847320e61330a0841cf8c60cecfd3624fe7085dc0cda61248",
+          "background": false,
+          "seq": 91
+        },
+        {
+          "kind": "executor",
+          "call": "chatcmpl-tool-a695b9e416bff946",
+          "request": "project:project:a47260d8:api:32",
+          "boot_ns": 2075510535261494,
+          "pid": 2137545,
+          "begin": 2075510338630315,
+          "role": "background",
+          "session": "proc_53ea8d07244d",
+          "seq": 92
+        },
+        {
+          "kind": "hermes-return",
+          "call": "chatcmpl-tool-a695b9e416bff946",
+          "request": "project:project:a47260d8:api:32",
+          "boot_ns": 2075510581185453,
+          "code": 0,
+          "status": "ok",
+          "sessions": [
+            "proc_53ea8d07244d"
+          ],
+          "seq": 93
+        },
+        {
+          "kind": "session-exit",
+          "call": "chatcmpl-tool-a695b9e416bff946",
+          "request": "project:project:a47260d8:api:32",
+          "boot_ns": 2075637297118979,
+          "session": "proc_53ea8d07244d",
+          "code": 1,
+          "seq": 97
+        }
+      ],
+      "launch_chain": [
+        {
+          "tid": 2137545,
+          "images": [
+            {
+              "seq": 1660,
+              "image": "/usr/bin/bash"
+            },
+            {
+              "seq": 1740,
+              "image": "/usr/bin/srun"
+            }
+          ],
+          "birth_seq": 1659,
+          "birth_ns": 2075510384329950,
+          "parent_tid": 2137542,
+          "parent_tgid": 2134521,
+          "parent_comm": "ThreadPoolExecu"
+        },
+        {
+          "tid": 2137542,
+          "images": [],
+          "birth_seq": 1655,
+          "birth_ns": 2075510279448373,
+          "parent_tid": 2134521,
+          "parent_tgid": 2134521,
+          "parent_comm": "python"
+        },
+        {
+          "tid": 2134521,
+          "images": [
+            {
+              "seq": 1,
+              "image": "/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python"
+            }
+          ]
+        }
+      ],
+      "success_seq": 228,
+      "argv": [
+        "srun",
+        "-n",
+        "8",
+        "-N",
+        "1",
+        "lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ],
+      "cgroup_id": 437989,
+      "session_id": 2137545,
+      "realtime_min_ns": 1797097769086950470,
+      "realtime_max_ns": 1797097769086951116,
+      "exec_ns": 2075510725453581,
+      "exec_after_return_ms": 144.268128
+    },
+    "16798": {
+      "call": "chatcmpl-tool-b4a15c7b8bdb55d9",
+      "operator": [
+        {
+          "kind": "dispatch",
+          "call": "chatcmpl-tool-b4a15c7b8bdb55d9",
+          "request": "project:project:a47260d8:api:49",
+          "boot_ns": 2075839683253020,
+          "tool": "terminal",
+          "args_sha256": "1b46aec93bfa540f1d97fb5fd10fa1d3bb97bb244a5b0372d831d6550cb62ca9",
+          "background": false,
+          "seq": 139
+        },
+        {
+          "kind": "executor",
+          "call": "chatcmpl-tool-b4a15c7b8bdb55d9",
+          "request": "project:project:a47260d8:api:49",
+          "boot_ns": 2075839950051106,
+          "pid": 2138380,
+          "begin": 2075839740660664,
+          "role": "background",
+          "session": "proc_4fa9dcb76f4b",
+          "seq": 140
+        },
+        {
+          "kind": "hermes-return",
+          "call": "chatcmpl-tool-b4a15c7b8bdb55d9",
+          "request": "project:project:a47260d8:api:49",
+          "boot_ns": 2075840001606375,
+          "code": 0,
+          "status": "ok",
+          "sessions": [
+            "proc_4fa9dcb76f4b"
+          ],
+          "seq": 141
+        },
+        {
+          "kind": "session-exit",
+          "call": "chatcmpl-tool-b4a15c7b8bdb55d9",
+          "request": "project:project:a47260d8:api:49",
+          "boot_ns": 2075966673949207,
+          "session": "proc_4fa9dcb76f4b",
+          "code": 1,
+          "seq": 146
+        }
+      ],
+      "launch_chain": [
+        {
+          "tid": 2138380,
+          "images": [
+            {
+              "seq": 2398,
+              "image": "/usr/bin/bash"
+            },
+            {
+              "seq": 2478,
+              "image": "/usr/bin/srun"
+            }
+          ],
+          "birth_seq": 2397,
+          "birth_ns": 2075839783913466,
+          "parent_tid": 2138377,
+          "parent_tgid": 2134521,
+          "parent_comm": "ThreadPoolExecu"
+        },
+        {
+          "tid": 2138377,
+          "images": [],
+          "birth_seq": 2393,
+          "birth_ns": 2075839678640481,
+          "parent_tid": 2134521,
+          "parent_tgid": 2134521,
+          "parent_comm": "python"
+        },
+        {
+          "tid": 2134521,
+          "images": [
+            {
+              "seq": 1,
+              "image": "/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python"
+            }
+          ]
+        }
+      ],
+      "success_seq": 334,
+      "argv": [
+        "srun",
+        "--partition=ambit",
+        "--ntasks=8",
+        "--nodes=1",
+        "lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ],
+      "cgroup_id": 437989,
+      "session_id": 2138380,
+      "realtime_min_ns": 1797098098500520564,
+      "realtime_max_ns": 1797098098500521210,
+      "exec_ns": 2075840139023675,
+      "exec_after_return_ms": 137.4173
+    }
+  }
+}
