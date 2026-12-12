@@ -82,3 +82,10 @@ def test_step_rejects_mismatched_uid_and_corrupted_parent_snapshot():
     assert scheduler_creator(row,"step",7) is None
     row["job_snapshot"]["stdout"] += " AllocNode:Sid=login:12"
     assert scheduler_creator(row,"step",8) is None
+
+
+def test_launcher_lifetime_cannot_extend_to_exec_after_pid_reuse():
+    from src.ambit.isc_launcher_replay import image_end
+    assert image_end(80, [100]) == 80
+    assert image_end(80, [60, 70]) == 60
+    assert image_end(None, []) is None

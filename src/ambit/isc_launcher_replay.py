@@ -12,6 +12,11 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .study_history_noaa import file_records
 
 
+def image_end(process_end: int | None, later_execs: list[int]) -> int | None:
+    """The first replacement exec or final process exit retires this image."""
+    return min(later_execs + ([] if process_end is None else [process_end]), default=None)
+
+
 def generations(replay: ScopedReplay) -> list[dict]:
     data = replay.members
     records = decode_successful_exec_with_stdout(data["success/events.jsonl"])
@@ -40,7 +45,7 @@ def generations(replay: ScopedReplay) -> list[dict]:
         task_ends = [t.end for t in [leader, *groups.members[leader]]] if leader else []
         end = max(task_ends) if task_ends and None not in task_ends else None
         following = [r.boot_ns for r in images if r.tgid == image.tgid and r.boot_ns > start]
-        stop = min(following) if following else end
+        stop = image_end(end, following)
         opens = [dict(ordinal=i, path=None if r.resolved_path_truncated else r.resolved_path.decode(errors="surrogateescape"),
                       object=[r.device_major,r.device_minor,r.inode] if r.object_enriched else None)
                  for i,r in files[image.tgid] if r.exit_boot_ns >= start and (stop is None or r.entry_boot_ns < stop)]

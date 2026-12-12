@@ -1,0 +1,540 @@
+{
+  "calls": {
+    "alloc-A": {
+      "status": "success",
+      "returned": 2085946886543504
+    },
+    "step-B": {
+      "status": "success",
+      "returned": 2085970616650153
+    },
+    "same-session": {
+      "status": "success",
+      "returned": 2085996491294027
+    },
+    "missing-receipt": {
+      "status": "success",
+      "returned": 2086019156083922
+    }
+  },
+  "rejected": [
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "gid": 39200065,
+      "host": "white-lion-login",
+      "pid": 2156818,
+      "raw": "31207374657020312030",
+      "reason": "launcher image mismatch",
+      "received_ns": 2085786161253386,
+      "sent_realtime_ns": 1797108044522461843,
+      "status": "rejected",
+      "uid": 39200065
+    }
+  ],
+  "guards": {
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47": "pass",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76": "pass",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81": "pass",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82": "pass",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/86": "pass"
+  },
+  "edges": [
+    {
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76"
+      ],
+      "status": "unique",
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76",
+      "edge": "step",
+      "job": "16832",
+      "step": "0",
+      "calls": [
+        "step-B"
+      ]
+    },
+    {
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+      ],
+      "status": "unique",
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+      "edge": "step",
+      "job": "16833",
+      "step": "0",
+      "calls": [
+        "same-session"
+      ]
+    },
+    {
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+      ],
+      "status": "unique",
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82",
+      "edge": "step",
+      "job": "16834",
+      "step": "0",
+      "calls": [
+        "same-session"
+      ]
+    },
+    {
+      "possible": [
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158420/2085946705819055",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158425/2085946798696768",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158426/2085946799757213",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158437/2085946957798078",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158440/2085946973659124",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/25",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/26",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/27",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/28",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/29",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/30",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/31",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/32",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/33",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/34",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/35",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/36",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/37",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/38",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/39",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/40",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/41",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/42",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/43",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/44",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/45",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/46",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47"
+      ],
+      "status": "ambiguous",
+      "edge": "allocation",
+      "job": "16832",
+      "calls": []
+    },
+    {
+      "possible": [
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158562/2085993084138859",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158564/2085993086520487",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/79",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/80",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+      ],
+      "status": "ambiguous",
+      "edge": "allocation",
+      "job": "16833",
+      "calls": []
+    },
+    {
+      "possible": [
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158562/2085993084138859",
+        "fork/white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/2158564/2085993086520487",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/79",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/80",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+      ],
+      "status": "ambiguous",
+      "edge": "allocation",
+      "job": "16834",
+      "calls": []
+    }
+  ],
+  "step_calls": {
+    "16832.0": [
+      "step-B"
+    ],
+    "16833.0": [
+      "same-session"
+    ],
+    "16834.0": [
+      "same-session"
+    ]
+  },
+  "allocation_calls": {},
+  "possible_images": [
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/25",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158415,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946670850669,
+      "earliest": 1797108205032347544,
+      "filename": "/usr/bin/bash"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/26",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158416,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946679272481,
+      "earliest": 1797108205040769356,
+      "filename": "/usr/bin/groups"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/27",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158417,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946696389580,
+      "earliest": 1797108205057886455,
+      "filename": "/usr/bin/locale-check"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/28",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158418,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946700482081,
+      "earliest": 1797108205061978956,
+      "filename": "/usr/bin/id"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/29",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158419,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946706947497,
+      "earliest": 1797108205068444372,
+      "filename": "/usr/bin/locale"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/30",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158421,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946714174151,
+      "earliest": 1797108205075671026,
+      "filename": "/usr/share/lmod/lmod/libexec/lmod"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/31",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158423,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946766331222,
+      "earliest": 1797108205127828097,
+      "filename": "/bin/sh"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/32",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158424,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946768224187,
+      "earliest": 1797108205129721062,
+      "filename": "/usr/bin/stty"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/33",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158427,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946804077390,
+      "earliest": 1797108205165574265,
+      "filename": "/usr/bin/uname"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/34",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158428,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946806977276,
+      "earliest": 1797108205168474151,
+      "filename": "/usr/share/lmod/lmod/libexec/addto"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/35",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158429,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946825716604,
+      "earliest": 1797108205187213479,
+      "filename": "/usr/share/lmod/lmod/libexec/addto"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/36",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158430,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946849266529,
+      "earliest": 1797108205210763404,
+      "filename": "/usr/share/lmod/lmod/libexec/addto"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/37",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158431,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946878883683,
+      "earliest": 1797108205240380558,
+      "filename": "/usr/bin/readlink"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/38",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158432,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946881894190,
+      "earliest": 1797108205243391065,
+      "filename": "/usr/bin/expr"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/39",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158433,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946885769026,
+      "earliest": 1797108205247265901,
+      "filename": "/usr/bin/basename"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/40",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158434,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946893081759,
+      "earliest": 1797108205254578634,
+      "filename": "/usr/share/lmod/lmod/libexec/lmod"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/41",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158435,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946950047407,
+      "earliest": 1797108205311544282,
+      "filename": "/bin/sh"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/42",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158436,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946951961855,
+      "earliest": 1797108205313458730,
+      "filename": "/usr/bin/stty"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/43",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158438,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946969266876,
+      "earliest": 1797108205330763745,
+      "filename": "/usr/bin/lesspipe"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/44",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158439,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946971490464,
+      "earliest": 1797108205332987339,
+      "filename": "/usr/bin/basename"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/45",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158441,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946975090646,
+      "earliest": 1797108205336587521,
+      "filename": "/usr/bin/dirname"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/46",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158442,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085946980677932,
+      "earliest": 1797108205342174807,
+      "filename": "/usr/bin/dircolors"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158443,
+      "sid": 2158415,
+      "uid": 39200065,
+      "start": 2085947010349164,
+      "earliest": 1797108205371846023,
+      "filename": "/usr/bin/salloc"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158512,
+      "sid": 2158448,
+      "uid": 39200065,
+      "start": 2085970211007794,
+      "earliest": 1797108228572504669,
+      "filename": "/usr/bin/srun"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/79",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158526,
+      "sid": 2158526,
+      "uid": 39200065,
+      "start": 2085970831114492,
+      "earliest": 1797108229192611367,
+      "filename": "/usr/bin/bash"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/80",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158527,
+      "sid": 2158526,
+      "uid": 39200065,
+      "start": 2085970841858554,
+      "earliest": 1797108229203355429,
+      "filename": "/usr/bin/python3"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158529,
+      "sid": 2158526,
+      "uid": 39200065,
+      "start": 2085970885492234,
+      "earliest": 1797108229246989109,
+      "filename": "/usr/bin/srun"
+    },
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2158530,
+      "sid": 2158526,
+      "uid": 39200065,
+      "start": 2085970886953760,
+      "earliest": 1797108229248450635,
+      "filename": "/usr/bin/srun"
+    }
+  ],
+  "e1": {},
+  "e1_calls": {},
+  "control_external": {},
+  "missing_step_receipts": [
+    {
+      "job": "16835",
+      "reason": "no numbered step receipt",
+      "worker_status": "retained"
+    }
+  ],
+  "swapped_ids": [
+    {
+      "job": 16832,
+      "changed": "job",
+      "rejected": true
+    },
+    {
+      "job": 16832,
+      "changed": "step",
+      "rejected": true
+    },
+    {
+      "job": 16833,
+      "changed": "job",
+      "rejected": true
+    },
+    {
+      "job": 16833,
+      "changed": "step",
+      "rejected": true
+    },
+    {
+      "job": 16834,
+      "changed": "job",
+      "rejected": true
+    },
+    {
+      "job": 16834,
+      "changed": "step",
+      "rejected": true
+    },
+    {
+      "job": 16832,
+      "changed": "other live step and matching scheduler snapshots",
+      "verifier": "missing-creator",
+      "rejected": true
+    },
+    {
+      "job": 16833,
+      "changed": "other live step and matching scheduler snapshots",
+      "verifier": "conflict",
+      "rejected": true
+    }
+  ]
+}
