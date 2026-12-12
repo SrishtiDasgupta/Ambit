@@ -1,0 +1,10 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "job is match('^[0-9]+$')"}
+    - command:
+        argv: [sacct, -nP, -j, '{{ job }}', -o, 'JobIDRaw,State,ExitCode,Elapsed,NNodes,NTasks,NodeList']
+      changed_when: false
+      register: accounting
+    - debug: var=accounting.stdout_lines

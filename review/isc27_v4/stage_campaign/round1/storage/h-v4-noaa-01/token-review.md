@@ -1,0 +1,9 @@
+# NOAA output-token review
+
+The campaign launcher explicitly constructs the Hermes agent with `max_tokens=4096` in [isc_campaign_shell_agent.py](../../../../../../src/ambit/isc_campaign_shell_agent.py#L173). Eight wire requests used 4,096 initially or after a successful retry, and retries also requested 8,192 to 65,536. The per-request caps and counts are in the [wire audit](token-audit.json).
+
+All 13 response streams ended with `finish_reason=tool_calls`. None exhausted the requested token budget. Seven terminal argument objects parsed. Six failed JSON decoding in the tool arguments, after the reasoning deltas had ended. The final request had 4,895 prompt tokens and asked for 65,536 output tokens. Blablador reported 1,085 output tokens. Hermes recorded the trial failure reason as `truncated`. The wire evidence establishes malformed arguments. It cannot establish which component first produced the malformed text.
+
+All 13 harness attempt receipts have an IncompleteProviderReceipt error. Offline, the auditor matched each to exactly one wire request by comparing the complete request object after removing the two transport streaming options. Each response body matches its retained digest. This establishes reconciliation independently of the missing hook-level links. The [auditor](../token_audit.py) exports counts and record IDs only.
+
+OpenAI lists 131,072 as both the context window and maximum output for [GPT-OSS-120b](https://developers.openai.com/api/docs/models/gpt-oss-120b). Blablador lists a [131,072-token context](https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_models/) shared by prompt and generated tokens. For the last NOAA prompt, the context ceiling leaves 126,177 tokens for generation. A separate service output ceiling was not verified. The endpoint accepted the 65,536 request and ended its response voluntarily with a tool call.

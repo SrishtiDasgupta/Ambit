@@ -33,7 +33,18 @@ def check(directory: Path) -> dict:
                 proposals = Counter(c['id'] for m in messages for c in m.get('tool_calls') or [])
                 replies = Counter(m['tool_call_id'] for m in messages if m.get('role')=='tool')
                 receipts = Counter(g['tool_call_id'] for g in groups if g.get('tool_call_id'))
-                assert proposals == replies == receipts and set(proposals)==authenticated
+                assert proposals == replies
+                rejected = {}
+                for message in messages:
+                    for call in message.get('tool_calls') or []:
+                        identifier, name = call['id'], call['function']['name']
+                        if name in ('terminal','process_manage') or identifier in receipts or identifier in authenticated:
+                            continue
+                        expected = f"Tool '{name}' does not exist. Available tools: process_manage, terminal"
+                        if proposals[identifier]==1 and any(m.get('tool_call_id')==identifier and m.get('content')==expected for m in messages):
+                            rejected[identifier] = name
+                dispatched = proposals - Counter(rejected.keys())
+                assert dispatched == receipts and set(dispatched)==authenticated
                 names=set(archive.getnames())
                 reqs=[n for n in names if n.startswith('harness/journal/provider-') and n.endswith('/request.json')]
                 wires=[n for n in names if n.startswith('harness/journal/wire-') and n.endswith('/request.json')]
@@ -60,7 +71,7 @@ def check(directory: Path) -> dict:
                            for key,s in storage['streams'].items())
                 captures[host][job]=sorted(receipts)
     return dict(capture=captures,proxy=proxies,authenticated_calls=len(authenticated),
-                tool_replies=sum(replies.values()),provider_requests=len(reqs),wire_requests=len(wires))
+                tool_replies=sum(replies.values()), dispatched_replies=sum(dispatched.values()), rejected_proposals=rejected,provider_requests=len(reqs),wire_requests=len(wires))
 
 
 if __name__=='__main__':

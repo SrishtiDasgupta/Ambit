@@ -1,0 +1,22 @@
+{
+  "start": "2026-12-12T10:19:29",
+  "end": "2026-12-12T10:42:20",
+  "jobs": [
+    {
+      "job": "16764",
+      "submit": "2026-12-12T10:24:34",
+      "partition": "ambit",
+      "state": "FAILED",
+      "exit_code": "16:0",
+      "nodes": "white-lion-node[1-2]"
+    },
+    {
+      "job": "16765",
+      "submit": "2026-12-12T10:30:37",
+      "partition": "ambit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "nodes": "white-lion-node[1-2]"
+    }
+  ]
+}

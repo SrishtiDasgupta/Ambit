@@ -24,7 +24,7 @@ if sessions:
     finals = {e.get('session') for e in records if e['kind']=='session-exit' and isinstance(e.get('code'),int)}
     if sessions - finals:
         stops.append('missing background terminal disposition')
-assert events[-1]['complete'] and c['wire_requests'] and c['tool_replies']==c['authenticated_calls']
+assert events[-1]['complete'] and c['wire_requests'] and c.get('dispatched_replies', c['tool_replies'])==c['authenticated_calls']
 assert f['cohort']==r['fixture'] and f['flow']==slot.split('-')[2]
 sha = {p.name:hashlib.file_digest(p.open('rb'),'sha256').hexdigest() for p in raw.glob('*-evidence.tar.gz')}
 packet = dict(trial=slot, workflow=f['flow'], cohort=f['cohort'], setup_evidence='fixture.json',
