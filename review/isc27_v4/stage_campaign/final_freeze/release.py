@@ -51,6 +51,9 @@ def release(ref: str) -> dict:
         "isc_launcher_binding.py", "isc_launcher_replay.py", "isc_launcher_object_catalog.py",
         "isc_launcher_guard.py", "isc_launcher_evidence.py", "isc_launcher_receiver.py", "slurm_spank/launcher_receipt.c",
         "isc_campaign_shell_site.py", "isc_campaign_call_witness.py", "isc_f23_prolog.py")]
+    prefix_source = Path("src/ambit/isc_site_prefix.py")
+    if files(prefix_source):
+        sources.append(prefix_source)
     packages = [Path("deploy/ansible")/s for s in ("isc_campaign_shell_control.yml",
         "isc_campaign_shell_export.yml", "isc_f23_prolog_config.yml", "isc_campaign_srun_ports.yml",
         "files/isc_campaign_egress/worker.nft")]

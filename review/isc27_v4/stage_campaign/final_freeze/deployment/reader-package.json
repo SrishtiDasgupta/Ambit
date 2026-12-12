@@ -1,4 +1,5 @@
 {
-  "source_revision": "33d1ef8f673f00f499c3e66c875a28a22a464e2d",
-  "archive_sha256": "905cd0eca5c248401f18b752c95d7c3778d422eeb63aedca7726e8f2af55011d"
+  "source_revision": "ccc6ccb3ca299174416321fca2d3a8530fc70d84",
+  "archive_sha256": "cc92c5f5ff9f8f493458f9ee3e689e8cd0a2d00196bb01d148552375f43cf001",
+  "ownership_policy": "observed-uid-v3"
 }
