@@ -1,0 +1,65 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  23:25:29 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  23:25:29 +0100 (0:00:00.013)       0:00:00.018 ***** 
+ok: [white-lion-login]
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  23:25:29 +0100 (0:00:00.559)       0:00:00.578 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:25:31 +0100 (0:00:02.013)       0:00:02.592 ***** 
+ok: [white-lion-login] => {
+    "custody.stdout": "{\"effective_access_denied\": true, \"host\": \"white-lion-login\", \"raw\": \"/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803\", \"raw_and_sealed_sha256\": \"79ed064567e1323c688a7160902dae43e256a0229b039ff232f07d7e619a48f0\", \"scratch_names_remaining\": [], \"scripts\": {}, \"sealed\": \"/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/white-lion-login-evidence.tar.gz\", \"staging\": \"/nfshome/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803/harness-staging.tar.gz\", \"staging_sha256\": \"2f33ae6c02390ea380cbb0fa4ddcc88617d907df616885d9ab6d0fd294570e1c\", \"uid\": 39200065}\r\n"
+}
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  23:25:32 +0100 (0:00:00.023)       0:00:02.615 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:25:34 +0100 (0:00:02.879)       0:00:05.495 ***** 
+ok: [white-lion-node1] => {
+    "custody.stdout": "{\"effective_access_denied\": true, \"host\": \"white-lion-node1\", \"raw\": \"/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803\", \"raw_and_sealed_sha256\": \"b4ff997ab41d4e647c2727776e68a06f99644d9ffcb363fc431809ca87ab7a1b\", \"scratch_names_remaining\": [], \"sealed\": \"/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/white-lion-node1-evidence.tar.gz\", \"uid\": 39200065}\r\n"
+}
+ok: [white-lion-node2] => {
+    "custody.stdout": "{\"effective_access_denied\": true, \"host\": \"white-lion-node2\", \"raw\": \"/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803\", \"raw_and_sealed_sha256\": \"70ad197357bbe8fb1ccfd1d18cf4fa6c0c22e9299a048655f515a8491a0c9f4f\", \"scratch_names_remaining\": [], \"sealed\": \"/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/white-lion-node2-evidence.tar.gz\", \"uid\": 39200065}\r\n"
+}
+ok: [white-lion-node3] => {
+    "custody.stdout": "{\"effective_access_denied\": true, \"host\": \"white-lion-node3\", \"raw\": \"/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803\", \"raw_and_sealed_sha256\": \"4928e9d064482680fa1b96bd8e0456263246da0a5299425db939da5265609d96\", \"scratch_names_remaining\": [], \"sealed\": \"/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/white-lion-node3-evidence.tar.gz\", \"uid\": 39200065}\r\n"
+}
+ok: [white-lion-node4] => {
+    "custody.stdout": "{\"effective_access_denied\": true, \"host\": \"white-lion-node4\", \"raw\": \"/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803\", \"raw_and_sealed_sha256\": \"8a5581017d0908c7b3629c2fa9ba4dde7bfd5fa7dc549732f9a9769716f92552\", \"scratch_names_remaining\": [], \"sealed\": \"/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/white-lion-node4-evidence.tar.gz\", \"uid\": 39200065}\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:25:34 +0100 (0:00:00.031)       0:00:05.527 ***** 
+=============================================================================== 
+script ------------------------------------------------------------------ 2.88s
+script ------------------------------------------------------------------ 2.01s
+command ----------------------------------------------------------------- 0.56s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

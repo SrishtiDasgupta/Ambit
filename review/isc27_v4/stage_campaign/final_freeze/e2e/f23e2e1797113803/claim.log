@@ -1,0 +1,38 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  23:19:17 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  23:19:17 +0100 (0:00:00.012)       0:00:00.019 ***** 
+changed: [white-lion-login]
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  23:19:18 +0100 (0:00:00.587)       0:00:00.606 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:19:19 +0100 (0:00:00.548)       0:00:01.154 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.59s
+shell ------------------------------------------------------------------- 0.55s
+assert ------------------------------------------------------------------ 0.01s

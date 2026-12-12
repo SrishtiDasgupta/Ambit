@@ -1,0 +1,42 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  23:25:48 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-login]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:25:48 +0100 (0:00:00.621)       0:00:00.628 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"host\": \"white-lion-login\", \"checked\": 536, \"readable\": []}"
+}
+ok: [white-lion-node1] => {
+    "result.stdout": "{\"host\": \"white-lion-node1\", \"checked\": 469, \"readable\": []}"
+}
+ok: [white-lion-node2] => {
+    "result.stdout": "{\"host\": \"white-lion-node2\", \"checked\": 416, \"readable\": []}"
+}
+ok: [white-lion-node3] => {
+    "result.stdout": "{\"host\": \"white-lion-node3\", \"checked\": 314, \"readable\": []}"
+}
+ok: [white-lion-node4] => {
+    "result.stdout": "{\"host\": \"white-lion-node4\", \"checked\": 373, \"readable\": []}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:25:48 +0100 (0:00:00.022)       0:00:00.650 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.62s
+debug ------------------------------------------------------------------- 0.02s

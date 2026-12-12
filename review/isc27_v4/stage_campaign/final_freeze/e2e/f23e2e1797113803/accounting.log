@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  23:24:07 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  23:24:07 +0100 (0:00:00.010)       0:00:00.015 ***** 
+ok: [white-lion-login]
+
+TASK [Include submissions that never became eligible in the accounting time window] ***
+Saturday 12 December 2026  23:24:08 +0100 (0:00:00.547)       0:00:00.562 ***** 
+ok: [white-lion-login -> white-lion-mgmt(10.0.1.155)]
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Saturday 12 December 2026  23:24:08 +0100 (0:00:00.559)       0:00:01.122 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:24:09 +0100 (0:00:00.709)       0:00:01.832 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-12T22:19:18\", \"end\": \"2026-12-12T22:24:09\", \"jobs\": [{\"job\": \"16859\", \"submit\": \"2026-12-12T22:22:12\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node1\", \"time_limit_raw\": \"3\", \"slurm_start\": \"2026-12-12T22:22:12\", \"elapsed_raw\": \"25\", \"submission_time_limit\": [\"3.0\", \"3.0\", \"30.0\"]}, {\"job\": \"16860\", \"submit\": \"2026-12-12T22:22:12\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node2\", \"time_limit_raw\": \"3\", \"slurm_start\": \"2026-12-12T22:22:12\", \"elapsed_raw\": \"25\", \"submission_time_limit\": [\"3.0\", \"3.0\", \"30.0\"]}]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:24:09 +0100 (0:00:00.016)       0:00:01.848 ***** 
+=============================================================================== 
+Export all allocations for the dedicated account in the claimed interval --- 0.71s
+Include submissions that never became eligible in the accounting time window --- 0.56s
+stat -------------------------------------------------------------------- 0.55s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

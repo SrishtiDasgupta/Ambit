@@ -1,0 +1,75 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  23:24:22 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  23:24:22 +0100 (0:00:00.010)       0:00:00.015 ***** 
+ok: [white-lion-login] => (item=/nfshome/ambit-round1-sealed)
+ok: [white-lion-login] => (item=/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803)
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:24:23 +0100 (0:00:00.956)       0:00:00.971 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+PLAY [login] *******************************************************************
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:24:24 +0100 (0:00:01.376)       0:00:02.347 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:25:02 +0100 (0:00:37.233)       0:00:39.581 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:25:03 +0100 (0:00:01.763)       0:00:41.345 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  23:25:05 +0100 (0:00:02.032)       0:00:43.377 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:25:15 +0100 (0:00:09.389)       0:00:52.766 ***** 
+ok: [white-lion-login] => {
+    "analysis.stdout": "{\"jobs\": 2, \"rows\": 240, \"mode\": \"operator\", \"stops\": []}"
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  23:25:15 +0100 (0:00:00.028)       0:00:52.795 ***** 
+changed: [white-lion-login] => (item={'src': '/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797113803/reader.json', 'name': 'reader.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/isc-campaign-shell-f23e2e1797113803/accounting/window.json', 'name': 'window.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/isc-campaign-shell-f23e2e1797113803/project.json', 'name': 'fixture.json'})
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=9    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:25:16 +0100 (0:00:01.526)       0:00:54.321 ***** 
+=============================================================================== 
+copy ------------------------------------------------------------------- 37.23s
+command ----------------------------------------------------------------- 9.39s
+copy -------------------------------------------------------------------- 2.03s
+copy -------------------------------------------------------------------- 1.76s
+fetch ------------------------------------------------------------------- 1.53s
+copy -------------------------------------------------------------------- 1.38s
+file -------------------------------------------------------------------- 0.96s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.01s
