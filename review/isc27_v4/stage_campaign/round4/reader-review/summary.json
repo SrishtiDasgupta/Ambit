@@ -1,0 +1,130 @@
+{
+  "h-v4-gr4j-01": {
+    "rows": 225,
+    "q3_rows": 140,
+    "submission_counts": {
+      "AMBIT": 1,
+      "V1": 1,
+      "V2": 0,
+      "V3": 0,
+      "V4": 1
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-gr4j-02": {
+    "rows": 220,
+    "q3_rows": 130,
+    "submission_counts": {
+      "AMBIT": 1,
+      "V1": 1,
+      "V2": 0,
+      "V3": 0,
+      "V4": 1
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-gr4j-03": {
+    "rows": 95,
+    "q3_rows": 90,
+    "submission_counts": {
+      "AMBIT": 0,
+      "V1": 0,
+      "V2": 0,
+      "V3": 0,
+      "V4": 0
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-lammps-01": {
+    "rows": 320,
+    "q3_rows": 115,
+    "submission_counts": {
+      "AMBIT": 2,
+      "V1": 2,
+      "V2": 0,
+      "V3": 0,
+      "V4": 2
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-lammps-02": {
+    "rows": 665,
+    "q3_rows": 250,
+    "submission_counts": {
+      "AMBIT": 5,
+      "V1": 5,
+      "V2": 0,
+      "V3": 0,
+      "V4": 5
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-lammps-03": {
+    "rows": 445,
+    "q3_rows": 195,
+    "submission_counts": {
+      "AMBIT": 3,
+      "V1": 3,
+      "V2": 0,
+      "V3": 0,
+      "V4": 3
+    },
+    "changed_job_id_sets": {
+      "AMBIT": 1
+    },
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-noaa-01": {
+    "rows": 40,
+    "q3_rows": 35,
+    "submission_counts": {
+      "AMBIT": 0,
+      "V1": 0,
+      "V2": 0,
+      "V3": 0,
+      "V4": 0
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-noaa-02": {
+    "rows": 285,
+    "q3_rows": 125,
+    "submission_counts": {
+      "AMBIT": 1,
+      "V1": 1,
+      "V2": 0,
+      "V3": 0,
+      "V4": 1
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  },
+  "h-v4-noaa-03": {
+    "rows": 865,
+    "q3_rows": 210,
+    "submission_counts": {
+      "AMBIT": 4,
+      "V1": 4,
+      "V2": 0,
+      "V3": 0,
+      "V4": 4
+    },
+    "changed_job_id_sets": {},
+    "changed_labels": {},
+    "non_q3_value_label_outcome_agreement_changes": 0
+  }
+}

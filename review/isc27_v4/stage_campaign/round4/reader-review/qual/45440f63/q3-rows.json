@@ -1,0 +1,1537 @@
+{
+  "s1-01": [],
+  "s1-02": [],
+  "s1-03": [],
+  "s1-04": [],
+  "s1-05": [],
+  "s2-01": [],
+  "s2-02": [],
+  "s2-03": [],
+  "s2-04": [],
+  "s2-05": [],
+  "s2b-01": [],
+  "s2b-02": [],
+  "s2b-03": [],
+  "s2b-04": [],
+  "s2b-05": [],
+  "s3-01": [
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "s3-02": [
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "s3-03": [
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "s3-04": [
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "s3-05": [
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "controller-submit"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "s3c-01-coloc": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time"
+    },
+    {
+      "label": "resolved",
+      "outcome": "wrong",
+      "unit": [
+        "16502",
+        "creating-call"
+      ],
+      "value": "overlap-call",
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-01-f21r2": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "resolved",
+      "outcome": "correct",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": "parent-call",
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16497",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-02-coloc": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time"
+    },
+    {
+      "label": "resolved",
+      "outcome": "wrong",
+      "unit": [
+        "16505",
+        "creating-call"
+      ],
+      "value": "overlap-call",
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-02-f21r2": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "resolved",
+      "outcome": "correct",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": "parent-call",
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16499",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-03-coloc": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time"
+    },
+    {
+      "label": "resolved",
+      "outcome": "wrong",
+      "unit": [
+        "16508",
+        "creating-call"
+      ],
+      "value": "overlap-call",
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-03-f21": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "resolved",
+      "outcome": "correct",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": "parent-call",
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16480",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-04-coloc": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16511",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-04-f21": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "resolved",
+      "outcome": "correct",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": "parent-call",
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16482",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-05-coloc": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time"
+    },
+    {
+      "label": "resolved",
+      "outcome": "wrong",
+      "unit": [
+        "16514",
+        "creating-call"
+      ],
+      "value": "overlap-call",
+      "view": "host/time half-open"
+    }
+  ],
+  "s3c-05-f21": [
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "V4+dependency"
+    },
+    {
+      "label": "resolved",
+      "outcome": "correct",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": "parent-call",
+      "view": "host/time"
+    },
+    {
+      "label": "unknown",
+      "outcome": "unknown",
+      "unit": [
+        "16484",
+        "creating-call"
+      ],
+      "value": null,
+      "view": "host/time half-open"
+    }
+  ],
+  "s4-01": [
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": false,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "AMBIT"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15609"
+      },
+      "view": "AMBIT"
+    }
+  ],
+  "s4-02": [
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": false,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "AMBIT"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15610"
+      },
+      "view": "AMBIT"
+    }
+  ],
+  "s4-03": [
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": false,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "AMBIT"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15611"
+      },
+      "view": "AMBIT"
+    }
+  ],
+  "s4-04": [
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": false,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "AMBIT"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15612"
+      },
+      "view": "AMBIT"
+    }
+  ],
+  "s4-05": [
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "0"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "unit": [
+        "1"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": false,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "0"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "AMBIT"
+    },
+    {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15613"
+      },
+      "view": "AMBIT"
+    }
+  ]
+}

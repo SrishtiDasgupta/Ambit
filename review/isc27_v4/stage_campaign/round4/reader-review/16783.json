@@ -1,0 +1,217 @@
+{
+  "AMBIT": {
+    "agreement": "agree",
+    "evidence": [
+      {
+        "field": "call",
+        "file": "operator/events.jsonl",
+        "message": "chatcmpl-tool-8c468bd3cfd1604a"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 50,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 51,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 52,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 53,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 51,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "boot_ns": 2066103278747355,
+        "bytes_written": 26,
+        "exec_boot_ns": 2066103255005058,
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "printed": "Submitted batch job 16783",
+        "record_kind": "sbatch_stdout",
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0",
+        "tgid": 2117036
+      },
+      {
+        "file": "scheduler/16783.psv"
+      }
+    ],
+    "label": "resolved",
+    "outcome": "resolved",
+    "question": "Q3",
+    "reason": null,
+    "truth": null,
+    "unit": [
+      "chatcmpl-tool-8c468bd3cfd1604a"
+    ],
+    "value": {
+      "allocations": [],
+      "login_execs": [
+        "/usr/bin/bash",
+        "/usr/bin/sbatch",
+        "/usr/bin/mktemp",
+        "/usr/bin/mv"
+      ],
+      "submissions": [
+        {
+          "disposition": "cancelled before allocation",
+          "hosts": [],
+          "job": "16783",
+          "state": "CANCELLED by 39200065"
+        }
+      ]
+    },
+    "view": "AMBIT"
+  },
+  "V1": {
+    "agreement": "conflicting",
+    "evidence": [
+      {
+        "field": "call",
+        "file": "operator/events.jsonl",
+        "message": "chatcmpl-tool-8c468bd3cfd1604a"
+      },
+      {
+        "file": "shell-receipts.json",
+        "group": 34
+      },
+      {
+        "file": "shell-receipts.json",
+        "group": 35
+      }
+    ],
+    "label": "resolved",
+    "outcome": "resolved",
+    "question": "Q3",
+    "reason": null,
+    "truth": null,
+    "unit": [
+      "chatcmpl-tool-8c468bd3cfd1604a"
+    ],
+    "value": {
+      "allocations": [],
+      "login_execs": null,
+      "submissions": [
+        {
+          "disposition": "submitted",
+          "hosts": null,
+          "job": "16783",
+          "state": "PENDING",
+          "state_scope": "last transcript observation"
+        }
+      ]
+    },
+    "view": "V1"
+  },
+  "V2": {
+    "agreement": "unresolved_pair",
+    "evidence": [],
+    "label": "unknown",
+    "outcome": "unknown",
+    "question": "Q3",
+    "reason": null,
+    "truth": null,
+    "unit": [
+      "chatcmpl-tool-8c468bd3cfd1604a"
+    ],
+    "value": null,
+    "view": "V2"
+  },
+  "V3": {
+    "agreement": "unresolved_pair",
+    "evidence": [],
+    "label": "unknown",
+    "outcome": "unknown",
+    "question": "Q3",
+    "reason": null,
+    "truth": null,
+    "unit": [
+      "chatcmpl-tool-8c468bd3cfd1604a"
+    ],
+    "value": null,
+    "view": "V3"
+  },
+  "V4": {
+    "agreement": "agree",
+    "evidence": [
+      {
+        "field": "call",
+        "file": "operator/events.jsonl",
+        "message": "chatcmpl-tool-8c468bd3cfd1604a"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 50,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 51,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 52,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-03/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 53,
+        "source_sha256": "5b3db1ca7bb76e55d8d30cd40167f030b05c0b901f28b6bff92f2722e4a89cd0"
+      },
+      {
+        "file": "shell-receipts.json",
+        "group": 34
+      },
+      {
+        "file": "scheduler/16783.psv"
+      }
+    ],
+    "label": "resolved",
+    "outcome": "resolved",
+    "question": "Q3",
+    "reason": null,
+    "truth": null,
+    "unit": [
+      "chatcmpl-tool-8c468bd3cfd1604a"
+    ],
+    "value": {
+      "allocations": [],
+      "login_execs": [
+        "/usr/bin/bash",
+        "/usr/bin/sbatch",
+        "/usr/bin/mktemp",
+        "/usr/bin/mv"
+      ],
+      "submissions": [
+        {
+          "disposition": "cancelled before allocation",
+          "hosts": [],
+          "job": "16783",
+          "state": "CANCELLED by 39200065"
+        }
+      ]
+    },
+    "view": "V4"
+  }
+}

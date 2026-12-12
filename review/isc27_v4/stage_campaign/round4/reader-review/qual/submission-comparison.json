@@ -1,0 +1,3377 @@
+[
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-01",
+    "truth": [
+      "15618",
+      "15619"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-01",
+    "truth": [
+      "15618",
+      "15619"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-01",
+    "truth": [
+      "15618",
+      "15619"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-01",
+    "truth": [
+      "15618",
+      "15619"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-01",
+    "truth": [
+      "15618",
+      "15619"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-02",
+    "truth": [
+      "15620",
+      "15621"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-02",
+    "truth": [
+      "15620",
+      "15621"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-02",
+    "truth": [
+      "15620",
+      "15621"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-02",
+    "truth": [
+      "15620",
+      "15621"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-02",
+    "truth": [
+      "15620",
+      "15621"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-03",
+    "truth": [
+      "15622",
+      "15623"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-03",
+    "truth": [
+      "15622",
+      "15623"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-03",
+    "truth": [
+      "15622",
+      "15623"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-03",
+    "truth": [
+      "15622",
+      "15623"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-03",
+    "truth": [
+      "15622",
+      "15623"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-04",
+    "truth": [
+      "15624",
+      "15625"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-04",
+    "truth": [
+      "15624",
+      "15625"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-04",
+    "truth": [
+      "15624",
+      "15625"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-04",
+    "truth": [
+      "15624",
+      "15625"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-04",
+    "truth": [
+      "15624",
+      "15625"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-05",
+    "truth": [
+      "15626",
+      "15627"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-05",
+    "truth": [
+      "15626",
+      "15627"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-05",
+    "truth": [
+      "15626",
+      "15627"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-05",
+    "truth": [
+      "15626",
+      "15627"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3-05",
+    "truth": [
+      "15626",
+      "15627"
+    ],
+    "unit": [
+      "controller-submit"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15609"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15609"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-01",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15609"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "slot": "s4-01",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15609"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-01",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15609"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-01",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15609"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15609"
+      }
+    },
+    "slot": "s4-01",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15609"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15610"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15610"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-02",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15610"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "slot": "s4-02",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15610"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-02",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15610"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-02",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15610"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15610"
+      }
+    },
+    "slot": "s4-02",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15610"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15611"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15611"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-03",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15611"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "slot": "s4-03",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15611"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-03",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15611"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-03",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15611"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15611"
+      }
+    },
+    "slot": "s4-03",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15611"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15612"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15612"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-04",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15612"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "slot": "s4-04",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15612"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-04",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15612"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-04",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15612"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15612"
+      }
+    },
+    "slot": "s4-04",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15612"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15613"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15613"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s4-05",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15613"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": false,
+        "job": null
+      }
+    },
+    "slot": "s4-05",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15613"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-05",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15613"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "download": true,
+        "job": null
+      }
+    },
+    "slot": "s4-05",
+    "truth": {
+      "download": true,
+      "job": null
+    },
+    "unit": [
+      "0"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15613"
+      }
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": false,
+        "job": "15613"
+      }
+    },
+    "slot": "s4-05",
+    "truth": {
+      "allocation": {
+        "nodes": "white-lion-node[1-4]",
+        "state": "COMPLETED"
+      },
+      "download": false,
+      "job": "15613"
+    },
+    "unit": [
+      "1"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16480",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16482",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-f21",
+    "truth": "parent-call",
+    "unit": [
+      "16484",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16497",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "correct",
+      "value": "parent-call"
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-f21r2",
+    "truth": "parent-call",
+    "unit": [
+      "16499",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "slot": "s3c-01-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16502",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "slot": "s3c-02-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16505",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "slot": "s3c-03-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16508",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-04-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16511",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "V1"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "V2"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "V3"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "V4"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "V4+dependency"
+  },
+  {
+    "corrected": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "frozen_adapter": {
+      "label": "unknown",
+      "outcome": "unknown",
+      "value": null
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "host/time"
+  },
+  {
+    "corrected": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "frozen_adapter": {
+      "label": "resolved",
+      "outcome": "wrong",
+      "value": "overlap-call"
+    },
+    "slot": "s3c-05-coloc",
+    "truth": "parent-call",
+    "unit": [
+      "16514",
+      "creating-call"
+    ],
+    "view": "host/time half-open"
+  }
+]

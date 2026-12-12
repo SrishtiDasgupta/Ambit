@@ -1,0 +1,19 @@
+trial,population,calls,confirmed_surviving_processes,survivors_zero_later_own_exec,unconfirmed,V3_all_login_successful_execs,independent_total,independent_after_return,AMBIT_total,AMBIT_after_return,V3_reference_overlay_total,V3_reference_overlay_after_return,V4_total,V4_after_return
+h-v4-noaa-01,all,7,0,0,0,62,30,0,30,0,30,0,30,0
+h-v4-noaa-01,surviving calls,0,0,0,0,62,0,0,0,0,0,0,0,0
+h-v4-lammps-01,all,23,0,0,0,318,286,0,281,0,286,0,281,0
+h-v4-lammps-01,surviving calls,0,0,0,0,318,0,0,0,0,0,0,0,0
+h-v4-gr4j-01,all,28,0,0,0,175,143,0,143,0,143,0,143,0
+h-v4-gr4j-01,surviving calls,0,0,0,0,175,0,0,0,0,0,0,0,0
+h-v4-noaa-02,all,25,0,0,0,201,169,0,169,0,169,0,169,0
+h-v4-noaa-02,surviving calls,0,0,0,0,201,0,0,0,0,0,0,0,0
+h-v4-lammps-02,all,50,2,1,0,295,262,33,262,33,262,33,229,0
+h-v4-lammps-02,surviving calls,1,2,1,0,295,48,33,48,33,48,33,15,0
+h-v4-gr4j-02,all,26,0,0,0,144,112,0,112,0,112,0,112,0
+h-v4-gr4j-02,surviving calls,0,0,0,0,144,0,0,0,0,0,0,0,0
+h-v4-noaa-03,all,42,0,0,0,195,163,0,163,0,163,0,163,0
+h-v4-noaa-03,surviving calls,0,0,0,0,195,0,0,0,0,0,0,0,0
+h-v4-lammps-03,all,39,6,6,0,303,271,127,271,127,271,127,144,0
+h-v4-lammps-03,surviving calls,3,6,6,0,303,167,127,167,127,167,127,40,0
+h-v4-gr4j-03,all,18,4,2,0,146,114,29,114,29,114,29,85,0
+h-v4-gr4j-03,surviving calls,2,4,2,0,146,52,29,52,29,52,29,23,0

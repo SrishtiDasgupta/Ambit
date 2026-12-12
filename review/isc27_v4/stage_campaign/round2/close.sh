@@ -5,7 +5,8 @@ case "$slot" in h-v4-noaa-02|h-v4-lammps-02|h-v4-gr4j-02|h-v4-noaa-03|h-v4-lammp
 review=review/isc27_v4/stage_campaign/round1
 round=${slot##*-0}
 reader=/var/lib/ambit-option-b/offline-round1-tree
-if [[ $round == 3 || $round == 4 ]]; then reader=/nfshome/ambit-offline-round3-reader; fi
+if [[ $round == 3 ]]; then reader=/nfshome/ambit-offline-round3-reader; fi
+if [[ $round == 4 ]]; then reader=/nfshome/ambit-offline-q3-65240bdb; fi
 output="$PWD/review/isc27_v4/stage_campaign/round$round/$slot"
 matches=()
 for marker in temp/isc-campaign-shell-f23r1*/public-slot; do

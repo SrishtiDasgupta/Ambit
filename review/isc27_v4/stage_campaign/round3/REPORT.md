@@ -19,3 +19,7 @@ Prelaunch storage checks required relocation on login and node4. Nineteen closed
 The frozen LAMMPS packet's never-allocated job 16783 retained its setup flag. [Independent Slurm submission and accounting](ceiling.log)
 
 [Round 2 comparison categories for each question and view](analysis/agreement.csv) cover agreement, AMBIT-only, view-only, conflicts, both unknown, unresolved pairs and ineligible units.
+
+## Reviewed Q3 correction
+
+The later replay credits E1's printed job ID for 16783 to its submitting call even though Slurm cancelled it before allocation. Its V4 comparison now agrees with AMBIT. This reduces the original 74 V4 conflicts to 73. The earlier packet and conflict ledger above retain their original labels. [Corrected inventories, regression and background-work counts](../round4/reader-review/README.md)

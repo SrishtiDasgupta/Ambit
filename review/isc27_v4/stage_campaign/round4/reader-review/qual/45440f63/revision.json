@@ -1,0 +1,6 @@
+{
+  "commit": "45440f63784309fee25caf36c464f4e11b6d65bb",
+  "git_archive_sha256": "e95ad2668a6b76e0220287a561d138935bae42ffd7729fb729073bb822b47d0f",
+  "sources": "git archive src tests/ambit",
+  "inputs": "local frozen archives"
+}

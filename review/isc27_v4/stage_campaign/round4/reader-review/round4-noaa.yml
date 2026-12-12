@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {work: /nfshome/ambit-offline-q3-65240bdb}
+  tasks:
+    - command: nice -n 15 /usr/bin/python3.10 -B {{ work }}/replay.py h-v4-noaa-04 {{ work }}/h-v4-noaa-04.json.gz
+      environment: {PYTHONPATH: '{{ work }}'}
+    - fetch:
+        src: '{{ work }}/h-v4-noaa-04.json.gz'
+        dest: '{{ playbook_dir }}/round4/h-v4-noaa-04.json.gz'
+        flat: true

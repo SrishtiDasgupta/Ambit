@@ -1,0 +1,54 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  18:28:26 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  18:28:26 +0100 (0:00:00.015)       0:00:00.024 ***** 
+changed: [white-lion-login]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  18:28:26 +0100 (0:00:00.475)       0:00:00.499 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  18:29:17 +0100 (0:00:50.287)       0:00:50.786 ***** 
+changed: [white-lion-login] => (item=h-v4-noaa-01)
+changed: [white-lion-login] => (item=h-v4-lammps-01)
+changed: [white-lion-login] => (item=h-v4-gr4j-01)
+changed: [white-lion-login] => (item=h-v4-noaa-02)
+changed: [white-lion-login] => (item=h-v4-lammps-02)
+changed: [white-lion-login] => (item=h-v4-gr4j-02)
+changed: [white-lion-login] => (item=h-v4-noaa-03)
+changed: [white-lion-login] => (item=h-v4-lammps-03)
+changed: [white-lion-login] => (item=h-v4-gr4j-03)
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  18:32:58 +0100 (0:03:41.356)       0:04:32.143 ***** 
+changed: [white-lion-login] => (item=h-v4-noaa-01)
+changed: [white-lion-login] => (item=h-v4-lammps-01)
+changed: [white-lion-login] => (item=h-v4-gr4j-01)
+changed: [white-lion-login] => (item=h-v4-noaa-02)
+changed: [white-lion-login] => (item=h-v4-lammps-02)
+changed: [white-lion-login] => (item=h-v4-gr4j-02)
+changed: [white-lion-login] => (item=h-v4-noaa-03)
+changed: [white-lion-login] => (item=h-v4-lammps-03)
+changed: [white-lion-login] => (item=h-v4-gr4j-03)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  18:33:02 +0100 (0:00:04.461)       0:04:36.605 ***** 
+=============================================================================== 
+command --------------------------------------------------------------- 221.36s
+unarchive -------------------------------------------------------------- 50.29s
+fetch ------------------------------------------------------------------- 4.46s
+file -------------------------------------------------------------------- 0.48s
+assert ------------------------------------------------------------------ 0.02s

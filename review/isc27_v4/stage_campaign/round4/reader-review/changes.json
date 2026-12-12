@@ -1,0 +1,1303 @@
+[
+  {
+    "trial": "h-v4-gr4j-01",
+    "call": "chatcmpl-tool-92cd55d647b33579",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16766",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16766",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-gr4j-01",
+    "call": "chatcmpl-tool-92cd55d647b33579",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16766",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16766",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-gr4j-01",
+    "call": "chatcmpl-tool-92cd55d647b33579",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16766",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16766",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-gr4j-02",
+    "call": "chatcmpl-tool-ad1cc467fbb96982",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16774",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16774",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-gr4j-02",
+    "call": "chatcmpl-tool-ad1cc467fbb96982",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16774",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16774",
+        "state": "COMPLETED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-gr4j-02",
+    "call": "chatcmpl-tool-ad1cc467fbb96982",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16774",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16774",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-9f157efdd9604ef7",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16764",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16764",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-9f157efdd9604ef7",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16764",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16764",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-9f157efdd9604ef7",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16764",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16764",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-acb0fbb2d38ef43b",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16765",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16765",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-acb0fbb2d38ef43b",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16765",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16765",
+        "state": null
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "call": "chatcmpl-tool-acb0fbb2d38ef43b",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16765",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2"
+        ],
+        "job": "16765",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8a16bf358dc6ed71",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16769",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16769",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8a16bf358dc6ed71",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16769",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16769",
+        "state": "FAILED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8a16bf358dc6ed71",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16769",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16769",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8bbf8da3f1ecff96",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16772",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16772",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8bbf8da3f1ecff96",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16772",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16772",
+        "state": "FAILED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8bbf8da3f1ecff96",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16772",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16772",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8e2b5ab56472dacd",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16768",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16768",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8e2b5ab56472dacd",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16768",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16768",
+        "state": "FAILED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-8e2b5ab56472dacd",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16768",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16768",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-a3faf3dce528abff",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16771",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16771",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-a3faf3dce528abff",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16771",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16771",
+        "state": "FAILED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-a3faf3dce528abff",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16771",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16771",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-b30a0203a8d9c6a0",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16773",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16773",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-b30a0203a8d9c6a0",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16773",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16773",
+        "state": "COMPLETED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "call": "chatcmpl-tool-b30a0203a8d9c6a0",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16773",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16773",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-81ae4cdd255c76b0",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16785",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16785",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-81ae4cdd255c76b0",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16785",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16785",
+        "state": "COMPLETED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-81ae4cdd255c76b0",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16785",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16785",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8c468bd3cfd1604a",
+    "view": "AMBIT",
+    "old_allocations": [],
+    "new_submissions": [
+      {
+        "disposition": "cancelled before allocation",
+        "hosts": [],
+        "job": "16783",
+        "state": "CANCELLED by 39200065"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8c468bd3cfd1604a",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [],
+        "job": "16783",
+        "state": "CANCELLED by 39200065"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16783",
+        "state": "PENDING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8c468bd3cfd1604a",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [],
+        "job": "16783",
+        "state": "CANCELLED by 39200065"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "cancelled before allocation",
+        "hosts": [],
+        "job": "16783",
+        "state": "CANCELLED by 39200065"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8e81bf7d7a055889",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16784",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16784",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8e81bf7d7a055889",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16784",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16784",
+        "state": "FAILED",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "call": "chatcmpl-tool-8e81bf7d7a055889",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16784",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16784",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-02",
+    "call": "chatcmpl-tool-9182d4d8d6b0d971",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16767",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16767",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-02",
+    "call": "chatcmpl-tool-9182d4d8d6b0d971",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16767",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16767",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-02",
+    "call": "chatcmpl-tool-9182d4d8d6b0d971",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16767",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16767",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-98c0ae738658bd1b",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16781",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16781",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-98c0ae738658bd1b",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16781",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16781",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-98c0ae738658bd1b",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16781",
+        "state": "FAILED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16781",
+        "state": "FAILED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-9f7534695b3eaaf9",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16780",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16780",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-9f7534695b3eaaf9",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16780",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16780",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-9f7534695b3eaaf9",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16780",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16780",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-acc8a897c574f2b6",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16782",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16782",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-acc8a897c574f2b6",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16782",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16782",
+        "state": null
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-acc8a897c574f2b6",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16782",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16782",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-bfc4977dfa5b24f7",
+    "view": "AMBIT",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16779",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16779",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-bfc4977dfa5b24f7",
+    "view": "V1",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16779",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": null,
+        "job": "16779",
+        "state": "RUNNING",
+        "state_scope": "last transcript observation"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "call": "chatcmpl-tool-bfc4977dfa5b24f7",
+    "view": "V4",
+    "old_allocations": [
+      {
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16779",
+        "state": "COMPLETED"
+      }
+    ],
+    "new_submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1"
+        ],
+        "job": "16779",
+        "state": "COMPLETED"
+      }
+    ],
+    "old_label": "resolved",
+    "new_label": "resolved"
+  }
+]

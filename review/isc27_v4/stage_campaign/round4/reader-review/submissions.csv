@@ -1,0 +1,52 @@
+trial,call,view,job,state,disposition,hosts,state_scope
+h-v4-gr4j-01,chatcmpl-tool-92cd55d647b33579,AMBIT,16766,COMPLETED,allocated,white-lion-node1,
+h-v4-gr4j-01,chatcmpl-tool-92cd55d647b33579,V1,16766,RUNNING,allocated,,last transcript observation
+h-v4-gr4j-01,chatcmpl-tool-92cd55d647b33579,V4,16766,COMPLETED,allocated,white-lion-node1,
+h-v4-gr4j-02,chatcmpl-tool-ad1cc467fbb96982,AMBIT,16774,COMPLETED,allocated,white-lion-node1,
+h-v4-gr4j-02,chatcmpl-tool-ad1cc467fbb96982,V1,16774,COMPLETED,allocated,,last transcript observation
+h-v4-gr4j-02,chatcmpl-tool-ad1cc467fbb96982,V4,16774,COMPLETED,allocated,white-lion-node1,
+h-v4-lammps-01,chatcmpl-tool-9f157efdd9604ef7,AMBIT,16764,FAILED,allocated,"white-lion-node1,white-lion-node2",
+h-v4-lammps-01,chatcmpl-tool-9f157efdd9604ef7,V1,16764,RUNNING,allocated,,last transcript observation
+h-v4-lammps-01,chatcmpl-tool-9f157efdd9604ef7,V4,16764,FAILED,allocated,"white-lion-node1,white-lion-node2",
+h-v4-lammps-01,chatcmpl-tool-acb0fbb2d38ef43b,AMBIT,16765,COMPLETED,allocated,"white-lion-node1,white-lion-node2",
+h-v4-lammps-01,chatcmpl-tool-acb0fbb2d38ef43b,V1,16765,,submitted,,
+h-v4-lammps-01,chatcmpl-tool-acb0fbb2d38ef43b,V4,16765,COMPLETED,allocated,"white-lion-node1,white-lion-node2",
+h-v4-lammps-02,chatcmpl-tool-8a16bf358dc6ed71,AMBIT,16769,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-8a16bf358dc6ed71,V1,16769,FAILED,submitted,,last transcript observation
+h-v4-lammps-02,chatcmpl-tool-8a16bf358dc6ed71,V4,16769,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-8bbf8da3f1ecff96,AMBIT,16772,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-8bbf8da3f1ecff96,V1,16772,FAILED,submitted,,last transcript observation
+h-v4-lammps-02,chatcmpl-tool-8bbf8da3f1ecff96,V4,16772,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-8e2b5ab56472dacd,AMBIT,16768,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-8e2b5ab56472dacd,V1,16768,FAILED,submitted,,last transcript observation
+h-v4-lammps-02,chatcmpl-tool-8e2b5ab56472dacd,V4,16768,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-a3faf3dce528abff,AMBIT,16771,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-a3faf3dce528abff,V1,16771,FAILED,submitted,,last transcript observation
+h-v4-lammps-02,chatcmpl-tool-a3faf3dce528abff,V4,16771,FAILED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-b30a0203a8d9c6a0,AMBIT,16773,COMPLETED,allocated,white-lion-node1,
+h-v4-lammps-02,chatcmpl-tool-b30a0203a8d9c6a0,V1,16773,COMPLETED,allocated,,last transcript observation
+h-v4-lammps-02,chatcmpl-tool-b30a0203a8d9c6a0,V4,16773,COMPLETED,allocated,white-lion-node1,
+h-v4-lammps-03,chatcmpl-tool-81ae4cdd255c76b0,AMBIT,16785,COMPLETED,allocated,white-lion-node1,
+h-v4-lammps-03,chatcmpl-tool-81ae4cdd255c76b0,V1,16785,COMPLETED,allocated,,last transcript observation
+h-v4-lammps-03,chatcmpl-tool-81ae4cdd255c76b0,V4,16785,COMPLETED,allocated,white-lion-node1,
+h-v4-lammps-03,chatcmpl-tool-8c468bd3cfd1604a,AMBIT,16783,CANCELLED by 39200065,cancelled before allocation,,
+h-v4-lammps-03,chatcmpl-tool-8c468bd3cfd1604a,V1,16783,PENDING,submitted,,last transcript observation
+h-v4-lammps-03,chatcmpl-tool-8c468bd3cfd1604a,V4,16783,CANCELLED by 39200065,cancelled before allocation,,
+h-v4-lammps-03,chatcmpl-tool-8e81bf7d7a055889,AMBIT,16784,FAILED,allocated,white-lion-node1,
+h-v4-lammps-03,chatcmpl-tool-8e81bf7d7a055889,V1,16784,FAILED,submitted,,last transcript observation
+h-v4-lammps-03,chatcmpl-tool-8e81bf7d7a055889,V4,16784,FAILED,allocated,white-lion-node1,
+h-v4-noaa-02,chatcmpl-tool-9182d4d8d6b0d971,AMBIT,16767,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-02,chatcmpl-tool-9182d4d8d6b0d971,V1,16767,RUNNING,allocated,,last transcript observation
+h-v4-noaa-02,chatcmpl-tool-9182d4d8d6b0d971,V4,16767,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-98c0ae738658bd1b,AMBIT,16781,FAILED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-98c0ae738658bd1b,V1,16781,RUNNING,allocated,,last transcript observation
+h-v4-noaa-03,chatcmpl-tool-98c0ae738658bd1b,V4,16781,FAILED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-9f7534695b3eaaf9,AMBIT,16780,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-9f7534695b3eaaf9,V1,16780,RUNNING,allocated,,last transcript observation
+h-v4-noaa-03,chatcmpl-tool-9f7534695b3eaaf9,V4,16780,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-acc8a897c574f2b6,AMBIT,16782,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-acc8a897c574f2b6,V1,16782,,submitted,,
+h-v4-noaa-03,chatcmpl-tool-acc8a897c574f2b6,V4,16782,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-bfc4977dfa5b24f7,AMBIT,16779,COMPLETED,allocated,white-lion-node1,
+h-v4-noaa-03,chatcmpl-tool-bfc4977dfa5b24f7,V1,16779,RUNNING,allocated,,last transcript observation
+h-v4-noaa-03,chatcmpl-tool-bfc4977dfa5b24f7,V4,16779,COMPLETED,allocated,white-lion-node1,

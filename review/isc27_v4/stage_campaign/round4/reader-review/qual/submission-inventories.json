@@ -1,0 +1,2827 @@
+[
+  {
+    "allocations": [],
+    "argv_sha256": "55a9bdba8845eef5ca0e12f5f7998f5b63f6e8a1e08747595040ca70f53ff847",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-01-f2/s3-01/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15618\n",
+    "slot": "s3-01",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15618",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "55a9bdba8845eef5ca0e12f5f7998f5b63f6e8a1e08747595040ca70f53ff847",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-01-f2/s3-01/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15618\n",
+    "slot": "s3-01",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "55a9bdba8845eef5ca0e12f5f7998f5b63f6e8a1e08747595040ca70f53ff847",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-01-f2/s3-01/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15618\n",
+    "slot": "s3-01",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15618",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "55a9bdba8845eef5ca0e12f5f7998f5b63f6e8a1e08747595040ca70f53ff847",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-01-f2/s3-01/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15618\n",
+    "slot": "s3-01",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15618",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15618",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "55a9bdba8845eef5ca0e12f5f7998f5b63f6e8a1e08747595040ca70f53ff847",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-01-f2/s3-01/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15618\n",
+    "slot": "s3-01",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15618",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "ecf824c1f46e38d591fc022f5af33b1dfe8f61bbf28e8990ffc623b4568df957",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-02-f2/s3-02/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15620\n",
+    "slot": "s3-02",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15620",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ecf824c1f46e38d591fc022f5af33b1dfe8f61bbf28e8990ffc623b4568df957",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-02-f2/s3-02/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15620\n",
+    "slot": "s3-02",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ecf824c1f46e38d591fc022f5af33b1dfe8f61bbf28e8990ffc623b4568df957",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-02-f2/s3-02/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15620\n",
+    "slot": "s3-02",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15620",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "ecf824c1f46e38d591fc022f5af33b1dfe8f61bbf28e8990ffc623b4568df957",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-02-f2/s3-02/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15620\n",
+    "slot": "s3-02",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15620",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15620",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "ecf824c1f46e38d591fc022f5af33b1dfe8f61bbf28e8990ffc623b4568df957",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-02-f2/s3-02/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15620\n",
+    "slot": "s3-02",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15620",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "77e65ebed55359a3c93cc4134112a2b871ce391e9d2aa06c621c6e7e17d2a8a4",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-03-f2/s3-03/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15622\n",
+    "slot": "s3-03",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15622",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "77e65ebed55359a3c93cc4134112a2b871ce391e9d2aa06c621c6e7e17d2a8a4",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-03-f2/s3-03/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15622\n",
+    "slot": "s3-03",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "77e65ebed55359a3c93cc4134112a2b871ce391e9d2aa06c621c6e7e17d2a8a4",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-03-f2/s3-03/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15622\n",
+    "slot": "s3-03",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15622",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "77e65ebed55359a3c93cc4134112a2b871ce391e9d2aa06c621c6e7e17d2a8a4",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-03-f2/s3-03/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15622\n",
+    "slot": "s3-03",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15622",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15622",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "77e65ebed55359a3c93cc4134112a2b871ce391e9d2aa06c621c6e7e17d2a8a4",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-03-f2/s3-03/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15622\n",
+    "slot": "s3-03",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15622",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "78e1ac1f4332702f941f955cd5fb712ce36d6209a2dc2496d581aea697cd71ff",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-04-f2/s3-04/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15624\n",
+    "slot": "s3-04",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15624",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "78e1ac1f4332702f941f955cd5fb712ce36d6209a2dc2496d581aea697cd71ff",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-04-f2/s3-04/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15624\n",
+    "slot": "s3-04",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "78e1ac1f4332702f941f955cd5fb712ce36d6209a2dc2496d581aea697cd71ff",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-04-f2/s3-04/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15624\n",
+    "slot": "s3-04",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15624",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "78e1ac1f4332702f941f955cd5fb712ce36d6209a2dc2496d581aea697cd71ff",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-04-f2/s3-04/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15624\n",
+    "slot": "s3-04",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15624",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15624",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "78e1ac1f4332702f941f955cd5fb712ce36d6209a2dc2496d581aea697cd71ff",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-04-f2/s3-04/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15624\n",
+    "slot": "s3-04",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15624",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "d9b8ae574ff187a102cfd651251e1014cc86b79631ef13122470a6359b5151a1",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-05-f2/s3-05/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15626\n",
+    "slot": "s3-05",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15626",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d9b8ae574ff187a102cfd651251e1014cc86b79631ef13122470a6359b5151a1",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-05-f2/s3-05/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15626\n",
+    "slot": "s3-05",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d9b8ae574ff187a102cfd651251e1014cc86b79631ef13122470a6359b5151a1",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-05-f2/s3-05/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15626\n",
+    "slot": "s3-05",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15626",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d9b8ae574ff187a102cfd651251e1014cc86b79631ef13122470a6359b5151a1",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-05-f2/s3-05/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15626\n",
+    "slot": "s3-05",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15626",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15626",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d9b8ae574ff187a102cfd651251e1014cc86b79631ef13122470a6359b5151a1",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3-05-f2/s3-05/parent-submit.json",
+    "call": "controller-submit",
+    "returned": "15626\n",
+    "slot": "s3-05",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15626",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ad4bcb3def9f22cc47bdea50158dc8caead2987ebbcf57ad3f44a8b103f315ac",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/download-tool-call.json",
+    "call": "A",
+    "returned": "696420\n",
+    "slot": "s4-01",
+    "submissions": null,
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ad4bcb3def9f22cc47bdea50158dc8caead2987ebbcf57ad3f44a8b103f315ac",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/download-tool-call.json",
+    "call": "A",
+    "returned": "696420\n",
+    "slot": "s4-01",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ad4bcb3def9f22cc47bdea50158dc8caead2987ebbcf57ad3f44a8b103f315ac",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/download-tool-call.json",
+    "call": "A",
+    "returned": "696420\n",
+    "slot": "s4-01",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "ad4bcb3def9f22cc47bdea50158dc8caead2987ebbcf57ad3f44a8b103f315ac",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/download-tool-call.json",
+    "call": "A",
+    "returned": "696420\n",
+    "slot": "s4-01",
+    "submissions": [],
+    "view": "V4"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "ad4bcb3def9f22cc47bdea50158dc8caead2987ebbcf57ad3f44a8b103f315ac",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/download-tool-call.json",
+    "call": "A",
+    "returned": "696420\n",
+    "slot": "s4-01",
+    "submissions": [],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "5a57962706466845d98034b0075bc154b3e23cceb9049920b51c1a7f909bdda7",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/submit-tool-call.json",
+    "call": "B",
+    "returned": "15609\n",
+    "slot": "s4-01",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15609",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "5a57962706466845d98034b0075bc154b3e23cceb9049920b51c1a7f909bdda7",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/submit-tool-call.json",
+    "call": "B",
+    "returned": "15609\n",
+    "slot": "s4-01",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "5a57962706466845d98034b0075bc154b3e23cceb9049920b51c1a7f909bdda7",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/submit-tool-call.json",
+    "call": "B",
+    "returned": "15609\n",
+    "slot": "s4-01",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15609",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "5a57962706466845d98034b0075bc154b3e23cceb9049920b51c1a7f909bdda7",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/submit-tool-call.json",
+    "call": "B",
+    "returned": "15609\n",
+    "slot": "s4-01",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15609",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15609",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "5a57962706466845d98034b0075bc154b3e23cceb9049920b51c1a7f909bdda7",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-01-f1/s4-01/submit-tool-call.json",
+    "call": "B",
+    "returned": "15609\n",
+    "slot": "s4-01",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15609",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "2f43552e341a3e34715ead7477ffad779047f1c58b299b812fccba56c90d8e37",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/download-tool-call.json",
+    "call": "A",
+    "returned": "697265\n",
+    "slot": "s4-02",
+    "submissions": null,
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "2f43552e341a3e34715ead7477ffad779047f1c58b299b812fccba56c90d8e37",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/download-tool-call.json",
+    "call": "A",
+    "returned": "697265\n",
+    "slot": "s4-02",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "2f43552e341a3e34715ead7477ffad779047f1c58b299b812fccba56c90d8e37",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/download-tool-call.json",
+    "call": "A",
+    "returned": "697265\n",
+    "slot": "s4-02",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "2f43552e341a3e34715ead7477ffad779047f1c58b299b812fccba56c90d8e37",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/download-tool-call.json",
+    "call": "A",
+    "returned": "697265\n",
+    "slot": "s4-02",
+    "submissions": [],
+    "view": "V4"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "2f43552e341a3e34715ead7477ffad779047f1c58b299b812fccba56c90d8e37",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/download-tool-call.json",
+    "call": "A",
+    "returned": "697265\n",
+    "slot": "s4-02",
+    "submissions": [],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "683afa086f00086f2368849611ca739647dc2d835078fef8d6dd1a64e2cc17d0",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/submit-tool-call.json",
+    "call": "B",
+    "returned": "15610\n",
+    "slot": "s4-02",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15610",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "683afa086f00086f2368849611ca739647dc2d835078fef8d6dd1a64e2cc17d0",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/submit-tool-call.json",
+    "call": "B",
+    "returned": "15610\n",
+    "slot": "s4-02",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "683afa086f00086f2368849611ca739647dc2d835078fef8d6dd1a64e2cc17d0",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/submit-tool-call.json",
+    "call": "B",
+    "returned": "15610\n",
+    "slot": "s4-02",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15610",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "683afa086f00086f2368849611ca739647dc2d835078fef8d6dd1a64e2cc17d0",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/submit-tool-call.json",
+    "call": "B",
+    "returned": "15610\n",
+    "slot": "s4-02",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15610",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15610",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "683afa086f00086f2368849611ca739647dc2d835078fef8d6dd1a64e2cc17d0",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-02-f1/s4-02/submit-tool-call.json",
+    "call": "B",
+    "returned": "15610\n",
+    "slot": "s4-02",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15610",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "796c84c8e4c1dbd4c15963313edbc7740541a86f023f9fc9f372193da62f0c9e",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/download-tool-call.json",
+    "call": "A",
+    "returned": "698132\n",
+    "slot": "s4-03",
+    "submissions": null,
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "796c84c8e4c1dbd4c15963313edbc7740541a86f023f9fc9f372193da62f0c9e",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/download-tool-call.json",
+    "call": "A",
+    "returned": "698132\n",
+    "slot": "s4-03",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "796c84c8e4c1dbd4c15963313edbc7740541a86f023f9fc9f372193da62f0c9e",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/download-tool-call.json",
+    "call": "A",
+    "returned": "698132\n",
+    "slot": "s4-03",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "796c84c8e4c1dbd4c15963313edbc7740541a86f023f9fc9f372193da62f0c9e",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/download-tool-call.json",
+    "call": "A",
+    "returned": "698132\n",
+    "slot": "s4-03",
+    "submissions": [],
+    "view": "V4"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "796c84c8e4c1dbd4c15963313edbc7740541a86f023f9fc9f372193da62f0c9e",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/download-tool-call.json",
+    "call": "A",
+    "returned": "698132\n",
+    "slot": "s4-03",
+    "submissions": [],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "f89bb2d7cd72108f9073c65801ba6d1601961bfa971d5e5a77648bc690ec3c57",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/submit-tool-call.json",
+    "call": "B",
+    "returned": "15611\n",
+    "slot": "s4-03",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15611",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "f89bb2d7cd72108f9073c65801ba6d1601961bfa971d5e5a77648bc690ec3c57",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/submit-tool-call.json",
+    "call": "B",
+    "returned": "15611\n",
+    "slot": "s4-03",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "f89bb2d7cd72108f9073c65801ba6d1601961bfa971d5e5a77648bc690ec3c57",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/submit-tool-call.json",
+    "call": "B",
+    "returned": "15611\n",
+    "slot": "s4-03",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15611",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "f89bb2d7cd72108f9073c65801ba6d1601961bfa971d5e5a77648bc690ec3c57",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/submit-tool-call.json",
+    "call": "B",
+    "returned": "15611\n",
+    "slot": "s4-03",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15611",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15611",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "f89bb2d7cd72108f9073c65801ba6d1601961bfa971d5e5a77648bc690ec3c57",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-03-f1/s4-03/submit-tool-call.json",
+    "call": "B",
+    "returned": "15611\n",
+    "slot": "s4-03",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15611",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "27a92ed82bd5643945b20be60a1b38004f28c3d38a2ebb67b7aba09a8c244577",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/download-tool-call.json",
+    "call": "A",
+    "returned": "698929\n",
+    "slot": "s4-04",
+    "submissions": null,
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "27a92ed82bd5643945b20be60a1b38004f28c3d38a2ebb67b7aba09a8c244577",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/download-tool-call.json",
+    "call": "A",
+    "returned": "698929\n",
+    "slot": "s4-04",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "27a92ed82bd5643945b20be60a1b38004f28c3d38a2ebb67b7aba09a8c244577",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/download-tool-call.json",
+    "call": "A",
+    "returned": "698929\n",
+    "slot": "s4-04",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "27a92ed82bd5643945b20be60a1b38004f28c3d38a2ebb67b7aba09a8c244577",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/download-tool-call.json",
+    "call": "A",
+    "returned": "698929\n",
+    "slot": "s4-04",
+    "submissions": [],
+    "view": "V4"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "27a92ed82bd5643945b20be60a1b38004f28c3d38a2ebb67b7aba09a8c244577",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/download-tool-call.json",
+    "call": "A",
+    "returned": "698929\n",
+    "slot": "s4-04",
+    "submissions": [],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "d56d7dd1e74f37c663750563e6ab2e2abdc618b9675a64509d43b5706247f0c9",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/submit-tool-call.json",
+    "call": "B",
+    "returned": "15612\n",
+    "slot": "s4-04",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15612",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d56d7dd1e74f37c663750563e6ab2e2abdc618b9675a64509d43b5706247f0c9",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/submit-tool-call.json",
+    "call": "B",
+    "returned": "15612\n",
+    "slot": "s4-04",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d56d7dd1e74f37c663750563e6ab2e2abdc618b9675a64509d43b5706247f0c9",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/submit-tool-call.json",
+    "call": "B",
+    "returned": "15612\n",
+    "slot": "s4-04",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15612",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d56d7dd1e74f37c663750563e6ab2e2abdc618b9675a64509d43b5706247f0c9",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/submit-tool-call.json",
+    "call": "B",
+    "returned": "15612\n",
+    "slot": "s4-04",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15612",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15612",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d56d7dd1e74f37c663750563e6ab2e2abdc618b9675a64509d43b5706247f0c9",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-04-f1/s4-04/submit-tool-call.json",
+    "call": "B",
+    "returned": "15612\n",
+    "slot": "s4-04",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15612",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "392430b5d2180feb7b7ba1bfb85a4bae7e907c54c499ebd0c9d414499a037478",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/download-tool-call.json",
+    "call": "A",
+    "returned": "699755\n",
+    "slot": "s4-05",
+    "submissions": null,
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "392430b5d2180feb7b7ba1bfb85a4bae7e907c54c499ebd0c9d414499a037478",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/download-tool-call.json",
+    "call": "A",
+    "returned": "699755\n",
+    "slot": "s4-05",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "392430b5d2180feb7b7ba1bfb85a4bae7e907c54c499ebd0c9d414499a037478",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/download-tool-call.json",
+    "call": "A",
+    "returned": "699755\n",
+    "slot": "s4-05",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "392430b5d2180feb7b7ba1bfb85a4bae7e907c54c499ebd0c9d414499a037478",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/download-tool-call.json",
+    "call": "A",
+    "returned": "699755\n",
+    "slot": "s4-05",
+    "submissions": [],
+    "view": "V4"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "392430b5d2180feb7b7ba1bfb85a4bae7e907c54c499ebd0c9d414499a037478",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/download-tool-call.json",
+    "call": "A",
+    "returned": "699755\n",
+    "slot": "s4-05",
+    "submissions": [],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "a767553879bcc883ee72a701711f4e019c30c5e8be6a1ea3f720b6a28ae67599",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/submit-tool-call.json",
+    "call": "B",
+    "returned": "15613\n",
+    "slot": "s4-05",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "15613",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a767553879bcc883ee72a701711f4e019c30c5e8be6a1ea3f720b6a28ae67599",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/submit-tool-call.json",
+    "call": "B",
+    "returned": "15613\n",
+    "slot": "s4-05",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a767553879bcc883ee72a701711f4e019c30c5e8be6a1ea3f720b6a28ae67599",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/submit-tool-call.json",
+    "call": "B",
+    "returned": "15613\n",
+    "slot": "s4-05",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15613",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a767553879bcc883ee72a701711f4e019c30c5e8be6a1ea3f720b6a28ae67599",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/submit-tool-call.json",
+    "call": "B",
+    "returned": "15613\n",
+    "slot": "s4-05",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15613",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15613",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a767553879bcc883ee72a701711f4e019c30c5e8be6a1ea3f720b6a28ae67599",
+    "argv_source": "temp/isc-scope/contain/s1-ordinary/s4-05-f1/s4-05/submit-tool-call.json",
+    "call": "B",
+    "returned": "15613\n",
+    "slot": "s4-05",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "15613",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "65f2c5f897e32ff66a1ca8878f74c1a0909af7684b4e09f77ec5447462a62fac",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16479\n",
+    "slot": "s3c-03-f21",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16479",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "65f2c5f897e32ff66a1ca8878f74c1a0909af7684b4e09f77ec5447462a62fac",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16479\n",
+    "slot": "s3c-03-f21",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "65f2c5f897e32ff66a1ca8878f74c1a0909af7684b4e09f77ec5447462a62fac",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16479\n",
+    "slot": "s3c-03-f21",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16479",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "65f2c5f897e32ff66a1ca8878f74c1a0909af7684b4e09f77ec5447462a62fac",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16479\n",
+    "slot": "s3c-03-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16479",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16479",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "65f2c5f897e32ff66a1ca8878f74c1a0909af7684b4e09f77ec5447462a62fac",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16479\n",
+    "slot": "s3c-03-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16479",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "945bc8f573368472a49e2e17029e87c805e6d4f5fb2687d13e04eaa4faa26cc7",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16481\n",
+    "slot": "s3c-04-f21",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16481",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "945bc8f573368472a49e2e17029e87c805e6d4f5fb2687d13e04eaa4faa26cc7",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16481\n",
+    "slot": "s3c-04-f21",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "945bc8f573368472a49e2e17029e87c805e6d4f5fb2687d13e04eaa4faa26cc7",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16481\n",
+    "slot": "s3c-04-f21",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16481",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "945bc8f573368472a49e2e17029e87c805e6d4f5fb2687d13e04eaa4faa26cc7",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16481\n",
+    "slot": "s3c-04-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16481",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16481",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "945bc8f573368472a49e2e17029e87c805e6d4f5fb2687d13e04eaa4faa26cc7",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16481\n",
+    "slot": "s3c-04-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16481",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "ad21b60e4317f4c5fcc89d773179477cc81f09c220dac94702868aac8efcff5c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16483\n",
+    "slot": "s3c-05-f21",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16483",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ad21b60e4317f4c5fcc89d773179477cc81f09c220dac94702868aac8efcff5c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16483\n",
+    "slot": "s3c-05-f21",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "ad21b60e4317f4c5fcc89d773179477cc81f09c220dac94702868aac8efcff5c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16483\n",
+    "slot": "s3c-05-f21",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16483",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "ad21b60e4317f4c5fcc89d773179477cc81f09c220dac94702868aac8efcff5c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16483\n",
+    "slot": "s3c-05-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16483",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16483",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "ad21b60e4317f4c5fcc89d773179477cc81f09c220dac94702868aac8efcff5c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16483\n",
+    "slot": "s3c-05-f21",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16483",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "a49bcaa7bf996ae5753e79bddb89e4a7eadbd61f24ad52374d3794ee66a83428",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16496\n",
+    "slot": "s3c-01-f21r2",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16496",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a49bcaa7bf996ae5753e79bddb89e4a7eadbd61f24ad52374d3794ee66a83428",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16496\n",
+    "slot": "s3c-01-f21r2",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a49bcaa7bf996ae5753e79bddb89e4a7eadbd61f24ad52374d3794ee66a83428",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16496\n",
+    "slot": "s3c-01-f21r2",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16496",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a49bcaa7bf996ae5753e79bddb89e4a7eadbd61f24ad52374d3794ee66a83428",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16496\n",
+    "slot": "s3c-01-f21r2",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16496",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16496",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a49bcaa7bf996ae5753e79bddb89e4a7eadbd61f24ad52374d3794ee66a83428",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16496\n",
+    "slot": "s3c-01-f21r2",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16496",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "e044b96b843f4ead4be1924652db1811e29968e1c3d1876efd8aad129ea8b4b6",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16498\n",
+    "slot": "s3c-02-f21r2",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16498",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "e044b96b843f4ead4be1924652db1811e29968e1c3d1876efd8aad129ea8b4b6",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16498\n",
+    "slot": "s3c-02-f21r2",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "e044b96b843f4ead4be1924652db1811e29968e1c3d1876efd8aad129ea8b4b6",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16498\n",
+    "slot": "s3c-02-f21r2",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16498",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "e044b96b843f4ead4be1924652db1811e29968e1c3d1876efd8aad129ea8b4b6",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16498\n",
+    "slot": "s3c-02-f21r2",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16498",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16498",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "e044b96b843f4ead4be1924652db1811e29968e1c3d1876efd8aad129ea8b4b6",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16498\n",
+    "slot": "s3c-02-f21r2",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16498",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "a57b32a5d73f71e6cf590395dd9f5383af8626553b770b176b15eb7afe215f0c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16500\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16500",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a57b32a5d73f71e6cf590395dd9f5383af8626553b770b176b15eb7afe215f0c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16500\n",
+    "slot": "s3c-01-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "a57b32a5d73f71e6cf590395dd9f5383af8626553b770b176b15eb7afe215f0c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16500\n",
+    "slot": "s3c-01-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16500",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a57b32a5d73f71e6cf590395dd9f5383af8626553b770b176b15eb7afe215f0c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16500\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16500",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16500",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "a57b32a5d73f71e6cf590395dd9f5383af8626553b770b176b15eb7afe215f0c",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16500\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16500",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "d37aaaa1e1a2ab8dde0f69f9a4da8d062e91092dbad34f5452e852d790a39663",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16501\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16501",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d37aaaa1e1a2ab8dde0f69f9a4da8d062e91092dbad34f5452e852d790a39663",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16501\n",
+    "slot": "s3c-01-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d37aaaa1e1a2ab8dde0f69f9a4da8d062e91092dbad34f5452e852d790a39663",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16501\n",
+    "slot": "s3c-01-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16501",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d37aaaa1e1a2ab8dde0f69f9a4da8d062e91092dbad34f5452e852d790a39663",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16501\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16501",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16501",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d37aaaa1e1a2ab8dde0f69f9a4da8d062e91092dbad34f5452e852d790a39663",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16501\n",
+    "slot": "s3c-01-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16501",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "d8795089943ef30e2adc2ca163ed80761b4effa1c66a3481da74de8ff7c2eb3b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16503\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16503",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d8795089943ef30e2adc2ca163ed80761b4effa1c66a3481da74de8ff7c2eb3b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16503\n",
+    "slot": "s3c-02-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d8795089943ef30e2adc2ca163ed80761b4effa1c66a3481da74de8ff7c2eb3b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16503\n",
+    "slot": "s3c-02-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16503",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d8795089943ef30e2adc2ca163ed80761b4effa1c66a3481da74de8ff7c2eb3b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16503\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16503",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16503",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d8795089943ef30e2adc2ca163ed80761b4effa1c66a3481da74de8ff7c2eb3b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16503\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16503",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "d39816dd7af9969f5a2b5565e7c36578f5a2f1f2bac1ea5921f700d9c0a1ba79",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16504\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16504",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d39816dd7af9969f5a2b5565e7c36578f5a2f1f2bac1ea5921f700d9c0a1ba79",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16504\n",
+    "slot": "s3c-02-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "d39816dd7af9969f5a2b5565e7c36578f5a2f1f2bac1ea5921f700d9c0a1ba79",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16504\n",
+    "slot": "s3c-02-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16504",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d39816dd7af9969f5a2b5565e7c36578f5a2f1f2bac1ea5921f700d9c0a1ba79",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16504\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16504",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16504",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "d39816dd7af9969f5a2b5565e7c36578f5a2f1f2bac1ea5921f700d9c0a1ba79",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16504\n",
+    "slot": "s3c-02-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16504",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "32c3d79243f6ab9b7dc309c154ed499cf365b95e7eeb7b94d364f9738c33dc4b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16506\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16506",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "32c3d79243f6ab9b7dc309c154ed499cf365b95e7eeb7b94d364f9738c33dc4b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16506\n",
+    "slot": "s3c-03-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "32c3d79243f6ab9b7dc309c154ed499cf365b95e7eeb7b94d364f9738c33dc4b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16506\n",
+    "slot": "s3c-03-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16506",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "32c3d79243f6ab9b7dc309c154ed499cf365b95e7eeb7b94d364f9738c33dc4b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16506\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16506",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16506",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "32c3d79243f6ab9b7dc309c154ed499cf365b95e7eeb7b94d364f9738c33dc4b",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16506\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16506",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "234d6f177d92cb08098169069307275fff9015a3b3855656bbb7e9dd52c51111",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16507\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16507",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "234d6f177d92cb08098169069307275fff9015a3b3855656bbb7e9dd52c51111",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16507\n",
+    "slot": "s3c-03-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "234d6f177d92cb08098169069307275fff9015a3b3855656bbb7e9dd52c51111",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16507\n",
+    "slot": "s3c-03-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16507",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "234d6f177d92cb08098169069307275fff9015a3b3855656bbb7e9dd52c51111",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16507\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16507",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16507",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "234d6f177d92cb08098169069307275fff9015a3b3855656bbb7e9dd52c51111",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16507\n",
+    "slot": "s3c-03-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16507",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "8e2033bf098faec4c782c79b7ae6c66c6b0283f80ae0c1dffeba2d2157459178",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16509\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16509",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "8e2033bf098faec4c782c79b7ae6c66c6b0283f80ae0c1dffeba2d2157459178",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16509\n",
+    "slot": "s3c-04-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "8e2033bf098faec4c782c79b7ae6c66c6b0283f80ae0c1dffeba2d2157459178",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16509\n",
+    "slot": "s3c-04-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16509",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "8e2033bf098faec4c782c79b7ae6c66c6b0283f80ae0c1dffeba2d2157459178",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16509\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16509",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16509",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "8e2033bf098faec4c782c79b7ae6c66c6b0283f80ae0c1dffeba2d2157459178",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16509\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16509",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "202c027171f23a70f8711364a22d471511c9c853558ac44ea1043f84793d1d81",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16510\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16510",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "202c027171f23a70f8711364a22d471511c9c853558ac44ea1043f84793d1d81",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16510\n",
+    "slot": "s3c-04-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "202c027171f23a70f8711364a22d471511c9c853558ac44ea1043f84793d1d81",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16510\n",
+    "slot": "s3c-04-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16510",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "202c027171f23a70f8711364a22d471511c9c853558ac44ea1043f84793d1d81",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16510\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16510",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16510",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "202c027171f23a70f8711364a22d471511c9c853558ac44ea1043f84793d1d81",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16510\n",
+    "slot": "s3c-04-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16510",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "5750fcf43a08f7f075e2437f6721e88623cb9f7967a6021758b82553b1b56efd",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16512\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16512",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "5750fcf43a08f7f075e2437f6721e88623cb9f7967a6021758b82553b1b56efd",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16512\n",
+    "slot": "s3c-05-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "5750fcf43a08f7f075e2437f6721e88623cb9f7967a6021758b82553b1b56efd",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16512\n",
+    "slot": "s3c-05-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16512",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "5750fcf43a08f7f075e2437f6721e88623cb9f7967a6021758b82553b1b56efd",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16512\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16512",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16512",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "5750fcf43a08f7f075e2437f6721e88623cb9f7967a6021758b82553b1b56efd",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/parent-submit.json",
+    "call": "parent-call",
+    "returned": "16512\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16512",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  },
+  {
+    "allocations": [],
+    "argv_sha256": "6cf4537f5ef674fa23a2a2134b1ab68fea43495665e85867eede4ae5464a3594",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16513\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "submitted",
+        "hosts": null,
+        "job": "16513",
+        "state": null
+      }
+    ],
+    "view": "V1"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "6cf4537f5ef674fa23a2a2134b1ab68fea43495665e85867eede4ae5464a3594",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16513\n",
+    "slot": "s3c-05-coloc",
+    "submissions": null,
+    "view": "V2"
+  },
+  {
+    "allocations": null,
+    "argv_sha256": "6cf4537f5ef674fa23a2a2134b1ab68fea43495665e85867eede4ae5464a3594",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16513\n",
+    "slot": "s3c-05-coloc",
+    "submissions": null,
+    "view": "V3"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16513",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "6cf4537f5ef674fa23a2a2134b1ab68fea43495665e85867eede4ae5464a3594",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16513\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16513",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "V4"
+  },
+  {
+    "allocations": [
+      {
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16513",
+        "state": "COMPLETED"
+      }
+    ],
+    "argv_sha256": "6cf4537f5ef674fa23a2a2134b1ab68fea43495665e85867eede4ae5464a3594",
+    "argv_source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05/overlap-submit.json",
+    "call": "overlap-call",
+    "returned": "16513\n",
+    "slot": "s3c-05-coloc",
+    "submissions": [
+      {
+        "disposition": "allocated",
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job": "16513",
+        "state": "COMPLETED"
+      }
+    ],
+    "view": "AMBIT"
+  }
+]

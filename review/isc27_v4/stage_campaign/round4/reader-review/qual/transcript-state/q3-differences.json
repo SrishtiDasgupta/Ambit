@@ -1,0 +1,147 @@
+[
+  {
+    "current": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    "previous": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15609"
+      },
+      "view": "V4"
+    },
+    "slot": "s4-01"
+  },
+  {
+    "current": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    "previous": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15610"
+      },
+      "view": "V4"
+    },
+    "slot": "s4-02"
+  },
+  {
+    "current": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    "previous": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15611"
+      },
+      "view": "V4"
+    },
+    "slot": "s4-03"
+  },
+  {
+    "current": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    "previous": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15612"
+      },
+      "view": "V4"
+    },
+    "slot": "s4-04"
+  },
+  {
+    "current": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "download": true,
+        "job": null
+      },
+      "view": "V4"
+    },
+    "previous": {
+      "label": "resolved",
+      "unit": [
+        "1"
+      ],
+      "value": {
+        "allocation": {
+          "nodes": "white-lion-node[1-4]",
+          "state": "COMPLETED"
+        },
+        "download": true,
+        "job": "15613"
+      },
+      "view": "V4"
+    },
+    "slot": "s4-05"
+  }
+]
