@@ -1,0 +1,21 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        /usr/bin/python3 -I -B - <<'PY'
+        import hashlib,json,os,pwd
+        from pathlib import Path
+        import socket
+        paths=sorted(Path('/opt/ambit/slurm-observer').glob('*/runtime.pyz'))
+        uid=pwd.getpwnam('user_srishti')
+        os.initgroups(uid.pw_name,uid.pw_gid)
+        os.setgid(uid.pw_gid)
+        os.setuid(uid.pw_uid)
+        readable=[str(p) for p in paths if os.access(p,os.R_OK)]
+        print(json.dumps(dict(host=socket.gethostname(),checked=len(paths),readable=readable)))
+        assert paths and not readable
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout

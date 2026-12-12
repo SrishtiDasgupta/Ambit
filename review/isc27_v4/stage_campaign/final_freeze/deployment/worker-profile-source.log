@@ -1,0 +1,81 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:48:07 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:48:07 +0100 (0:00:00.641)       0:00:00.648 ***** 
+ok: [white-lion-node1] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "CliFilterPlugins        = (null)",
+        "PluginDir               = /usr/lib/x86_64-linux-gnu/slurm",
+        "SrunPortRange           = 58000-59999",
+        "5372d6abb3f105b4cb7fdee031c622df92357fc6cc911fab269e4f8c4eea4dee  /etc/slurm/flexcluster-ambit-slurm.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node2] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "CliFilterPlugins        = (null)",
+        "PluginDir               = /usr/lib/x86_64-linux-gnu/slurm",
+        "SrunPortRange           = 58000-59999",
+        "5372d6abb3f105b4cb7fdee031c622df92357fc6cc911fab269e4f8c4eea4dee  /etc/slurm/flexcluster-ambit-slurm.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node3] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "CliFilterPlugins        = (null)",
+        "PluginDir               = /usr/lib/x86_64-linux-gnu/slurm",
+        "SrunPortRange           = 58000-59999",
+        "5372d6abb3f105b4cb7fdee031c622df92357fc6cc911fab269e4f8c4eea4dee  /etc/slurm/flexcluster-ambit-slurm.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node4] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "CliFilterPlugins        = (null)",
+        "PluginDir               = /usr/lib/x86_64-linux-gnu/slurm",
+        "SrunPortRange           = 58000-59999",
+        "5372d6abb3f105b4cb7fdee031c622df92357fc6cc911fab269e4f8c4eea4dee  /etc/slurm/flexcluster-ambit-slurm.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:48:08 +0100 (0:00:00.028)       0:00:00.676 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.64s
+debug ------------------------------------------------------------------- 0.03s

@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag"]}
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        test -d "/var/lib/ambit-option-b/trials/{{ slot }}"
+        ( set -C; umask 077; : > "/var/lib/ambit-option-b/trials/{{ slot }}/dispatch-claimed" )
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - shell: |
+        test ! -e /var/lib/ambit-final-freeze/receiver-owner.json &&
+        test ! -e /run/ambit-launcher/receipts.sock &&
+        test -z "$(squeue -h -p ambit)"
+      changed_when: false

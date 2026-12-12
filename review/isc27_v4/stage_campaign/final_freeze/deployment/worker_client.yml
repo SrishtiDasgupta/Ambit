@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23worker[0-9]+$')"]}
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        cfg=/opt/ambit/launcher-receipt-q1/slurm.conf
+        export jobdir=/nfshome/user_srishti/{{ tag }}
+        install -d -o user_srishti -m 0700 "$jobdir"
+        for n in 1 2 3 4; do
+          j=$(runuser -u user_srishti -- env -i HOME=/nfshome/user_srishti PATH=/usr/bin:/bin SLURM_CONF="$cfg" sbatch --parsable --wait -w white-lion-node$n -N1 -n1 -p ambit -t 2 -o "$jobdir/node$n.out" --chdir=/tmp --wrap='set -eu
+            echo "host=$(hostname) SLURM_CONF=${SLURM_CONF:-unset} SLURM_CONF_SERVER=${SLURM_CONF_SERVER:-unset}"
+            ls -l /run/ambit-launcher/receipts.sock
+            /usr/bin/srun -n1 /bin/true
+            SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf /usr/bin/srun -n1 /bin/true')
+          echo "worker=$n job=$j"
+          runuser -u user_srishti -- cat "$jobdir/node$n.out"
+        done
+      register: jobs
+    - debug: var=jobs.stdout_lines

@@ -1,0 +1,8 @@
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - script: {cmd: "worker_receipts.py {{ worker_receipt_action | default('verify') }}", executable: /usr/bin/python3.10}
+      register: profile
+    - debug: var=profile.stdout_lines

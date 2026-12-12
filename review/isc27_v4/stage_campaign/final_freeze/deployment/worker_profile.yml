@@ -1,0 +1,16 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - shell: |
+        set -eu
+        stat -c '%F %u %a %n' /etc/slurm/flexcluster-ambit.plugstack.conf /etc/slurm/flexcluster-ambit-slurm.conf
+        grep -E '^(PlugStackConfig|PluginDir|CliFilterPlugins|Include)' /etc/slurm/flexcluster-ambit-slurm.conf
+        scontrol show config | grep -E "^(PluginDir|CliFilterPlugins|SrunPortRange)"
+        sha256sum /etc/slurm/flexcluster-ambit-slurm.conf
+        cat /etc/slurm/flexcluster-ambit.plugstack.conf
+        sha256sum /etc/slurm/flexcluster-ambit.plugstack.conf
+      register: profile
+      changed_when: false
+    - debug: var=profile.stdout_lines

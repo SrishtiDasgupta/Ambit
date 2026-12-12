@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        du -h --max-depth=2 /var/tmp/ambit-e2e-closed | sort -hr | head -15
+        du -sh /var/cache/apt/archives /var/tmp/isc-campaign-shell-f23uid0* /var/lib/ambit-final-freeze 2>/dev/null | sort -hr | head -20
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

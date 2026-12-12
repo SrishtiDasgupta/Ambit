@@ -41,6 +41,9 @@ def release(ref: str) -> dict:
         if pin(paths[0]) != pin(paths[1]):
             raise ValueError(f"{workflow} README sources disagree")
         profile += [*paths, option/workflow/"pins.json"]
+    profile.extend([CAMPAIGN.parent/"stage_f24/release_bundle/runtime.pyz",
+                    CAMPAIGN.parent/"stage_h/hermes_login_burst/hermes.json",
+                    option/"verification/previous.dly", *files(option/"projects")])
     sources = [Path("src/ambit")/s for s in (
         "isc_campaign_process_groups.py", "isc_campaign_worker_tree.py", "isc_campaign_q3_submissions.py",
         "isc_campaign_q2_clock.py", "isc_campaign_file_lineage.py", "isc_campaign_v4_normalize.py",

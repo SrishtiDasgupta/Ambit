@@ -1,0 +1,65 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:47:40 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:47:41 +0100 (0:00:00.572)       0:00:00.579 ***** 
+ok: [white-lion-node1] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node2] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node3] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+ok: [white-lion-node4] => {
+    "profile.stdout_lines": [
+        "regular file 0 644 /etc/slurm/flexcluster-ambit.plugstack.conf",
+        "regular file 0 644 /etc/slurm/flexcluster-ambit-slurm.conf",
+        "PlugStackConfig=/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "include /etc/slurm/plugstack.conf",
+        "include /etc/slurm/flexcluster-ambit-egress.conf",
+        "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec  /etc/slurm/flexcluster-ambit.plugstack.conf"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:47:41 +0100 (0:00:00.043)       0:00:00.623 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.57s
+debug ------------------------------------------------------------------- 0.04s

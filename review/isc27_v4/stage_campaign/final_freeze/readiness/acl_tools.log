@@ -1,0 +1,42 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Identify site ACL tools, library, sticky directory and measured identity] ***
+Saturday 12 December 2026  22:39:14 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:39:15 +0100 (0:00:01.795)       0:00:01.802 ***** 
+ok: [white-lion-login] => {
+    "site.stdout": "{\"getfacl\": null, \"setfacl\": null, \"libacl\": \"libacl.so.1\", \"var_tmp\": [0, 0, \"0o1777\"], \"uid\": 39200065}"
+}
+ok: [white-lion-node1] => {
+    "site.stdout": "{\"getfacl\": null, \"setfacl\": null, \"libacl\": \"libacl.so.1\", \"var_tmp\": [0, 0, \"0o1777\"], \"uid\": 39200065}"
+}
+ok: [white-lion-node2] => {
+    "site.stdout": "{\"getfacl\": null, \"setfacl\": null, \"libacl\": \"libacl.so.1\", \"var_tmp\": [0, 0, \"0o1777\"], \"uid\": 39200065}"
+}
+ok: [white-lion-node3] => {
+    "site.stdout": "{\"getfacl\": null, \"setfacl\": null, \"libacl\": \"libacl.so.1\", \"var_tmp\": [0, 0, \"0o1777\"], \"uid\": 39200065}"
+}
+ok: [white-lion-node4] => {
+    "site.stdout": "{\"getfacl\": null, \"setfacl\": null, \"libacl\": \"libacl.so.1\", \"var_tmp\": [0, 0, \"0o1777\"], \"uid\": 39200065}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:39:15 +0100 (0:00:00.039)       0:00:01.841 ***** 
+=============================================================================== 
+Identify site ACL tools, library, sticky directory and measured identity --- 1.80s
+debug ------------------------------------------------------------------- 0.04s

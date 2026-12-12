@@ -1,0 +1,49 @@
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  22:48:41 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:48:43 +0100 (0:00:01.330)       0:00:01.338 ***** 
+ok: [white-lion-node1] => {
+    "profile.stdout_lines": [
+        "{\"path\": \"/etc/slurm/flexcluster-ambit.plugstack.conf\", \"sha256\": \"010cc72aea0cb328afe9c61b5a68b3ba2b916b7e19d86f6a6e6864da6c867fd7\", \"changed\": true}",
+        "{\"path\": \"/etc/slurm/flexcluster-ambit-slurm.conf\", \"sha256\": \"dde83dcab584ced50bf0cfe880716a6fe217c583eb0ba9707be6b4c17fb7a946\", \"changed\": true}"
+    ]
+}
+ok: [white-lion-node2] => {
+    "profile.stdout_lines": [
+        "{\"path\": \"/etc/slurm/flexcluster-ambit.plugstack.conf\", \"sha256\": \"010cc72aea0cb328afe9c61b5a68b3ba2b916b7e19d86f6a6e6864da6c867fd7\", \"changed\": true}",
+        "{\"path\": \"/etc/slurm/flexcluster-ambit-slurm.conf\", \"sha256\": \"dde83dcab584ced50bf0cfe880716a6fe217c583eb0ba9707be6b4c17fb7a946\", \"changed\": true}"
+    ]
+}
+ok: [white-lion-node3] => {
+    "profile.stdout_lines": [
+        "{\"path\": \"/etc/slurm/flexcluster-ambit.plugstack.conf\", \"sha256\": \"010cc72aea0cb328afe9c61b5a68b3ba2b916b7e19d86f6a6e6864da6c867fd7\", \"changed\": true}",
+        "{\"path\": \"/etc/slurm/flexcluster-ambit-slurm.conf\", \"sha256\": \"dde83dcab584ced50bf0cfe880716a6fe217c583eb0ba9707be6b4c17fb7a946\", \"changed\": true}"
+    ]
+}
+ok: [white-lion-node4] => {
+    "profile.stdout_lines": [
+        "{\"path\": \"/etc/slurm/flexcluster-ambit.plugstack.conf\", \"sha256\": \"010cc72aea0cb328afe9c61b5a68b3ba2b916b7e19d86f6a6e6864da6c867fd7\", \"changed\": true}",
+        "{\"path\": \"/etc/slurm/flexcluster-ambit-slurm.conf\", \"sha256\": \"dde83dcab584ced50bf0cfe880716a6fe217c583eb0ba9707be6b4c17fb7a946\", \"changed\": true}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:48:43 +0100 (0:00:00.032)       0:00:01.371 ***** 
+=============================================================================== 
+script ------------------------------------------------------------------ 1.33s
+debug ------------------------------------------------------------------- 0.03s

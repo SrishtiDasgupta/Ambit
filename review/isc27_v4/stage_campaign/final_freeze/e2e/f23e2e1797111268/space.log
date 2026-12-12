@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Relocate only verified closed setup copies, leave archives and replay evidence in place] ***
+Saturday 12 December 2026  22:37:03 +0100 (0:00:00.008)       0:00:00.008 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:37:08 +0100 (0:00:04.475)       0:00:04.484 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/incoming -> /nfshome/ambit-e2e-closed/setup-preservation/isc-campaign-shell-f23e2e1797110555-incoming; content and metadata verified",
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/isc-campaign-shell-f23e2e1797110555-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid05/incoming -> /nfshome/ambit-e2e-closed/setup-preservation/isc-campaign-shell-f23uid05-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid05/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/isc-campaign-shell-f23uid05-f22-incoming; content and metadata verified",
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  18447867904   2153177088  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 482900705280 122684440576  80% /nfshome"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:37:08 +0100 (0:00:00.023)       0:00:04.507 ***** 
+=============================================================================== 
+Relocate only verified closed setup copies, leave archives and replay evidence in place --- 4.48s
+debug ------------------------------------------------------------------- 0.02s

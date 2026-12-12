@@ -1,0 +1,52 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["slot == 'isc-campaign-shell-f23e2e1797110555'"]}
+    - command:
+        argv:
+          - /usr/bin/python3.10
+          - -IB
+          - -c
+          - |
+            import json,sys,tempfile,hashlib,shutil
+            from pathlib import Path
+            rev,slot,proofs=sys.argv[1:]
+            sys.path.insert(0,rev)
+            from src.ambit.isc_campaign_v4_normalize import normalize
+            root=Path('/nfshome/ambit-round1-sealed')/slot
+            read=lambda p: json.loads(p.read_bytes())
+            manifest=read(root/'manifest.json')
+            side='operator/launcher-evidence.json'
+            journal=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl'
+            with tempfile.TemporaryDirectory(prefix='.qualification-replay-',dir=root.parent) as tmp:
+                scratch=Path(tmp)
+                shutil.copytree(root/"proxy",scratch/"proxy")
+                for name in set(manifest['files'])|{r['path'] for r in manifest['archives']}:
+                    target=scratch/name
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    if name!=side:
+                        shutil.copy2(root/name,target)
+                original=(root/side).read_bytes()
+                assert hashlib.sha256(original).hexdigest()==manifest['files'][side]['sha256']
+                evidence=json.loads(original)
+                for p in json.loads(proofs):
+                    assert p['exact_open_corroborrated']
+                    c=p['catalog']
+                    evidence['inventories'].append(dict(host=p['host'],boot=p['boot'],objects={c['resolved']:c}))
+                data=json.dumps(evidence,sort_keys=True).encode()
+                (scratch/side).write_bytes(data)
+                (scratch/side).chmod(0o400)
+                manifest['files'][side]['sha256']=hashlib.sha256(data).hexdigest()
+                d=normalize(scratch,manifest,operator_journal=journal)
+                print(json.dumps(dict(mode=d['boundary_mode'],failures=d['source_failures'],
+                      supplemented_sidecar=manifest['files'][side]['sha256'],
+                      bindings=[r for r in d['bindings'] if r['job'] in ('16844','16845')])))
+          - '{{ campaign_reader_root }}'
+          - '{{ slot }}'
+          - "{{ lookup('file', playbook_dir + '/f23e2e1797110555/supplemental-file-proofs.json') }}"
+      register: check
+      changed_when: false
+    - copy: {content: '{{ check.stdout }}', dest: '{{ playbook_dir }}/f23e2e1797110555/supplemental-replay.json', mode: '0600'}
+      become: false
+      delegate_to: localhost

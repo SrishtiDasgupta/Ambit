@@ -1,0 +1,44 @@
+- hosts: white-lion-login:white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "slot == 'isc-campaign-shell-f23e2e1797110555'"}
+    - command:
+        argv:
+          - /usr/bin/python3.10
+          - -IB
+          - -c
+          - |
+            import json,sys,hashlib,os,socket,tarfile,stat
+            from pathlib import Path
+            sys.path.insert(0,sys.argv[1])
+            from src.ambit.isc_launcher_object_catalog import inspect_site_object
+            host=socket.gethostname(); slot=sys.argv[2]
+            name,identity,boot,bound={
+                'white-lion-login':('qualification-parent.sbatch',[0,50,6713557],'acad24cb-4270-41f7-ba06-7cb80f595f26',1797110833255512037),
+                'white-lion-node3':('qualification-child.sbatch',[0,50,6713556],'70409850-3667-4604-8454-d51ad8b6a14a',1797110854703519104)
+            }[host]
+            path=Path('/nfshome/user_srishti')/slot/name
+            with tarfile.open(Path('/nfshome/ambit-round1-sealed')/slot/'white-lion-login-evidence.tar.gz') as t:
+                expected=hashlib.sha256(t.extractfile('harness/'+name).read()).hexdigest()
+            proof=inspect_site_object(str(path),shared_project=path)
+            # Verify content without following an attacker-controlled symlink or opening device files.
+            match=False
+            if proof.get('object')==identity and path.resolve(strict=True)==path and proof.get('kind')=='verified-nonlibrary':
+                fd=os.open(path,os.O_NOFOLLOW|os.O_NONBLOCK|os.O_RDONLY)
+                with os.fdopen(fd,'rb') as f:
+                    before=os.fstat(f.fileno())
+                    if stat.S_ISREG(before.st_mode) and before.st_size<65536:
+                        observed=hashlib.sha256(f.read(65536)).hexdigest()
+                        after=os.fstat(f.fileno())
+                        match=(observed==expected and before.st_ctime_ns==after.st_ctime_ns==proof['ctime_ns']<bound
+                               and [os.major(before.st_dev),os.minor(before.st_dev),before.st_ino]==identity
+                               and Path('/proc/sys/kernel/random/boot_id').read_text().strip()==boot)
+            print(json.dumps(dict(host=host,boot=boot,recorded=identity,exact_open_corroborrated=match,
+                sealed_content_sha256=expected,catalog=proof)))
+          - '{{ campaign_reader_root }}'
+          - '{{ slot }}'
+      register: result
+      changed_when: false
+    - debug: var=result.stdout
+- import_playbook: custody.yml

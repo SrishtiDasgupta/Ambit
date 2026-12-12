@@ -1,0 +1,43 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:46:54 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:46:54 +0100 (0:00:00.011)       0:00:00.018 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:47:11 +0100 (0:00:16.904)       0:00:16.923 ***** 
+ok: [white-lion-login] => {
+    "jobs.stdout_lines": [
+        "worker=1 job=16847",
+        "host=white-lion-node1 SLURM_CONF=/etc/slurm/flexcluster-ambit-slurm.conf SLURM_CONF_SERVER=unset",
+        "srw--w--w- 1 root root 0 Dec 12 21:46 /run/ambit-launcher/receipts.sock",
+        "worker=2 job=16848",
+        "host=white-lion-node2 SLURM_CONF=/etc/slurm/flexcluster-ambit-slurm.conf SLURM_CONF_SERVER=unset",
+        "srw--w--w- 1 root root 0 Dec 12 21:46 /run/ambit-launcher/receipts.sock",
+        "worker=3 job=16849",
+        "host=white-lion-node3 SLURM_CONF=/etc/slurm/flexcluster-ambit-slurm.conf SLURM_CONF_SERVER=unset",
+        "srw--w--w- 1 root root 0 Dec 12 21:46 /run/ambit-launcher/receipts.sock",
+        "worker=4 job=16850",
+        "host=white-lion-node4 SLURM_CONF=/etc/slurm/flexcluster-ambit-slurm.conf SLURM_CONF_SERVER=unset",
+        "srw--w--w- 1 root root 0 Dec 12 21:46 /run/ambit-launcher/receipts.sock"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:47:11 +0100 (0:00:00.019)       0:00:16.942 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------ 16.90s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

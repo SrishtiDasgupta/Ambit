@@ -1,0 +1,67 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:49:25 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:49:26 +0100 (0:00:00.619)       0:00:00.624 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "[]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "[{\"host\": \"white-lion-node1\", \"job\": 16851, \"step\": 0, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"921856cb-9d90-420a-89f0-f057c5de37e1\", \"executable\": [252, 1, 70328], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node1\", \"inspection_end_ns\": 430798910273062, \"inspection_start_ns\": 430798909913914, \"pid\": 2073582, \"source\": \"proc-pid-environ\", \"start_ticks\": 43079886, \"status\": \"observed\"}}, {\"host\": \"white-lion-node1\", \"job\": 16851, \"step\": 1, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"921856cb-9d90-420a-89f0-f057c5de37e1\", \"executable\": [252, 1, 70328], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node1\", \"inspection_end_ns\": 430799039968528, \"inspection_start_ns\": 430799039698682, \"pid\": 2073621, \"source\": \"proc-pid-environ\", \"start_ticks\": 43079901, \"status\": \"observed\"}}]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "[{\"host\": \"white-lion-node2\", \"job\": 16852, \"step\": 0, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"7e93a313-b85f-4377-aef4-120ac1c2cae3\", \"executable\": [252, 1, 70308], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node2\", \"inspection_end_ns\": 430612353039796, \"inspection_start_ns\": 430612352668853, \"pid\": 491011, \"source\": \"proc-pid-environ\", \"start_ticks\": 43061230, \"status\": \"observed\"}}, {\"host\": \"white-lion-node2\", \"job\": 16852, \"step\": 1, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"7e93a313-b85f-4377-aef4-120ac1c2cae3\", \"executable\": [252, 1, 70308], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node2\", \"inspection_end_ns\": 430612479346469, \"inspection_start_ns\": 430612479061518, \"pid\": 491050, \"source\": \"proc-pid-environ\", \"start_ticks\": 43061245, \"status\": \"observed\"}}]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "[{\"host\": \"white-lion-node3\", \"job\": 16853, \"step\": 0, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"70409850-3667-4604-8454-d51ad8b6a14a\", \"executable\": [252, 1, 40300], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node3\", \"inspection_end_ns\": 430447830815237, \"inspection_start_ns\": 430447830455935, \"pid\": 395093, \"source\": \"proc-pid-environ\", \"start_ticks\": 43044778, \"status\": \"observed\"}}, {\"host\": \"white-lion-node3\", \"job\": 16853, \"step\": 1, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"70409850-3667-4604-8454-d51ad8b6a14a\", \"executable\": [252, 1, 40300], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node3\", \"inspection_end_ns\": 430447959820086, \"inspection_start_ns\": 430447959550570, \"pid\": 395132, \"source\": \"proc-pid-environ\", \"start_ticks\": 43044793, \"status\": \"observed\"}}]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "[{\"host\": \"white-lion-node4\", \"job\": 16854, \"step\": 0, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"841fc13b-c2fc-4bc7-8213-aea01bcdc514\", \"executable\": [252, 1, 40301], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node4\", \"inspection_end_ns\": 430350878163926, \"inspection_start_ns\": 430350877782527, \"pid\": 450948, \"source\": \"proc-pid-environ\", \"start_ticks\": 43035083, \"status\": \"observed\"}}, {\"host\": \"white-lion-node4\", \"job\": 16854, \"step\": 1, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"841fc13b-c2fc-4bc7-8213-aea01bcdc514\", \"executable\": [252, 1, 40301], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-node4\", \"inspection_end_ns\": 430351027124213, \"inspection_start_ns\": 430351026830990, \"pid\": 450987, \"source\": \"proc-pid-environ\", \"start_ticks\": 43035099, \"status\": \"observed\"}}]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:49:26 +0100 (0:00:00.033)       0:00:00.657 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.62s
+debug ------------------------------------------------------------------- 0.03s

@@ -1,0 +1,16 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Identify site ACL tools, library, sticky directory and measured identity
+      shell: |
+        /usr/bin/python3 -I -B - <<'PY'
+        import ctypes.util,json,os,pwd,shutil,stat
+        s=os.lstat('/var/tmp')
+        print(json.dumps(dict(getfacl=shutil.which('getfacl'),setfacl=shutil.which('setfacl'),
+            libacl=ctypes.util.find_library('acl'),var_tmp=[s.st_uid,s.st_gid,oct(stat.S_IMODE(s.st_mode))],
+            uid=pwd.getpwnam('user_srishti').pw_uid)))
+        PY
+      register: site
+      changed_when: false
+    - debug: var=site.stdout

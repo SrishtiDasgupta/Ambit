@@ -1,0 +1,12 @@
+{
+  "baseline_playbook_sha256": "e9d8e8482454724e5b1499068d815b41ca1e06cf95b86b932e89d66443e425a4",
+  "rendered_sha256": "86978e8b3f9aaba861b0e3af1941e44187b76c4fdded97b563db2b322b41ad50",
+  "changed_task_indexes": [
+    5,
+    13,
+    14
+  ],
+  "site_operator_sha256": "de3b157e2271733cc40dad6746b5c9474f4abd525403cc32b29bfcf872658b1c",
+  "overlay_sha256": "d7e2e804db91347fca825c8d05ca890f6b3cc1f692bf36b46c21bb5dcaee0b86",
+  "capture_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645"
+}

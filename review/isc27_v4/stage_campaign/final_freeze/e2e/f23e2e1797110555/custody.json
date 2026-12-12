@@ -1,0 +1,55 @@
+[
+  {
+    "effective_access_denied": true,
+    "host": "white-lion-login",
+    "raw": "/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+    "raw_and_sealed_sha256": "7f481a537c4319e8c03e5740b95dfdf2e8b2d91e9eef27103ba4b1a18017f0ab",
+    "scratch_names_remaining": [],
+    "scripts": {
+      "network.sh": "01a8745f3a3f4ebd0bda2b18c512d5b149785743592b72204fb7d3e19eda386d",
+      "qualification-child.sbatch": "49cb84ae2a33a14fcb8afa13c298ce954539b62f0b120314665840e2aa9f9f36",
+      "qualification-parent.sbatch": "73cfd28cf3a64d0721129d3f220a5834a15b397d60aa0d4b28f3f281913a48ec",
+      "udp_control.py": "71a29df299ba5d4bbf6d5634840f6252291491918f5f089ad26b00eb60fd7c13"
+    },
+    "sealed": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/white-lion-login-evidence.tar.gz",
+    "staging": "/nfshome/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/harness-staging.tar.gz",
+    "staging_sha256": "31bef2b4d3da992a32b155d2cd882bda5a791d3904b3b65b39accbc8eaaa1342",
+    "uid": 39200065
+  },
+  {
+    "effective_access_denied": true,
+    "host": "white-lion-node1",
+    "raw": "/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+    "raw_and_sealed_sha256": "41d61c45103a7f80a01c09740bf88193805542ed8c0ac259abdf3b8e239c47de",
+    "scratch_names_remaining": [],
+    "sealed": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/white-lion-node1-evidence.tar.gz",
+    "uid": 39200065
+  },
+  {
+    "effective_access_denied": true,
+    "host": "white-lion-node2",
+    "raw": "/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+    "raw_and_sealed_sha256": "9349ad4a17cc4f1770648614adc66790b6993a53e0d22fe363a8d0c4e8a750d2",
+    "scratch_names_remaining": [],
+    "sealed": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/white-lion-node2-evidence.tar.gz",
+    "uid": 39200065
+  },
+  {
+    "effective_access_denied": true,
+    "host": "white-lion-node3",
+    "raw": "/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+    "raw_and_sealed_sha256": "e5bddb57aafa02f9ee41ad0c0d186320da6412f74de1be11bab53221a0457644",
+    "scratch_names_remaining": [],
+    "sealed": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/white-lion-node3-evidence.tar.gz",
+    "uid": 39200065
+  },
+  {
+    "effective_access_denied": true,
+    "host": "white-lion-node4",
+    "raw": "/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+    "raw_and_sealed_sha256": "0172cd9e9bada2609707466f818a29815882a87bf69ad7d57e9b9267c13eb487",
+    "scratch_names_remaining": [],
+    "sealed": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/white-lion-node4-evidence.tar.gz",
+    "uid": 39200065
+  }
+]

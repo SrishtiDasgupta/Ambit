@@ -1,0 +1,57 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:30:20 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:30:20 +0100 (0:00:00.015)       0:00:00.021 ***** 
+changed: [white-lion-login] => (item=/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555)
+changed: [white-lion-login] => (item=/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797110555/operator)
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:30:21 +0100 (0:00:00.928)       0:00:00.950 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:30:22 +0100 (0:00:00.940)       0:00:01.891 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:30:24 +0100 (0:00:01.848)       0:00:03.739 ***** 
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:30:31 +0100 (0:00:07.167)       0:00:10.907 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 7.17s
+copy -------------------------------------------------------------------- 1.85s
+copy -------------------------------------------------------------------- 0.94s
+file -------------------------------------------------------------------- 0.93s
+assert ------------------------------------------------------------------ 0.02s

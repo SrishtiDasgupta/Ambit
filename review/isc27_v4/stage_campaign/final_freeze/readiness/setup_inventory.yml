@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        for d in /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2 /var/tmp/isc-campaign-shell-f23f24sustain2 /var/tmp/isc-e3-canary01; do
+          du -h --max-depth=1 "$d" | sort -hr | head -8
+          ls -1 "$d" | head -40
+        done
+      changed_when: false
+      register: items
+    - debug: var=items.stdout_lines

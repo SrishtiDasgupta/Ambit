@@ -1,0 +1,7 @@
+# Worker launcher receipts
+
+The batch shell on each of nodes 1–4 exported the site’s /etc/slurm/flexcluster-ambit-slurm.conf, overriding the submission environment. Its stack included the site egress and observer hooks. The receipt plugin was enrolled only in the login launcher's separate profile. On jobs 16847–16850, the inherited configuration produced no step-0 receipt. Explicitly selecting the receiver profile produced a step-1 receipt on each host. [Batch environment](f23worker1797112001/client.log) · [Receiver journals](f23worker1797112001/readback.log)
+
+The site enrollment appends the optional launcher SPANK entry and client filter to the two worker client files. It verifies the original bytes, preserves the site egress and observer includes, and saves the originals in /var/lib/ambit-final-freeze/worker-client-backup on each host. Pretrial checks verify both files and both plugin binaries. [Configuration](worker_receipts.py) · [Four verified installations](worker-profile-install.log)
+
+On jobs 16851–16854, all four unmodified worker commands produced authenticated step-0 receipts. All four explicit-profile commands also produced step-1 receipts. The eight receipts include observed loader environments. All receivers closed. This test establishes receipt delivery. Offline call credit still requires the other ownership checks. [Paired result](../readiness/worker-receipts.json) · [Worker journals](f23worker1797112130/readback.log) · [Closure](f23worker1797112130/end.log)

@@ -1,0 +1,29 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag"]}
+    - command:
+        argv:
+          - /usr/bin/python3.10
+          - -IB
+          - -c
+          - |
+            import json,sys
+            from pathlib import Path
+            sys.path.insert(0,'/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b')
+            from provision import prepare,publish
+            slot=sys.argv[1]
+            trial=Path('/var/lib/ambit-option-b/trials')/slot
+            public=Path('/nfshome/ambit-projects')/slot
+            assert not trial.exists() and not public.exists()
+            trial.mkdir(mode=0o700)
+            public.mkdir(mode=0o755)
+            publish(trial/'assignment.json',dict(flow='noaa',cohort='plain'))
+            prepare(trial,'noaa',public/'project')
+            print((trial/'project.json').read_text())
+          - '{{ slot }}'
+      register: project
+    - set_fact: {fixture: '{{ project.stdout | from_json }}'}
+    - copy: {src: /var/lib/ambit-readiness/site.json, remote_src: true, dest: '/var/lib/ambit-option-b/trials/{{ slot }}/site.json', mode: '0400'}
+- import_playbook: ../deployment/inputs.yml

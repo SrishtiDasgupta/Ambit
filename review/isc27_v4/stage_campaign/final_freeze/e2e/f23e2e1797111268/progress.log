@@ -1,0 +1,37 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:43:43 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:43:43 +0100 (0:00:00.011)       0:00:00.019 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:43:43 +0100 (0:00:00.550)       0:00:00.570 ***** 
+ok: [white-lion-login] => {
+    "progress.stdout_lines": [
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUse",
+        "parallel-default.json",
+        "resolved-tools.json",
+        "shell-988e2f1627f04181875b5d8fd1dd257d.json",
+        "shell-cc533716eac3425ca59fb3b1c0daf390.json",
+        "shell-e76877fde2644e40ba595fa30b2a1491.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:43:43 +0100 (0:00:00.017)       0:00:00.588 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.55s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

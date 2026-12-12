@@ -1,0 +1,23 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:19:39 +0100 (0:00:00.005)       0:00:00.005 ***** 
+[ERROR]: Task failed: Cannot write to ControlPath /Users/di54nuv/.ansible/cp
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/final_freeze/deployment/site_state.yml:5:7
+
+3   become: true
+4   tasks:
+5     - shell: |
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": false, "msg": "Task failed: Cannot write to ControlPath /Users/di54nuv/.ansible/cp"}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:19:39 +0100 (0:00:00.064)       0:00:00.070 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.06s

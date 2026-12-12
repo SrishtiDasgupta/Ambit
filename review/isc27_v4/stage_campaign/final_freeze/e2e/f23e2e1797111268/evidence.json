@@ -1,0 +1,211 @@
+{
+  "calls": {
+    "project-submit": {
+      "exit_code": 0,
+      "output": "16846",
+      "status": null
+    }
+  },
+  "gates": {
+    "white-lion-node1": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797111268-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": []
+    },
+    "white-lion-node2": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797111268-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": []
+    },
+    "white-lion-node3": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797111268-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": [
+        {
+          "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+          "cgroup_first_seen_ns": 430080783684587,
+          "cgroup_id": 176031,
+          "collectors_ready_ns": 430100954758425,
+          "finished_ns": 430101025655573,
+          "gap": false,
+          "host": "white-lion-node3",
+          "job": "16846",
+          "started_ns": 430080783234089,
+          "status": "ready",
+          "uid": 39200065
+        }
+      ]
+    },
+    "white-lion-node4": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797111268-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": []
+    }
+  },
+  "hosts": {
+    "white-lion-login": {
+      "controller_rc": 0,
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "scopes": {
+        "login": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "6ee93470268b1aaacaccf1943d1ed2cea6ab30645b3931ecb1ebb374318f10b7"
+    },
+    "white-lion-node1": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {},
+      "sha256": "4aea648b4908c975177f731a9e02fa3368341024acb3a4532d6835d5b5c7457a"
+    },
+    "white-lion-node2": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {},
+      "sha256": "923f739a8e2da9468b413da48bd9985e973795e2a6ddfb1d3a5400eddc051e5c"
+    },
+    "white-lion-node3": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {
+        "16846": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "ab01b7cac662451e6a7d6c4d7caaa692025233807a0d8469a0e73a975afd9461"
+    },
+    "white-lion-node4": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {},
+      "sha256": "3f8beba5c4d601cc2aadb358cb6eaa2a2f975819c46f73441d07fb128d3efd81"
+    }
+  },
+  "operator": {
+    "closed": {
+      "complete": true,
+      "controller_rc": 0,
+      "record": "closed"
+    },
+    "events": [
+      [
+        "dispatch",
+        "project-submit"
+      ],
+      [
+        "executor",
+        "project-submit"
+      ],
+      [
+        "executor",
+        "project-submit"
+      ],
+      [
+        "hermes-return",
+        "project-submit"
+      ],
+      [
+        "finish",
+        null
+      ]
+    ]
+  },
+  "receiver": {},
+  "tag": "f23e2e1797111268"
+}

@@ -1,0 +1,70 @@
+{
+  "start": "2026-12-12T21:23:32",
+  "end": "2026-12-12T21:29:14",
+  "jobs": [
+    {
+      "job": "16842",
+      "submit": "2026-12-12T21:26:25",
+      "partition": "ambit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "nodes": "white-lion-node1",
+      "time_limit_raw": "4",
+      "slurm_start": "2026-12-12T21:26:25",
+      "elapsed_raw": "22",
+      "submission_time_limit": [
+        "4.0",
+        "4.0",
+        "30.0"
+      ]
+    },
+    {
+      "job": "16843",
+      "submit": "2026-12-12T21:26:48",
+      "partition": "ambit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "nodes": "white-lion-node2",
+      "time_limit_raw": "4",
+      "slurm_start": "2026-12-12T21:26:48",
+      "elapsed_raw": "22",
+      "submission_time_limit": [
+        "4.0",
+        "4.0",
+        "30.0"
+      ]
+    },
+    {
+      "job": "16844",
+      "submit": "2026-12-12T21:27:13",
+      "partition": "ambit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "nodes": "white-lion-node3",
+      "time_limit_raw": "4",
+      "slurm_start": "2026-12-12T21:27:13",
+      "elapsed_raw": "63",
+      "submission_time_limit": [
+        "4.0",
+        "4.0",
+        "30.0"
+      ]
+    },
+    {
+      "job": "16845",
+      "submit": "2026-12-12T21:27:34",
+      "partition": "ambit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "nodes": "white-lion-node4",
+      "time_limit_raw": "4",
+      "slurm_start": "2026-12-12T21:27:34",
+      "elapsed_raw": "24",
+      "submission_time_limit": [
+        "4.0",
+        "4.0",
+        "30.0"
+      ]
+    }
+  ]
+}

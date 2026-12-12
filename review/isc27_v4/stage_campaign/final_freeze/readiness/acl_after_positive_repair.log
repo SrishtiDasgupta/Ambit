@@ -1,0 +1,166 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:45:27 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Create one private filesystem control on this host] **********************
+Saturday 12 December 2026  22:45:27 +0100 (0:00:00.027)       0:00:00.031 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:45:27 +0100 (0:00:00.686)       0:00:00.718 ***** 
+changed: [white-lion-login] => (item={'src': '../deployment/runtime_acl.py', 'leaf': 'runtime_acl.py'})
+changed: [white-lion-node1] => (item={'src': '../deployment/runtime_acl.py', 'leaf': 'runtime_acl.py'})
+changed: [white-lion-node3] => (item={'src': '../deployment/runtime_acl.py', 'leaf': 'runtime_acl.py'})
+changed: [white-lion-node4] => (item={'src': '../deployment/runtime_acl.py', 'leaf': 'runtime_acl.py'})
+changed: [white-lion-node2] => (item={'src': '../deployment/runtime_acl.py', 'leaf': 'runtime_acl.py'})
+changed: [white-lion-login] => (item={'src': '../deployment/capture.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node4] => (item={'src': '../deployment/capture.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node1] => (item={'src': '../deployment/capture.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node3] => (item={'src': '../deployment/capture.json', 'leaf': 'candidate.json'})
+changed: [white-lion-node2] => (item={'src': '../deployment/capture.json', 'leaf': 'candidate.json'})
+changed: [white-lion-login] => (item={'src': '../../../../../src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node1] => (item={'src': '../../../../../src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node3] => (item={'src': '../../../../../src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node4] => (item={'src': '../../../../../src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-node2] => (item={'src': '../../../../../src/ambit/isc_campaign_shell_site.py', 'leaf': 'operator.py'})
+changed: [white-lion-login] => (item={'src': 'qualify_runtime_acl.py', 'leaf': 'qualify.py'})
+changed: [white-lion-node1] => (item={'src': 'qualify_runtime_acl.py', 'leaf': 'qualify.py'})
+changed: [white-lion-node3] => (item={'src': 'qualify_runtime_acl.py', 'leaf': 'qualify.py'})
+changed: [white-lion-node4] => (item={'src': 'qualify_runtime_acl.py', 'leaf': 'qualify.py'})
+changed: [white-lion-node2] => (item={'src': 'qualify_runtime_acl.py', 'leaf': 'qualify.py'})
+changed: [white-lion-login] => (item={'src': 'runtime-acl-history.json', 'leaf': 'history.json'})
+changed: [white-lion-node3] => (item={'src': 'runtime-acl-history.json', 'leaf': 'history.json'})
+changed: [white-lion-node4] => (item={'src': 'runtime-acl-history.json', 'leaf': 'history.json'})
+changed: [white-lion-node1] => (item={'src': 'runtime-acl-history.json', 'leaf': 'history.json'})
+changed: [white-lion-node2] => (item={'src': 'runtime-acl-history.json', 'leaf': 'history.json'})
+
+TASK [Publish and verify a disposable release without activation] **************
+Saturday 12 December 2026  22:45:37 +0100 (0:00:09.538)       0:00:10.257 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:45:37 +0100 (0:00:00.026)       0:00:10.283 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Repair only the runtime paths named in the five-host audit] **************
+Saturday 12 December 2026  22:45:37 +0100 (0:00:00.025)       0:00:10.308 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:45:37 +0100 (0:00:00.023)       0:00:10.332 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Repair exposed runtimes with the closed control's exact Slurm release spool] ***
+Saturday 12 December 2026  22:45:37 +0100 (0:00:00.022)       0:00:10.355 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:45:38 +0100 (0:00:00.691)       0:00:11.046 ***** 
+ok: [white-lion-login] => {
+    "closed_result.stdout_lines": [
+        "{\"host\": \"white-lion-login\", \"phase\": \"after-control\", \"tag\": \"f23e2e1797111268\", \"verified_window\": \"/var/lib/ambit-final-freeze/journals/f23e2e1797111268.window.json\", \"exposed\": [\"/opt/ambit/slurm-observer/c5d4934e2ed64de640e6505fb726becf00f3eac967b0daca91603c0142d21bd1/runtime.pyz\", \"/opt/ambit/slurm-observer/ead1cba4e6f1d22b363b84c1c5812e6248e9d188dc452383864e0e8ebcb7ad23/runtime.pyz\"]}",
+        "{\"host\": \"white-lion-login\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/c5d4934e2ed64de640e6505fb726becf00f3eac967b0daca91603c0142d21bd1/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 806414, \"other_entries_preserved\": true}",
+        "{\"host\": \"white-lion-login\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/ead1cba4e6f1d22b363b84c1c5812e6248e9d188dc452383864e0e8ebcb7ad23/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 806433, \"other_entries_preserved\": true}"
+    ]
+}
+ok: [white-lion-node1] => {
+    "closed_result.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"phase\": \"after-control\", \"tag\": \"f23e2e1797111268\", \"verified_window\": \"/var/lib/ambit-final-freeze/journals/f23e2e1797111268.window.json\", \"exposed\": [\"/opt/ambit/slurm-observer/28e41f8bad10a4ad1822be82045423d56c09c7a4c63940c8d8fdc9a9d4e45d58/runtime.pyz\"]}",
+        "{\"host\": \"white-lion-node1\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/28e41f8bad10a4ad1822be82045423d56c09c7a4c63940c8d8fdc9a9d4e45d58/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 586904, \"other_entries_preserved\": true}"
+    ]
+}
+ok: [white-lion-node2] => {
+    "closed_result.stdout_lines": [
+        "{\"host\": \"white-lion-node2\", \"phase\": \"after-control\", \"tag\": \"f23e2e1797111268\", \"verified_window\": \"/var/lib/ambit-final-freeze/journals/f23e2e1797111268.window.json\", \"exposed\": [\"/opt/ambit/slurm-observer/2256a32d1a60234562eaa0cfdf0d03c79b50b9a78609adf874c670f17e66cec6/runtime.pyz\"]}",
+        "{\"host\": \"white-lion-node2\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/2256a32d1a60234562eaa0cfdf0d03c79b50b9a78609adf874c670f17e66cec6/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 347290, \"other_entries_preserved\": true}"
+    ]
+}
+ok: [white-lion-node3] => {
+    "closed_result.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"phase\": \"after-control\", \"tag\": \"f23e2e1797111268\", \"verified_window\": \"/var/lib/ambit-final-freeze/journals/f23e2e1797111268.window.json\", \"exposed\": [\"/opt/ambit/slurm-observer/9a56c6d2464f33c1ca95b131cfb95f2d7c7c572d6f5da6b3db0c329124f08354/runtime.pyz\", \"/opt/ambit/slurm-observer/e6a62b613fa86840cd210bb27ed12680b712728f8b85b95b1dab4e9de3d49448/runtime.pyz\"]}",
+        "{\"host\": \"white-lion-node3\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/9a56c6d2464f33c1ca95b131cfb95f2d7c7c572d6f5da6b3db0c329124f08354/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 521769, \"other_entries_preserved\": true}",
+        "{\"host\": \"white-lion-node3\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/e6a62b613fa86840cd210bb27ed12680b712728f8b85b95b1dab4e9de3d49448/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 521812, \"other_entries_preserved\": true}"
+    ]
+}
+ok: [white-lion-node4] => {
+    "closed_result.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"phase\": \"after-control\", \"tag\": \"f23e2e1797111268\", \"verified_window\": \"/var/lib/ambit-final-freeze/journals/f23e2e1797111268.window.json\", \"exposed\": [\"/opt/ambit/slurm-observer/473c940dc1e97fd85bf7181c0abfa7415dc4eccd6b09e23c13e07b8318528f49/runtime.pyz\"]}",
+        "{\"host\": \"white-lion-node4\", \"phase\": \"repair\", \"path\": \"/opt/ambit/slurm-observer/473c940dc1e97fd85bf7181c0abfa7415dc4eccd6b09e23c13e07b8318528f49/runtime.pyz\", \"previously_readable\": true, \"readable\": false, \"unchanged_siblings\": 17, \"changed\": true, \"mode\": \"0o555\", \"sha256\": \"b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645\", \"uid\": 39200065, \"inode\": 813689, \"other_entries_preserved\": true}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:45:38 +0100 (0:00:00.027)       0:00:11.074 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:45:38 +0100 (0:00:00.540)       0:00:11.615 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 9.54s
+Repair exposed runtimes with the closed control's exact Slurm release spool --- 0.69s
+Create one private filesystem control on this host ---------------------- 0.69s
+file -------------------------------------------------------------------- 0.54s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.03s
+Publish and verify a disposable release without activation -------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s
+Repair only the runtime paths named in the five-host audit -------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

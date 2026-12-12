@@ -1,0 +1,105 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:51:07 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:51:07 +0100 (0:00:00.592)       0:00:00.599 ***** 
+ok: [white-lion-login] => {
+    "items.stdout_lines": [
+        "19M\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2",
+        "9.2M\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/incoming",
+        "5.7M\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/replay",
+        "208K\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/capture",
+        "cadence.json",
+        "capture",
+        "control-input.json",
+        "control.py",
+        "controller.log",
+        "incoming",
+        "isc_poll100.c",
+        "isc_poll100.py",
+        "isc_scope_e1_live.py",
+        "isc_scope_s1_live.py",
+        "isc_scope_s2_live.py",
+        "live.py",
+        "observer.so",
+        "pins.json",
+        "poll100.so",
+        "replay",
+        "replay.tar.gz",
+        "review.json",
+        "runtime.pyz",
+        "session.py",
+        "staged.json",
+        "37M\t/var/tmp/isc-campaign-shell-f23f24sustain2",
+        "12M\t/var/tmp/isc-campaign-shell-f23f24sustain2/replay.partial",
+        "9.2M\t/var/tmp/isc-campaign-shell-f23f24sustain2/incoming",
+        "9.2M\t/var/tmp/isc-campaign-shell-f23f24sustain2/f22-incoming",
+        "204K\t/var/tmp/isc-campaign-shell-f23f24sustain2/capture",
+        "cadence.json",
+        "candidate.json",
+        "capture",
+        "control-input.json",
+        "control.py",
+        "controller.log",
+        "controls.pyz",
+        "f22-incoming",
+        "incoming",
+        "isc_f2_restoration_check.py",
+        "isc_poll100.py",
+        "isc_scope_e1_live.py",
+        "isc_scope_s1_live.py",
+        "observer.so",
+        "operator.py",
+        "pins.json",
+        "poll100.so",
+        "qualification-evidence.tar.gz",
+        "replay.partial",
+        "restoration.json",
+        "runtime.pyz",
+        "sacct-16683.json",
+        "session.py",
+        "staged.json",
+        "25M\t/var/tmp/isc-e3-canary01",
+        "13M\t/var/tmp/isc-e3-canary01/replay",
+        "9.2M\t/var/tmp/isc-e3-canary01/incoming",
+        "204K\t/var/tmp/isc-e3-canary01/capture",
+        "cadence.json",
+        "capture",
+        "control-input.json",
+        "control.py",
+        "controller.log",
+        "incoming",
+        "isc_e2_site_sources.py",
+        "isc_e2b_counters.py",
+        "isc_e2b_fingerprint.py",
+        "isc_e2b_gate.py",
+        "isc_e2b_site.py",
+        "isc_e2b_stats.py",
+        "isc_poll100.py",
+        "isc_scope_e1_live.py",
+        "isc_scope_s1_live.py",
+        "observer.so",
+        "pins.json",
+        "poll100.so",
+        "replay",
+        "review.json",
+        "runtime.pyz",
+        "session.py",
+        "staged-source.json",
+        "staged.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:51:07 +0100 (0:00:00.022)       0:00:00.622 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.59s
+debug ------------------------------------------------------------------- 0.02s

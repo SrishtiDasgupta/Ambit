@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag"]}
+    - command: /usr/bin/test -s /nfshome/ambit-round1-sealed/{{ slot }}/reader.json
+      changed_when: false
+    - script:
+        cmd: "custody.py {{ slot }} {{ local_pins[inventory_hostname] }}"
+        executable: /usr/bin/python3
+      register: custody
+    - debug: var=custody.stdout
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - script:
+        cmd: "custody.py {{ slot }} {{ local_pins[inventory_hostname] }}"
+        executable: /usr/bin/python3
+      register: custody
+    - debug: var=custody.stdout

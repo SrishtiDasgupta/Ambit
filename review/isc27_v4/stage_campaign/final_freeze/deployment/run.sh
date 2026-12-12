@@ -11,6 +11,7 @@ hosts="white-lion-login,$workers"
 all=head:login:compute
 run() { local limit=$1; shift; AMBIT_ANSIBLE_LIMIT="$limit" ./deploy/ansible/run_white_lion_ansible.sh "$@"; }
 run "$all" deploy/ansible/campaign_storage_preflight.yml -e campaign_require_storage=true -e campaign_expected_storage_hosts=19 -e observer_free_minimum=2147483648 -e shared_free_minimum=10737418240 > "$out/storage.log" 2>&1
+python3 "$review/final_freeze/deployment/final_control.py" "$out/final-control.yml"
 python3 "$review/final_freeze/deployment/prepare.py" "$slot" "$tag" "$out/storage.log"
 minutes=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["partition_minutes"])' "$out/launch.json")
 run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_campaign_minutes="$minutes" -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
@@ -27,7 +28,7 @@ finish() {
 }
 trap finish EXIT
 run "$hosts" deploy/ansible/isc_campaign_proxy_evidence.yml -e proxy_trial="$tag" -e proxy_phase=begin -e proxy_evidence_output="$out" > "$out/proxy-begin.log" 2>&1
-run "$hosts" deploy/ansible/isc_campaign_shell_control.yml -e campaign_slot="$slot" -e qualification_controller_slice=true -e qualification_tag="$tag" -e qualification_observer_stage=stage_f24 -e qualification_subset=rehearsal -e qualification_bundle="temp/isc-campaign-shell-$tag/controls.pyz" -e qualification_candidate="$review/final_freeze/deployment/capture.json" > "$out/control.log" 2>&1 || rc=$?
+run "$hosts" "$out/final-control.yml" -e campaign_slot="$slot" -e qualification_controller_slice=true -e qualification_tag="$tag" -e qualification_observer_stage=stage_f24 -e qualification_subset=rehearsal -e qualification_bundle="temp/isc-campaign-shell-$tag/controls.pyz" -e qualification_candidate="$review/final_freeze/deployment/capture.json" > "$out/control.log" 2>&1 || rc=$?
 run "$hosts" deploy/ansible/isc_campaign_proxy_evidence.yml -e proxy_trial="$tag" -e proxy_phase=end -e proxy_evidence_output="$out" > "$out/proxy-end.log" 2>&1 || rc=$?
 finish || rc=1
 trap - EXIT

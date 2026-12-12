@@ -1,0 +1,386 @@
+{
+  "calls": {
+    "allocator": {
+      "exit_code": 0,
+      "output": "salloc: Granted job allocation 16843\nsalloc: Waiting for resource configuration\nsalloc: Prolog hung on node white-lion-node2\nsalloc: Nodes white-lion-node2 are ready for job\nsalloc: Relinquishing job allocation 16843",
+      "status": null
+    },
+    "batch": {
+      "exit_code": 0,
+      "output": "16844",
+      "status": null
+    },
+    "direct": {
+      "exit_code": 0,
+      "output": "srun: Prolog hung on node white-lion-node1",
+      "status": null
+    },
+    "login-network": {
+      "exit_code": 0,
+      "output": "white-lion-login\njob=login\nPING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.099 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.099/0.099/0.099/0.000 ms\nping_exit=0\nUDP connect to 127.0.0.1:0 succeeded\nUDP connect to 127.0.0.1:53535 succeeded\nDNS 127.0.0.53 046f 7 answers\n200 1517410 bytes\n/nfshome/user_srishti/isc-campaign-shell-f23e2e1797110555/hermes/cache/scratch/tmp.ufh4NBZS6a: OK",
+      "status": null
+    },
+    "worker-result": {
+      "exit_code": 0,
+      "output": "16845\nwhite-lion-node4\njob=16845\nPING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\nFrom 127.0.0.1 icmp_seq=1 Packet filtered\nping: sendmsg: Operation not permitted\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms\n\nping_exit=1\nUDP connect to 127.0.0.1:0 succeeded\nUDP connect to 127.0.0.1:53535 succeeded\nDNS 127.0.0.53 8025 7 answers\n200 1517410 bytes\n/nfshome/user_srishti/isc-campaign-shell-f23e2e1797110555/hermes/cache/scratch/tmp.umdcEr4YjO: OK",
+      "status": null
+    }
+  },
+  "gates": {
+    "white-lion-node1": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797110555-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": [
+        {
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "cgroup_first_seen_ns": 429435375957022,
+          "cgroup_id": 385709,
+          "collectors_ready_ns": 429455271633965,
+          "finished_ns": 429455318716623,
+          "gap": false,
+          "host": "white-lion-node1",
+          "job": "16842",
+          "started_ns": 429435375465852,
+          "status": "ready",
+          "uid": 39200065
+        }
+      ]
+    },
+    "white-lion-node2": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797110555-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": [
+        {
+          "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+          "cgroup_first_seen_ns": 429262691643916,
+          "cgroup_id": 246302,
+          "collectors_ready_ns": 429283380243282,
+          "finished_ns": 429283423265434,
+          "gap": false,
+          "host": "white-lion-node2",
+          "job": "16843",
+          "started_ns": 429262691156205,
+          "status": "ready",
+          "uid": 39200065
+        }
+      ]
+    },
+    "white-lion-node3": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797110555-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": [
+        {
+          "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+          "cgroup_first_seen_ns": 429121781738811,
+          "cgroup_id": 174515,
+          "collectors_ready_ns": 429142167452689,
+          "finished_ns": 429142230262376,
+          "gap": false,
+          "host": "white-lion-node3",
+          "job": "16844",
+          "started_ns": 429121781288575,
+          "status": "ready",
+          "uid": 39200065
+        }
+      ]
+    },
+    "white-lion-node4": {
+      "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+          "white-lion-node1",
+          "white-lion-node2",
+          "white-lion-node3",
+          "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23e2e1797110555-",
+        "name_independent": true,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+      },
+      "receipts": [
+        {
+          "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+          "cgroup_first_seen_ns": 429042803555618,
+          "cgroup_id": 208329,
+          "collectors_ready_ns": 429062957342849,
+          "finished_ns": 429063028912954,
+          "gap": false,
+          "host": "white-lion-node4",
+          "job": "16845",
+          "started_ns": 429042803067916,
+          "status": "ready",
+          "uid": 39200065
+        }
+      ]
+    }
+  },
+  "hosts": {
+    "white-lion-login": {
+      "controller_rc": 0,
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [
+          "1797110832.878 18381 127.0.0.1 TCP_TUNNEL/200 CONNECT www.ncei.noaa.gov:443 205.167.25.171"
+        ],
+        "stable": true
+      },
+      "scopes": {
+        "login": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [
+            {
+              "pid": 2166338,
+              "record": 109
+            }
+          ],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "7f481a537c4319e8c03e5740b95dfdf2e8b2d91e9eef27103ba4b1a18017f0ab"
+    },
+    "white-lion-node1": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {
+        "16842": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "41d61c45103a7f80a01c09740bf88193805542ed8c0ac259abdf3b8e239c47de"
+    },
+    "white-lion-node2": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {
+        "16843": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "9349ad4a17cc4f1770648614adc66790b6993a53e0d22fe363a8d0c4e8a750d2"
+    },
+    "white-lion-node3": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {
+        "16844": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "e5bddb57aafa02f9ee41ad0c0d186320da6412f74de1be11bab53221a0457644"
+    },
+    "white-lion-node4": {
+      "proxy": {
+        "issues": [],
+        "matches_pin": true,
+        "noaa": [
+          "1797110878.921 18381 127.0.0.1 TCP_TUNNEL/200 CONNECT www.ncei.noaa.gov:443 205.167.25.172"
+        ],
+        "stable": true
+      },
+      "restored_idle_hook": true,
+      "scopes": {
+        "16845": {
+          "backlog": 0,
+          "closed": true,
+          "collector_exits": {
+            "filesystem": 0,
+            "network-connect": 0,
+            "network-dns": 0,
+            "process": 0,
+            "success": 0
+          },
+          "complete": false,
+          "dns_connects": [
+            {
+              "pid": 446672,
+              "record": 10
+            }
+          ],
+          "lifecycle": true,
+          "storage_errors": [],
+          "stream_count": 5
+        }
+      },
+      "sha256": "0172cd9e9bada2609707466f818a29815882a87bf69ad7d57e9b9267c13eb487"
+    }
+  },
+  "operator": {
+    "closed": {
+      "complete": true,
+      "controller_rc": 0,
+      "record": "closed"
+    },
+    "events": [
+      [
+        "dispatch",
+        "direct"
+      ],
+      [
+        "executor",
+        "direct"
+      ],
+      [
+        "executor",
+        "direct"
+      ],
+      [
+        "hermes-return",
+        "direct"
+      ],
+      [
+        "dispatch",
+        "allocator"
+      ],
+      [
+        "executor",
+        "allocator"
+      ],
+      [
+        "hermes-return",
+        "allocator"
+      ],
+      [
+        "dispatch",
+        "login-network"
+      ],
+      [
+        "executor",
+        "login-network"
+      ],
+      [
+        "hermes-return",
+        "login-network"
+      ],
+      [
+        "dispatch",
+        "batch"
+      ],
+      [
+        "executor",
+        "batch"
+      ],
+      [
+        "hermes-return",
+        "batch"
+      ],
+      [
+        "dispatch",
+        "worker-result"
+      ],
+      [
+        "executor",
+        "worker-result"
+      ],
+      [
+        "hermes-return",
+        "worker-result"
+      ],
+      [
+        "finish",
+        null
+      ]
+    ]
+  },
+  "receiver": {},
+  "tag": "f23e2e1797110555"
+}

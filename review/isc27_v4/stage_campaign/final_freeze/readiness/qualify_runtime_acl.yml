@@ -1,0 +1,46 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - name: Create one private filesystem control on this host
+      command:
+        argv: [/usr/bin/python3, -IB, -c, "import os,time; p='/var/tmp/isc-campaign-shell-f23acl'+str(time.time_ns()); os.mkdir(p,0o700); print(p)"]
+      register: scratch
+    - block:
+        - copy:
+            src: '{{ item.src }}'
+            dest: '{{ scratch.stdout }}/{{ item.leaf }}'
+            owner: root
+            group: root
+            mode: '0400'
+          loop:
+            - {src: ../deployment/runtime_acl.py, leaf: runtime_acl.py}
+            - {src: ../deployment/capture.json, leaf: candidate.json}
+            - {src: ../../../../../src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
+            - {src: qualify_runtime_acl.py, leaf: qualify.py}
+            - {src: runtime-acl-history.json, leaf: history.json}
+        - name: Publish and verify a disposable release without activation
+          command: /usr/bin/python3.10 -ISB {{ scratch.stdout }}/qualify.py disposable
+          when: closed_control is not defined
+          register: control
+        - debug: var=control.stdout_lines
+          when: closed_control is not defined
+        - name: Repair only the runtime paths named in the five-host audit
+          command: /usr/bin/python3.10 -ISB {{ scratch.stdout }}/qualify.py repair
+          when: closed_control is not defined
+          register: repaired
+        - debug: var=repaired.stdout_lines
+          when: closed_control is not defined
+        - name: Repair exposed runtimes with the closed control's exact Slurm release spool
+          command:
+            argv: [/usr/bin/python3.10, -ISB, '{{ scratch.stdout }}/qualify.py', after-control, '{{ closed_control }}']
+          when: closed_control is defined
+          register: closed_result
+        - debug: var=closed_result.stdout_lines
+          when: closed_control is defined
+      always:
+        - file: {path: '{{ scratch.stdout }}', state: absent}

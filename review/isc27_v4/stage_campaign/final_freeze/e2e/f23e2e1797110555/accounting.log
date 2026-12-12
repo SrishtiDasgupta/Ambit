@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:29:09 +0100 (0:00:00.010)       0:00:00.010 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  22:29:09 +0100 (0:00:00.016)       0:00:00.026 ***** 
+ok: [white-lion-login]
+
+TASK [Include submissions that never became eligible in the accounting time window] ***
+Saturday 12 December 2026  22:29:10 +0100 (0:00:00.500)       0:00:00.526 ***** 
+ok: [white-lion-login -> white-lion-mgmt(10.0.1.155)]
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Saturday 12 December 2026  22:29:13 +0100 (0:00:03.243)       0:00:03.770 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:29:14 +0100 (0:00:00.829)       0:00:04.599 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-12T21:23:32\", \"end\": \"2026-12-12T21:29:14\", \"jobs\": [{\"job\": \"16842\", \"submit\": \"2026-12-12T21:26:25\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node1\", \"time_limit_raw\": \"4\", \"slurm_start\": \"2026-12-12T21:26:25\", \"elapsed_raw\": \"22\", \"submission_time_limit\": [\"4.0\", \"4.0\", \"30.0\"]}, {\"job\": \"16843\", \"submit\": \"2026-12-12T21:26:48\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node2\", \"time_limit_raw\": \"4\", \"slurm_start\": \"2026-12-12T21:26:48\", \"elapsed_raw\": \"22\", \"submission_time_limit\": [\"4.0\", \"4.0\", \"30.0\"]}, {\"job\": \"16844\", \"submit\": \"2026-12-12T21:27:13\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node3\", \"time_limit_raw\": \"4\", \"slurm_start\": \"2026-12-12T21:27:13\", \"elapsed_raw\": \"63\", \"submission_time_limit\": [\"4.0\", \"4.0\", \"30.0\"]}, {\"job\": \"16845\", \"submit\": \"2026-12-12T21:27:34\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node4\", \"time_limit_raw\": \"4\", \"slurm_start\": \"2026-12-12T21:27:34\", \"elapsed_raw\": \"24\", \"submission_time_limit\": [\"4.0\", \"4.0\", \"30.0\"]}]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:29:14 +0100 (0:00:00.010)       0:00:04.609 ***** 
+=============================================================================== 
+Include submissions that never became eligible in the accounting time window --- 3.24s
+Export all allocations for the dedicated account in the claimed interval --- 0.83s
+stat -------------------------------------------------------------------- 0.50s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.01s

@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:36:15 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:36:16 +0100 (0:00:00.559)       0:00:00.566 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Filesystem                             1B-blocks         Used    Available Use% Mounted on",
+        "/dev/vda1                            20617822208  18486276096   2114768896  90% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 482862956544 122722189312  80% /nfshome",
+        "32M\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+        "32M\t/var/tmp/ambit-e2e-closed",
+        "9.2M\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/incoming",
+        "9.2M\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/f22-incoming",
+        "7.0M\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/replay",
+        "208K\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555/capture",
+        "34M\t/var/tmp/isc-campaign-shell-f23uid05",
+        "3.8M\t/var/cache/apt/archives",
+        "96K\t/var/lib/ambit-final-freeze",
+        "4.0K\t/var/tmp/isc-campaign-shell-f23uid06",
+        "4.0K\t/var/tmp/isc-campaign-shell-f23uid04",
+        "4.0K\t/var/tmp/isc-campaign-shell-f23uid03",
+        "4.0K\t/var/tmp/isc-campaign-shell-f23uid02",
+        "4.0K\t/var/tmp/isc-campaign-shell-f23uid01"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:36:16 +0100 (0:00:00.023)       0:00:00.590 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.56s
+debug ------------------------------------------------------------------- 0.02s

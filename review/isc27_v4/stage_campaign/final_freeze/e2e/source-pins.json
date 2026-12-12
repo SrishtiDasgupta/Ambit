@@ -1,0 +1,12 @@
+{
+  "packages": {
+    "ee1d8e9f8852bd4990b58dc1f4da77fabe4ea74b": "c5f528f9ab5548ecf44c17c38ce0f99fa7308b1a0ba31336c20c649d4547cc1a",
+    "33d1ef8f673f00f499c3e66c875a28a22a464e2d": "905cd0eca5c248401f18b752c95d7c3778d422eeb63aedca7726e8f2af55011d"
+  },
+  "module_changes": {
+    "src/ambit/isc_launcher_evidence.py": [
+      null,
+      "12c8dccb367a57e35db35f09be8728e78608cc0dcfb3bd911b76938b03f12fd6"
+    ]
+  }
+}

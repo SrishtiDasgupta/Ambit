@@ -1,0 +1,46 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:31:24 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:31:24 +0100 (0:00:00.014)       0:00:00.021 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:31:29 +0100 (0:00:04.887)       0:00:04.908 ***** 
+changed: [white-lion-login -> localhost]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:31:29 +0100 (0:00:00.633)       0:00:05.542 ***** 
+[ERROR]: Task failed: Action failed: Assertion failed
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/final_freeze/e2e/normalize.yml:42:7
+
+40       delegate_to: localhost
+41       become: false
+42     - assert: {that: "((replay.stdout | from_json).matches.values() | list | unique) == [true]"}
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {
+    "assertion": "((replay.stdout | from_json).matches.values() | list | unique) == [true]",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Assertion failed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:31:29 +0100 (0:00:00.014)       0:00:05.556 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 4.89s
+copy -------------------------------------------------------------------- 0.63s
+assert ------------------------------------------------------------------ 0.01s
+assert ------------------------------------------------------------------ 0.01s

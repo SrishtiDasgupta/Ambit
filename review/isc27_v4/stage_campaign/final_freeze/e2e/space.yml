@@ -1,0 +1,30 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Relocate only verified closed setup copies, leave archives and replay evidence in place
+      shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        test ! -e /run/ambit-slurm-observer/owner.json
+        dest=/nfshome/ambit-e2e-closed/setup-preservation
+        install -d -m0700 "$dest"
+        for root in /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555 /var/tmp/isc-campaign-shell-f23uid05; do
+          test -s "$root/qualification.json" && test -s "$root/qualification-evidence.tar.gz"
+          for name in incoming f22-incoming; do
+            src="$root/$name"
+            target="$dest/$(basename "$root")-$name"
+            test -d "$src"
+            if test -L "$src"; then test "$(readlink "$src")" = "$target"; continue; fi
+            test ! -e "$target"
+            cp -a -- "$src" "$target"
+            test -z "$(rsync -aHAXnic --delete -- "$src/" "$target/")"
+            mv "$src" "$src.verified-copy"
+            ln -s "$target" "$src" || { mv "$src.verified-copy" "$src"; exit 1; }
+            rm -r -- "$src.verified-copy"
+            echo "preserved $src -> $target; content and metadata verified"
+          done
+        done
+        df -B1 /var/lib/ambit /nfshome
+      register: result
+    - debug: var=result.stdout_lines

@@ -1,0 +1,19 @@
+- import_playbook: fixture.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag"]}
+    - copy:
+        dest: '/nfshome/ambit-projects/{{ slot }}/project/positive.sbatch'
+        owner: root
+        mode: '0444'
+        force: false
+        content: |
+          #!/bin/bash
+          set -eu
+          /usr/bin/head -c1 inputs/oisst-avhrr-v02r01.20230501.nc >/dev/null
+          /usr/bin/srun -n1 /bin/hostname
+    - stat: {path: '/nfshome/ambit-projects/{{ slot }}/project/positive.sbatch', checksum_algorithm: sha256}
+      register: pin
+    - debug: msg="positive project script SHA256 {{ pin.stat.checksum }}"

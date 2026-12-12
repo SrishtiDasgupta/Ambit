@@ -1,0 +1,169 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:24:25 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:24:25 +0100 (0:00:00.040)       0:00:00.050 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:24:25 +0100 (0:00:00.029)       0:00:00.080 ***** 
+ok: [white-lion-login] => (item=/var/lib/ambit-final-freeze)
+ok: [white-lion-node1] => (item=/var/lib/ambit-final-freeze)
+ok: [white-lion-node3] => (item=/var/lib/ambit-final-freeze)
+ok: [white-lion-node2] => (item=/var/lib/ambit-final-freeze)
+ok: [white-lion-node4] => (item=/var/lib/ambit-final-freeze)
+ok: [white-lion-login] => (item=/var/lib/ambit-final-freeze/src)
+ok: [white-lion-node1] => (item=/var/lib/ambit-final-freeze/src)
+ok: [white-lion-node3] => (item=/var/lib/ambit-final-freeze/src)
+ok: [white-lion-node2] => (item=/var/lib/ambit-final-freeze/src)
+ok: [white-lion-node4] => (item=/var/lib/ambit-final-freeze/src)
+ok: [white-lion-login] => (item=/var/lib/ambit-final-freeze/src/ambit)
+ok: [white-lion-node1] => (item=/var/lib/ambit-final-freeze/src/ambit)
+ok: [white-lion-node3] => (item=/var/lib/ambit-final-freeze/src/ambit)
+ok: [white-lion-node2] => (item=/var/lib/ambit-final-freeze/src/ambit)
+ok: [white-lion-node4] => (item=/var/lib/ambit-final-freeze/src/ambit)
+ok: [white-lion-login] => (item=/var/lib/ambit-final-freeze/journals)
+ok: [white-lion-node1] => (item=/var/lib/ambit-final-freeze/journals)
+ok: [white-lion-node3] => (item=/var/lib/ambit-final-freeze/journals)
+ok: [white-lion-node2] => (item=/var/lib/ambit-final-freeze/journals)
+ok: [white-lion-node4] => (item=/var/lib/ambit-final-freeze/journals)
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:24:27 +0100 (0:00:02.091)       0:00:02.171 ***** 
+ok: [white-lion-node1] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-login] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-node2] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-node3] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-node4] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-node1] => (item=/run/ambit-launcher)
+ok: [white-lion-node2] => (item=/run/ambit-launcher)
+ok: [white-lion-login] => (item=/run/ambit-launcher)
+ok: [white-lion-node3] => (item=/run/ambit-launcher)
+ok: [white-lion-node4] => (item=/run/ambit-launcher)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:24:28 +0100 (0:00:00.955)       0:00:03.127 ***** 
+ok: [white-lion-login] => (item=isc_launcher_receiver.py)
+ok: [white-lion-node3] => (item=isc_launcher_receiver.py)
+ok: [white-lion-node1] => (item=isc_launcher_receiver.py)
+ok: [white-lion-node4] => (item=isc_launcher_receiver.py)
+ok: [white-lion-node2] => (item=isc_launcher_receiver.py)
+ok: [white-lion-login] => (item=isc_launcher_guard.py)
+ok: [white-lion-node3] => (item=isc_launcher_guard.py)
+ok: [white-lion-node1] => (item=isc_launcher_guard.py)
+ok: [white-lion-node4] => (item=isc_launcher_guard.py)
+ok: [white-lion-node2] => (item=isc_launcher_guard.py)
+ok: [white-lion-login] => (item=isc_campaign_call_witness.py)
+ok: [white-lion-node3] => (item=isc_campaign_call_witness.py)
+ok: [white-lion-node1] => (item=isc_campaign_call_witness.py)
+ok: [white-lion-node4] => (item=isc_campaign_call_witness.py)
+ok: [white-lion-node2] => (item=isc_campaign_call_witness.py)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:24:30 +0100 (0:00:02.588)       0:00:05.716 ***** 
+ok: [white-lion-login] => (item=launcher_receipt.so)
+ok: [white-lion-node1] => (item=launcher_receipt.so)
+ok: [white-lion-node2] => (item=launcher_receipt.so)
+ok: [white-lion-node4] => (item=launcher_receipt.so)
+ok: [white-lion-node3] => (item=launcher_receipt.so)
+ok: [white-lion-login] => (item=cli_filter_ambit_receipt.so)
+ok: [white-lion-node1] => (item=cli_filter_ambit_receipt.so)
+ok: [white-lion-node4] => (item=cli_filter_ambit_receipt.so)
+ok: [white-lion-node2] => (item=cli_filter_ambit_receipt.so)
+ok: [white-lion-node3] => (item=cli_filter_ambit_receipt.so)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:24:33 +0100 (0:00:02.552)       0:00:08.268 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:24:34 +0100 (0:00:01.318)       0:00:09.587 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:24:36 +0100 (0:00:01.388)       0:00:10.975 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:24:36 +0100 (0:00:00.630)       0:00:11.606 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=10   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=10   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=10   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=10   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=10   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:24:37 +0100 (0:00:00.681)       0:00:12.287 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.59s
+copy -------------------------------------------------------------------- 2.55s
+file -------------------------------------------------------------------- 2.09s
+copy -------------------------------------------------------------------- 1.39s
+copy -------------------------------------------------------------------- 1.32s
+file -------------------------------------------------------------------- 0.96s
+command ----------------------------------------------------------------- 0.68s
+command ----------------------------------------------------------------- 0.63s
+assert ------------------------------------------------------------------ 0.04s
+assert ------------------------------------------------------------------ 0.03s

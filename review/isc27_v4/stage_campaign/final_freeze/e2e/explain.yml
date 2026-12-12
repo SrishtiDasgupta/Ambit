@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - script:
+        cmd: "explain.py {{ campaign_reader_root }} {{ slot }}"
+        executable: /usr/bin/python3.10
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}', dest: '{{ output }}/explanations.json', mode: '0600'}
+      delegate_to: localhost
+      become: false
+- import_playbook: normalize.yml
