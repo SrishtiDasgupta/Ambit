@@ -2,7 +2,7 @@
   gather_facts: false
   become: true
   tasks:
-    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag", "campaign_reader_root is match('^/nfshome/ambit-final-releases/33d1ef8f[0-9a-f]{32}$')"]}
+    - assert: {that: ["tag is match('^f23e2e[0-9]+$')", "slot == 'isc-campaign-shell-' + tag", "campaign_reader_root is match('^/nfshome/ambit-final-releases/(33d1ef8f673f00f499c3e66c875a28a22a464e2d|ccc6ccb3ca299174416321fca2d3a8530fc70d84)$')"]}
     - command:
         argv:
           - /usr/bin/python3.10

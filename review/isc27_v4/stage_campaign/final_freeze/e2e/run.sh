@@ -7,6 +7,13 @@ slot=isc-campaign-shell-$tag
 out="$PWD/temp/$slot"
 base="$d/../deployment"
 root=/nfshome/ambit-final-releases/ee1d8e9f8852bd4990b58dc1f4da77fabe4ea74b
+closure_revision=33d1ef8f673f00f499c3e66c875a28a22a464e2d
+prefix_catalog=false
+if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../ownership/live/fixture ]]; then
+    closure_revision=ccc6ccb3ca299174416321fca2d3a8530fc70d84
+    root=/nfshome/ambit-final-releases/$closure_revision
+    prefix_catalog=true
+fi
 workers=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4
 hosts="white-lion-login,$workers"
 mkdir -p "$d/$tag"
@@ -24,7 +31,7 @@ capture)
  restore() { run restore head:login:compute deploy/ansible/isc_f23_prolog_config.yml -e f23_action=restore -e f23_tag="$tag"; }
  run enable head:login:compute deploy/ansible/isc_f23_prolog_config.yml -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true
  trap restore EXIT
- run receiver-begin "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=begin
+ run receiver-begin "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=begin -e "final_prefix_catalog=$prefix_catalog"
  finish() { run receiver-end "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=end; restore; }
  trap finish EXIT
  run proxy-begin "$hosts" deploy/ansible/isc_campaign_proxy_evidence.yml -e proxy_trial="$tag" -e proxy_phase=begin -e proxy_evidence_output="$out"
@@ -43,7 +50,7 @@ accounting)
  ;;
 close)
  closure_root=${AMBIT_QUALIFICATION_CLOSURE_ROOT:?full installed collector revision required}
- [[ "$closure_root" =~ ^/nfshome/ambit-final-releases/33d1ef8f[0-9a-f]{32}$ ]]
+ [[ "$closure_root" == "/nfshome/ambit-final-releases/$closure_revision" ]]
  args=(-e "tag=$tag" -e "slot=$slot" -e "campaign_reader_root=$closure_root")
  printf '%s\n' "$closure_root" > "$log/closure-root.txt"
  run journal white-lion-login "$d/../../round1/handoff/journal.yml" -e slot="$slot" -e output="$out"

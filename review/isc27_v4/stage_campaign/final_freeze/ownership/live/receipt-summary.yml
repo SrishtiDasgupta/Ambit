@@ -1,0 +1,24 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "tag is match('^f23e2e[0-9]+$')"}
+    - command:
+        argv:
+          - /usr/bin/python3
+          - -IB
+          - -c
+          - |
+            import json,hashlib,sys
+            from pathlib import Path
+            p=Path('/var/lib/ambit-final-freeze/journals')/(sys.argv[1]+'.jsonl')
+            b=p.read_bytes()
+            rows=[json.loads(line) for line in b.splitlines()]
+            print(json.dumps(dict(journal_sha256=hashlib.sha256(b).hexdigest(),
+              rows=[{k:r[k] for k in ('status','reason','error','raw','job','step','launcher','pid','uid','sid','kind') if k in r} for r in rows])))
+          - '{{ tag }}'
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}', dest: '{{ output }}/login-receipts.json', mode: '0600'}
+      delegate_to: localhost
+      become: false

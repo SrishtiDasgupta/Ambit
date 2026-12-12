@@ -1,0 +1,19 @@
+- import_playbook: ../../e2e/fixture.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: '/nfshome/ambit-projects/{{ slot }}/project/loader-control', state: directory, owner: user_srishti, mode: '0700'}
+    - command: runuser -u user_srishti -- test -w /nfshome/ambit-projects/{{ slot }}/project/loader-control
+      changed_when: false
+    - file: {path: '/nfshome/ambit-round1-sealed/{{ slot }}/operator', state: directory, owner: root, mode: '0700'}
+    - copy:
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'
+        content: "{{ {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v3'} | to_json }}"
+        owner: root
+        mode: '0400'
+        force: false
+    - slurp: {src: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'}
+      register: declaration
+    - assert:
+        that: "(declaration.content | b64decode | from_json) == {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v3'}"
