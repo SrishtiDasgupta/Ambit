@@ -1,0 +1,367 @@
+[
+  {
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "digest": "3cbe84814836d367c5373259a5e709ef878ba38fc4e5058e6941b1b8a5b3e6d6",
+    "exclusive_create": true,
+    "file_count": 31367,
+    "host": "white-lion-login",
+    "identity": [
+      252,
+      1,
+      34262
+    ],
+    "library": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "outcomes": {
+      "foreign_trial": "missing-pretrial-prefix-catalog",
+      "late": "missing-pretrial-prefix-catalog",
+      "matched": "pass",
+      "missing_identity": "unclassified-open",
+      "wrong_boot": "missing-pretrial-prefix-catalog"
+    },
+    "prefixes": {
+      "/opt/ambit/launcher-receipt-q1": {
+        "object": [
+          252,
+          1,
+          86820
+        ],
+        "status": "verified"
+      },
+      "/opt/ambit/slurm-observer": {
+        "object": [
+          252,
+          1,
+          259060
+        ],
+        "status": "verified"
+      },
+      "/opt/flexcluster/ambit-egress": {
+        "object": [
+          252,
+          1,
+          301515
+        ],
+        "status": "verified"
+      },
+      "/usr/lib": {
+        "object": [
+          252,
+          1,
+          2917
+        ],
+        "status": "verified"
+      },
+      "/usr/lib64": {
+        "object": [
+          252,
+          1,
+          16616
+        ],
+        "status": "verified"
+      },
+      "/usr/local/lib": {
+        "object": [
+          252,
+          1,
+          49005
+        ],
+        "status": "verified"
+      }
+    },
+    "tag": "f23prefix1797113036437028381",
+    "writable_entries_excluded": true,
+    "writable_prefix_refused": true
+  },
+  {
+    "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "digest": "12e8e8bce8aac09df2cf5a99bc9fd21b63cf22904f9a63434c2e2970d6a59911",
+    "exclusive_create": true,
+    "file_count": 41835,
+    "host": "white-lion-node1",
+    "identity": [
+      252,
+      1,
+      11762
+    ],
+    "library": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "outcomes": {
+      "foreign_trial": "missing-pretrial-prefix-catalog",
+      "late": "missing-pretrial-prefix-catalog",
+      "matched": "pass",
+      "missing_identity": "unclassified-open",
+      "wrong_boot": "missing-pretrial-prefix-catalog"
+    },
+    "prefixes": {
+      "/opt/ambit/launcher-receipt-q1": {
+        "object": [
+          252,
+          1,
+          280698
+        ],
+        "status": "verified"
+      },
+      "/opt/ambit/slurm-observer": {
+        "object": [
+          252,
+          1,
+          266060
+        ],
+        "status": "verified"
+      },
+      "/opt/flexcluster/ambit-egress": {
+        "object": [
+          252,
+          1,
+          263089
+        ],
+        "status": "verified"
+      },
+      "/usr/lib": {
+        "object": [
+          252,
+          1,
+          2917
+        ],
+        "status": "verified"
+      },
+      "/usr/lib64": {
+        "object": [
+          252,
+          1,
+          16616
+        ],
+        "status": "verified"
+      },
+      "/usr/local/lib": {
+        "object": [
+          252,
+          1,
+          49005
+        ],
+        "status": "verified"
+      }
+    },
+    "tag": "f23prefix1797113036475603777",
+    "writable_entries_excluded": true,
+    "writable_prefix_refused": true
+  },
+  {
+    "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+    "digest": "0068801812cd3e7f323ce26da663ed01ecd42aee78f387c9e685ebe85cc18dfd",
+    "exclusive_create": true,
+    "file_count": 40881,
+    "host": "white-lion-node2",
+    "identity": [
+      252,
+      1,
+      13602
+    ],
+    "library": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "outcomes": {
+      "foreign_trial": "missing-pretrial-prefix-catalog",
+      "late": "missing-pretrial-prefix-catalog",
+      "matched": "pass",
+      "missing_identity": "unclassified-open",
+      "wrong_boot": "missing-pretrial-prefix-catalog"
+    },
+    "prefixes": {
+      "/opt/ambit/launcher-receipt-q1": {
+        "object": [
+          252,
+          1,
+          347001
+        ],
+        "status": "verified"
+      },
+      "/opt/ambit/slurm-observer": {
+        "object": [
+          252,
+          1,
+          258090
+        ],
+        "status": "verified"
+      },
+      "/opt/flexcluster/ambit-egress": {
+        "object": [
+          252,
+          1,
+          258121
+        ],
+        "status": "verified"
+      },
+      "/usr/lib": {
+        "object": [
+          252,
+          1,
+          2917
+        ],
+        "status": "verified"
+      },
+      "/usr/lib64": {
+        "object": [
+          252,
+          1,
+          16616
+        ],
+        "status": "verified"
+      },
+      "/usr/local/lib": {
+        "object": [
+          252,
+          1,
+          49005
+        ],
+        "status": "verified"
+      }
+    },
+    "tag": "f23prefix1797113036474761587",
+    "writable_entries_excluded": true,
+    "writable_prefix_refused": true
+  },
+  {
+    "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+    "digest": "21e5305b098125dbcd01f65a56f8714947a4971188cfaf345cb423133583be83",
+    "exclusive_create": true,
+    "file_count": 38936,
+    "host": "white-lion-node3",
+    "identity": [
+      252,
+      1,
+      5093
+    ],
+    "library": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "outcomes": {
+      "foreign_trial": "missing-pretrial-prefix-catalog",
+      "late": "missing-pretrial-prefix-catalog",
+      "matched": "pass",
+      "missing_identity": "unclassified-open",
+      "wrong_boot": "missing-pretrial-prefix-catalog"
+    },
+    "prefixes": {
+      "/opt/ambit/launcher-receipt-q1": {
+        "object": [
+          252,
+          1,
+          521493
+        ],
+        "status": "verified"
+      },
+      "/opt/ambit/slurm-observer": {
+        "object": [
+          252,
+          1,
+          1565
+        ],
+        "status": "verified"
+      },
+      "/opt/flexcluster/ambit-egress": {
+        "object": [
+          252,
+          1,
+          2366
+        ],
+        "status": "verified"
+      },
+      "/usr/lib": {
+        "object": [
+          252,
+          1,
+          2917
+        ],
+        "status": "verified"
+      },
+      "/usr/lib64": {
+        "object": [
+          252,
+          1,
+          16616
+        ],
+        "status": "verified"
+      },
+      "/usr/local/lib": {
+        "object": [
+          252,
+          1,
+          49005
+        ],
+        "status": "verified"
+      }
+    },
+    "tag": "f23prefix1797113036552929070",
+    "writable_entries_excluded": true,
+    "writable_prefix_refused": true
+  },
+  {
+    "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+    "digest": "81abea54fb3cf717477203c241e6c6ebed743a2e7d8a0ee5a92c22885aa2b4cd",
+    "exclusive_create": true,
+    "file_count": 39998,
+    "host": "white-lion-node4",
+    "identity": [
+      252,
+      1,
+      5444
+    ],
+    "library": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+    "outcomes": {
+      "foreign_trial": "missing-pretrial-prefix-catalog",
+      "late": "missing-pretrial-prefix-catalog",
+      "matched": "pass",
+      "missing_identity": "unclassified-open",
+      "wrong_boot": "missing-pretrial-prefix-catalog"
+    },
+    "prefixes": {
+      "/opt/ambit/launcher-receipt-q1": {
+        "object": [
+          252,
+          1,
+          53203
+        ],
+        "status": "verified"
+      },
+      "/opt/ambit/slurm-observer": {
+        "object": [
+          252,
+          1,
+          301076
+        ],
+        "status": "verified"
+      },
+      "/opt/flexcluster/ambit-egress": {
+        "object": [
+          252,
+          1,
+          266743
+        ],
+        "status": "verified"
+      },
+      "/usr/lib": {
+        "object": [
+          252,
+          1,
+          2917
+        ],
+        "status": "verified"
+      },
+      "/usr/lib64": {
+        "object": [
+          252,
+          1,
+          16616
+        ],
+        "status": "verified"
+      },
+      "/usr/local/lib": {
+        "object": [
+          252,
+          1,
+          49005
+        ],
+        "status": "verified"
+      }
+    },
+    "tag": "f23prefix1797113036429197195",
+    "writable_entries_excluded": true,
+    "writable_prefix_refused": true
+  }
+]

@@ -55,17 +55,24 @@ def merge_inventories(inventories: list[dict]) -> dict:
     for number, item in enumerate(inventories):
         key = item["host"], item["boot"]
         catalog = merged.setdefault(key, dict(host=key[0], boot=key[1], objects={}))
+        if "site_prefix_catalog" in item:
+            catalog.setdefault("site_prefix_catalogs", []).append(item["site_prefix_catalog"])
         for path, obj in item["objects"].items():
             catalog["objects"][f"{number}:{path}"] = obj
     return merged
 
 
-def generation_guard(row: dict, inventories: dict) -> dict:
+def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool = False) -> dict:
     """Resolved device/inode must classify every successful open in this image."""
     key = row["host"], row["boot"]
     inventory = inventories.get(key, {})
     sampled = inventory.get("objects", {})
     earliest = row.get("earliest")
+    prefix_catalogs = inventory.get("site_prefix_catalogs", [])
+    prefix = prefix_catalogs[0] if len(prefix_catalogs) == 1 else {}
+    prefix_before_exec = (type(prefix.get("captured_boot_ns")) is int and type(row.get("start")) is int
+                          and 0 < prefix["captured_boot_ns"] < row["start"])
+    approved = {tuple(identity) for identity in prefix.get("identities", [])}
     classes = {}
     conflicts = set()
     for entry in sampled.values():
@@ -87,6 +94,8 @@ def generation_guard(row: dict, inventories: dict) -> dict:
         kind = classes.get(identity)
         if kind == "outside-library":
             outside.append(op.get("ordinal"))
+        elif require_site_prefix and kind == "site-library" and identity not in approved:
+            unknown.append(op.get("ordinal"))
         elif kind not in ("site-library", "verified-nonlibrary"):
             unknown.append(op.get("ordinal"))
     if (inventory.get("host"), inventory.get("boot")) != key or not earliest:
@@ -97,6 +106,8 @@ def generation_guard(row: dict, inventories: dict) -> dict:
         status = "outside-library"
     elif row.get("complete") is not True:
         status = "incomplete-opens"
+    elif require_site_prefix and not prefix_before_exec:
+        status = "missing-pretrial-prefix-catalog"
     elif unknown or not row["opens"]:
         status = "unclassified-open"
     else:

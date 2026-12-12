@@ -25,6 +25,7 @@ def test_v3_salloc_with_nested_step_and_competing_unbound_launcher():
     receipts=[receipt("salloc",41,0xfffffffe,20),receipt("srun",42,0,50)]
     catalogs={("n","b"):dict(host="n",boot="b",objects={"lib":dict(status="verified",kind="site-library",
                object=[8,1,8],ctime_ns=1)})}
+    catalogs["n","b"]["site_prefix_catalogs"] = [dict(tag="trial", captured_boot_ns=5, identities=[[8,1,8]])]
     calls={"A":dict(executor_windows=[dict(host="n",boot="b",pid=40,begin=1,end=6)])}
     audit={("n","b",40,"9"):dict(complete=True,evidence="closed native session",possible_execs=[])}
     def decide(images, events=receipts):

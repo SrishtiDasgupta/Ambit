@@ -1,0 +1,141 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  23:03:44 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  23:03:44 +0100 (0:00:00.038)       0:00:00.046 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node2]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  23:03:46 +0100 (0:00:01.650)       0:00:01.696 ***** 
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:03:47 +0100 (0:00:00.574)       0:00:02.270 ***** 
+changed: [white-lion-login] => (item=isc_launcher_guard.py)
+changed: [white-lion-node3] => (item=isc_launcher_guard.py)
+changed: [white-lion-node1] => (item=isc_launcher_guard.py)
+changed: [white-lion-node2] => (item=isc_launcher_guard.py)
+changed: [white-lion-node4] => (item=isc_launcher_guard.py)
+changed: [white-lion-login] => (item=isc_launcher_object_catalog.py)
+changed: [white-lion-node3] => (item=isc_launcher_object_catalog.py)
+changed: [white-lion-node1] => (item=isc_launcher_object_catalog.py)
+changed: [white-lion-node4] => (item=isc_launcher_object_catalog.py)
+changed: [white-lion-node2] => (item=isc_launcher_object_catalog.py)
+changed: [white-lion-login] => (item=isc_campaign_call_witness.py)
+changed: [white-lion-node3] => (item=isc_campaign_call_witness.py)
+changed: [white-lion-node4] => (item=isc_campaign_call_witness.py)
+changed: [white-lion-node2] => (item=isc_campaign_call_witness.py)
+changed: [white-lion-node1] => (item=isc_campaign_call_witness.py)
+changed: [white-lion-login] => (item=isc_site_prefix.py)
+changed: [white-lion-node4] => (item=isc_site_prefix.py)
+changed: [white-lion-node3] => (item=isc_site_prefix.py)
+changed: [white-lion-node2] => (item=isc_site_prefix.py)
+changed: [white-lion-node1] => (item=isc_site_prefix.py)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  23:03:54 +0100 (0:00:07.107)       0:00:09.378 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  23:03:55 +0100 (0:00:01.787)       0:00:11.165 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  23:03:57 +0100 (0:00:01.820)       0:00:12.986 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"prefixes\": {\"/usr/lib\": {\"status\": \"verified\", \"object\": [252, 1, 2917]}, \"/usr/lib64\": {\"status\": \"verified\", \"object\": [252, 1, 16616]}, \"/usr/local/lib\": {\"status\": \"verified\", \"object\": [252, 1, 49005]}, \"/opt/ambit/slurm-observer\": {\"status\": \"verified\", \"object\": [252, 1, 259060]}, \"/opt/ambit/launcher-receipt-q1\": {\"status\": \"verified\", \"object\": [252, 1, 86820]}, \"/opt/flexcluster/ambit-egress\": {\"status\": \"verified\", \"object\": [252, 1, 301515]}}, \"files\": 31367, \"sha256\": \"3cbe84814836d367c5373259a5e709ef878ba38fc4e5058e6941b1b8a5b3e6d6\"}",
+        "{\"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"digest\": \"3cbe84814836d367c5373259a5e709ef878ba38fc4e5058e6941b1b8a5b3e6d6\", \"exclusive_create\": true, \"file_count\": 31367, \"host\": \"white-lion-login\", \"identity\": [252, 1, 34262], \"library\": \"/usr/lib/x86_64-linux-gnu/libc.so.6\", \"outcomes\": {\"foreign_trial\": \"missing-pretrial-prefix-catalog\", \"late\": \"missing-pretrial-prefix-catalog\", \"matched\": \"pass\", \"missing_identity\": \"unclassified-open\", \"wrong_boot\": \"missing-pretrial-prefix-catalog\"}, \"prefixes\": {\"/opt/ambit/launcher-receipt-q1\": {\"object\": [252, 1, 86820], \"status\": \"verified\"}, \"/opt/ambit/slurm-observer\": {\"object\": [252, 1, 259060], \"status\": \"verified\"}, \"/opt/flexcluster/ambit-egress\": {\"object\": [252, 1, 301515], \"status\": \"verified\"}, \"/usr/lib\": {\"object\": [252, 1, 2917], \"status\": \"verified\"}, \"/usr/lib64\": {\"object\": [252, 1, 16616], \"status\": \"verified\"}, \"/usr/local/lib\": {\"object\": [252, 1, 49005], \"status\": \"verified\"}}, \"tag\": \"f23prefix1797113036437028381\", \"writable_entries_excluded\": true, \"writable_prefix_refused\": true}"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"boot\": \"921856cb-9d90-420a-89f0-f057c5de37e1\", \"prefixes\": {\"/usr/lib\": {\"status\": \"verified\", \"object\": [252, 1, 2917]}, \"/usr/lib64\": {\"status\": \"verified\", \"object\": [252, 1, 16616]}, \"/usr/local/lib\": {\"status\": \"verified\", \"object\": [252, 1, 49005]}, \"/opt/ambit/slurm-observer\": {\"status\": \"verified\", \"object\": [252, 1, 266060]}, \"/opt/ambit/launcher-receipt-q1\": {\"status\": \"verified\", \"object\": [252, 1, 280698]}, \"/opt/flexcluster/ambit-egress\": {\"status\": \"verified\", \"object\": [252, 1, 263089]}}, \"files\": 41835, \"sha256\": \"12e8e8bce8aac09df2cf5a99bc9fd21b63cf22904f9a63434c2e2970d6a59911\"}",
+        "{\"boot\": \"921856cb-9d90-420a-89f0-f057c5de37e1\", \"digest\": \"12e8e8bce8aac09df2cf5a99bc9fd21b63cf22904f9a63434c2e2970d6a59911\", \"exclusive_create\": true, \"file_count\": 41835, \"host\": \"white-lion-node1\", \"identity\": [252, 1, 11762], \"library\": \"/usr/lib/x86_64-linux-gnu/libc.so.6\", \"outcomes\": {\"foreign_trial\": \"missing-pretrial-prefix-catalog\", \"late\": \"missing-pretrial-prefix-catalog\", \"matched\": \"pass\", \"missing_identity\": \"unclassified-open\", \"wrong_boot\": \"missing-pretrial-prefix-catalog\"}, \"prefixes\": {\"/opt/ambit/launcher-receipt-q1\": {\"object\": [252, 1, 280698], \"status\": \"verified\"}, \"/opt/ambit/slurm-observer\": {\"object\": [252, 1, 266060], \"status\": \"verified\"}, \"/opt/flexcluster/ambit-egress\": {\"object\": [252, 1, 263089], \"status\": \"verified\"}, \"/usr/lib\": {\"object\": [252, 1, 2917], \"status\": \"verified\"}, \"/usr/lib64\": {\"object\": [252, 1, 16616], \"status\": \"verified\"}, \"/usr/local/lib\": {\"object\": [252, 1, 49005], \"status\": \"verified\"}}, \"tag\": \"f23prefix1797113036475603777\", \"writable_entries_excluded\": true, \"writable_prefix_refused\": true}"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "{\"host\": \"white-lion-node2\", \"boot\": \"7e93a313-b85f-4377-aef4-120ac1c2cae3\", \"prefixes\": {\"/usr/lib\": {\"status\": \"verified\", \"object\": [252, 1, 2917]}, \"/usr/lib64\": {\"status\": \"verified\", \"object\": [252, 1, 16616]}, \"/usr/local/lib\": {\"status\": \"verified\", \"object\": [252, 1, 49005]}, \"/opt/ambit/slurm-observer\": {\"status\": \"verified\", \"object\": [252, 1, 258090]}, \"/opt/ambit/launcher-receipt-q1\": {\"status\": \"verified\", \"object\": [252, 1, 347001]}, \"/opt/flexcluster/ambit-egress\": {\"status\": \"verified\", \"object\": [252, 1, 258121]}}, \"files\": 40881, \"sha256\": \"0068801812cd3e7f323ce26da663ed01ecd42aee78f387c9e685ebe85cc18dfd\"}",
+        "{\"boot\": \"7e93a313-b85f-4377-aef4-120ac1c2cae3\", \"digest\": \"0068801812cd3e7f323ce26da663ed01ecd42aee78f387c9e685ebe85cc18dfd\", \"exclusive_create\": true, \"file_count\": 40881, \"host\": \"white-lion-node2\", \"identity\": [252, 1, 13602], \"library\": \"/usr/lib/x86_64-linux-gnu/libc.so.6\", \"outcomes\": {\"foreign_trial\": \"missing-pretrial-prefix-catalog\", \"late\": \"missing-pretrial-prefix-catalog\", \"matched\": \"pass\", \"missing_identity\": \"unclassified-open\", \"wrong_boot\": \"missing-pretrial-prefix-catalog\"}, \"prefixes\": {\"/opt/ambit/launcher-receipt-q1\": {\"object\": [252, 1, 347001], \"status\": \"verified\"}, \"/opt/ambit/slurm-observer\": {\"object\": [252, 1, 258090], \"status\": \"verified\"}, \"/opt/flexcluster/ambit-egress\": {\"object\": [252, 1, 258121], \"status\": \"verified\"}, \"/usr/lib\": {\"object\": [252, 1, 2917], \"status\": \"verified\"}, \"/usr/lib64\": {\"object\": [252, 1, 16616], \"status\": \"verified\"}, \"/usr/local/lib\": {\"object\": [252, 1, 49005], \"status\": \"verified\"}}, \"tag\": \"f23prefix1797113036474761587\", \"writable_entries_excluded\": true, \"writable_prefix_refused\": true}"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"boot\": \"70409850-3667-4604-8454-d51ad8b6a14a\", \"prefixes\": {\"/usr/lib\": {\"status\": \"verified\", \"object\": [252, 1, 2917]}, \"/usr/lib64\": {\"status\": \"verified\", \"object\": [252, 1, 16616]}, \"/usr/local/lib\": {\"status\": \"verified\", \"object\": [252, 1, 49005]}, \"/opt/ambit/slurm-observer\": {\"status\": \"verified\", \"object\": [252, 1, 1565]}, \"/opt/ambit/launcher-receipt-q1\": {\"status\": \"verified\", \"object\": [252, 1, 521493]}, \"/opt/flexcluster/ambit-egress\": {\"status\": \"verified\", \"object\": [252, 1, 2366]}}, \"files\": 38936, \"sha256\": \"21e5305b098125dbcd01f65a56f8714947a4971188cfaf345cb423133583be83\"}",
+        "{\"boot\": \"70409850-3667-4604-8454-d51ad8b6a14a\", \"digest\": \"21e5305b098125dbcd01f65a56f8714947a4971188cfaf345cb423133583be83\", \"exclusive_create\": true, \"file_count\": 38936, \"host\": \"white-lion-node3\", \"identity\": [252, 1, 5093], \"library\": \"/usr/lib/x86_64-linux-gnu/libc.so.6\", \"outcomes\": {\"foreign_trial\": \"missing-pretrial-prefix-catalog\", \"late\": \"missing-pretrial-prefix-catalog\", \"matched\": \"pass\", \"missing_identity\": \"unclassified-open\", \"wrong_boot\": \"missing-pretrial-prefix-catalog\"}, \"prefixes\": {\"/opt/ambit/launcher-receipt-q1\": {\"object\": [252, 1, 521493], \"status\": \"verified\"}, \"/opt/ambit/slurm-observer\": {\"object\": [252, 1, 1565], \"status\": \"verified\"}, \"/opt/flexcluster/ambit-egress\": {\"object\": [252, 1, 2366], \"status\": \"verified\"}, \"/usr/lib\": {\"object\": [252, 1, 2917], \"status\": \"verified\"}, \"/usr/lib64\": {\"object\": [252, 1, 16616], \"status\": \"verified\"}, \"/usr/local/lib\": {\"object\": [252, 1, 49005], \"status\": \"verified\"}}, \"tag\": \"f23prefix1797113036552929070\", \"writable_entries_excluded\": true, \"writable_prefix_refused\": true}"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"boot\": \"841fc13b-c2fc-4bc7-8213-aea01bcdc514\", \"prefixes\": {\"/usr/lib\": {\"status\": \"verified\", \"object\": [252, 1, 2917]}, \"/usr/lib64\": {\"status\": \"verified\", \"object\": [252, 1, 16616]}, \"/usr/local/lib\": {\"status\": \"verified\", \"object\": [252, 1, 49005]}, \"/opt/ambit/slurm-observer\": {\"status\": \"verified\", \"object\": [252, 1, 301076]}, \"/opt/ambit/launcher-receipt-q1\": {\"status\": \"verified\", \"object\": [252, 1, 53203]}, \"/opt/flexcluster/ambit-egress\": {\"status\": \"verified\", \"object\": [252, 1, 266743]}}, \"files\": 39998, \"sha256\": \"81abea54fb3cf717477203c241e6c6ebed743a2e7d8a0ee5a92c22885aa2b4cd\"}",
+        "{\"boot\": \"841fc13b-c2fc-4bc7-8213-aea01bcdc514\", \"digest\": \"81abea54fb3cf717477203c241e6c6ebed743a2e7d8a0ee5a92c22885aa2b4cd\", \"exclusive_create\": true, \"file_count\": 39998, \"host\": \"white-lion-node4\", \"identity\": [252, 1, 5444], \"library\": \"/usr/lib/x86_64-linux-gnu/libc.so.6\", \"outcomes\": {\"foreign_trial\": \"missing-pretrial-prefix-catalog\", \"late\": \"missing-pretrial-prefix-catalog\", \"matched\": \"pass\", \"missing_identity\": \"unclassified-open\", \"wrong_boot\": \"missing-pretrial-prefix-catalog\"}, \"prefixes\": {\"/opt/ambit/launcher-receipt-q1\": {\"object\": [252, 1, 53203], \"status\": \"verified\"}, \"/opt/ambit/slurm-observer\": {\"object\": [252, 1, 301076], \"status\": \"verified\"}, \"/opt/flexcluster/ambit-egress\": {\"object\": [252, 1, 266743], \"status\": \"verified\"}, \"/usr/lib\": {\"object\": [252, 1, 2917], \"status\": \"verified\"}, \"/usr/lib64\": {\"object\": [252, 1, 16616], \"status\": \"verified\"}, \"/usr/local/lib\": {\"object\": [252, 1, 49005], \"status\": \"verified\"}}, \"tag\": \"f23prefix1797113036429197195\", \"writable_entries_excluded\": true, \"writable_prefix_refused\": true}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  23:03:57 +0100 (0:00:00.024)       0:00:13.011 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  23:03:58 +0100 (0:00:00.511)       0:00:13.522 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 7.11s
+command ----------------------------------------------------------------- 1.82s
+copy -------------------------------------------------------------------- 1.79s
+tempfile ---------------------------------------------------------------- 1.65s
+file -------------------------------------------------------------------- 0.57s
+file -------------------------------------------------------------------- 0.51s
+assert ------------------------------------------------------------------ 0.04s
+debug ------------------------------------------------------------------- 0.02s

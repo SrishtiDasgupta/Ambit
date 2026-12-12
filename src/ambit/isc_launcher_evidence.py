@@ -11,7 +11,7 @@ from .isc_launcher_replay import generations
 from .isc_scope_replay_source import pin, read_transport
 
 
-def collect(archive: Path, journal: Path, project: Path) -> dict:
+def collect(archive: Path, journal: Path, project: Path, *, pretrial: dict | None = None) -> dict:
     """Bind each catalog to the host, boot and source transport inspected."""
     private_path(archive)
     host = socket.gethostname()
@@ -19,6 +19,7 @@ def collect(archive: Path, journal: Path, project: Path) -> dict:
     digest = pin(archive.read_bytes())
     inventories = []
     paths = set()
+    opened = set()
     with tarfile.open(archive) as source:
         scopes = {}
         for member in source:
@@ -44,6 +45,11 @@ def collect(archive: Path, journal: Path, project: Path) -> dict:
                 inventories.append(config)
             for image in generations(replay):
                 paths.update(op["path"] for op in image["opens"] if op["path"])
+                opened.update(tuple(op["object"]) for op in image["opens"] if op["object"])
+    if pretrial is not None and (pretrial["host"], pretrial["boot"]) == (host, boot):
+        # Even a truncated pathname can supply an exact object. Reinspect the
+        # operator's earlier canonical name and let the guard verify both samples.
+        paths.update(path for path, stamp in pretrial["files"].items() if tuple(stamp[:3]) in opened)
     objects = {path: inspect_site_object(path, shared_project=project) for path in sorted(paths)}
     inventories.append(dict(host=host, boot=boot, objects=objects))
     private_path(journal)

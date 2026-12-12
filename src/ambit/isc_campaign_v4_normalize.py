@@ -926,7 +926,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         catalogs = merge_inventories(inventories) if prospective else {(c["host"], c["boot"]): c for c in inventories}
         environments = {job: sealed_environment(root, manifest["files"], job) for job in job_inventory} if prospective else {}
         from .isc_launcher_guard import generation_guard
-        image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs), policy) for row in launches
+        image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs, require_site_prefix=policy == V3_POLICY), policy) for row in launches
                         if row["filename"] == "/usr/bin/sbatch"}
         printed_jobs = defaultdict(set)
         e1_decisions = []

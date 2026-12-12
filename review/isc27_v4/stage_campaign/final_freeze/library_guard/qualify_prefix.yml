@@ -1,0 +1,22 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - assert:
+        that: ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - tempfile: {state: directory, path: /var/lib/ambit-final-freeze, prefix: prefix-check-}
+      register: scratch
+    - block:
+        - file: {path: '{{ scratch.path }}/src/ambit', state: directory, mode: '0700'}
+        - copy:
+            src: '../../../../../src/ambit/{{ item }}'
+            dest: '{{ scratch.path }}/src/ambit/{{ item }}'
+            mode: '0400'
+          loop: [isc_launcher_guard.py, isc_launcher_object_catalog.py, isc_campaign_call_witness.py, isc_site_prefix.py]
+        - copy: {src: qualify_prefix.py, dest: '{{ scratch.path }}/qualify.py', mode: '0400'}
+        - command: /usr/bin/python3.10 -B {{ scratch.path }}/qualify.py {{ scratch.path }}
+          register: result
+        - debug: var=result.stdout_lines
+      always:
+        - file: {path: '{{ scratch.path }}', state: absent}

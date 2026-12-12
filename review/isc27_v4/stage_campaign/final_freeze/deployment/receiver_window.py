@@ -1,4 +1,5 @@
 """Own a single receipt socket and preserve the unit and socket identities across a trial."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -56,8 +57,12 @@ def window(action, tag):
             time.sleep(.1)
         if not SOCKET.is_socket() or run("systemctl","is-active",unit) != "active":
             raise ValueError("Receiver failed during startup")
-        OWNER.write_text(json.dumps(dict(tag=tag,inode=SOCKET.stat().st_ino,
-            invocation=run("systemctl","show",unit,"-p","InvocationID","--value"))))
+        owner = dict(tag=tag,inode=SOCKET.stat().st_ino,
+                     invocation=run("systemctl","show",unit,"-p","InvocationID","--value"))
+        prefix = ROOT/"journals"/(tag+".prefix.json")
+        if prefix.exists():
+            owner["prefix_sha256"] = hashlib.sha256(prefix.read_bytes()).hexdigest()
+        OWNER.write_text(json.dumps(owner))
         return
     if action != "end":
         raise ValueError(action)

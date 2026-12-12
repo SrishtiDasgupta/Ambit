@@ -75,6 +75,12 @@ for host in ('white-lion-login',*(f'white-lion-node{i}' for i in range(1,5))):
     catalog = read(root/name)
     if catalog['host'] != host or catalog['tag'] != sys.argv[2]:
         raise ValueError('Catalog scope mismatch')
+    if "prefix_sha256" in catalog["window"]:
+        prefix_name = f"operator/{host}.prefix.json"
+        private_path(root/prefix_name)
+        if digest(root/prefix_name) != catalog["window"]["prefix_sha256"]:
+            raise ValueError("Sealed site prefix catalog digest mismatch")
+        manifest["files"][prefix_name] = {"sha256": catalog["window"]["prefix_sha256"]}
     host_archive_pins[host] = catalog['archive_sha256']
     sidecar['receipts'].extend(catalog['receipts'])
     sidecar['inventories'].extend(catalog['inventories'])
