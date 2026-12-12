@@ -1,0 +1,15 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_direct_submission_without_dependency_ignores_scheduler_dependency ____
+tests/ambit/test_isc_f21_dependency.py:25: in test_direct_submission_without_dependency_ignores_scheduler_dependency
+    assert binding_for(scheduler, [witness])["verdict"] == "unique"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/ambit/isc_e1_native.py:187: in binding_for
+    candidates = [(ctx, event, output) for ctx, event, output in candidates
+src/ambit/isc_e1_native.py:188: in <listcomp>
+    if event.filename == b"/usr/bin/sbatch" and not event.filename_truncated
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'filename'
+=========================== short test summary info ============================
+FAILED tests/ambit/test_isc_f21_dependency.py::test_direct_submission_without_dependency_ignores_scheduler_dependency
+1 failed, 1 passed in 0.80s

@@ -1,0 +1,22 @@
+
+PLAY [login] *******************************************************************
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  22:33:49 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:33:50 +0100 (0:00:01.127)       0:00:01.134 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"old\": \"/nfshome/ambit-projects/h-v4-lammps-04\", \"archived\": \"/nfshome/ambit-readiness-closed-projects/h-v4-lammps-04\", \"before\": {\"count\": 9, \"digest\": \"428e4d9c743ade378bedb21a7a678db6c2d0fdda380e52aa193c01fa2d482f1d\"}, \"after\": {\"count\": 9, \"digest\": \"428e4d9c743ade378bedb21a7a678db6c2d0fdda380e52aa193c01fa2d482f1d\"}, \"workload_read_allowed\": false}\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:33:50 +0100 (0:00:00.009)       0:00:01.144 ***** 
+=============================================================================== 
+script ------------------------------------------------------------------ 1.13s
+debug ------------------------------------------------------------------- 0.01s

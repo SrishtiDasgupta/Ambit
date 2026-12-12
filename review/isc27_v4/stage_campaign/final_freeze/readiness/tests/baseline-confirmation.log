@@ -1,0 +1,8 @@
+..F..........F.....................                                      [100%]
+=================================== FAILURES ===================================
+/Users/di54nuv/CodeBase/Container_Vulner/temp/portable-comparison/8a2589c6-remedy/src/ambit/isc_e1_native.py:188: AttributeError: 'types.SimpleNamespace' object has no attribute 'filename'
+/opt/homebrew/Cellar/python@3.11/3.11.14_3/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py:571: subprocess.CalledProcessError: Command '['/private/tmp/ambit-p-0CdWP6/test_callback_counts_rejected_0/test']' died with <Signals.SIGABRT: 6>.
+=========================== short test summary info ============================
+FAILED tests/ambit/test_isc_f21_dependency.py::test_direct_submission_without_dependency_ignores_scheduler_dependency
+FAILED tests/ambit/test_network_transfer_socket_identity.py::test_callback_counts_rejected_receive_even_when_poll_fails
+2 failed, 33 passed in 17.05s

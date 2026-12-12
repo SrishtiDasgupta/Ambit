@@ -1,0 +1,11 @@
+macOS-26.6.2-arm64-arm-64bit
+3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]
+8.4.2
+/Users/di54nuv/CodeBase/Container_Vulner/.venv/lib/python3.9/site-packages/pytest/__init__.py
+/Users/di54nuv/CodeBase/Container_Vulner/temp/portable-comparison/ee1d8e9f/src/ambit/__init__.py
+pytest 8.4.2
+pluggy 1.6.0
+PyYAML 6.0.3
+Jinja2 3.1.6
+pytest-asyncio 1.2.0
+packaging 26.0
