@@ -1,0 +1,60 @@
+"""Bind one campaign controller to the saved slot, site qualification and retained project."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+from bundle import build
+
+HERE = Path(__file__).resolve().parent
+CAMPAIGN = HERE.parents[1]
+REPO = HERE.parents[4]
+
+
+def prepare(slot: str, tag: str, storage: Path) -> None:
+    if not re.fullmatch(r'f23[a-z0-9]+', tag):
+        raise ValueError('Invalid capture tag')
+    schedule = json.loads((CAMPAIGN/'readiness_round1/schedule.json').read_bytes())['slots']
+    flow = 'noaa' if re.fullmatch(r'qualification-handoff-[0-9]+', slot) else schedule[slot]['workflow']
+    out = REPO/'temp'/('isc-campaign-shell-'+tag)
+    def digest(path):
+        return sha256(path.read_bytes()).hexdigest()
+    files = {
+        'no_sudo': CAMPAIGN/'rehearsal/access.log',
+        'proxy_only_egress': CAMPAIGN/'rehearsal/access.log',
+        'limited_slurm_partition': CAMPAIGN/'rehearsal/placement.log',
+        'slurm_walltime': CAMPAIGN/'rehearsal/placement.log',
+        'shared_storage_reserve': storage,
+        'readable_namespace_inventory': CAMPAIGN/'same_user_check/permissions.log',
+        'worker_namespace_inventory': CAMPAIGN/'same_user_check/permissions.log',
+        'login_cgroup': CAMPAIGN/'same_user_check/check.log',
+        'software_modules': CAMPAIGN/'option_b/verification/modules.log',
+        'root_only_scorer': CAMPAIGN/'option_b/verification/site.log',
+        'runtime_isolation': CAMPAIGN/'provider_proxy/live.log',
+    }
+    for path in files.values():
+        log = path.read_text()
+        if 'failed=0' not in log or 'fatal:' in log:
+            raise ValueError(f'Failed qualification: {path}')
+    def save(name, value):
+        (out/name).write_text(json.dumps(value, sort_keys=True))
+    project = '/nfshome/ambit-projects/'+slot+'/project'
+    policy = dict(shell_uid=39200065,operator_uid=0,project=project,
+                  private_journal='/nfshome/user_srishti/'+out.name,
+                  checks={name:dict(verified=True,evidence=digest(path)) for name,path in files.items()})
+    save('policy.json', policy)
+    prompt = (CAMPAIGN/'option_b/prompt.txt').read_bytes()
+    task = prompt.decode().strip()
+    (out/'prompt.txt').write_bytes(prompt)
+    save('launch.json',dict(launch_authorized=True,cohort='option-b',slot=slot,task=task,
+                           workflow=flow,site_policy_sha256=digest(out/'policy.json'),
+                           task_sha256={flow:sha256(task.encode()).hexdigest()}))
+    runtime = json.loads((CAMPAIGN.parent/'stage_h/hermes_login_burst/hermes.json').read_bytes())['runtime']
+    runtime['executable']='/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python'
+    save('runtime.json', runtime)
+    (out/'public-slot').write_text(slot+'\n')
+    build(out/'controls.pyz')
+
+
+if __name__ == '__main__':
+    prepare(sys.argv[1], sys.argv[2], Path(sys.argv[3]))

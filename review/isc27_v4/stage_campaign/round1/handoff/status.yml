@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["tag is match('^f23r1[0-9]+$')", "slot is match('^(qualification-handoff-[0-9]+|h-v4-(noaa|lammps|gr4j)-[0-9]+)$')"]}
+    - shell: |
+        python3 - '{{ tag }}' '{{ slot }}' <<'PY'
+        import json,subprocess,sys
+        from collections import Counter
+        from pathlib import Path
+        tag,slot=sys.argv[1:]
+        root=Path('/var/tmp/isc-campaign-shell-'+tag)
+        f=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl'
+        rows=[json.loads(line) for line in f.read_bytes().splitlines() if line.endswith(b'}')] if f.exists() else []
+        report=Path('/nfshome/user_srishti')/root.name
+        print(json.dumps(dict(journal=f.exists(),enrolled=[r.get('pid') for r in rows if r['record']=='enroll'],
+            events=dict(Counter(r['event']['kind'] for r in rows if r['record']=='event')),
+            closed=[r for r in rows if r['record']=='closed'],control=root.is_dir(),
+            capture=(root/'capture').is_dir(),controller_log=(root/'controller.log').exists(),
+            evidence=report.exists(),started_calls=len(list((report/'journal').glob('wire-*'))),
+            scheduler=subprocess.check_output(['squeue','-h','-u','user_srishti','-p','ambit','-o','%i|%T'],text=True).splitlines())))
+        PY
+      changed_when: false
+      register: current
+    - debug: var=current.stdout

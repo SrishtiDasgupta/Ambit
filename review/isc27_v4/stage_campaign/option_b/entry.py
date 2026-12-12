@@ -20,12 +20,12 @@ def main(root: Path) -> None:
     from placement import placement
     placement()
     root = root.absolute()
-    for name in ('policy.json','launch.json','runtime.json','public-slot'):
+    for name in ('policy.json','launch.json','runtime.json','public-slot','prompt.txt'):
         trusted(root/name)
     launch = root/'launch.json'
     plan = json.loads(launch.read_bytes())
     policy = json.loads((root/'policy.json').read_bytes())
-    if plan['task'] != Path(__file__).with_name('prompt.txt').read_text().strip():
+    if plan['task'] != (root/'prompt.txt').read_text().strip():
         raise ValueError('Unexpected public task prompt')
     if plan['cohort'] != 'option-b':
         raise ValueError('Expected an Option B release')

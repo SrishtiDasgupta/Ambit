@@ -1,6 +1,7 @@
 """Stage the S1 qualification through existing worker and controller scopes."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,19 @@ def authority_directory(gates: Path) -> Path:
     return directory
 
 
+CAMPAIGN_BOOTSTRAP = """
+import ctypes, os, sys
+from pathlib import Path
+fd = int(sys.argv[1])
+os.set_inheritable(fd, False)
+if ctypes.CDLL(None).prctl(4, 0, 0, 0, 0) != 0:
+    raise RuntimeError("Cannot protect controller descriptors")
+sys.path[:0] = [f"/proc/self/fd/{fd}", str(Path(sys.executable).parents[2])]
+from entry import main
+main(Path(sys.argv[2]))
+"""
+
+
 def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",), boundary_receiver=None) -> dict:
     acct = pwd.getpwnam("user_srishti")
     parent = Path("/sys/fs/cgroup/ambit-observed")
@@ -79,12 +93,23 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
             from isc_campaign_provider_proxy import ProviderProxy, ENV_SOCKET
             provider_proxy = ProviderProxy(boundary_receiver)
             proxy_env[ENV_SOCKET] = str(provider_proxy.path)
-        with (root / "control-input.json").open("rb") as source, (root / "controller.log").open("xb") as log:
-            process = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(root / "control.py"), *arguments],
-                stdin=source, stdout=log, stderr=subprocess.STDOUT, preexec_fn=enter,
-                pass_fds=(boundary_receiver.tx.fileno(),) if boundary_receiver else (),
-                env=dict(ENV, HOME=acct.pw_dir, **proxy_env, **({"AMBIT_OPERATOR_CALL_FD": str(boundary_receiver.tx.fileno())}
-                         if boundary_receiver else {})))
+        with ExitStack() as stack:
+            source = stack.enter_context((root / "control-input.json").open("rb"))
+            log = stack.enter_context((root / "controller.log").open("xb"))
+            argv = [sys.executable, "-I", "-S", "-B", str(root / "control.py"), *arguments]
+            descriptors = ()
+            if boundary_receiver:
+                from isc_campaign_call_witness import RUNTIME
+                package = stack.enter_context((root / "controls.pyz").open("rb"))
+                descriptors = (package.fileno(), boundary_receiver.tx.fileno())
+                # The root-only directory prevents pathname access. Only the enrolled
+                # interpreter inherits the read descriptor; terminal children do not.
+                argv = [str(RUNTIME), "-IB", "-c", CAMPAIGN_BOOTSTRAP, str(package.fileno()),
+                        str(Path("/run/ambit-launches") / root.name)]
+                proxy_env["AMBIT_OPERATOR_CALL_FD"] = str(boundary_receiver.tx.fileno())
+            process = subprocess.Popen(argv, stdin=source, stdout=log, stderr=subprocess.STDOUT,
+                                       preexec_fn=enter, pass_fds=descriptors,
+                                       env=dict(ENV, HOME=acct.pw_dir, **proxy_env))
             if boundary_receiver:
                 boundary_receiver.enroll(process.pid)
                 provider_proxy.start()

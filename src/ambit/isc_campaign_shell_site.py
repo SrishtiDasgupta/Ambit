@@ -67,6 +67,9 @@ def prepare(root: Path) -> dict:
         expected = manifest["launchers_sha256"][launcher]
         if launcher == "isc_scope_e1_live.py" and sustained:
             expected = control["worker_launcher_sha256"]
+        if launcher == "isc_scope_s1_live.py" and control.get("campaign_slot"):
+            profile = json.loads(Path("/var/lib/ambit-readiness/site.json").read_bytes())
+            expected = profile["login"]["/nfshome/ambit-live-round1/src/ambit/" + launcher]
         if sha(root / launcher) != expected:
             raise ValueError("Frozen operator helper differs")
     if sha(root/"isc_poll100.py") != manifest["poll_launcher_sha256"]:

@@ -43,7 +43,7 @@
         mode: '0755'
       when: inventory_hostname == 'white-lion-login'
     - ansible.builtin.command:
-        argv: [/usr/bin/mkdir, -m, '0755', '{{ remote }}']
+        argv: [/usr/bin/mkdir, -m, "{{ '0700' if campaign_slot is defined else '0755' }}", '{{ remote }}']
     - ansible.builtin.copy:
         src: '{{ repo }}/{{ item.src }}'
         dest: '{{ remote }}/{{ item.leaf }}'
@@ -91,7 +91,7 @@
         mode: '0444'
     - ansible.builtin.copy:
         content: >-
-          {{ {"extra_seconds": extra_seconds | int, "kind": qualification_subset | default("all"),
+          {{ {"campaign_slot": campaign_slot | default(""), "extra_seconds": extra_seconds | int, "kind": qualification_subset | default("all"),
               "worker_launcher_sha256": lookup("file", repo + "/" + worker_helper, rstrip=false) | hash("sha256")} | to_json }}
         dest: '{{ remote }}/control-input.json'
         mode: '0444'
@@ -107,6 +107,26 @@
             - {src: review/isc27_v4/stage_h/hermes_login_burst/hermes.json, dest: hermes-pin.json}
             - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/policy.json', dest: policy.json}
             - {src: 'temp/isc-campaign-shell-{{ qualification_tag }}/launch.json', dest: launch.json}
+    - name: Stage read-only launch declarations under operator custody
+      when: campaign_slot is defined and inventory_hostname == 'white-lion-login'
+      block:
+        - name: Verify the private package against the deployed campaign freeze
+          command:
+            argv:
+              - /usr/bin/python3
+              - -IB
+              - -c
+              - "import hashlib,json,sys;from pathlib import Path;assert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()==json.loads(Path('/var/lib/ambit-readiness/profile.json').read_bytes())['controller_bundle_sha256']"
+              - '{{ remote }}/controls.pyz'
+          changed_when: false
+        - file: {path: /run/ambit-launches, state: directory, owner: root, mode: '0755'}
+        - command: /usr/bin/mkdir -m 0755 /run/ambit-launches/isc-campaign-shell-{{ qualification_tag }}
+        - copy:
+            src: '{{ local }}/{{ item }}'
+            dest: '/run/ambit-launches/isc-campaign-shell-{{ qualification_tag }}/{{ item }}'
+            owner: root
+            mode: '0444'
+          loop: [policy.json, launch.json, runtime.json, public-slot, prompt.txt]
     - ansible.builtin.copy:
         src: files/isc_option_b_slice_operator.sh
         dest: '{{ remote }}/slice-operator'
@@ -140,7 +160,7 @@
         src: '{{ run_home }}/{{ item }}'
         dest: '{{ local }}/{{ item | replace("/", "-") }}'
         flat: true
-      loop: [shell-receipts.json, journal/parallel-default.json, journal/resolved-tools.json]
+      loop: "{{ ['shell-receipts.json', 'journal/resolved-tools.json', ('journal/loop-policy.json' if campaign_slot is defined else 'journal/parallel-default.json')] }}"
       when: inventory_hostname == 'white-lion-login' and receipts.stat.exists
     - ansible.builtin.fetch:
         src: '{{ remote }}/controller.log'

@@ -1,0 +1,26 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv:
+          - /usr/bin/python3.10
+          - -IB
+          - -c
+          - |
+            import json,sys
+            from pathlib import Path
+            sys.path.insert(0,'/nfshome/ambit-live-round1/src/ambit')
+            from isc_campaign_call_witness import STORE,read_journal
+            slot=sys.argv[1]
+            path=STORE/slot/'events.jsonl'
+            calls=read_journal(path,slot)
+            print(json.dumps({k:{'status':v['status'],'bindings':len(v['executor_windows'])} for k,v in calls.items()}))
+            assert calls and any(v['executor_windows'] for v in calls.values())
+          - '{{ slot }}'
+      register: result
+    - debug: var=result.stdout
+    - fetch:
+        src: /var/lib/ambit-call-boundaries/{{ slot }}/events.jsonl
+        dest: '{{ output }}/operator-events.jsonl'
+        flat: true

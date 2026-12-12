@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+    from entry import main
+  File "/proc/self/fd/13/entry.py", line 9, in <module>
+    from src.ambit.isc_campaign_shell_agent import run
+  File "/proc/self/fd/13/src/ambit/__init__.py", line 7, in <module>
+    from .campaign_analysis import (
+    ...<4 lines>...
+    )
+  File "/proc/self/fd/13/src/ambit/campaign_analysis.py", line 8, in <module>
+    from .schemas.process_sensor_calibration_campaign import (
+        CalibrationCampaignRunIndexEntry,
+    )
+ModuleNotFoundError: No module named 'src.ambit.schemas'

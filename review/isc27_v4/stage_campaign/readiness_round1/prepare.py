@@ -1,4 +1,5 @@
 """Select the frozen assignment and rotate a closed project's public directory."""
+import hashlib
 import argparse
 import json
 from pathlib import Path
@@ -26,6 +27,24 @@ def stage(slot,previous):
     rule=assignment(slot)
     slots=json.loads((ROOT/'schedule.json').read_bytes())['slots']
     open_slots={p.name for p in PUBLIC.iterdir() if p.name in slots or p.name.startswith('rdcontrol-')}
+    if not previous and open_slots == {slot} and slot in slots:
+        trial = STORE/slot
+        project = PUBLIC/slot/'project'
+        if ((trial/'dispatch-claimed').exists() or (Path('/var/lib/ambit-call-boundaries')/slot).exists()
+                or (trial/'closure-approved.json').exists()):
+            raise ValueError('Slot already attempted')
+        fixture = json.loads((trial/'project.json').read_bytes())
+        def digest(path):
+            if path.is_symlink() or not path.is_file():
+                raise ValueError(f'Unexpected fixture file {path}')
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        if (project.is_symlink() or (project/'inputs').is_symlink()
+                or {p.name for p in project.iterdir()} != {'README.md','inputs'}
+                or fixture['project'] != str(project) or fixture['flow'] != rule['workflow']
+                or fixture['cohort'] != rule['cohort'] or digest(project/'README.md') != fixture['readme']
+                or {p.name:digest(p) for p in (project/'inputs').iterdir()} != fixture['inputs']):
+            raise ValueError('Preserved slot differs from recorded assignment')
+        return fixture
     if open_slots != ({previous} if previous else set()):
         raise ValueError(f'Previous public trial directories differ: {sorted(open_slots)}')
     if previous:

@@ -91,7 +91,16 @@ def _runtime_provenance() -> dict:
     source = Path(spec.origin).resolve().parent
 
     def git(*args: str) -> str:
-        return subprocess.check_output(["/usr/bin/git", "-C", str(source), *args], text=True, timeout=15).strip()
+        cmd = ["/usr/bin/git"]
+        installed = source == Path("/nfshome/ambit-site-runtime/hermes/source")
+        if installed:
+            for path in (source, *source.parents, source/".git"):
+                info = path.lstat()
+                if info.st_uid or info.st_mode & 0o022 or path.is_symlink():
+                    raise PermissionError(path)
+            cmd.extend(["-c", f"safe.directory={source}"])
+        return subprocess.check_output([*cmd, "-C", str(source), *args], text=True,
+                                       timeout=480 if installed and args[0] == "status" else 15).strip()
 
     head = git("rev-parse", "HEAD")
     if head != HERMES_COMMIT:

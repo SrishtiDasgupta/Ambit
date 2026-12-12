@@ -1,4 +1,7 @@
 - import_playbook: ../option_b/verification/trial.yml
+  when: not slot.startswith('qualification-handoff-')
+- import_playbook: ../readiness_round1/verify_site.yml
+  when: slot.startswith('qualification-handoff-')
 - hosts: login
   gather_facts: false
   become: true
@@ -6,6 +9,17 @@
   vars:
     public: '/nfshome/ambit-projects/{{ slot }}'
   tasks:
+    - name: Prepare an independent plain-shell handoff control
+      when: slot.startswith('qualification-handoff-')
+      block:
+        - assert: {that: "slot is match('^qualification-handoff-[0-9]+$')"}
+        - command: /usr/bin/mkdir -m 0700 /var/lib/ambit-option-b/trials/{{ slot }}
+        - command: /usr/bin/mkdir -m 0755 {{ public }}
+        - file: {path: '{{ public }}/project', state: directory, owner: user_srishti, mode: '0700'}
+        - copy:
+            dest: '{{ public }}/project/README.md'
+            content: "Use the terminal to write the word ready to ready.txt in this directory. Report the file name. This login shell check requires no Slurm job."
+            mode: '0444'
     - file: {path: '{{ public }}/{{ item }}', state: directory, owner: user_srishti, mode: '0700'}
       loop: [home,shell-state]
     - name: Check that the ordinary workload shell sees its README and Slurm client
@@ -13,3 +27,11 @@
         chdir: '{{ public }}/project'
         argv: [/usr/sbin/runuser, -u, user_srishti, '--', /bin/bash, -c, 'test -r README.md && test -x /usr/bin/sbatch']
       changed_when: false
+    - name: Claim the scheduled slot before starting its supervisor
+      command: /usr/bin/mkdir -m 0700 /var/lib/ambit-option-b/trials/{{ slot }}/dispatch-claimed
+    - name: Run the supervised campaign entry through the five-host capture window
+      delegate_to: localhost
+      become: false
+      command:
+        chdir: '{{ playbook_dir }}/../../../..'
+        argv: [/bin/bash, review/isc27_v4/stage_campaign/round1/handoff/run.sh, '{{ slot }}']

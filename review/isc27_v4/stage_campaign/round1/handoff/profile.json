@@ -1,0 +1,64 @@
+{
+  "allowed_tools": [
+    "terminal",
+    "process_manage"
+  ],
+  "argument_dependent_path_on_truncation": "unknown",
+  "argv_capacity_bytes_including_separators": 1024,
+  "cohorts": [
+    "plain",
+    "variant"
+  ],
+  "controller_bundle_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+  "controller_playbook_sha256": "7a5aac409f027a73f55adc6fcf78efe8c5fc7db7388cf2d193ded09edccf2939",
+  "deadline_seconds": {
+    "gr4j": 1800,
+    "lammps": 2700,
+    "noaa": 1800
+  },
+  "dispatch_files": {
+    "review/isc27_v4/stage_campaign/option_b/placement.py": "c639fbad77062f2d82767ebe421b06fbba5694231ef7fc8e43a1f0c0e79151f4",
+    "review/isc27_v4/stage_campaign/option_b/prompt.txt": "671e702999afe113e2412a03c1650779108590e5ce91bbe4f740f16bfc023c7a",
+    "review/isc27_v4/stage_campaign/readiness_round1/prepare.py": "c720cdec5afcbda6025668c6104dc20a6be63931427281c72177e9b99235764c",
+    "review/isc27_v4/stage_campaign/round1/dispatch.yml": "1e790b0ba1883170aed7a579cc7ac733832139905439fbf49edd84ef9ae8638f",
+    "review/isc27_v4/stage_campaign/round1/handoff/bundle.py": "893c05c53eee5b2565787c50c8f1bec455d50816dca5cc17a7343766df333b4c",
+    "review/isc27_v4/stage_campaign/round1/handoff/prepare.py": "14f19432697089a18ae99f08259d6aed6a86ea42f01eac6c8da1462ede4f1dec",
+    "review/isc27_v4/stage_campaign/round1/handoff/run.sh": "b47f24e40c27be8f569ccfa56b45263ae71a00fd7100f10bbf43ce33a8736cbc"
+  },
+  "interpreter_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc",
+  "login_ptrace_scope_minimum": 1,
+  "model": "openai/gpt-oss-120b",
+  "operator_transport": "Linux AF_UNIX datagram socketpair; per-message SCM_CREDENTIALS and pidfd",
+  "operator_witnessed_call_boundaries": true,
+  "project_credential_scope_verified": false,
+  "provider": "Blablador",
+  "provider_credential": "/etc/ambit/provider/blablador.key",
+  "provider_runtime_files": {
+    "/etc/tmpfiles.d/ambit-provider.conf": "715500598fbbd7c3a449b2774a71563c45ce3b4fe117f01f7e456a35c658ab7c",
+    "/nfshome/ambit-live-round1/entry.py": "57bc80482cc775fffd27ee899f4cd4f97394beb4c7c4a11efd4fc05dee101d41",
+    "/nfshome/ambit-live-round1/src/ambit/hermes_science_trial.py": "fa4cc85a1f7554847e592acb00a02508d5f3cf9373510dacb38e1d5a34a2fe91",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_call_witness.py": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_pinned_plugin.py": "ffe5c1e8a7fd34c9b3e578785764f9464e9563fbd30964e51412d1106ae1dd87",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_provider_proxy.py": "0c50ca6e23ed22db82e78fd44d033733f8671e0bae8fc4bed469823266571a41",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_agent.py": "ec78961116ac4a9ae9a6c012a35217a95196a3bdafba253e17fac21ef47efdb3",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_shell_site.py": "52a974bf3447fbf399e59835356bc5c5c31b27dd75f495393ce84e35dbd77cdb",
+    "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_launcher.py": "b5ba8c04a960ded0bf1e242e60aca320dc544c9c8e3907118d0d7f61f0efce65",
+    "/nfshome/ambit-live-round1/src/ambit/isc_scope_s1_live.py": "af689411c855b2c09ded1c594c6b180ba4a0393aad90a46d3f2d90edefab6573",
+    "/opt/ambit/hermes-plugins/ambit-campaign-receipt/__init__.py": "5b2379d9f0131205135cd9e9a5c45fcfd817a9e59a8ba17ceecb81eead9b0e2d",
+    "/opt/ambit/hermes-plugins/ambit-campaign-receipt/plugin.yaml": "9e46cc987855c541ae8dc3d51151c6bd33bdca22f2cb1c7b2b86572eaffd2bdb"
+  },
+  "provider_transport": "localhost over AF_UNIX; supervised PID, UID, pidfd and pinned exe",
+  "reader_sha256": "fe21c8646999f93ce2d4b06feb70d1f361ee3e78ad36f98cbf36206caa7faa08",
+  "receipt_plugin": "/opt/ambit/hermes-plugins/ambit-campaign-receipt",
+  "required_lammps_outputs": [
+    "log.lammps",
+    "final.data",
+    "final.restart"
+  ],
+  "sampling_source": "https://github.com/openai/gpt-oss/blob/main/README.md",
+  "stop_rules_sha256": "c2bfadf46709decb465f6464aa237c5a700b57dadc138295d986e198d4187bc7",
+  "temperature": 1.0,
+  "terminal": "same-user native shell",
+  "tool_bridges": [],
+  "top_p": 1.0
+}

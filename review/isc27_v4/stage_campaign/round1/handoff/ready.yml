@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: "slot is match('^qualification-handoff-[0-9]+$')"}
+    - command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, '--', /usr/bin/python3, -IB, -c,
+               "from pathlib import Path;import sys;p=Path('/nfshome/ambit-projects')/sys.argv[1]/'project/ready.txt';assert p.is_file() and not p.is_symlink() and p.stat().st_size<20 and p.read_text().strip()=='ready';print('ready.txt verified')",
+               '{{ slot }}']
+      register: result
+      changed_when: false
+    - debug: var=result.stdout
