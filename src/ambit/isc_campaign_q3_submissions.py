@@ -72,3 +72,43 @@ def submission_status(job: str, accounting: dict | None) -> dict:
         disposition = "cancelled before allocation"
     return dict(job=job, state=state, disposition=disposition,
                 hosts=row.get("hosts") if accounting else None)
+
+_SHORT_STATES = {"R":"RUNNING", "PD":"PENDING", "CG":"COMPLETING", "CD":"COMPLETED",
+                 "F":"FAILED", "CA":"CANCELLED", "TO":"TIMEOUT"}
+_STATES = set(_SHORT_STATES.values()) | {"CONFIGURING","SUSPENDED","PREEMPTED","NODE_FAIL",
+                                         "BOOT_FAIL","OUT_OF_MEMORY","REQUEUED","DEADLINE"}
+
+
+def visible_states(calls: dict) -> dict:
+    """Last explicit job-specific scheduler state in the agent-visible transcript."""
+    observed = {}
+    for call, row in sorted(calls.items(), key=lambda item: item[1].get("returned_ns") or 0):
+        cmd = (row.get("command") or "").strip()
+        output = row.get("stdout")
+        if not isinstance(output, str):
+            continue
+        selected = re.match(r"^(?:/usr/bin/)?(sacct|squeue)\s+-j\s+(\d+)\b", cmd)
+        control = re.fullmatch(r"(?:/usr/bin/)?scontrol show job (\d+)(?: *\| *grep JobState)?", cmd)
+        if control:
+            job = control[1]
+            states = re.findall(r"\bJobState=(\w+)",output)
+        elif selected:
+            program, job = selected.groups()
+            lines = [line.split() for line in output.splitlines() if line.strip()]
+            if program == "sacct":
+                header = next((fields for fields in lines if "JobID" in fields and "State" in fields), [])
+                if not header:
+                    continue
+                i, j = header.index("JobID"), header.index("State")
+                states = [fields[j] for fields in lines if len(fields)>max(i,j) and fields[i]==job]
+            elif re.fullmatch(r"""(?:/usr/bin/)?squeue -j \d+ -h -o ["']%T["']""",cmd):
+                states = [output.strip()]
+            elif re.fullmatch(r"""(?:/usr/bin/)?squeue -j \d+ -h -o ["']%i %t["']""",cmd):
+                states = [v for k,v in (f for f in lines if len(f)==2) if k==job]
+            else:
+                continue
+        else:
+            continue
+        if len(states)==1 and (state := _SHORT_STATES.get(states[0],states[0])) in _STATES:
+            observed[job] = state,call
+    return observed

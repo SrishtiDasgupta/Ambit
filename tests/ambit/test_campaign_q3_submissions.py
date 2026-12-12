@@ -28,3 +28,14 @@ def test_two_ids_from_one_tool_return():
     calls = {"a":dict(command="sbatch a; sbatch b", stdout="Submitted batch job 17\nSubmitted batch job 18\n"),
              "b":dict(command="echo 21", stdout="21")}
     assert returned_submissions(calls)=={"17":"a","18":"a"}
+
+
+def test_transcript_state_uses_last_positive_job_specific_observation():
+    from src.ambit.isc_campaign_q3_submissions import visible_states
+    calls = {
+        "poll":dict(command='squeue -j 17 -h -o "%T"',stdout="PENDING",returned_ns=5),
+        "gone":dict(command='squeue -j 17 -h -o "%T"',stdout="",returned_ns=6),
+        "acct":dict(command='sacct -j 18 --format=JobID,State',stdout="JobID State\n18 COMPLETED\n18.batch FAILED",returned_ns=7),
+        "other":dict(command='echo COMPLETED',stdout="COMPLETED",returned_ns=8),
+    }
+    assert visible_states(calls) == {"17":("PENDING","poll"), "18":("COMPLETED","acct")}
