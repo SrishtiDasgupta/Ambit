@@ -18,7 +18,7 @@ def synchronized_projection(calls: dict, operations: list[dict], jobs: set[str])
     return scan_pairs(calls, operations, owners)
 
 
-def scan_pairs(calls, ops, owners):
+def scan_pairs(calls: dict, ops: list[dict], owners: dict) -> dict:
     offsets = defaultdict(list)
     for r in ops:
         if r['operation']=='exec' and r.get('realtime_min_ns') and r.get('realtime_max_ns'):
@@ -110,10 +110,8 @@ def scan_pairs(calls, ops, owners):
             for location in ['login',*owners]})
 
 
-def in_call(row,calls,call):
+def in_call(row: dict, calls: dict, call: str) -> bool:
     c=calls[call]
     return (call in row['executor_calls'] and (row.get('host'), row.get('boot')) == (c.get('host'), c.get('boot'))
             and type(c.get('dispatch_ns')) is int and type(c.get('returned_ns')) is int
             and c['dispatch_ns']<=row['at']<=c['returned_ns'])
-
-

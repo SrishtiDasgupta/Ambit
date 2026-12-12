@@ -142,13 +142,28 @@ def call_for_generation(row: dict, calls: dict) -> list[str]:
                            for pid, born in ancestors)})
 
 
+def prospective_allocation(job: str, session: tuple, uid: int, images: Iterable[dict],
+                           proven_jobs: Mapping[str, set[str]], step_zero: Iterable[str],
+                           *, complete: bool, guards: Mapping[str, str]) -> dict:
+    """All Slurm launcher generations in the trial session compete, independent of call/receipt."""
+    launchers = {r["id"]: r["filename"] for r in images
+                 if (r["host"], r["boot"], r["sid"]) == session and r["uid"] == uid
+                 and r["filename"].rsplit("/", 1)[-1] in {"srun", "salloc", "sbatch"}}
+    excluded = {key: sorted(proven_jobs[key]) for key in launchers
+                if len(proven_jobs.get(key, ())) == 1 and job not in proven_jobs[key]}
+    claims = {key for key in step_zero if launchers.get(key) == "/usr/bin/srun"}
+    result = decide_owner(launchers.keys() - excluded.keys(), claims, complete=complete, guarded=guards)
+    return dict(result, session=list(session), launchers=sorted(launchers), excluded_other_jobs=excluded)
+
+
 def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict, calls: dict,
-                      session_audits: dict, *, uid: int, all_images: tuple | list = ()) -> tuple[dict, dict, list, dict]:
+                      session_audits: dict, *, uid: int, all_images: tuple | list = (),
+                      prospective: bool = False, verified_e1: Mapping[str, str] | None = None,
+                      job_environments: dict | None = None) -> tuple[dict, dict, list, dict]:
     """Return allocation and step edges separately. Only an audited session can yield fresh allocation credit."""
     from collections import defaultdict
-    guards = {r["id"]: guard_generation(r["opens"], inventories.get((r["host"],r["boot"]), {}),
-                                        host=r["host"],boot=r["boot"],exec_realtime_min_ns=r["earliest"],
-                                        complete=r["complete"]) for r in rows}
+    from .isc_launcher_guard import generation_guard, environment_verified_exclusions
+    guards = {r["id"]: generation_guard(r, inventories)["status"] for r in rows}
     by_id = {r["id"]:r for r in rows}
     accepted = [r for r in receipts if r.get("status") == "received" and r["uid"] == uid]
     job_receipts = defaultdict(list)
@@ -159,13 +174,52 @@ def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict,
             step_receipts[str(r["job"]),str(r["step"])].append(r)
     decisions = []
     alloc, steps = {}, {}
+    proven_jobs = defaultdict(set)
+    for key, job in (verified_e1 or {}).items():
+        if key in by_id and by_id[key]["filename"] == "/usr/bin/sbatch" and guards[key] == "pass":
+            proven_jobs[key].add(str(job))
+    step_zero = defaultdict(set)
     for (job,step), claims in step_receipts.items():
         # A live scheduler PID selects a single host process. Its image must span the datagram.
         d=receipt_edge(claims,rows,guards,edge="step",uid=uid,candidates_complete=True)
+        if d.get("exec") and by_id[d["exec"]]["filename"] == "/usr/bin/srun":
+            key = d["exec"]
+            proven_jobs[key].add(job)
+            if step == "0":
+                step_zero[job].add(key)
         owners=call_for_generation(by_id[d["exec"]],calls) if d.get("exec") else []
         if len(owners)==1:
             steps[job,step]=owners
         decisions.append(dict(d,edge="step",job=job,step=step,calls=owners))
+    if prospective:
+        for r in accepted:
+            if (r.get("kind"), r.get("launcher")) != ("allocation", "salloc"):
+                continue
+            if scheduler_creator(r, "allocation", uid) != (r["host"], r["sid"]):
+                continue
+            senders = matching_sender(r, rows)
+            if len(senders) == 1 and guards[senders[0]["id"]] == "pass":
+                proven_jobs[senders[0]["id"]].add(str(r["job"]))
+        # Keep conflicting IDs until all proofs have been evaluated. Testing
+        # only the target job here could exclude another viable launcher.
+        proven_jobs = environment_verified_exclusions(proven_jobs, job_environments or {})
+        for job, claims in job_receipts.items():
+            locations = {scheduler_creator(r, "allocation", uid) for r in claims}
+            sessions = {(r["host"], r["boot"], r["sid"]) for r in claims
+                        if locations == {(r["host"], r["sid"])}}
+            if len(sessions) != 1:
+                d = dict(status="missing-or-conflicting-allocation-session")
+            else:
+                session = next(iter(sessions))
+                audit = session_audits.get((*session, job), {})
+                d = prospective_allocation(job, session, uid, [*all_images, *rows], proven_jobs,
+                                           step_zero[job], complete=bool(audit.get("complete") is True
+                                                                       and audit.get("evidence")), guards=guards)
+            owners = call_for_generation(by_id[d["exec"]], calls) if d.get("exec") else []
+            if len(owners) == 1:
+                alloc[job] = owners
+            decisions.append(dict(d, edge="allocation", job=job, calls=owners))
+        return alloc, steps, decisions, guards
     for job, claims in job_receipts.items():
         # Subsequent step receipts are never allocation claims when the allocator callback exists.
         creators=[r for r in claims if r["kind"]=="allocation"]
@@ -183,10 +237,10 @@ def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict,
                      and image["start"] <= min(claim["received_ns"],claim["job_snapshot"]["end"])}
             # An independently closed audit can rule an image out only with an
             # explicit evidence locator (e.g. retirement before job creation).
-            ruled_out = {k for k,v in audit.get("excluded_with_evidence", {}).items() if v} if complete else set()
-            other -= ruled_out
             # A second creator can be unbound or use another Slurm client. Never
             # discard it because it lacks a plugin receipt or native launcher row.
+            ruled_out = {k for k,v in audit.get("excluded_with_evidence", {}).items() if v} if complete else set()
+            other -= ruled_out
             d=decide_owner(set(d["possible"]) | other | (set(audit["possible_execs"]) if complete else set()), d["witnessed"],
                            complete=complete,guarded=guards)
         owners=call_for_generation(by_id[d["exec"]],calls) if d.get("exec") else []

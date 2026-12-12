@@ -1,0 +1,658 @@
+[
+  {
+    "allocation_calls": {
+      "16826": [
+        "direct"
+      ]
+    },
+    "control": "f23uid04",
+    "counterfactual": {},
+    "e1": {
+      "16828": {
+        "guard": [
+          "pass"
+        ],
+        "scope": null,
+        "tree": null,
+        "verdict": "unique"
+      },
+      "16829": {
+        "guard": [
+          "pass"
+        ],
+        "scope": "16828",
+        "tree": {
+          "evidence": [
+            {
+              "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23uid04/white-lion-node3-evidence.tar.gz",
+              "member": "job-16828/replay/process/events.jsonl",
+              "ordinal": 7,
+              "source_sha256": "e876c35a0a61ce28046a5fa9ebcd5844a8ad1fe25e8ea47506d8677da3fc47a0"
+            },
+            {
+              "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23uid04/white-lion-node3-evidence.tar.gz",
+              "member": "job-16828/replay/success/events.jsonl",
+              "ordinal": 1,
+              "source_sha256": "c333352bf95d2c584fd347f1bdadc86e9c481525d4cfd941531bb465816b9dd2"
+            },
+            {
+              "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23uid04/white-lion-node3-evidence.tar.gz",
+              "member": "job-16828/replay/process/events.jsonl",
+              "ordinal": 9,
+              "source_sha256": "e876c35a0a61ce28046a5fa9ebcd5844a8ad1fe25e8ea47506d8677da3fc47a0"
+            }
+          ],
+          "step": "batch"
+        },
+        "verdict": "unique"
+      }
+    },
+    "e1_calls": {
+      "16828": [
+        "batch"
+      ],
+      "16829": [
+        "batch"
+      ]
+    },
+    "edges": [
+      {
+        "calls": [
+          "direct"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47",
+        "job": "16826",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47"
+        ]
+      },
+      {
+        "calls": [
+          "allocator"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50",
+        "job": "16827",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50"
+        ]
+      },
+      {
+        "calls": [
+          "direct"
+        ],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47",
+        "job": "16826",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2152487
+        ],
+        "status": "unique",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47"
+        ]
+      },
+      {
+        "calls": [],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "job": "16827",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/49",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/49",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2152520
+        ],
+        "status": "ambiguous",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50"
+        ]
+      }
+    ],
+    "final_prospective": {
+      "allocation_calls": {},
+      "e1_calls": {},
+      "job_environments": {
+        "16826": "missing-job-environment",
+        "16827": "missing-job-environment",
+        "16828": "missing-job-environment",
+        "16829": "missing-job-environment"
+      },
+      "step_calls": {}
+    },
+    "guards": {
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/47": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/49": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/50": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/59": "pass",
+      "white-lion-node3/70409850-3667-4604-8454-d51ad8b6a14a/454c78ef-f01b-4db1-9e74-e6c5d4a1ff47/2": "pass"
+    },
+    "inputs": {
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid04-catalog-white-lion-login.json.gz": "7a38293d48a406d9d2adab2c9946f168d5318f4f6282e250946faaf88dfcc903",
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid04-catalog-white-lion-node3.json.gz": "1039915e279554d5f6ffb1e6f2255c10d521b7fbb243fea1ab233e4c91064209",
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid04-generations.json.gz": "629d8f3006c66ab0d973c3c1ea89edf17ac5744c98bc1c2f5179123840dcee1c",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid04-clients.jsonl": "c774ed35e3fb03d29025a51f48474bb85fd2f6a71ceb46474f9f4315d18098d2",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid04-operator.jsonl": "4076cbddc5378d316d1aabeb8c6420fb254d333004aa079b2e17f9ae3257cf5a",
+      "review/isc27_v4/stage_campaign/launcher_binding/qualification.json": "a45c71c23cef11ee4b914f6fbff1b332b53c871d1fa6ac8351b871ab797fa318",
+      "temp/isc-campaign-shell-f23uid04/white-lion-login-evidence.tar.gz": "3c352c80334f1932b628349a6b079bf9e8eeb37c11850aaf1ebb5ede595a7b3a",
+      "temp/isc-campaign-shell-f23uid04/white-lion-node1-evidence.tar.gz": "c141ca2295cec05f43bd1047b5827123427b4c1cdfe9d52f94ff4d6024c7c4aa",
+      "temp/isc-campaign-shell-f23uid04/white-lion-node2-evidence.tar.gz": "39fc14b83fd14cc22f878460c83e9f1cd5ff666bfb4ab008b900158402aa22f8",
+      "temp/isc-campaign-shell-f23uid04/white-lion-node3-evidence.tar.gz": "5a28600da8a4af5e745a8eb3f64b710ccb21546f2cf00035210e6782724e9470",
+      "temp/isc-campaign-shell-f23uid04/white-lion-node4-evidence.tar.gz": "6211324c7fba194b652109602da5277d98adc62154c4292513c6b982b56dc71e"
+    },
+    "missing_step_receipts": [],
+    "previous": {
+      "allocation_calls": {},
+      "e1_calls": {
+        "16828": [
+          "batch"
+        ],
+        "16829": [
+          "batch"
+        ]
+      },
+      "step_calls": {
+        "16826.0": [
+          "direct"
+        ],
+        "16827.0": [
+          "allocator"
+        ]
+      }
+    },
+    "rejected": [
+      {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "gid": 39200065,
+        "host": "white-lion-login",
+        "pid": 2150961,
+        "raw": "31207374657020312030",
+        "reason": "launcher image mismatch",
+        "received_ns": 2084211245814831,
+        "sent_realtime_ns": 1797106469606955163,
+        "status": "rejected",
+        "uid": 39200065
+      }
+    ],
+    "step_calls": {
+      "16826.0": [
+        "direct"
+      ],
+      "16827.0": [
+        "allocator"
+      ]
+    },
+    "swapped_ids": [
+      {
+        "changed": "job",
+        "job": 16826,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16826,
+        "rejected": true
+      },
+      {
+        "changed": "job",
+        "job": 16827,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16827,
+        "rejected": true
+      },
+      {
+        "changed": "other live step and matching scheduler snapshots",
+        "job": 16826,
+        "rejected": true,
+        "verifier": "missing-creator"
+      }
+    ],
+    "verified_e1": {
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/03686078-1dab-486d-81ab-a15224fbcddc/59": "16828",
+      "white-lion-node3/70409850-3667-4604-8454-d51ad8b6a14a/454c78ef-f01b-4db1-9e74-e6c5d4a1ff47/2": "16829"
+    },
+    "withheld_evidence_controls": []
+  },
+  {
+    "allocation_calls": {},
+    "control": "f23uid05",
+    "counterfactual": {},
+    "e1": {},
+    "e1_calls": {},
+    "edges": [
+      {
+        "calls": [
+          "step-B"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76",
+        "job": "16830",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76"
+        ]
+      },
+      {
+        "calls": [],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "job": "16830",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/47"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/47"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2155471
+        ],
+        "status": "incomplete-candidates",
+        "witnessed": []
+      }
+    ],
+    "final_prospective": {
+      "allocation_calls": {},
+      "e1_calls": {},
+      "job_environments": {
+        "16830": "missing-job-environment",
+        "16831": "missing-job-environment"
+      },
+      "step_calls": {}
+    },
+    "guards": {
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/47": "incomplete-opens",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/81": "pass"
+    },
+    "inputs": {
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid05-catalog-white-lion-login.json.gz": "86863c3c9f4edbe22aa68f7e5eaf1dfa4051ccdd9b0d451fcc4d9fc89c8650c2",
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid05-generations.json.gz": "328f49757db6bfc863253df6237519fa46f20f838847a0f433bb68b5b2870911",
+      "review/isc27_v4/stage_campaign/launcher_binding/external-control.json": "649f6b6308ea8d3da3a19d7c8507e2be21c087f1a6135462befb14e86a19118f",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid05retry-clients.jsonl": "64984bd5c23a99158e5da04492e29c4e649aa0b959e164d9ae3ab9cc800f7c85",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid05retry-operator.jsonl": "e64cbc272aa1e6209f0eebabb8d4927a881e4e87c86f6de059544a56cb38257b",
+      "temp/isc-campaign-shell-f23uid05/white-lion-login-evidence.tar.gz": "4c27d85e11015bbdedfff347b622726cbd0bd9ddcab96ff19b83bb292e59f451",
+      "temp/isc-campaign-shell-f23uid05/white-lion-node1-evidence.tar.gz": "5f3ef51ab6451e2dd14612278c2bcf4d7cb173b70cece2163fd4a716915aa710",
+      "temp/isc-campaign-shell-f23uid05/white-lion-node2-evidence.tar.gz": "f2a85c6d397cc00f670be02d56ee11dcca8217d1565990f279b8c563fccf8ac3",
+      "temp/isc-campaign-shell-f23uid05/white-lion-node3-evidence.tar.gz": "bf0010aa88658e1bafd28700bf55ab3587accdec4d8d85860f7c10c01d5b1341",
+      "temp/isc-campaign-shell-f23uid05/white-lion-node4-evidence.tar.gz": "b624e7fadbb58a7be79f2ee32e3fe570e585e58ad361e63dca7cdf367280cca1"
+    },
+    "missing_step_receipts": [
+      {
+        "job": "16831",
+        "reason": "no numbered step receipt",
+        "worker_status": "retained"
+      }
+    ],
+    "previous": {
+      "allocation_calls": {},
+      "e1_calls": {},
+      "step_calls": {
+        "16830.0": [
+          "step-B"
+        ]
+      }
+    },
+    "rejected": [
+      {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "gid": 39200065,
+        "host": "white-lion-login",
+        "pid": 2154573,
+        "raw": "31207374657020312030",
+        "reason": "launcher image mismatch",
+        "received_ns": 2085159556612201,
+        "sent_realtime_ns": 1797107417917829163,
+        "status": "rejected",
+        "uid": 39200065
+      }
+    ],
+    "step_calls": {
+      "16830.0": [
+        "step-B"
+      ]
+    },
+    "swapped_ids": [
+      {
+        "changed": "job",
+        "job": 16830,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16830,
+        "rejected": true
+      }
+    ],
+    "verified_e1": {},
+    "withheld_evidence_controls": []
+  },
+  {
+    "allocation_calls": {},
+    "control": "f23uid06",
+    "counterfactual": {
+      "allocation_calls": {
+        "16833": [
+          "same-session"
+        ],
+        "16834": [
+          "same-session"
+        ]
+      },
+      "assumed_job_environments": {
+        "16833": {
+          "status": "pass"
+        },
+        "16834": {
+          "status": "pass"
+        }
+      }
+    },
+    "e1": {},
+    "e1_calls": {},
+    "edges": [
+      {
+        "calls": [
+          "step-B"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76",
+        "job": "16832",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76"
+        ]
+      },
+      {
+        "calls": [
+          "same-session"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+        "job": "16833",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+        ]
+      },
+      {
+        "calls": [
+          "same-session"
+        ],
+        "edge": "step",
+        "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82",
+        "job": "16834",
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ]
+      },
+      {
+        "calls": [],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "job": "16832",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2158415
+        ],
+        "status": "missing-witness",
+        "witnessed": []
+      },
+      {
+        "calls": [],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "job": "16833",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2158526
+        ],
+        "status": "ambiguous",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+        ]
+      },
+      {
+        "calls": [],
+        "edge": "allocation",
+        "excluded_other_jobs": {},
+        "job": "16834",
+        "launchers": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ],
+        "possible": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ],
+        "session": [
+          "white-lion-login",
+          "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          2158526
+        ],
+        "status": "ambiguous",
+        "witnessed": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+        ]
+      }
+    ],
+    "final_prospective": {
+      "allocation_calls": {},
+      "e1_calls": {},
+      "job_environments": {
+        "16832": "missing-job-environment",
+        "16833": "missing-job-environment",
+        "16834": "missing-job-environment",
+        "16835": "missing-job-environment"
+      },
+      "step_calls": {}
+    },
+    "guards": {
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/47": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/76": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82": "pass",
+      "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/86": "pass"
+    },
+    "inputs": {
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid06-catalog-white-lion-login.json.gz": "14c1a4273770263b4ca489dd48ed4c6376b50222e3838857c2f91689415dfa07",
+      "review/isc27_v4/stage_campaign/launcher_binding/catalog-evidence/f23uid06-generations.json.gz": "e7f186582caa47b8596d9c124f43c09536be3dced8875e19da934162bd640db1",
+      "review/isc27_v4/stage_campaign/launcher_binding/extended-control.json": "ebf921f1bf8e7224c69b6d3f131dcf5b31c2745b06713648ed6b9fc6e535e6ab",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid06retry-clients.jsonl": "baff23d0ef47f2d72c0e910ae24e71d971e47b77d988dedba5661daf91944f13",
+      "review/isc27_v4/stage_campaign/launcher_binding/f23uid06retry-operator.jsonl": "e042eaed2488ac1da3199e5132ef92de6d17ec58b647a4539f247479440d476d",
+      "temp/isc-campaign-shell-f23uid06/white-lion-login-evidence.tar.gz": "09a383b0eb2606e4c031ad85b0f79a4b4cb2917e045596b0d2a302f4ae4db38a",
+      "temp/isc-campaign-shell-f23uid06/white-lion-node1-evidence.tar.gz": "b9dddb4528621c1e574acfa2c7809a148f6db399efd3089303bc495e3c5a8ff1",
+      "temp/isc-campaign-shell-f23uid06/white-lion-node2-evidence.tar.gz": "8906f51ee48b8684fe3e4b2a575c3218ee1fd9399a5c8ab8208918d15f77da48",
+      "temp/isc-campaign-shell-f23uid06/white-lion-node3-evidence.tar.gz": "d992e7be5670cea61c297652245ad633ab1851cebadf2663d45d692173ad42c4",
+      "temp/isc-campaign-shell-f23uid06/white-lion-node4-evidence.tar.gz": "428fbf99857bae1846496a6d1dbe16388b6410611f7edbe29ecb441707f6ca1e"
+    },
+    "missing_step_receipts": [
+      {
+        "job": "16835",
+        "reason": "no numbered step receipt",
+        "worker_status": "retained"
+      }
+    ],
+    "previous": {
+      "allocation_calls": {},
+      "e1_calls": {},
+      "step_calls": {
+        "16832.0": [
+          "step-B"
+        ],
+        "16833.0": [
+          "same-session"
+        ],
+        "16834.0": [
+          "same-session"
+        ]
+      }
+    },
+    "rejected": [
+      {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "gid": 39200065,
+        "host": "white-lion-login",
+        "pid": 2156818,
+        "raw": "31207374657020312030",
+        "reason": "launcher image mismatch",
+        "received_ns": 2085786161253386,
+        "sent_realtime_ns": 1797108044522461843,
+        "status": "rejected",
+        "uid": 39200065
+      }
+    ],
+    "step_calls": {
+      "16832.0": [
+        "step-B"
+      ],
+      "16833.0": [
+        "same-session"
+      ],
+      "16834.0": [
+        "same-session"
+      ]
+    },
+    "swapped_ids": [
+      {
+        "changed": "job",
+        "job": 16832,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16832,
+        "rejected": true
+      },
+      {
+        "changed": "job",
+        "job": 16833,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16833,
+        "rejected": true
+      },
+      {
+        "changed": "job",
+        "job": 16834,
+        "rejected": true
+      },
+      {
+        "changed": "step",
+        "job": 16834,
+        "rejected": true
+      },
+      {
+        "changed": "other live step and matching scheduler snapshots",
+        "job": 16832,
+        "rejected": true,
+        "verifier": "missing-creator"
+      },
+      {
+        "changed": "other live step and matching scheduler snapshots",
+        "job": 16833,
+        "rejected": true,
+        "verifier": "conflict"
+      }
+    ],
+    "verified_e1": {},
+    "withheld_evidence_controls": [
+      {
+        "decision": {
+          "calls": [],
+          "edge": "allocation",
+          "excluded_other_jobs": {},
+          "job": "16833",
+          "launchers": [
+            "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+            "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+          ],
+          "possible": [
+            "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81",
+            "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82"
+          ],
+          "session": [
+            "white-lion-login",
+            "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            2158526
+          ],
+          "status": "ambiguous",
+          "witnessed": [
+            "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/81"
+          ]
+        },
+        "removed_ancestry": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1ebec961-2aba-4b87-958a-7cca68dafa4d/82",
+        "removed_receipt": "16834",
+        "surviving_target_step": [
+          "same-session"
+        ]
+      }
+    ]
+  }
+]

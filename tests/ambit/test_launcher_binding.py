@@ -89,3 +89,48 @@ def test_launcher_lifetime_cannot_extend_to_exec_after_pid_reuse():
     assert image_end(80, [100]) == 80
     assert image_end(80, [60, 70]) == 60
     assert image_end(None, []) is None
+
+
+def test_step_receipt_cannot_seed_allocation_without_its_own_step_witness():
+    from src.ambit.isc_launcher_binding import resolve_launchers
+    identity = dict(host="n", boot="b", pid=42, uid=7, sid=40, pidns=2, executable=[8, 1, 5])
+    row = dict(identity, id="srun", filename="/usr/bin/srun", earliest=110, latest=112,
+               start=10, stop=90, complete=True, truncated=False, ancestry=[(40, 4, None)],
+               opens=[{"object": [8, 1, 8]}])
+    receipt = dict(identity, status="received", launcher="srun", kind="step", job=9, step=0,
+                   received_ns=30, sent_realtime_ns=125,
+                   job_snapshot=dict(rc=0, end=35, stdout="JobId=9 UserId=u(7) AllocNode:Sid=n:40"),
+                   step_snapshot=dict(rc=0, stdout="StepId=9.0 SrunHost:Pid=n:77"))
+    catalog = dict(host="n", boot="b", objects={"x": dict(status="verified", kind="site-library",
+                                                          object=[8, 1, 8], ctime_ns=1)})
+    calls = {"A": dict(executor_windows=[dict(host="n", boot="b", pid=40, begin=1, end=8)])}
+    audit = {("n", "b", 40, "9"): dict(complete=True, evidence="forks", possible_execs=["srun"])}
+    alloc, steps, _, _ = resolve_launchers([row], [receipt], {("n", "b"):catalog}, calls, audit, uid=7, prospective=True)
+    assert not steps
+    assert not alloc
+
+    receipt["step_snapshot"]["stdout"] = "StepId=9.1 SrunHost:Pid=n:42"
+    receipt["step"] = 1
+    alloc, steps, _, _ = resolve_launchers([row], [receipt], {("n", "b"):catalog},
+                                          calls, audit, uid=7, prospective=True)
+    assert steps == {("9", "1"): ["A"]}
+    assert alloc == {}
+
+
+def test_prospective_candidate_set_and_remainder():
+    from src.ambit.isc_launcher_binding import prospective_allocation
+    session = ("host", "boot", 91)
+    def image(key, name, **extra):
+        return dict(id=key, filename="/usr/bin/" + name, host="host", boot="boot", sid=91,
+                    uid=7, **extra)
+    images = [image("shell", "bash"), image("one", "srun"), image("two", "sbatch")]
+    evidence = {"two": {"11"}}
+    def decide(images, bindings, step_zero):
+        return prospective_allocation("10", session, 7, images, bindings, step_zero,
+                                      complete=True, guards={"one":"pass", "two":"pass"})
+    assert decide(images, evidence, ["one"])["exec"] == "one"
+    assert decide(images, {}, ["one"])["status"] == "ambiguous"
+    assert decide(images, {"two":{"10","11"}}, ["one"])["status"] == "ambiguous"
+    assert decide(images + [image("unbound", "srun")], evidence, ["one"])["status"] == "ambiguous"
+    assert decide([image("one","salloc")], {}, [])["status"] == "missing-witness"
+    assert decide([image("one","salloc")], {}, ["one"])["status"] != "unique"

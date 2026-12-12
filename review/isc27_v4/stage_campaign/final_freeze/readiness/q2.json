@@ -1,0 +1,14 @@
+{
+  "h-v4-gr4j-03": {
+    "pairs": 0,
+    "latest": 0
+  },
+  "h-v4-lammps-03": {
+    "pairs": 0,
+    "latest": 0
+  },
+  "h-v4-noaa-03": {
+    "pairs": 10,
+    "latest": 4
+  }
+}

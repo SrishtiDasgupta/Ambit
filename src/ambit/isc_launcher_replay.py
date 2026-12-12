@@ -55,6 +55,7 @@ def generations(replay: ScopedReplay) -> list[dict]:
                            executable=[image.device_major,image.device_minor,image.inode],
                            filename=image.filename.decode(errors="replace"), truncated=image.filename_truncated,
                            earliest=image.realtime_min_ns,latest=image.realtime_max_ns, complete=bool(clean and ancestry and stop),
+                           filesystem_evidence=replay.evidence("filesystem/filesystem.raw"),
                            opens=opens, prints=outputs[image.sequence]))
     return result
 

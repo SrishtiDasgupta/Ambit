@@ -75,8 +75,15 @@ def receive_one(sock: socket.socket, uid: int, pins: dict) -> dict:
                        executable=[os.major(image.st_dev), os.minor(image.st_dev), image.st_ino],
                        start_ticks=int((proc/"stat").read_bytes().rsplit(b")", 1)[1].split()[19]),
                        sid=os.getsid(pid), pidns=(proc/"ns/pid").stat().st_ino)
+            from .isc_launcher_guard import launcher_environment
+            env_start = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            environment = launcher_environment(proc)
+            env_end = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
             if select.select([pidfd], [], [], 0)[0] or not os.path.samestat((proc/"exe").stat(), image):
                 raise ValueError("sender changed during inspection")
+            row["launcher_environment"] = dict(environment, pid=pid, start_ticks=row["start_ticks"],
+                                               executable=row["executable"], host=row["host"], boot=row["boot"],
+                                               inspection_start_ns=env_start, inspection_end_ns=env_end)
         finally:
             os.close(pidfd)
         if kind == "step":

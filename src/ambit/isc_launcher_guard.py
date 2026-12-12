@@ -1,0 +1,148 @@
+"""Prospective launcher object checks and Slurm's independent job-environment check."""
+from __future__ import annotations
+
+import hashlib
+import re
+import stat
+from pathlib import Path
+
+POLICY = "observed-uid-v2"
+LOADER_KEYS = {b"LD_PRELOAD", b"LD_AUDIT", b"LD_LIBRARY_PATH"}
+
+
+def environment_verdict(job: str, raw: bytes | None) -> dict:
+    """Check complete sacct --env-vars output. Never export environment values."""
+    verdict = {"status": "missing-job-environment"}
+    if raw is None:
+        return verdict
+    verdict["sha256"] = hashlib.sha256(raw).hexdigest()
+    lines = raw.split(b"\n")
+    header = f"Environment used for {job} (must be batch to display)".encode()
+    if not job.isascii() or not job.isdecimal() or lines[:2] != [header, b"-" * 80] or lines[-1] != b"":
+        return dict(verdict, status="unverified-job-environment")
+    body = lines[2:-1]
+    if not body or body == [b"NONE"]:
+        return verdict
+    seen = set()
+    overrides = set()
+    for line in body:
+        key, sep, val = line.partition(b"=")
+        if not sep or not re.fullmatch(rb"[A-Za-z_][A-Za-z0-9_]*", key) or key in seen or b"\x00" in line:
+            return dict(verdict, status="unverified-job-environment")
+        seen.add(key)
+        if key in LOADER_KEYS and val:
+            overrides.add(key.decode("ascii"))
+    return dict(verdict, status="loader-environment" if overrides else "pass", keys=sorted(overrides))
+
+
+def merge_inventories(inventories: list[dict]) -> dict:
+    """Keep distinct observations even when they sampled the same pathname."""
+    merged = {}
+    for number, item in enumerate(inventories):
+        key = item["host"], item["boot"]
+        catalog = merged.setdefault(key, dict(host=key[0], boot=key[1], objects={}))
+        for path, obj in item["objects"].items():
+            catalog["objects"][f"{number}:{path}"] = obj
+    return merged
+
+
+def generation_guard(row: dict, inventories: dict) -> dict:
+    """Resolved device/inode must classify every successful open in this image."""
+    key = row["host"], row["boot"]
+    inventory = inventories.get(key, {})
+    sampled = inventory.get("objects", {})
+    earliest = row.get("earliest")
+    classes = {}
+    conflicts = set()
+    for entry in sampled.values():
+        identity = entry.get("object")
+        ctime = entry.get("ctime_ns")
+        if (entry.get("status") != "verified" or not isinstance(identity, list) or len(identity) != 3
+                or not all(type(v) is int and v >= 0 for v in identity) or not identity[2]
+                or type(ctime) is not int or ctime <= 0 or type(earliest) is not int or ctime >= earliest):
+            continue
+        identity = tuple(identity)
+        kind = entry.get("kind")
+        if identity in classes and classes[identity] != kind:
+            conflicts.add(identity)
+        classes[identity] = kind
+    unknown = []
+    outside = []
+    for op in row["opens"]:
+        identity = tuple(op.get("object") or ())
+        kind = classes.get(identity)
+        if kind == "outside-library":
+            outside.append(op.get("ordinal"))
+        elif kind not in ("site-library", "verified-nonlibrary"):
+            unknown.append(op.get("ordinal"))
+    if (inventory.get("host"), inventory.get("boot")) != key or not earliest:
+        status = "missing-host-inventory"
+    elif conflicts:
+        status = "conflicting-object-classification"
+    elif outside:
+        status = "outside-library"
+    elif row.get("complete") is not True:
+        status = "incomplete-opens"
+    elif unknown or not row["opens"]:
+        status = "unclassified-open"
+    else:
+        status = "pass"
+    return dict(status=status, opens=len(row["opens"]), host=key[0], boot=key[1],
+                unknown_ordinals=unknown, outside_ordinals=outside,
+                source=row.get("filesystem_evidence"))
+
+
+def apply_job_environment(job: str, evidence: dict, status: str) -> str:
+    """A stored environment is an additional veto only; never promote an unknown edge."""
+    return evidence.get(job, {}).get("status", "missing-job-environment") if status == "pass" else status
+
+
+def sealed_environment(root: Path, files: dict, job: str) -> dict:
+    """Read only a job-specific, pinned operator file on a trusted path."""
+    from .isc_campaign_call_witness import private_path
+    name = f"operator/job-environment/{job}.env-vars"
+    verdict = dict(file=name, status="missing-job-environment")
+    if not job.isascii() or not job.isdecimal() or name not in files:
+        return verdict
+    path = root / name
+    try:
+        private_path(path)
+        if not stat.S_ISREG(path.stat().st_mode):
+            return dict(verdict, status="unverified-job-environment")
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        return verdict
+    except (OSError, ValueError):
+        return dict(verdict, status="untrusted-job-environment")
+    if hashlib.sha256(raw).hexdigest() != files[name].get("sha256"):
+        return dict(verdict, status="unverified-job-environment")
+    return dict(environment_verdict(job, raw), file=name)
+
+
+def launcher_environment(proc: Path) -> dict:
+    """Summarize /proc/PID/environ inside the receiver's pidfd/exec checks."""
+    result = dict(source="proc-pid-environ", status="unavailable")
+    try:
+        # Keep a partial observation unknown; never serialize exception text or values.
+        with (proc / "environ").open("rb") as stream:
+            raw = stream.read((8 << 20) + 1)
+    except OSError:
+        return result
+    if len(raw) > (8 << 20) or (raw and not raw.endswith(b"\0")):
+        return result
+    fields = {key.decode(): dict(present=False, nonempty=False) for key in sorted(LOADER_KEYS)}
+    for entry in raw.split(b"\0")[:-1]:
+        name, sep, value = entry.partition(b"=")
+        if not sep or not name:
+            return result
+        if name in LOADER_KEYS:
+            field = fields[name.decode()]
+            field["present"] = True
+            field["nonempty"] |= bool(value)
+    return dict(result, status="observed", fields=fields)
+
+
+def environment_verified_exclusions(proven_jobs: dict, environments: dict) -> dict:
+    """A conflicting or vetoed alternative never eliminates a creator candidate."""
+    return {image: ids for image, ids in proven_jobs.items()
+            if len(ids) == 1 and apply_job_environment(next(iter(ids)), environments, "pass") == "pass"}
