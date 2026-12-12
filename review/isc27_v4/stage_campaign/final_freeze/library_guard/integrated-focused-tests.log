@@ -1,0 +1,5 @@
+Source ccc6ccb3ca299174416321fca2d3a8530fc70d84
+pytest -q tests/ambit/test_launcher_binding.py tests/ambit/test_launcher_guard.py tests/ambit/test_launcher_policy_v3.py tests/ambit/test_site_prefix.py tests/ambit/test_isc_campaign_v4.py tests/ambit/test_campaign_process_groups.py tests/ambit/test_campaign_worker_tree.py tests/ambit/test_isc_e1_native.py tests/ambit/test_isc_e1_native_f22.py
+........................................................................ [ 90%]
+........                                                                 [100%]
+80 passed in 0.93s
