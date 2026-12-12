@@ -1,0 +1,48 @@
+- hosts: head:login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - assert: {that: "ansible_play_hosts_all | length == 19"}
+    - command: squeue -h -p ambit
+      register: queue
+      changed_when: false
+    - assert: {that: "queue.stdout == ''"}
+    - command: readlink -f /etc/slurm/slurm.conf
+      register: config
+      changed_when: false
+    - command: grep -E '^PartitionName=ambit .*MaxTime=' {{ config.stdout }}
+      register: line
+      changed_when: false
+    - assert: {that: "line.stdout_lines | length == 1"}
+    - replace:
+        path: '{{ config.stdout }}'
+        regexp: '^(PartitionName=ambit [^\n]*?\bMaxTime=)\S+'
+        replace: '\g<1>UNLIMITED'
+        backup: true
+    - command: scontrol reconfigure
+      when: inventory_hostname == 'white-lion-mgmt'
+    - command: scontrol show partition ambit -o
+      register: effective
+      changed_when: false
+    - assert: {that: "' MaxTime=UNLIMITED ' in effective.stdout"}
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - command: sacctmgr -i modify user where name=user_srishti account=ambit-campaign partition=ambit set MaxWall=-1
+    - command: sacctmgr -nP show association where user=user_srishti account=ambit-campaign partition=ambit format=User,Account,Partition,MaxWall
+      register: association
+      changed_when: false
+    - assert: {that: "association.stdout | trim == 'user_srishti|ambit-campaign|ambit|'"}
+    - shell: |
+        set -eu
+        scontrol show partition ambit -o
+        sacctmgr -nP show association where user=user_srishti format=Account,Partition,QOS,DefaultQOS,MaxWall,MaxJobs,MaxSubmit
+        sacctmgr -nP show association where account=ambit-campaign format=Account,User,MaxWall,MaxJobs,MaxSubmit
+        sacctmgr -nP show qos format=Name,MaxWall,MaxJobsPU,MaxSubmitPU
+        cd /tmp
+        runuser -u user_srishti -- sbatch --test-only -p ambit -t 01:00:00 -n8 --wrap=true 2>&1
+      register: verification
+      changed_when: false
+    - debug: var=verification.stdout_lines

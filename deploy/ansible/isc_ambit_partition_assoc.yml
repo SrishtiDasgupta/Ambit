@@ -31,7 +31,7 @@
         printf '%s\n' "$before" | awk -F'|' '
           NF!=8 || $1!="white-lion" || $3!="user_srishti" ||
           !(($2=="default" && ($4=="" || $4=="ambit")) || ($2=="ambit-campaign" && $4=="ambit")) ||
-          $6!="normal" || $7!=3 || $8!="00:30:00" { exit 1 }
+          $6!="normal" || $7!=3 || $8!="00:30:00" && !($2=="ambit-campaign" && $8=="") { exit 1 }
         '
         case "$(account)" in
           'user_srishti|default|None'|'user_srishti|ambit-campaign|None') ;;
@@ -41,12 +41,13 @@
           /usr/bin/sacctmgr -i add account Name=ambit-campaign Cluster=white-lion \
             Description='AMBIT campaign placement' Organization=AMBIT
           /usr/bin/sacctmgr -i add user Name=user_srishti Account=ambit-campaign Cluster=white-lion Partition=ambit \
-            QOS=normal GrpJobs=3 MaxWall=00:30:00
+            QOS=normal GrpJobs=3
         fi
+        /usr/bin/sacctmgr -i modify user where Name=user_srishti Account=ambit-campaign Cluster=white-lion Partition=ambit set MaxWall=-1
         replacement=$(assoc Account=ambit-campaign Partition=ambit)
         printf '%s\n' "$replacement" | awk -F'|' '
           NF==8 && $1=="white-lion" && $2=="ambit-campaign" && $3=="user_srishti" && $4=="ambit" &&
-          $6=="normal" && $7==3 && $8=="00:30:00" {n++} END {exit !(n==1 && NR==1)}
+          $6=="normal" && $7==3 && $8=="" {n++} END {exit !(n==1 && NR==1)}
         '
         if [ "$(account)" != 'user_srishti|ambit-campaign|None' ]; then
           /usr/bin/sacctmgr -i modify user where Name=user_srishti set DefaultAccount=ambit-campaign

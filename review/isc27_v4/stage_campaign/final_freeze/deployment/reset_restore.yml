@@ -2,7 +2,7 @@
   gather_facts: false
   become: true
   tasks:
-    - assert: {that: ["wall is match('^[0-9]{2}:[0-9]{2}:[0-9]{2}$')"]}
+    - assert: {that: ["wall is match('^(UNLIMITED|[0-9]{2}:[0-9]{2}:[0-9]{2})$')"]}
     - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
     - command: scontrol show partition ambit -o
       register: restored

@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        cd /tmp
+        for request in 01:00:00 default 0; do
+          set -- ; if test "$request" != default; then set -- "--time=$request"; fi
+          id=$(runuser -u user_srishti -- sbatch --hold --parsable -p ambit -n1 "$@" --wrap=true)
+          case "$id" in ''|*[!0-9]*) exit 65;; esac
+          scontrol show job -o "$id" | tr ' ' '\n' | grep -E '^JobId=|^TimeLimit=|^AdminComment=|^ambit-time='
+          scancel --user=user_srishti --state=PENDING "$id"
+          sleep 1
+          sacct -X -nP -j "$id" -o JobIDRaw,TimeLimitRaw,State,AdminComment%256
+        done
+        sacctmgr -nP show association where user=user_srishti account=ambit-campaign partition=ambit format=User,Account,Partition,GrpJobs,MaxWall
+        squeue -h -p ambit
+      register: jobs
+      changed_when: false
+    - debug: var=jobs.stdout_lines

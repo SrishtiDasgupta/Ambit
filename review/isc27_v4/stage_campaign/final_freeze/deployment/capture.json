@@ -105,7 +105,7 @@
       "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
     }
   },
-  "operator_sha256": "de3b157e2271733cc40dad6746b5c9474f4abd525403cc32b29bfcf872658b1c",
+  "operator_sha256": "298da2d54c9934f89ab2e243c3ec03463ff4ae441dca50b586dbc8abb8593ed3",
   "predecessor_sha256": "77985c09837f17bb03c5ce3f97bc9574d36c9ba38077771fc5fb4ec3a02dbb5e",
   "reason": "Userspace UDP collector qualification",
   "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
@@ -119,6 +119,7 @@
   "success_segment_bytes": 16384,
   "success_segment_seconds": 5,
   "successor_to_sha256": "dc2c14f51251cf9631d0692eb515cee01b80a647f560fcf5c3c5a5ef512c68fc",
+  "trial_lifecycle_sha256": "1e796cf5fe94709b16d6761568a350db0f4e84349de6fe8c565c100813cc27e6",
   "unchanged_observer_sha256": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
   "version": "F2.4"
 }

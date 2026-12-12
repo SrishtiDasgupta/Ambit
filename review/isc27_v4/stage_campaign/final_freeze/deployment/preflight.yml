@@ -64,6 +64,10 @@
   become: true
   any_errors_fatal: true
   tasks:
+    - command: sacctmgr -nP show association where user=user_srishti account=ambit-campaign partition=ambit format=User,Account,Partition,MaxWall
+      register: account_wall
+      changed_when: false
+    - assert: {that: "account_wall.stdout | trim == 'user_srishti|ambit-campaign|ambit|'"}
     - command: squeue -h -p ambit
       changed_when: false
       register: queue

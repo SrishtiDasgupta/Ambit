@@ -6,10 +6,10 @@ import subprocess
 import time
 
 
-def verify_limit(expected_minutes: int, record: Path) -> None:
+def verify_limit(expected_minutes: int | str, record: Path) -> None:
     raw = subprocess.check_output(['/usr/bin/scontrol','-o','show','partition','ambit'], text=True, timeout=10)
     fields = dict(token.split('=',1) for token in raw.split() if '=' in token)
-    expected = f'00:{expected_minutes:02}:00'
+    expected = 'UNLIMITED' if expected_minutes == 'UNLIMITED' else f'00:{expected_minutes:02}:00'
     observed = fields.get('MaxTime')
     entry = dict(time_ns=time.time_ns(), expected=expected, observed=observed, partition=fields.get('PartitionName'))
     with record.open('x') as stream:

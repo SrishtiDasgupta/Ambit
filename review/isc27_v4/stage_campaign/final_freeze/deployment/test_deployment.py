@@ -54,3 +54,15 @@ def test_production_receiver_checks_scanner_digest_before_start(tmp_path, monkey
         receiver.window("begin", tag, "0" * 64)
     assert not receiver.OWNER.exists()
     assert receiver.prefix_digest(tag, hashlib.sha256(raw).hexdigest()) == hashlib.sha256(raw).hexdigest()
+
+
+def test_unlimited_partition_setup_and_accounting(tmp_path, monkeypatch):
+    from src.ambit.isc_campaign_trial_lifecycle import verify_limit
+    from unlimited_accounting import matches
+    monkeypatch.setattr("subprocess.check_output", lambda *a, **k: "PartitionName=ambit MaxTime=UNLIMITED DefaultTime=NONE")
+    verify_limit("UNLIMITED", tmp_path/"verified.json")
+    job = dict(partition="ambit", submission_time_limit=["60", "60", "4294967295.0"], time_limit_raw="60")
+    assert matches(job)
+    assert matches(dict(job, submission_time_limit=["nil", "4294967295", "4294967295"], time_limit_raw="UNLIMITED"))
+    assert not matches(dict(job, time_limit_raw="30"))
+    assert not matches(dict(job, submission_time_limit=["60", "60", "4"]))

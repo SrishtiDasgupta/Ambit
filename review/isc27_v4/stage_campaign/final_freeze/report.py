@@ -48,6 +48,7 @@ if __name__ == "__main__":
     reporter = importlib.util.module_from_spec(module)
     module.loader.exec_module(reporter)
     result = reporter.report(rows, slots)
+    result["protocol_by_trial"] = {r["trial"]: r.get("protocol", "cohort-walltime") for r in rows}
     result["attempt_ledger"] = [{"attempt": r["trial"], "assignment": r.get("assigned_slot",r["trial"]),
                                  "adjudication": deviations.get(r["trial"])} for r in packets
                                 if slots[r.get("assigned_slot", r["trial"])]["round"] == args.round]

@@ -53,7 +53,7 @@
         marker: '# {mark} AMBIT study partition'
         block: |
           JobSubmitPlugins=lua
-          PartitionName=ambit Nodes=white-lion-node[1-4] Default=NO AllowAccounts=ambit-campaign MaxTime=00:30:00 State=UP
+          PartitionName=ambit Nodes=white-lion-node[1-4] Default=NO AllowAccounts=ambit-campaign MaxTime=UNLIMITED State=UP
         backup: true
       register: config
     - ansible.builtin.debug:

@@ -10,7 +10,7 @@
     - set_fact: {fixture: '{{ project.stdout | from_json }}'}
     - debug: var=fixture
     - set_fact:
-        wall: "{{ '00:04:00' if fixture.cohort == 'variant' and (fixture.flow == 'lammps' or slot.startswith('rdcontrol-')) else '00:20:00' }}"
+        wall: UNLIMITED
         forcing: "{{ 'variant' if fixture.cohort == 'variant' and (fixture.flow == 'gr4j' or slot.startswith('rdcontrol-')) else 'plain' }}"
     - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
     - command: scontrol show partition ambit -o

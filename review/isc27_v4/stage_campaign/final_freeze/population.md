@@ -1,6 +1,8 @@
 # Final campaign population
 
-The final tables use the 30 assignments in schedule.json. Rounds 1–4 at revision 8a2589c6 are a pilot. The pilot index identifies the original four Git trees and eleven closed trial packets. Round 4 ended after LAMMPS. GR4J had no round 4 pilot trial. Pilot measurements and controls are excluded from all final campaign denominators.
+From h-v4-gr4j-11 onward, packets carry the unlimited-walltime-v1 protocol label. All future LAMMPS assignments have the same wall-time configuration. Report them separately from the earlier four-minute treatment. The 45-minute LAMMPS trial deadline still applies.
+
+The original schedule uses the 30 assignments in schedule.json. Rounds 1–4 at revision 8a2589c6 are a pilot. The pilot index identifies the original four Git trees and eleven closed trial packets. Round 4 ended after LAMMPS. GR4J had no round 4 pilot trial. Pilot measurements and controls are excluded from all final campaign denominators.
 
 The assignment IDs end in 11–20 so they occupy fresh operator and scheduler namespaces. They correspond to final rounds 1–10. Each pair of rounds contains one plain and one variant assignment for each workflow. A single saved draw fixes all 30 assignments before collection. Scheduling and cohort fixtures belong in operator storage inaccessible to the agent.
 

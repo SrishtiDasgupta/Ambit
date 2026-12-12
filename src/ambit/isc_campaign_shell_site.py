@@ -69,6 +69,8 @@ def prepare(root: Path) -> dict:
             expected_helper = site["login"]["/nfshome/ambit-live-round1/src/ambit/" + helper + ".py"]
             if uid_candidate and helper == "isc_campaign_shell_site":
                 expected_helper = candidate["operator_sha256"]
+            if uid_candidate and helper == "isc_campaign_trial_lifecycle":
+                expected_helper = candidate.get("trial_lifecycle_sha256", expected_helper)
             if sha(path) != expected_helper:
                 raise ValueError(f"Unverified campaign helper: {helper}")
     sustained = control.get("kind") == "sustained"
