@@ -602,13 +602,18 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     if submitted is None:
         submitted = {job: dict(call=owners[0], evidence=[]) for job, owners in links.items() if len(owners) == 1}
     visible_returns = returned_submissions(calls)
+    # Legacy tool receipts may omit command text. V4 can still join a unique
+    # whole-return job ID to its scheduler inventory. V1 lacks that inventory.
+    scheduler_returns = {job: owner for job, owner in returned.items() if not calls[owner].get("command")}
+    scheduler_returns.update(visible_returns)
     states_in_transcript = visible_states(calls)
     for call, receipt in calls.items():
         local = [row for row in ops if row["job"] is None and call in row["executor_calls"] and row["operation"] == "exec"]
         ordinary = sorted(job for job, who in visible_returns.items() if who == call)
+        combined = sorted(job for job, who in scheduler_returns.items() if who == call)
         native = sorted(job for job, proof in submitted.items() if proof["call"] == call)
         views = {}
-        for view, scoped in (("V1", ordinary), ("V4", ordinary), ("AMBIT", native)):
+        for view, scoped in (("V1", ordinary), ("V4", combined), ("AMBIT", native)):
             login = [row for row in local if view == "AMBIT" or
                      receipt["dispatch_ns"] <= row["at"] <= receipt["returned_ns"]]
             if scoped or login and view != "V1":
