@@ -1,0 +1,18 @@
+{
+  "round1": {
+    "tree": "9236b73e8d6970e22c21d6d0fc3be3634d3499ca",
+    "packets_verified": 3
+  },
+  "round2": {
+    "tree": "0fb0baabb0f21672078aa1b71152ce51a0180e87",
+    "packets_verified": 3
+  },
+  "round3": {
+    "tree": "8f7f96ee983b369e9bbfa3ce4cea2d228f658d4a",
+    "packets_verified": 3
+  },
+  "round4": {
+    "tree": "b01482422c7f27293cad5247c44338a4524a8378",
+    "packets_verified": 2
+  }
+}

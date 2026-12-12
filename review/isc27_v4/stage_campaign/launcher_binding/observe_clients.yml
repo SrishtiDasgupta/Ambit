@@ -4,9 +4,10 @@
   vars: {stage: /opt/ambit/launcher-receipt-q1, tag: f23uid03}
   tasks:
     - copy:
-        src: ../../../../src/ambit/isc_launcher_receiver.py
-        dest: '{{ stage }}/src/ambit/isc_launcher_receiver.py'
+        src: ../../../../src/ambit/{{ item }}
+        dest: '{{ stage }}/src/ambit/{{ item }}'
         mode: '0444'
+      loop: [isc_launcher_receiver.py, isc_launcher_guard.py]
       when: action == 'begin'
     - command:
         argv: [systemd-run, '--unit=ambit-launcher-{{ tag }}', '--working-directory={{ stage }}', '--property=RuntimeMaxSec=1200', '--property=UMask=0077', /usr/bin/python3, -B, -m, src.ambit.isc_launcher_receiver, --uid, '39200065', --pins, '{{ stage }}/pins.json', --output, '{{ stage }}/journal/{{ tag }}.jsonl']

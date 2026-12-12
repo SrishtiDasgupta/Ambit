@@ -1,0 +1,98 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:21:30 +0100 (0:00:00.008)       0:00:00.008 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [replace] *****************************************************************
+Saturday 12 December 2026  22:21:32 +0100 (0:00:01.979)       0:00:01.988 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:21:32 +0100 (0:00:00.539)       0:00:02.527 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:21:33 +0100 (0:00:00.678)       0:00:03.206 ***** 
+ok: [white-lion-login] => {
+    "packages.stdout": "{\"matches\": 48, \"pending\": []}"
+}
+ok: [white-lion-node1] => {
+    "packages.stdout": "{\"matches\": 59, \"pending\": []}"
+}
+ok: [white-lion-node2] => {
+    "packages.stdout": "{\"matches\": 39, \"pending\": []}"
+}
+ok: [white-lion-node3] => {
+    "packages.stdout": "{\"matches\": 36, \"pending\": []}"
+}
+ok: [white-lion-node4] => {
+    "packages.stdout": "{\"matches\": 34, \"pending\": []}"
+}
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  22:21:33 +0100 (0:00:00.028)       0:00:03.234 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:21:34 +0100 (0:00:01.132)       0:00:04.366 ***** 
+ok: [white-lion-login] => {
+    "check.stdout_lines": [
+        "{\"host\": \"white-lion-login\", \"changed\": [{\"path\": \"/opt/ambit/launcher-receipt-q1/src\", \"prior_mode\": \"0o700\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid05\", \"prior_mode\": \"0o755\"}], \"examined\": 66, \"required_adapter_readable\": true, \"adapter_writable\": false, \"residual\": [], \"scan_errors\": [], \"package_errors\": []}"
+    ]
+}
+ok: [white-lion-node1] => {
+    "check.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"changed\": [{\"path\": \"/var/tmp/isc-campaign-shell-f23r3drain01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid04\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid05\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid06\", \"prior_mode\": \"0o755\"}], \"examined\": 129, \"required_adapter_readable\": false, \"adapter_writable\": false, \"residual\": [], \"scan_errors\": [], \"package_errors\": []}"
+    ]
+}
+ok: [white-lion-node2] => {
+    "check.stdout_lines": [
+        "{\"host\": \"white-lion-node2\", \"changed\": [{\"path\": \"/var/tmp/isc-campaign-shell-f23r3drain01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid04\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid05\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid06\", \"prior_mode\": \"0o755\"}], \"examined\": 109, \"required_adapter_readable\": false, \"adapter_writable\": false, \"residual\": [], \"scan_errors\": [], \"package_errors\": []}"
+    ]
+}
+ok: [white-lion-node3] => {
+    "check.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"changed\": [{\"path\": \"/var/tmp/isc-campaign-shell-f23r3drain01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid04\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid05\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid06\", \"prior_mode\": \"0o755\"}], \"examined\": 106, \"required_adapter_readable\": false, \"adapter_writable\": false, \"residual\": [], \"scan_errors\": [], \"package_errors\": []}"
+    ]
+}
+ok: [white-lion-node4] => {
+    "check.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"changed\": [{\"path\": \"/var/tmp/isc-campaign-shell-f23r3limit01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid01\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid02\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid03\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid04\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid05\", \"prior_mode\": \"0o755\"}, {\"path\": \"/var/tmp/isc-campaign-shell-f23uid06\", \"prior_mode\": \"0o755\"}], \"examined\": 83, \"required_adapter_readable\": false, \"adapter_writable\": false, \"residual\": [], \"scan_errors\": [], \"package_errors\": []}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:21:34 +0100 (0:00:00.028)       0:00:04.394 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 1.98s
+script ------------------------------------------------------------------ 1.13s
+command ----------------------------------------------------------------- 0.68s
+replace ----------------------------------------------------------------- 0.54s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s

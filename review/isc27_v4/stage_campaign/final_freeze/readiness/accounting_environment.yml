@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Validate batch and interactive environment availability without exporting any values
+      shell: |
+        python3 -I - <<'PY'
+        import hashlib, json, subprocess
+        for job in ("16826","16827","16833","16836"):
+            cmd = subprocess.run(["sacct", "-j", job, "--env-vars"], capture_output=True)
+            lines = cmd.stdout.splitlines()
+            variables = [line.partition(b"=")[:3] for line in lines[2:] if b"=" in line]
+            print(json.dumps(dict(job=job,rc=cmd.returncode,output_sha256=hashlib.sha256(cmd.stdout).hexdigest(),
+                  diagnostic_sha256=hashlib.sha256(cmd.stderr).hexdigest(),stored_assignments=len(variables),
+                  header_matches=bool(lines and lines[0].startswith(("Environment used for "+job+" ").encode())),
+                  none_marker=(b"NONE" in lines), nonempty_loader_fields=[k.decode() for k,_,v in variables
+                     if k in (b"LD_PRELOAD",b"LD_AUDIT",b"LD_LIBRARY_PATH") and v])))
+        PY
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

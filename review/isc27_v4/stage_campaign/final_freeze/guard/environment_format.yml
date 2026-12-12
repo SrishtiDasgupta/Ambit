@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Evaluate the prospective parser against previously completed jobs
+      raw: |
+        /usr/bin/python3 -I -B - <<'PY'
+        {{ lookup('file', playbook_dir + '/../../../../../src/ambit/isc_launcher_guard.py') }}
+        import json, subprocess
+        for job in ['16793','16833']:
+            result=subprocess.run(['/usr/bin/sacct','-j',job,'--env-vars'],capture_output=True,check=True)
+            verdict=environment_verdict(job,result.stdout)
+            print(json.dumps(dict(job=job,source='sacct --env-vars',**verdict),sort_keys=True))
+        PY
+      changed_when: false
+      register: framing
+    - debug: var=framing.stdout_lines

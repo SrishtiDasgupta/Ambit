@@ -1,0 +1,201 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:09:13 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:09:13 +0100 (0:00:00.524)       0:00:00.531 ***** 
+ok: [white-lion-login] => {
+    "yama.stdout": "kernel.yama.ptrace_scope = 1"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:09:13 +0100 (0:00:00.010)       0:00:00.541 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:09:14 +0100 (0:00:00.559)       0:00:01.100 ***** 
+ok: [white-lion-login] => {
+    "queue.stdout": ""
+}
+
+PLAY [login] *******************************************************************
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  22:09:14 +0100 (0:00:00.013)       0:00:01.114 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:09:14 +0100 (0:00:00.515)       0:00:01.630 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:09:15 +0100 (0:00:00.531)       0:00:02.161 ***** 
+changed: [white-lion-login] => (item=tool_probe.py)
+changed: [white-lion-login] => (item=../../../../src/ambit/isc_campaign_trial_profile.py)
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:09:18 +0100 (0:00:03.379)       0:00:05.540 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:09:57 +0100 (0:00:39.127)       0:00:44.668 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "PROFILE_RESULT {\"initial\": [\"terminal\", \"tool_call\", \"tool_describe\", \"tool_search\"], \"session_tools\": [\"process_manage\", \"terminal\"], \"original_bridge\": [\"process_manage\"], \"unrestricted_installation_bridge\": [\"annotate_preview\", \"browser_vault\", \"close_terminal\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"process_manage\", \"read_terminal\", \"read_window_below\", \"session_search\", \"set_theme\", \"show_tip\", \"text_to_speech\", \"todo_list\"], \"final_tools\": [\"process_manage\", \"terminal\"], \"denied\": [\"annotate_preview\", \"browser_exec\", \"browser_vault\", \"clarify\", \"close_terminal\", \"delegate_task\", \"desktop_preview\", \"desktop_project\", \"drive_preview\", \"execute_code\", \"focus_pane\", \"gui_tour\", \"manage_connections\", \"memory\", \"patch\", \"read_file\", \"read_terminal\", \"read_window_below\", \"search_files\", \"session_search\", \"set_theme\", \"show_tip\", \"skill_manage\", \"skill_view\", \"skills_list\", \"text_to_speech\", \"todo_list\", \"tool_call\", \"tool_describe\", \"tool_search\", \"unregistered_campaign_probe\", \"web_extract\", \"web_search\", \"write_file\"], \"terminal\": \"campaign-ready\", \"process_manage\": {\"processes\": []}, \"wire_requests\": [\"openai/gpt-oss-120b\"], \"config\": {\"temperature\": 1.0, \"top_p\": 1.0}, \"deadlines\": {\"lammps\": 2700, \"noaa\": 1800, \"gr4j\": 1800}}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:09:57 +0100 (0:00:00.008)       0:00:44.676 ***** 
+changed: [white-lion-login]
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:09:58 +0100 (0:00:00.480)       0:00:45.157 ***** 
+ok: [white-lion-login] => (item=/opt/ambit/hermes-plugins)
+ok: [white-lion-login] => (item=/opt/ambit/hermes-plugins/ambit-campaign-receipt)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:09:59 +0100 (0:00:00.941)       0:00:46.099 ***** 
+ok: [white-lion-login] => (item=__init__.py)
+ok: [white-lion-login] => (item=plugin.yaml)
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:01 +0100 (0:00:02.512)       0:00:48.611 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:10:02 +0100 (0:00:00.451)       0:00:49.063 ***** 
+ok: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:03 +0100 (0:00:01.284)       0:00:50.347 ***** 
+ok: [white-lion-login]
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  22:10:04 +0100 (0:00:00.477)       0:00:50.825 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:10:04 +0100 (0:00:00.464)       0:00:51.289 ***** 
+ok: [white-lion-login] => {
+    "msg": "Production credential present on login: True"
+}
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  22:10:04 +0100 (0:00:00.021)       0:00:51.311 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:04 +0100 (0:00:00.418)       0:00:51.729 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:10:05 +0100 (0:00:00.440)       0:00:52.169 ***** 
+changed: [white-lion-login] => (item=isc_campaign_call_witness)
+changed: [white-lion-login] => (item=isc_campaign_provider_proxy)
+changed: [white-lion-login] => (item=isc_campaign_pinned_plugin)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:10:10 +0100 (0:00:05.420)       0:00:57.590 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:10:12 +0100 (0:00:01.817)       0:00:59.407 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:10:14 +0100 (0:00:02.276)       0:01:01.684 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Same-UID child request rejected.",
+        "Four hooks loaded from the pinned plugin. Pinned plugin selected, file open for write denied, ancestors unwritable, credential read denied, enrolled request succeeded.",
+        "Exactly one request reached the operator upstream fixture. No production key or model request used."
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:14 +0100 (0:00:00.012)       0:01:01.696 ***** 
+changed: [white-lion-login]
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:15 +0100 (0:00:00.466)       0:01:02.162 ***** 
+ok: [white-lion-login]
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  22:10:15 +0100 (0:00:00.482)       0:01:02.645 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:16 +0100 (0:00:00.455)       0:01:03.100 ***** 
+changed: [white-lion-login]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:10:16 +0100 (0:00:00.460)       0:01:03.561 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:10:17 +0100 (0:00:00.460)       0:01:04.021 ***** 
+changed: [white-lion-login] => (item=isc_campaign_call_witness)
+changed: [white-lion-login] => (item=isc_campaign_shell_receipts)
+changed: [white-lion-login] => (item=common_agent_terminal)
+changed: [white-lion-login] => (item=noaa_oisst_workflow)
+changed: [white-lion-login] => (item=worker_execution_profiles)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:10:26 +0100 (0:00:08.984)       0:01:13.006 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:10:27 +0100 (0:00:01.651)       0:01:14.657 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:11:15 +0100 (0:00:47.213)       0:02:01.871 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"mode\": \"four\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-four-1797109828412559700/events.jsonl\", \"rc\": 0, \"close\": {\"record\": \"closed\", \"controller_rc\": 0, \"complete\": true}, \"accepted\": 4, \"rejected\": [{\"record\": \"rejected\", \"pid\": 2161272, \"uid\": 39200065, \"reason\": \"sender identity\"}]}",
+        "{\"call-0\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2087580922039490, \"returned_ns\": 2087581719338008, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2161213, \"begin\": 2087581619182886, \"end\": 2087581646505090}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-0\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"request_id\": \"control\", \"tool\": \"terminal\", \"args_sha256\": \"1fae1737e021618f8ccd9c2488a8b8e5f6a227707fa54de3737adb8bbf0f9cf5\", \"end_status\": null, \"exit_code\": 0, \"sessions\": []}, \"call-1\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2087581731371428, \"returned_ns\": 2087581830711602, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2161226, \"begin\": 2087581759055738, \"end\": 2087581789078916}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-1\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"request_id\": \"control\", \"tool\": \"terminal\", \"args_sha256\": \"13c76770415cddd7b42ccc58c65f68073dd2e7674afcc79bedc6be2da91f1e89\", \"end_status\": null, \"exit_code\": 0, \"sessions\": []}, \"call-2\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2087581843972580, \"returned_ns\": 2087581948247218, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2161236, \"begin\": 2087581874678161, \"end\": 2087581936060010}], \"status\": \"failed\", \"background_exits\": {\"proc_2c16414eb5f2\": 17}, \"transcript\": {\"message\": \"call-2\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"request_id\": \"control\", \"tool\": \"terminal\", \"args_sha256\": \"4fcfd923259d2b8d23637ce021794218ea6173510032b703abed747ca4f733a9\", \"end_status\": null, \"exit_code\": 0, \"sessions\": [\"proc_2c16414eb5f2\"]}, \"call-3\": {\"command\": \"\", \"stdout\": null, \"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": null, \"dispatch_ns\": 2087581959434583, \"returned_ns\": 2087582059297426, \"executor_windows\": [{\"host\": \"white-lion-login\", \"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"pid\": 2161252, \"begin\": 2087581993287873, \"end\": 2087582019731175}], \"status\": \"success\", \"background_exits\": {}, \"transcript\": {\"message\": \"call-3\", \"file\": \"operator/events.jsonl\", \"field\": \"call\"}, \"request_id\": \"control\", \"tool\": \"terminal\", \"args_sha256\": \"09186084dc7212715239a0cf4fa7c334568696f1cb18c9e3396b500b6e34ff53\", \"end_status\": null, \"exit_code\": 0, \"sessions\": []}}",
+        "{\"mode\": \"kill\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-kill-1797109844272046236/events.jsonl\", \"rc\": -15, \"close\": {\"record\": \"closed\", \"controller_rc\": -15, \"complete\": false}, \"accepted\": 0, \"rejected\": []}",
+        "{\"mode\": \"bench\", \"journal\": \"/var/lib/ambit-call-boundaries/qualification-bench-1797109854246680369/events.jsonl\", \"rc\": 0, \"close\": {\"record\": \"closed\", \"controller_rc\": 0, \"complete\": true}, \"accepted\": 40, \"rejected\": []}",
+        "{\"unit\": \"milliseconds\", \"samples\": {\"baseline\": [118.495989, 120.459607, 122.233248, 131.472332, 113.972242, 118.64974, 119.377593, 124.679726, 119.194402, 110.074494, 114.311587, 112.099698, 117.212233, 117.098465, 110.934315, 111.725538, 114.621503, 119.867886, 116.126315, 120.450028, 111.59897, 112.352261, 113.123719, 120.987322, 115.629777, 114.196991, 115.209994, 116.956411, 122.47207, 113.724252, 111.827947, 114.593061, 116.553503, 115.929924, 133.75342, 121.080008, 114.02437, 116.975247, 112.449023, 112.955346], \"protected\": [110.023573, 118.087831, 119.473721, 112.646004, 117.188546, 119.419778, 123.640664, 112.576536, 113.204942, 112.982746, 113.214633, 112.976824, 110.059211, 115.507232, 112.368777, 115.839841, 115.982786, 114.874605, 115.900787, 114.079796, 111.422102, 117.854464, 115.759878, 113.131375, 113.310319, 113.027347, 111.996135, 118.195529, 113.846478, 123.288552, 115.724359, 114.928188, 126.921465, 113.54884, 114.505119, 117.53456, 115.545791, 118.612588, 118.474159, 117.009339]}, \"summary\": {\"baseline\": {\"median\": 116.0281195, \"p95\": 124.679726}, \"protected\": {\"median\": 115.21771000000001, \"p95\": 123.288552}}}"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  22:11:15 +0100 (0:00:00.020)       0:02:01.891 ***** 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=33   changed=18   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:11:15 +0100 (0:00:00.461)       0:02:02.353 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 47.21s
+command ---------------------------------------------------------------- 39.13s
+copy -------------------------------------------------------------------- 8.98s
+copy -------------------------------------------------------------------- 5.42s
+copy -------------------------------------------------------------------- 3.38s
+copy -------------------------------------------------------------------- 2.51s
+command ----------------------------------------------------------------- 2.28s
+copy -------------------------------------------------------------------- 1.82s
+copy -------------------------------------------------------------------- 1.65s
+copy -------------------------------------------------------------------- 1.28s
+file -------------------------------------------------------------------- 0.94s
+command ----------------------------------------------------------------- 0.56s
+file -------------------------------------------------------------------- 0.53s
+command ----------------------------------------------------------------- 0.52s
+tempfile ---------------------------------------------------------------- 0.52s
+file -------------------------------------------------------------------- 0.48s
+file -------------------------------------------------------------------- 0.48s
+file -------------------------------------------------------------------- 0.48s
+file -------------------------------------------------------------------- 0.47s
+stat -------------------------------------------------------------------- 0.46s

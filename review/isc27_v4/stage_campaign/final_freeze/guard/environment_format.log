@@ -1,0 +1,25 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Evaluate the prospective parser against previously completed jobs] *******
+Saturday 12 December 2026  22:14:10 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:14:10 +0100 (0:00:00.260)       0:00:00.267 ***** 
+ok: [white-lion-login] => {
+    "framing.stdout_lines": [
+        "{\"job\": \"16793\", \"keys\": [], \"sha256\": \"0d5e2eeb565846a2687051c9a723e368a103b626c9713824f8944146393275d5\", \"source\": \"sacct --env-vars\", \"status\": \"pass\"}",
+        "{\"job\": \"16833\", \"sha256\": \"7254ea991723d22aa691bb01420e0c29c022a87743e5edfa16b522b7e5476c04\", \"source\": \"sacct --env-vars\", \"status\": \"missing-job-environment\"}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:14:10 +0100 (0:00:00.023)       0:00:00.291 ***** 
+=============================================================================== 
+Evaluate the prospective parser against previously completed jobs ------- 0.26s
+debug ------------------------------------------------------------------- 0.02s

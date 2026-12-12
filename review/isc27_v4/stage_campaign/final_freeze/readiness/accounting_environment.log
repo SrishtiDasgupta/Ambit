@@ -1,0 +1,27 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Validate batch and interactive environment availability without exporting any values] ***
+Saturday 12 December 2026  22:18:11 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:18:11 +0100 (0:00:00.633)       0:00:00.639 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"job\": \"16826\", \"rc\": 0, \"output_sha256\": \"3bea248a45fd98bcb716878c3bbe3c8452c026a3c998b74d0493c707d90b0823\", \"diagnostic_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stored_assignments\": 0, \"header_matches\": true, \"none_marker\": true, \"nonempty_loader_fields\": []}",
+        "{\"job\": \"16827\", \"rc\": 0, \"output_sha256\": \"8b2e7fcf44b224ebd1ed0d34e21a935c21bc38c0a6786f652b153aad855b8d86\", \"diagnostic_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stored_assignments\": 0, \"header_matches\": true, \"none_marker\": true, \"nonempty_loader_fields\": []}",
+        "{\"job\": \"16833\", \"rc\": 0, \"output_sha256\": \"7254ea991723d22aa691bb01420e0c29c022a87743e5edfa16b522b7e5476c04\", \"diagnostic_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stored_assignments\": 0, \"header_matches\": true, \"none_marker\": true, \"nonempty_loader_fields\": []}",
+        "{\"job\": \"16836\", \"rc\": 0, \"output_sha256\": \"26cecb6abe3f21dd012f0ec9f27b183fee18d6ed8516178f9960d5a21a7cecd6\", \"diagnostic_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stored_assignments\": 26, \"header_matches\": true, \"none_marker\": false, \"nonempty_loader_fields\": []}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:18:11 +0100 (0:00:00.010)       0:00:00.649 ***** 
+=============================================================================== 
+Validate batch and interactive environment availability without exporting any values --- 0.63s
+debug ------------------------------------------------------------------- 0.01s

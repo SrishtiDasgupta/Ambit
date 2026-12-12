@@ -1,0 +1,129 @@
+{
+  "host": "white-lion-login",
+  "scan": {
+    "host": "white-lion-login",
+    "uid": 39200065,
+    "groups": [
+      39200006,
+      39200065
+    ],
+    "external_catalog_mounts": [
+      "1070 31 0:47 / /cvmfs rw,relatime shared:500 - autofs /etc/auto.cvmfs rw,fd=6,pgrp=1283,timeout=300,minproto=5,maxproto=5,indirect,pipe_ino=18961"
+    ],
+    "namespace": "mnt:[4026531841]",
+    "rows": 481708,
+    "unsearchable_directories": 4265,
+    "volatile_proc_errors": [
+      [
+        "/proc/1913553/net",
+        22
+      ],
+      [
+        "/proc/1913553/task/1913553/net",
+        22
+      ],
+      [
+        "/proc/1856812/net",
+        22
+      ],
+      [
+        "/proc/1856812/task/1856812/net",
+        22
+      ],
+      [
+        "/proc/572012/net",
+        22
+      ],
+      [
+        "/proc/572012/task/572012/net",
+        22
+      ]
+    ],
+    "errors": []
+  },
+  "catalog_roots": {
+    "software.eessi.io": "df55297833742cbfa7aae655d534626607c6e704",
+    "cvmfs-config.cern.ch": "ce85f5a13252ad36435ca6102298ea9edd7a22dd"
+  },
+  "inventory_sha256": "bc53346fc2b46be6fc7461823285b8bdb29f03ab4e5d53a0de2746739ef576c8",
+  "digests": 1295,
+  "matches": [
+    [
+      "/opt/ambit/hermes-plugins/ambit-campaign-receipt/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "/opt/ambit/launcher-receipt-q1/src/ambit/isc_launcher_receiver.py",
+      null
+    ],
+    [
+      "/opt/ambit/launcher-receipt-q1/src/ambit/isc_campaign_call_witness.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_scope_s1_live.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/controls.pyz",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_campaign_trial_lifecycle.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_campaign_call_witness.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_scope_e1_live.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_poll100.py",
+      "isc_poll100.py"
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_f2_restoration_check.py",
+      "isc_f2_restoration_check.py"
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23uid05/isc_campaign_provider_proxy.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_scope_s1_live.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/controls.pyz",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_campaign_trial_lifecycle.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_campaign_call_witness.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_scope_e1_live.py",
+      null
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_poll100.py",
+      "isc_poll100.py"
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_f2_restoration_check.py",
+      "isc_f2_restoration_check.py"
+    ],
+    [
+      "/var/tmp/isc-campaign-shell-f23r3limit01/isc_campaign_provider_proxy.py",
+      null
+    ]
+  ],
+  "errors": []
+}

@@ -1,0 +1,18 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - copy:
+        src: ../../option_b/final_check/restrict_packages.py
+        dest: /root/ambit-final-restrict-packages.py
+        mode: '0400'
+    - replace:
+        path: /root/ambit-final-restrict-packages.py
+        regexp: /nfshome/ambit-inventory-after-checkout-95475e6f
+        replace: /nfshome/ambit-final-inventory-20261212
+    - command: /usr/bin/python3 /root/ambit-final-restrict-packages.py
+      register: packages
+    - debug: var=packages.stdout
+    - script: {cmd: close_staging.py, executable: /usr/bin/python3.10}
+      register: check
+    - debug: var=check.stdout_lines

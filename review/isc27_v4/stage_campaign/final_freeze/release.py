@@ -27,12 +27,14 @@ def release(ref: str) -> dict:
         return [Path(p) for p in git("ls-tree", "-r", "--name-only", rev, "--", str(path)).decode().splitlines()]
 
     final = CAMPAIGN / "final_freeze"
-    driver = [p for p in files(final / "deployment") if p.suffix in (".py", ".sh", ".yml", ".json")
+    driver = [p for p in files(final / "deployment") if (p.parent == final / "deployment" or p.suffix == ".so") and p.suffix in (".py", ".sh", ".yml", ".json", ".so")
               and not p.name.startswith("test_") and p.name != "readiness.json"]
     profile = [CAMPAIGN / name for name in (
         "round1/handoff/profile.json", "round4/controls.pyz", "readiness_round1/site.json",
         "readiness_round1/stop-rules.md", "launcher_binding/site-correction.json", "option_b/prompt.txt",
-        "option_b/score.py", "option_b/stage.py", "option_b/provision.py")]
+        "option_b/score.py", "option_b/stage.py", "option_b/provision.py",
+        "round1/handoff/journal.yml", "round1/handoff/accounting.yml", "round1/handoff/outputs.yml",
+        "round1/handoff/closure.py", "round1/storage/packet.py", "round1/storage/time_limits.py")]
     option = CAMPAIGN / "option_b"
     for workflow in ("noaa", "lammps", "gr4j"):
         paths = [option/workflow/"README.md", option/"projects"/workflow/"README.md"]
@@ -44,7 +46,7 @@ def release(ref: str) -> dict:
         "isc_campaign_q2_clock.py", "isc_campaign_file_lineage.py", "isc_campaign_v4_normalize.py",
         "isc_campaign_v4_analysis.py", "isc_campaign_public_inputs.py", "isc_campaign_public_operations.py",
         "isc_launcher_binding.py", "isc_launcher_replay.py", "isc_launcher_object_catalog.py",
-        "isc_launcher_guard.py", "isc_launcher_receiver.py", "slurm_spank/launcher_receipt.c",
+        "isc_launcher_guard.py", "isc_launcher_evidence.py", "isc_launcher_receiver.py", "slurm_spank/launcher_receipt.c",
         "isc_campaign_shell_site.py", "isc_campaign_call_witness.py", "isc_f23_prolog.py")]
     packages = [Path("deploy/ansible")/s for s in ("isc_campaign_shell_control.yml",
         "isc_campaign_shell_export.yml", "isc_f23_prolog_config.yml", "isc_campaign_srun_ports.yml",
@@ -58,6 +60,7 @@ def release(ref: str) -> dict:
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", help="Create the lock once at this committed source revision")
+    parser.add_argument("--committed-only", action="store_true", help="Verify the committed source independently of a development checkout")
     args=parser.parse_args()
     lock=HERE/"release.json"
     if args.source:
@@ -68,7 +71,7 @@ if __name__ == "__main__":
     else:
         saved=json.loads(lock.read_bytes())
         assert saved == release(saved["source_revision"])
-        for name,expected in saved["effective_files"].items():
+        for name,expected in (() if args.committed_only else saved["effective_files"].items()):
             actual=hashlib.sha256((REPO/name).read_bytes()).hexdigest()
             if actual != expected:
                 raise ValueError(f"Checkout differs from locked release: {name}")

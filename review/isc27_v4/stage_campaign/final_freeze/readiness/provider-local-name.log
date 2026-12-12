@@ -1,0 +1,23 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Verify the production provider path with one separately enrolled process] ***
+Saturday 12 December 2026  22:10:52 +0100 (0:00:00.007)       0:00:00.007 ***** 
+[ERROR]: Task failed: Action failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/final_freeze/readiness/provider.yml:5:7
+
+3   become: true
+4   tasks:
+5     - name: Verify the production provider path with one separately enrolled process
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "msg": "non-zero return code", "rc": 1, "stderr": "Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed.\r\n", "stderr_lines": ["Shared connection to white-lion.gcs-devcloud.hpc.lrz.de closed."], "stdout": "{\"request_sha256\": \"db994a96ca43541bcbeeefbe01a6923b22aeb0afa9690df81f5bc30afd84f93b\", \"response_sha256\": \"622cb4f8d274f8faa3a3f11975fd0ea9f0c873a245748361759e4eac2f7eda37\", \"http\": 404, \"bytes\": 96, \"model\": null, \"finish_reasons\": []}\r\nTraceback (most recent call last):\r\n  File \u001b[35m\"<string>\"\u001b[0m, line \u001b[35m25\u001b[0m, in \u001b[35m<module>\u001b[0m\r\n    assert \u001b[1;31mhttp==200 and completed.get('choices')\u001b[0m\r\n           \u001b[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u001b[0m\r\n\u001b[1;35mAssertionError\u001b[0m\r\nTraceback (most recent call last):\r\n  File \"/home/ubuntu/.ansible/tmp/ansible-tmp-1797109853.003962-84065-169970091169412/provider.py\", line 51, in <module>\r\n    assert proc.returncode == 0\r\nAssertionError\r\n", "stdout_lines": ["{\"request_sha256\": \"db994a96ca43541bcbeeefbe01a6923b22aeb0afa9690df81f5bc30afd84f93b\", \"response_sha256\": \"622cb4f8d274f8faa3a3f11975fd0ea9f0c873a245748361759e4eac2f7eda37\", \"http\": 404, \"bytes\": 96, \"model\": null, \"finish_reasons\": []}", "Traceback (most recent call last):", "  File \u001b[35m\"<string>\"\u001b[0m, line \u001b[35m25\u001b[0m, in \u001b[35m<module>\u001b[0m", "    assert \u001b[1;31mhttp==200 and completed.get('choices')\u001b[0m", "           \u001b[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\u001b[0m", "\u001b[1;35mAssertionError\u001b[0m", "Traceback (most recent call last):", "  File \"/home/ubuntu/.ansible/tmp/ansible-tmp-1797109853.003962-84065-169970091169412/provider.py\", line 51, in <module>", "    assert proc.returncode == 0", "AssertionError"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:11:15 +0100 (0:00:22.794)       0:00:22.801 ***** 
+=============================================================================== 
+Verify the production provider path with one separately enrolled process -- 22.79s
