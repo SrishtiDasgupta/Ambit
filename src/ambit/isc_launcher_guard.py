@@ -7,7 +7,21 @@ import stat
 from pathlib import Path
 
 POLICY = "observed-uid-v2"
+V3_POLICY = "observed-uid-v3"
 LOADER_KEYS = {b"LD_PRELOAD", b"LD_AUDIT", b"LD_LIBRARY_PATH"}
+
+
+def reader_policy(trial: dict) -> str | None:
+    """Explicit reader selection is independent of the capture startup flag."""
+    if "reader_policy" in trial:
+        policy = trial["reader_policy"]
+        if policy not in (POLICY, V3_POLICY) or trial.get("launcher_binding_policy") != POLICY:
+            raise ValueError("Unsupported reader policy or capture configuration")
+        return policy
+    policy = trial.get("launcher_binding_policy")
+    if policy not in (None, "observed-uid-v1", POLICY):
+        raise ValueError("Unsupported historical launcher binding policy")
+    return policy
 
 
 def environment_verdict(job: str, raw: bytes | None) -> dict:
@@ -90,6 +104,13 @@ def generation_guard(row: dict, inventories: dict) -> dict:
     return dict(status=status, opens=len(row["opens"]), host=key[0], boot=key[1],
                 unknown_ordinals=unknown, outside_ordinals=outside,
                 source=row.get("filesystem_evidence"))
+
+
+def ownership_guard(row: dict, guard: dict, policy: str | None) -> str:
+    """Version three additionally requires a native process-group exit witness."""
+    if policy == V3_POLICY and guard["status"] == "pass" and row.get("exit_sequence") is None:
+        return "missing-launcher-exit"
+    return guard["status"]
 
 
 def apply_job_environment(job: str, evidence: dict, status: str) -> str:

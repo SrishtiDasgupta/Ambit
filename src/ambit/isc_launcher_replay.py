@@ -5,7 +5,7 @@ import json
 from .isc_campaign_process_groups import ProcessGroups
 from .isc_e1_native import submission_witnesses
 from .isc_scope_replay_source import ScopedReplay
-from .schemas.process_sensor_records import ProcessLifecycleEvent
+from .schemas.process_sensor_records import ExitEvent, ProcessLifecycleEvent
 from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
 from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
@@ -28,6 +28,9 @@ def generations(replay: ScopedReplay) -> list[dict]:
                  if isinstance(row, ProcessLifecycleEvent)]
     clean = all(replay.health.get(k, {}).get("status") == "clean" for k in ("success", "process", "filesystem"))
     groups = ProcessGroups(processes, clean=clean)
+    # Task.end can also be synthesized from a PID reuse or an exec handover.
+    exits = {(r.common.tgid, r.common.pid, r.common.boot_ns): r.common.sequence for r in processes
+             if isinstance(r.event, ExitEvent) and r.common.pid == r.event.pid}
     pids = {r.tgid for r in launches}
     files = defaultdict(list)
     for ordinal, row in file_records(data):
@@ -46,12 +49,20 @@ def generations(replay: ScopedReplay) -> list[dict]:
         end = max(task_ends) if task_ends and None not in task_ends else None
         following = [r.boot_ns for r in images if r.tgid == image.tgid and r.boot_ns > start]
         stop = image_end(end, following)
+        exit_sequence = None
+        if leader and end is not None and stop == end and end >= start:
+            members = [leader, *groups.members[leader]]
+            if all(not t.invalid and (image.tgid, t.tid, t.end) in exits
+                   and not any(t.born <= at <= t.end for at in groups.blocks.get(t.tid, ()))
+                   for t in members):
+                last = max(members, key=lambda t: t.end)
+                exit_sequence = exits[image.tgid, last.tid, end]
         opens = [dict(ordinal=i, path=None if r.resolved_path_truncated else r.resolved_path.decode(errors="surrogateescape"),
                       object=[r.device_major,r.device_minor,r.inode] if r.object_enriched else None)
                  for i,r in files[image.tgid] if r.exit_boot_ns >= start and (stop is None or r.entry_boot_ns < stop)]
         result.append(dict(id=f"{replay.host}/{boot}/{image.producer_instance_id}/{image.sequence}", host=replay.host,
                            boot=boot, pid=image.tgid, sid=image.session_id, pidns=image.session_pid_namespace_inode,
-                           uid=image.uid, start=start, stop=stop, ancestry=ancestry, job=replay.job,
+                           uid=image.uid, start=start, stop=stop, exit_sequence=exit_sequence, ancestry=ancestry, job=replay.job,
                            executable=[image.device_major,image.device_minor,image.inode],
                            filename=image.filename.decode(errors="replace"), truncated=image.filename_truncated,
                            earliest=image.realtime_min_ns,latest=image.realtime_max_ns, complete=bool(clean and ancestry and stop),

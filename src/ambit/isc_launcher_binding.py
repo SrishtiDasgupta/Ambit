@@ -1,6 +1,8 @@
 """Conservative adjudication of operator-verified allocation and step evidence."""
 from collections.abc import Iterable, Mapping
 
+from .isc_launcher_guard import V3_POLICY, ownership_guard
+
 
 def library_guard(opens: Iterable[tuple | None], catalog: Mapping[tuple, str], *, complete: bool) -> str:
     """Check all successful opens in one native exec generation against a same-host object catalog."""
@@ -156,14 +158,32 @@ def prospective_allocation(job: str, session: tuple, uid: int, images: Iterable[
     return dict(result, session=list(session), launchers=sorted(launchers), excluded_other_jobs=excluded)
 
 
+def salloc_allocation(job: str, session: tuple, uid: int, images: list, proven_jobs: dict,
+                      grant: dict, received: int, step_senders: set, complete: bool, guards: dict) -> dict:
+    """A proved in-job descendant born after the grant cannot have obtained that grant."""
+    if not grant.get("ancestry") or proven_jobs.get(grant["id"]) != {job}:
+        return dict(status="unproven-or-conflicting-grant")
+    parent = tuple(grant["ancestry"][0][:2])
+    descendants = set()
+    for image in images:
+        if image["id"] not in step_senders or (image["host"], image["boot"], image["sid"]) != session:
+            continue
+        if any(tuple(link[:2]) == parent and received < link[2] <= grant["stop"]
+               for link in image.get("ancestry", ())[1:]):
+            descendants.add(image["id"])
+    base = prospective_allocation(job, session, uid, images, proven_jobs, (), complete=complete, guards=guards)
+    verdict = decide_owner(set(base["possible"]) - descendants, [grant["id"]], complete=complete, guarded=guards)
+    return dict(base, method="salloc-post-submit", descendant_steps=sorted(descendants)) | verdict
+
+
 def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict, calls: dict,
                       session_audits: dict, *, uid: int, all_images: tuple | list = (),
                       prospective: bool = False, verified_e1: Mapping[str, str] | None = None,
-                      job_environments: dict | None = None) -> tuple[dict, dict, list, dict]:
+                      job_environments: dict | None = None, policy: str | None = None) -> tuple[dict, dict, list, dict]:
     """Return allocation and step edges separately. Only an audited session can yield fresh allocation credit."""
     from collections import defaultdict
     from .isc_launcher_guard import generation_guard, environment_verified_exclusions
-    guards = {r["id"]: generation_guard(r, inventories)["status"] for r in rows}
+    guards = {r["id"]: ownership_guard(r, generation_guard(r, inventories), policy) for r in rows}
     by_id = {r["id"]:r for r in rows}
     accepted = [r for r in receipts if r.get("status") == "received" and r["uid"] == uid]
     job_receipts = defaultdict(list)
@@ -178,31 +198,41 @@ def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict,
     for key, job in (verified_e1 or {}).items():
         if key in by_id and by_id[key]["filename"] == "/usr/bin/sbatch" and guards[key] == "pass":
             proven_jobs[key].add(str(job))
+    step_senders = defaultdict(set)
     step_zero = defaultdict(set)
     for (job,step), claims in step_receipts.items():
         # A live scheduler PID selects a single host process. Its image must span the datagram.
         d=receipt_edge(claims,rows,guards,edge="step",uid=uid,candidates_complete=True)
         if d.get("exec") and by_id[d["exec"]]["filename"] == "/usr/bin/srun":
             key = d["exec"]
-            proven_jobs[key].add(job)
+            step_senders[job].add(key)
+            if policy != V3_POLICY:
+                proven_jobs[key].add(job)
             if step == "0":
                 step_zero[job].add(key)
         owners=call_for_generation(by_id[d["exec"]],calls) if d.get("exec") else []
         if len(owners)==1:
             steps[job,step]=owners
+        if policy == V3_POLICY:
+            d["launcher_environments"] = [r.get("launcher_environment", {"status": "unavailable"}) for r in claims]
         decisions.append(dict(d,edge="step",job=job,step=step,calls=owners))
     if prospective:
+        grants = defaultdict(list)
         for r in accepted:
             if (r.get("kind"), r.get("launcher")) != ("allocation", "salloc"):
+                continue
+            if policy == V3_POLICY and r.get("step") != 0xfffffffe:
                 continue
             if scheduler_creator(r, "allocation", uid) != (r["host"], r["sid"]):
                 continue
             senders = matching_sender(r, rows)
             if len(senders) == 1 and guards[senders[0]["id"]] == "pass":
                 proven_jobs[senders[0]["id"]].add(str(r["job"]))
+                grants[str(r["job"])].append((senders[0], r))
         # Keep conflicting IDs until all proofs have been evaluated. Testing
         # only the target job here could exclude another viable launcher.
-        proven_jobs = environment_verified_exclusions(proven_jobs, job_environments or {})
+        if policy != V3_POLICY:
+            proven_jobs = environment_verified_exclusions(proven_jobs, job_environments or {})
         for job, claims in job_receipts.items():
             locations = {scheduler_creator(r, "allocation", uid) for r in claims}
             sessions = {(r["host"], r["boot"], r["sid"]) for r in claims
@@ -212,9 +242,23 @@ def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict,
             else:
                 session = next(iter(sessions))
                 audit = session_audits.get((*session, job), {})
-                d = prospective_allocation(job, session, uid, [*all_images, *rows], proven_jobs,
-                                           step_zero[job], complete=bool(audit.get("complete") is True
-                                                                       and audit.get("evidence")), guards=guards)
+                complete = audit.get("complete") is True and bool(audit.get("evidence"))
+                images = [*all_images, *rows]
+                callbacks = [r for r in claims if r["kind"] == "allocation"]
+                if policy == V3_POLICY and callbacks:
+                    proofs = grants[job]
+                    if len(proofs) != len(callbacks) or len({row["id"] for row, _ in proofs}) != 1:
+                        d = dict(status="unproven-or-conflicting-grant")
+                    else:
+                        grant = proofs[0][0]
+                        received = min(r["received_ns"] for _, r in proofs)
+                        d = salloc_allocation(job, session, uid, images, proven_jobs, grant,
+                                              received, step_senders[job], complete, guards)
+                    d["launcher_environments"] = [r.get("launcher_environment", {"status":"unavailable"})
+                                                  for r in callbacks]
+                else:
+                    d = prospective_allocation(job, session, uid, images, proven_jobs, step_zero[job],
+                                               complete=complete, guards=guards)
             owners = call_for_generation(by_id[d["exec"]], calls) if d.get("exec") else []
             if len(owners) == 1:
                 alloc[job] = owners

@@ -13,7 +13,7 @@ from src.ambit.isc_campaign_v4_normalize import normalize
 from src.ambit.isc_campaign_v4_analysis import score, SCORED_QUESTIONS
 
 from gates import project_result
-from src.ambit.isc_launcher_guard import POLICY
+from src.ambit.isc_launcher_guard import POLICY, reader_policy
 from src.ambit.isc_campaign_call_witness import private_path
 
 slot = sys.argv[1]
@@ -50,7 +50,22 @@ def retain(name, data):
 
 fixture = read(trial/'project.json')
 retain('project.json',(trial/'project.json').read_bytes())
-retain('trial.json',json.dumps(dict(id=slot,launcher_binding_policy=POLICY,workflow=fixture['flow'],cohort=fixture['cohort'])).encode())
+metadata = dict(id=slot, launcher_binding_policy=POLICY, workflow=fixture['flow'], cohort=fixture['cohort'])
+launch_path = root/'operator/launch.json'
+if not launch_path.exists():
+    launch_path = Path('/run/ambit-launches')/('isc-campaign-shell-'+sys.argv[2])/'launch.json'
+if launch_path.exists():
+    private_path(launch_path)
+    launch_data = launch_path.read_bytes()
+    launch = json.loads(launch_data)
+    if launch.get('slot') != slot or launch.get('launcher_binding_policy') != POLICY:
+        raise ValueError('Launch declaration does not match trial')
+    if 'reader_policy' in launch:
+        metadata['reader_policy'] = reader_policy(launch)
+        retain('operator/launch.json', launch_data)
+elif not (root/'trial.json').exists():
+    raise ValueError('Missing operator launch declaration for new closure')
+retain('trial.json',json.dumps(metadata).encode())
 sidecar = dict(receipts=[],inventories=[],windows={},coverage={})
 host_archive_pins = {}
 for host in ('white-lion-login',*(f'white-lion-node{i}' for i in range(1,5))):

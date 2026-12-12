@@ -844,11 +844,9 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         if digest(relative_path(root, name)) != metadata["sha256"]:
             raise ValueError(f"Sealed trial file changed: {name}")
     trial = retained(root, manifest, "trial.json", {})
-    from .isc_launcher_guard import POLICY, apply_job_environment, sealed_environment, merge_inventories
-    policy = trial.get("launcher_binding_policy")
-    if policy not in (None, "observed-uid-v1", POLICY):
-        raise ValueError("Unsupported launcher binding policy")
-    prospective = policy == POLICY
+    from .isc_launcher_guard import POLICY, V3_POLICY, ownership_guard, apply_job_environment, sealed_environment, merge_inventories, reader_policy
+    policy = reader_policy(trial)
+    prospective = policy in (POLICY, V3_POLICY)
     guarded = policy is not None
     if guarded and historical:
         raise ValueError("Guarded launcher binding requires the operator call journal")
@@ -928,7 +926,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         catalogs = merge_inventories(inventories) if prospective else {(c["host"], c["boot"]): c for c in inventories}
         environments = {job: sealed_environment(root, manifest["files"], job) for job in job_inventory} if prospective else {}
         from .isc_launcher_guard import generation_guard
-        image_guards = {row["id"]: generation_guard(row, catalogs)["status"] for row in launches
+        image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs), policy) for row in launches
                         if row["filename"] == "/usr/bin/sbatch"}
         printed_jobs = defaultdict(set)
         e1_decisions = []
@@ -941,7 +939,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 if prospective:
                     printed_jobs[key].add(job)
                 verdict = image_guards.get(key, "missing-guard")
-                protected.append(apply_job_environment(job, environments, verdict) if prospective else verdict)
+                protected.append(apply_job_environment(job, environments, verdict) if policy == POLICY else verdict)
             if any(reason != "pass" for reason in protected):
                 e1_decisions.append(dict(job=job, edge="E1", status="unresolved", guards=protected))
                 native[job] = []
@@ -961,13 +959,13 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         allocation_edges, step_edges, launcher_decisions, _ = resolve_launchers(
             launches, client.get("receipts", []), catalogs, calls, sessions,
             uid=39200065, all_images=all_images, prospective=prospective, job_environments=environments,
-            verified_e1=verified_e1)
+            verified_e1=verified_e1, policy=policy)
         if prospective:
             for decision in launcher_decisions:
                 job = decision["job"]
                 decision["environment"] = environments.get(job, {"status": "missing-job-environment"})
                 veto = apply_job_environment(job, environments, "pass")
-                if veto != "pass":
+                if policy == POLICY and veto != "pass":
                     if decision["edge"] == "step":
                         step_edges.pop((job, decision["step"]), None)
                     else:
