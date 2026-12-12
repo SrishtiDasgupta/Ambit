@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
+from .isc_campaign_q3_submissions import printed_submissions, returned_submissions, submission_status
 from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
@@ -564,7 +565,7 @@ def workflow_episodes(root: Path, manifest: dict, jobs, operations, calls, links
 
 
 
-def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, operator_mode=False, coverage=None):
+def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, operator_mode=False, coverage=None, submitted=None):
     from .isc_campaign_v4_analysis import credit
 
     units = []
@@ -597,20 +598,33 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
         if len(matches) == 1:
             returned[identifier] = matches[0]
 
+    # Older scenario adapters already supply scheduler-verified E1 links.
+    if submitted is None:
+        submitted = {job: dict(call=owners[0], evidence=[]) for job, owners in links.items() if len(owners) == 1}
+    visible_returns = returned_submissions(calls)
     for call, receipt in calls.items():
         local = [row for row in ops if row["job"] is None and call in row["executor_calls"] and row["operation"] == "exec"]
-        ordinary = sorted(job for job, who in returned.items() if who == call)
-        native = sorted(job for job, owners in links.items() if owners == [call])
+        ordinary = sorted(job for job, who in visible_returns.items() if who == call)
+        native = sorted(job for job, proof in submitted.items() if proof["call"] == call)
         views = {}
         for view, scoped in (("V1", ordinary), ("V4", ordinary), ("AMBIT", native)):
             login = [row for row in local if view == "AMBIT" or
                      receipt["dispatch_ns"] <= row["at"] <= receipt["returned_ns"]]
             if scoped or login and view != "V1":
-                refs = [receipt["transcript"], *[row["evidence"] for row in login],
-                        *[ref for job in scoped for ref in by_job[job]["evidence"]]]
+                refs = [receipt["transcript"]]
+                if view != "V1":
+                    refs.extend(row["evidence"] for row in login)
+                if view == "AMBIT":
+                    refs.extend(ref for job in scoped for ref in submitted[job]["evidence"])
+                elif scoped and call in call_sources:
+                    refs.append(call_sources[call])
+                states = [submission_status(job, by_job.get(job) if view != "V1" else None) for job in scoped]
+                if view != "V1":
+                    refs.extend(ref for job in scoped for ref in by_job.get(job, {}).get("evidence", []))
+                allocations = [dict(job=row["job"], state=row["state"], hosts=row["hosts"])
+                               for row in states if row["disposition"] == "allocated"]
                 views[view] = value(dict(login_execs=[r["filename"] for r in login] if view != "V1" else None,
-                                         allocations=[dict(job=job, state=by_job[job].get("state"),
-                                                           hosts=by_job[job]["hosts"]) for job in scoped]), refs)
+                                         submissions=states, allocations=allocations), refs)
         unit("Q3", [call], views)
 
     for job in jobs:
@@ -878,6 +892,6 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
                 proxy_evidence=proxy,
                 question_units=make_units(root, manifest, calls, jobs, scoped_ops, notices, links, creators,
-                                          operator_mode=not historical, coverage={
+                                          operator_mode=not historical, submitted=printed_submissions(native, operations, links, failures, jobs), coverage={
                                               j: {"AMBIT": list(refs.values())} for j,refs in complete_hosts.items()
                                               if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])}))
