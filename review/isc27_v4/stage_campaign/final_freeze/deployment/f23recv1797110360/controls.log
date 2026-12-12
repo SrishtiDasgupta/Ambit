@@ -1,0 +1,67 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Run one disposable batch allocation covering all four workers, plus a login srun] ***
+Saturday 12 December 2026  22:19:35 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:19:47 +0100 (0:00:12.398)       0:00:12.405 ***** 
+ok: [white-lion-login] => {
+    "jobs.stdout_lines": [
+        "16838.0|COMPLETED|0:0",
+        "16838.0|COMPLETED|0:0",
+        "SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf",
+        "16839.0|COMPLETED|0:0",
+        "16839.0|COMPLETED|0:0",
+        "SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf",
+        "16840.0|COMPLETED|0:0",
+        "16840.0|COMPLETED|0:0",
+        "SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf",
+        "16841.0|COMPLETED|0:0",
+        "16841.0|COMPLETED|0:0",
+        "SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf"
+    ]
+}
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:19:47 +0100 (0:00:00.010)       0:00:12.416 ***** 
+changed: [white-lion-login]
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/final_freeze/deployment/ownership_control.yml:27:7
+
+25   become: true
+26   tasks:
+27     - shell: |
+         ^ column 7
+
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": "set -eu\ntest \"$(stat -c '%u:%a' /var/lib/ambit-final-freeze)\" = '0:700'\nrunuser -u user_srishti -- test ! -r /var/lib/ambit-final-freeze/receiver_window.py\nrunuser -u user_srishti -- test ! -w /opt/ambit/launcher-receipt-q1/slurm.conf\npython3 -I -B - <<'PY'\nimport json, pathlib, socket\nsrc=pathlib.Path('/var/lib/ambit-final-freeze/journals/f23recv1797110360.jsonl')\nrows=[json.loads(line) for line in src.read_bytes().splitlines()]\nsteps=[row for row in rows if row['status']=='received' and row['kind']=='step' and row['host']==socket.gethostname()]\nassert steps and all(r['launcher_environment']['status']=='observed' for r in steps)\nprint(json.dumps([{'job':r['job'],'step':r['step'],'host':r['host'],'loader':r['launcher_environment']} for r in steps]))\nPY\n", "delta": "0:00:00.174068", "end": "2026-12-12 21:19:48.097827", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 21:19:47.923759", "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<stdin>\", line 5, in <module>", "AssertionError"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node3]: FAILED! => {"changed": true, "cmd": "set -eu\ntest \"$(stat -c '%u:%a' /var/lib/ambit-final-freeze)\" = '0:700'\nrunuser -u user_srishti -- test ! -r /var/lib/ambit-final-freeze/receiver_window.py\nrunuser -u user_srishti -- test ! -w /opt/ambit/launcher-receipt-q1/slurm.conf\npython3 -I -B - <<'PY'\nimport json, pathlib, socket\nsrc=pathlib.Path('/var/lib/ambit-final-freeze/journals/f23recv1797110360.jsonl')\nrows=[json.loads(line) for line in src.read_bytes().splitlines()]\nsteps=[row for row in rows if row['status']=='received' and row['kind']=='step' and row['host']==socket.gethostname()]\nassert steps and all(r['launcher_environment']['status']=='observed' for r in steps)\nprint(json.dumps([{'job':r['job'],'step':r['step'],'host':r['host'],'loader':r['launcher_environment']} for r in steps]))\nPY\n", "delta": "0:00:00.176977", "end": "2026-12-12 21:19:48.126038", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 21:19:47.949061", "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<stdin>\", line 5, in <module>", "AssertionError"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node2]: FAILED! => {"changed": true, "cmd": "set -eu\ntest \"$(stat -c '%u:%a' /var/lib/ambit-final-freeze)\" = '0:700'\nrunuser -u user_srishti -- test ! -r /var/lib/ambit-final-freeze/receiver_window.py\nrunuser -u user_srishti -- test ! -w /opt/ambit/launcher-receipt-q1/slurm.conf\npython3 -I -B - <<'PY'\nimport json, pathlib, socket\nsrc=pathlib.Path('/var/lib/ambit-final-freeze/journals/f23recv1797110360.jsonl')\nrows=[json.loads(line) for line in src.read_bytes().splitlines()]\nsteps=[row for row in rows if row['status']=='received' and row['kind']=='step' and row['host']==socket.gethostname()]\nassert steps and all(r['launcher_environment']['status']=='observed' for r in steps)\nprint(json.dumps([{'job':r['job'],'step':r['step'],'host':r['host'],'loader':r['launcher_environment']} for r in steps]))\nPY\n", "delta": "0:00:00.183248", "end": "2026-12-12 21:19:48.131460", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 21:19:47.948212", "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<stdin>\", line 5, in <module>", "AssertionError"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node4]: FAILED! => {"changed": true, "cmd": "set -eu\ntest \"$(stat -c '%u:%a' /var/lib/ambit-final-freeze)\" = '0:700'\nrunuser -u user_srishti -- test ! -r /var/lib/ambit-final-freeze/receiver_window.py\nrunuser -u user_srishti -- test ! -w /opt/ambit/launcher-receipt-q1/slurm.conf\npython3 -I -B - <<'PY'\nimport json, pathlib, socket\nsrc=pathlib.Path('/var/lib/ambit-final-freeze/journals/f23recv1797110360.jsonl')\nrows=[json.loads(line) for line in src.read_bytes().splitlines()]\nsteps=[row for row in rows if row['status']=='received' and row['kind']=='step' and row['host']==socket.gethostname()]\nassert steps and all(r['launcher_environment']['status']=='observed' for r in steps)\nprint(json.dumps([{'job':r['job'],'step':r['step'],'host':r['host'],'loader':r['launcher_environment']} for r in steps]))\nPY\n", "delta": "0:00:00.179413", "end": "2026-12-12 21:19:48.136848", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 21:19:47.957435", "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<stdin>\", line 5, in <module>", "AssertionError"], "stdout": "", "stdout_lines": []}
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:19:48 +0100 (0:00:00.662)       0:00:13.079 ***** 
+ok: [white-lion-login] => {
+    "evidence.stdout_lines": [
+        "[{\"job\": 16837, \"step\": 0, \"host\": \"white-lion-login\", \"loader\": {\"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"executable\": [252, 1, 70308], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-login\", \"inspection_end_ns\": 2088117399832008, \"inspection_start_ns\": 2088117399445561, \"pid\": 2163627, \"source\": \"proc-pid-environ\", \"start_ticks\": 208811723, \"status\": \"observed\"}}]"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:19:48 +0100 (0:00:00.016)       0:00:13.095 ***** 
+=============================================================================== 
+Run one disposable batch allocation covering all four workers, plus a login srun -- 12.40s
+shell ------------------------------------------------------------------- 0.66s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.01s

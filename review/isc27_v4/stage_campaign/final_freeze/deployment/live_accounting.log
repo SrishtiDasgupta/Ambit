@@ -1,0 +1,31 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Run a disposable batch control with one numbered step] *******************
+Saturday 12 December 2026  22:10:44 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:10:47 +0100 (0:00:02.720)       0:00:02.727 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "16836.0|COMPLETED|0:0",
+        "16836|COMPLETED|0:0|white-lion-node1",
+        "16836.batch|COMPLETED|0:0|white-lion-node1",
+        "16836.extern|COMPLETED|0:0|white-lion-node1",
+        "16836.0|COMPLETED|0:0|white-lion-node1",
+        "16836|COMPLETED|0:0",
+        "AMBIT_READINESS_CONTROL=final",
+        "srun -n1 /bin/true"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:10:47 +0100 (0:00:00.011)       0:00:02.739 ***** 
+=============================================================================== 
+Run a disposable batch control with one numbered step ------------------- 2.72s
+debug ------------------------------------------------------------------- 0.01s

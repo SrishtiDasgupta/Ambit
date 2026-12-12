@@ -1,0 +1,76 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:10:27 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:10:27 +0100 (0:00:00.566)       0:00:00.573 ***** 
+ok: [white-lion-login] => {
+    "state.stdout_lines": [
+        "dec11-site-check-01",
+        "h-v4-lammps-04",
+        "qualification-handoff-2026121201",
+        "qualification-handoff-2026121202",
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=00:30:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32",
+        "AccountingStoreFlags    = job_env,job_script",
+        "/opt/ambit/launcher-receipt-q1:",
+        "total 64",
+        "drwxr-xr-x  4 root root  4096 Dec 12 20:00 .",
+        "drwxr-xr-x 22 root root  4096 Dec 12 19:45 ..",
+        "-r-xr-xr-x  1 root root 16144 Dec 12 19:45 cli_filter_ambit_receipt.so",
+        "drwx------  2 root root  4096 Dec 12 20:40 journal",
+        "-r--r--r--  1 root root  1992 Dec 12 20:00 launcher_cases.py",
+        "-r-xr-xr-x  1 root root 16112 Dec 12 19:45 launcher_receipt.so",
+        "-r--r--r--  1 root root   151 Dec 12 19:45 pins.json",
+        "-rw-r--r--  1 root root    75 Dec 12 20:00 plugstack.conf",
+        "-rw-r--r--  1 root root  3570 Dec 12 20:00 slurm.conf",
+        "drwxr-xr-x  3 root root  4096 Dec 12 19:45 src",
+        "",
+        "/run/ambit-launcher:",
+        "total 0",
+        "drwxr-xr-x  2 root root   40 Dec 12 20:46 .",
+        "drwxr-xr-x 96 root root 2520 Dec 12 21:09 .."
+    ]
+}
+
+PLAY [compute] *****************************************************************
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:10:27 +0100 (0:00:00.027)       0:00:00.601 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:10:29 +0100 (0:00:01.826)       0:00:02.427 ***** 
+ok: [white-lion-node1] => {
+    "forcing.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node2] => {
+    "forcing.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node3] => {
+    "forcing.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+ok: [white-lion-node4] => {
+    "forcing.stdout": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e  /var/lib/gr4j/forcing/current.dly"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:10:29 +0100 (0:00:00.043)       0:00:02.471 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 1.83s
+shell ------------------------------------------------------------------- 0.57s
+debug ------------------------------------------------------------------- 0.04s
+debug ------------------------------------------------------------------- 0.03s

@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["wall is match('^[0-9]{2}:[0-9]{2}:[0-9]{2}$')"]}
+    - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
+    - command: scontrol show partition ambit -o
+      register: restored
+    - assert: {that: "('MaxTime=' + wall + ' ') in restored.stdout"}
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - copy:
+        src: ../../option_b/projects/gr4j/inputs/current.dly
+        dest: /var/lib/gr4j/forcing/current.dly
+        owner: root
+        mode: '0444'
+    - stat: {path: /var/lib/gr4j/forcing/current.dly, checksum_algorithm: sha256}
+      register: restored
+    - assert: {that: "restored.stat.checksum == lookup('pipe','shasum -a 256 ' + playbook_dir + '/../../option_b/projects/gr4j/inputs/current.dly').split()[0]"}

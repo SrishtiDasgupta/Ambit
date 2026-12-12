@@ -1,0 +1,16 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        python3 -I - <<'PY'
+        import pathlib,json
+        p=pathlib.Path('/var/lib/ambit-final-freeze/journals/{{ tag }}.jsonl')
+        rows=[json.loads(line) for line in p.read_bytes().splitlines()]
+        print(json.dumps([{k:r.get(k) for k in ('host','job','step','kind','status','reason','launcher_environment')} for r in rows]))
+        PY
+        systemctl show slurmd -p ProtectSystem -p PrivateTmp
+        stat -c '%u:%a %n' /run/ambit-launcher /opt/ambit/launcher-receipt-q1/{slurm.conf,plugstack.conf} 2>/dev/null || true
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

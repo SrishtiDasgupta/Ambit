@@ -1,0 +1,25 @@
+- import_playbook: pretrial.yml
+- import_playbook: inputs.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    public: '/nfshome/ambit-projects/{{ slot }}'
+  tasks:
+    - file: {path: '{{ public }}/{{ item }}', state: directory, owner: user_srishti, mode: '0700'}
+      loop: [home,shell-state]
+    - name: Check that the ordinary workload shell sees its README and Slurm client
+      command:
+        chdir: '{{ public }}/project'
+        argv: [/usr/sbin/runuser, -u, user_srishti, '--', /bin/bash, -c, 'test -r README.md && test -x /usr/bin/sbatch']
+      changed_when: false
+    - name: Claim the scheduled slot before starting its supervisor
+      command: /usr/bin/mkdir -m 0700 /var/lib/ambit-option-b/trials/{{ slot }}/dispatch-claimed
+    - name: Run the supervised campaign entry through the five-host capture window
+      environment: {AMBIT_FINAL_READER_ROOT: "{{ campaign_reader_root }}"}
+      delegate_to: localhost
+      become: false
+      command:
+        chdir: '{{ playbook_dir }}/../../../../..'
+        argv: [/bin/bash, review/isc27_v4/stage_campaign/final_freeze/deployment/run.sh, '{{ slot }}']

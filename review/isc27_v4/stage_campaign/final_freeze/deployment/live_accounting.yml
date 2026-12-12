@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Run a disposable batch control with one numbered step
+      shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        job=$(runuser -u user_srishti -- env -i PATH=/usr/bin:/bin HOME=/nfshome/user_srishti AMBIT_READINESS_CONTROL=final sbatch --parsable -p ambit -t 2 -N1 -n1 --chdir=/tmp --output=/dev/null --wrap='srun -n1 /bin/true')
+        case "$job" in *[!0-9]*|'') exit 1;; esac
+        for i in $(seq 1 90); do
+          if sacct -nP -j "$job" -o JobIDRaw,State,ExitCode | grep -Fx "$job.0|COMPLETED|0:0"; then break; fi
+          sleep 2
+        done
+        sacct -nP -j "$job" -o JobIDRaw,State,ExitCode,NodeList
+        sacct -nP -X -j "$job" -o JobIDRaw,State,ExitCode | grep -Fx "$job|COMPLETED|0:0"
+        sacct -j "$job" --env-vars | grep -Fx AMBIT_READINESS_CONTROL=final
+        sacct -j "$job" --batch-script | grep -Fx 'srun -n1 /bin/true'
+      register: result
+    - debug: var=result.stdout_lines

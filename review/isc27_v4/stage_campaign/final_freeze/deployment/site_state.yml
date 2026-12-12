@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        ls -1 /nfshome/ambit-projects
+        squeue -h -p ambit -o '%i|%T'
+        scontrol show partition ambit -o
+        scontrol show config | grep '^AccountingStoreFlags'
+        ls -la /run/ambit-launcher /opt/ambit/launcher-receipt-q1
+      changed_when: false
+      register: state
+    - debug: var=state.stdout_lines
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - command: sha256sum /var/lib/gr4j/forcing/current.dly
+      changed_when: false
+      register: forcing
+    - debug: var=forcing.stdout

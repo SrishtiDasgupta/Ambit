@@ -1,0 +1,30 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    private: /var/lib/ambit-final-freeze
+    site: /opt/ambit/launcher-receipt-q1
+    repo: '{{ playbook_dir }}/../../../../..'
+  tasks:
+    - assert: {that: ["tag is match('^f23[a-z0-9]+$')", "phase in ['install','begin','end']"]}
+    - assert: {that: ["campaign_reader_root is match('^/nfshome/ambit-final-releases/[0-9a-f]{40}$')"]}
+      when: phase in ['begin','install']
+    - block:
+        - file: {path: '{{ item }}', state: directory, owner: root, group: root, mode: '0700'}
+          loop: ['{{ private }}','{{ private }}/src','{{ private }}/src/ambit','{{ private }}/journals']
+        - file: {path: '{{ item }}', state: directory, owner: root, group: root, mode: '0755'}
+          loop: ['{{ site }}', /run/ambit-launcher]
+        - copy: {src: '{{ campaign_reader_root }}/src/ambit/{{ item }}', remote_src: true, dest: '{{ private }}/src/ambit/{{ item }}', owner: root, mode: '0400'}
+          loop: [isc_launcher_receiver.py,isc_launcher_guard.py,isc_campaign_call_witness.py]
+        - copy: {src: '{{ playbook_dir }}/plugins/{{ item }}', dest: '{{ site }}/{{ item }}', owner: root, mode: '0555'}
+          loop: [launcher_receipt.so,cli_filter_ambit_receipt.so]
+        - copy:
+            dest: '{{ private }}/pins.json'
+            mode: '0400'
+            content: '{"srun":"c4c6d467349b1afa7a55ded3e184112c5821b9896e7eda732ae5eef9dd306ccf","salloc":"e12be66a494913111267169b3759139e539977c6ae80fa7e12be547185a869e9"}'
+        - copy: {src: receiver_window.py, dest: '{{ private }}/receiver_window.py', owner: root, mode: '0400'}
+        - command: /usr/bin/python3 -I -B {{ private }}/receiver_window.py configure {{ tag }}
+      when: phase in ['install','begin']
+    - command: /usr/bin/python3 -I -B {{ private }}/receiver_window.py {{ phase }} {{ tag }}
+      when: phase in ['begin','end']

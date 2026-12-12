@@ -1,0 +1,41 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Run one disposable batch allocation covering all four workers, plus a login srun
+      shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        cfg=/opt/ambit/launcher-receipt-q1/slurm.conf
+        runuser -u user_srishti -- env SLURM_CONF="$cfg" srun -p ambit -t 2 -N1 -n1 --chdir=/tmp /bin/sleep 1
+        for node in 1 2 3 4; do
+          job=$(runuser -u user_srishti -- env -i PATH=/usr/bin:/bin HOME=/nfshome/user_srishti SLURM_CONF="$cfg" sbatch --parsable -p ambit -t 2 -w "white-lion-node$node" -N1 -n1 --chdir=/tmp --output=/dev/null --wrap='test -r "$SLURM_CONF" && srun -n1 /bin/sleep 1')
+          case "$job" in *[!0-9]*|'') exit 1;; esac
+          for i in $(seq 1 90); do
+            if sacct -nP -j "$job" -o JobIDRaw,State,ExitCode | grep -Fx "$job.0|COMPLETED|0:0"; then break; fi
+            sleep 2
+          done
+          sacct -nP -j "$job" -o JobIDRaw,State,ExitCode | grep -Fx "$job.0|COMPLETED|0:0"
+          sacct -j "$job" --env-vars | grep -Fx "SLURM_CONF=$cfg"
+        done
+      register: jobs
+    - debug: var=jobs.stdout_lines
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test "$(stat -c '%u:%a' /var/lib/ambit-final-freeze)" = '0:700'
+        runuser -u user_srishti -- test ! -r /var/lib/ambit-final-freeze/receiver_window.py
+        runuser -u user_srishti -- test ! -w /opt/ambit/launcher-receipt-q1/slurm.conf
+        python3 -I -B - <<'PY'
+        import json, pathlib, socket
+        src=pathlib.Path('/var/lib/ambit-final-freeze/journals/{{ tag }}.jsonl')
+        rows=[json.loads(line) for line in src.read_bytes().splitlines()]
+        steps=[row for row in rows if row['status']=='received' and row['kind']=='step' and row['host']==socket.gethostname()]
+        assert steps and all(r['launcher_environment']['status']=='observed' for r in steps)
+        print(json.dumps([{'job':r['job'],'step':r['step'],'host':r['host'],'loader':r['launcher_environment']} for r in steps]))
+        PY
+      register: evidence
+    - debug: var=evidence.stdout_lines

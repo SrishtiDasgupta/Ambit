@@ -1,0 +1,67 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  22:20:23 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  22:20:24 +0100 (0:00:00.664)       0:00:00.671 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "[{\"host\": \"white-lion-login\", \"job\": 16837, \"step\": 0, \"kind\": \"step\", \"status\": \"received\", \"reason\": null, \"launcher_environment\": {\"boot\": \"acad24cb-4270-41f7-ba06-7cb80f595f26\", \"executable\": [252, 1, 70308], \"fields\": {\"LD_AUDIT\": {\"nonempty\": false, \"present\": false}, \"LD_LIBRARY_PATH\": {\"nonempty\": false, \"present\": false}, \"LD_PRELOAD\": {\"nonempty\": false, \"present\": false}}, \"host\": \"white-lion-login\", \"inspection_end_ns\": 2088117399832008, \"inspection_start_ns\": 2088117399445561, \"pid\": 2163627, \"source\": \"proc-pid-environ\", \"start_ticks\": 208811723, \"status\": \"observed\"}}]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node1] => {
+    "result.stdout_lines": [
+        "[]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node2] => {
+    "result.stdout_lines": [
+        "[]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node3] => {
+    "result.stdout_lines": [
+        "[]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "[]",
+        "PrivateTmp=no",
+        "ProtectSystem=no",
+        "0:755 /run/ambit-launcher"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:20:24 +0100 (0:00:00.027)       0:00:00.699 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.66s
+debug ------------------------------------------------------------------- 0.03s

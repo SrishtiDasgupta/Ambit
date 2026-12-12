@@ -1,0 +1,15 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        set -eu
+        readlink -f /etc/slurm/slurm.conf
+        readlink -f /etc/slurm/plugstack.conf
+        cat /etc/slurm/plugstack.conf
+        scontrol show config | grep -E '^PlugStackConfig|^TaskProlog|^PluginDir'
+        cat /opt/ambit/launcher-receipt-q1/plugstack.conf
+        ls -ld /etc/slurm/plugstack.conf.d || true
+      changed_when: false
+      register: paths
+    - debug: var=paths.stdout_lines

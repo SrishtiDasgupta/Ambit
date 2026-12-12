@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {base: '/nfshome/ambit-final-releases/{{ source_revision }}'}
+  tasks:
+    - assert: {that: ["source_revision is match('^[a-f0-9]{40}$')", "source_sha is match('^[a-f0-9]{64}$')"]}
+    - file: {path: '{{ item }}', state: directory, owner: root, group: root, mode: '0700'}
+      loop: [/nfshome/ambit-final-releases,'{{ base }}']
+    - copy: {src: '{{ source_archive }}', dest: '{{ base }}/source.tar.gz', owner: root, mode: '0400', force: false}
+    - stat: {path: '{{ base }}/source.tar.gz', checksum_algorithm: sha256}
+      register: package
+    - assert: {that: package.stat.checksum == source_sha}
+    - unarchive: {src: '{{ base }}/source.tar.gz', dest: '{{ base }}', remote_src: true}
+    - debug: msg="Installed source {{ source_revision }} archive SHA256 {{ source_sha }} at {{ base }}"

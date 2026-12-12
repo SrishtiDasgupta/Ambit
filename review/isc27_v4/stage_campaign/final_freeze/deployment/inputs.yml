@@ -1,0 +1,20 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - file: {path: /var/lib/ambit-final-freeze, state: directory, owner: root, mode: '0700'}
+    - copy: {src: input_objects.py, dest: /var/lib/ambit-final-freeze/input_objects.py, owner: root, mode: '0400'}
+    - command:
+        argv: [/usr/bin/python3, -I, -B, /var/lib/ambit-final-freeze/input_objects.py, "{{ hostvars['white-lion-login'].fixture | to_json }}"]
+      changed_when: false
+      register: objects
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - copy:
+        dest: '/var/lib/ambit-option-b/trials/{{ slot }}/input-objects.json'
+        owner: root
+        mode: '0400'
+        content: "{{ {'objects': (groups['all'] | intersect(['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']) | map('extract',hostvars,'objects') | map(attribute='stdout') | map('from_json') | flatten)} | to_json }}"

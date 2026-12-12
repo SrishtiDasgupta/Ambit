@@ -1,0 +1,78 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:21:05 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:21:05 +0100 (0:00:00.015)       0:00:00.025 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  22:21:06 +0100 (0:00:00.491)       0:00:00.517 ***** 
+changed: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:21:06 +0100 (0:00:00.434)       0:00:00.951 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  22:21:06 +0100 (0:00:00.014)       0:00:00.965 ***** 
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  22:21:08 +0100 (0:00:01.984)       0:00:02.949 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  22:21:09 +0100 (0:00:00.630)       0:00:03.580 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  22:21:09 +0100 (0:00:00.075)       0:00:03.655 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 1.98s
+stat -------------------------------------------------------------------- 0.63s
+command ----------------------------------------------------------------- 0.49s
+command ----------------------------------------------------------------- 0.43s
+assert ------------------------------------------------------------------ 0.08s
+assert ------------------------------------------------------------------ 0.02s
+assert ------------------------------------------------------------------ 0.01s

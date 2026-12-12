@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /var/lib/ambit-final-freeze, state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: '{{ item.src }}'
+        dest: '/var/lib/ambit-final-freeze/{{ item.name }}'
+        owner: root
+        mode: '0400'
+      loop:
+        - {src: ../schedule.json, name: schedule.json}
+        - {src: gates.py, name: gates.py}
+        - {src: prepare_project.py, name: prepare_project.py}
+    - stat: {path: /var/lib/ambit-final-freeze/schedule.json, checksum_algorithm: sha256}
+      register: pin
+    - assert: {that: "pin.stat.checksum == lookup('file', playbook_dir + '/../schedule.json',rstrip=false) | hash('sha256')"}
