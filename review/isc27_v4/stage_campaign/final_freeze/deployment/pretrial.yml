@@ -1,47 +1,9 @@
-- import_playbook: worker_receipts.yml
-- import_playbook: ../../../../../deploy/ansible/campaign_storage_preflight.yml
-  vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}
-- import_playbook: ../../launcher_binding/verify_site.yml
-- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
-  gather_facts: false
-  become: true
-  any_errors_fatal: true
-  tasks:
-    - name: Verify the installed archive for the pinned reader
-      stat: {path: "/nfshome/ambit-final-releases/{{ (lookup('file', playbook_dir + '/reader-package.json') | from_json).source_revision }}/source.tar.gz", checksum_algorithm: sha256}
-      register: reader_package
-      when: slot in (lookup('file', playbook_dir + '/../schedule.json') | from_json).slots
-    - assert:
-        that: reader_package.stat.checksum == (lookup('file', playbook_dir + '/reader-package.json') | from_json).archive_sha256
-      when: slot in (lookup('file', playbook_dir + '/../schedule.json') | from_json).slots
-    - stat: {path: /var/lib/ambit-readiness/site.json, checksum_algorithm: sha256}
-      register: profile
-    - assert:
-        that: profile.stat.checksum == lookup('file', playbook_dir + '/../../readiness_round1/site.json', rstrip=false) | hash('sha256')
-    - name: Require a qualified operator source for the attribution root before provisioning a campaign slot
-      assert:
-        that: (lookup('file', playbook_dir + '/../../readiness_round1/site.json') | from_json).operator_witnessed_call_boundaries
-        fail_msg: 'Missing qualified operator call boundaries'
-      when: slot in (lookup('file', playbook_dir + '/../schedule.json') | from_json).slots
-    # Operator defers issuer confirmation for all scheduled rounds. Preserve the
-    # actual scope verdict in the profile and in the preflight log.
-    - name: Record project credential scope under the all-round operator deferral
-      debug:
-        msg: "Project credential scope verified={{ (lookup('file', playbook_dir + '/../../readiness_round1/site.json') | from_json).project_credential_scope_verified }}. Issuer confirmation deferred for all rounds."
-      when: slot in (lookup('file', playbook_dir + '/../schedule.json') | from_json).slots
-    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
-      changed_when: false
-      register: checks
-    - debug: var=checks.stdout
+- import_playbook: preflight.yml
 - hosts: login
   gather_facts: false
   become: true
   any_errors_fatal: true
   tasks:
-    - command: squeue -h -p ambit
-      changed_when: false
-      register: queue
-    - assert: {that: "queue.stdout == ''"}
     - command:
         argv: [/usr/bin/python3, -E, -s, -B, /var/lib/ambit-final-freeze/prepare_project.py, '{{ slot }}', "{{ previous | default('') }}"]
       register: project

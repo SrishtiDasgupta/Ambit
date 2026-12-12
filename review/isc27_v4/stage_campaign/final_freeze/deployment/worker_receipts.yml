@@ -4,5 +4,6 @@
   any_errors_fatal: true
   tasks:
     - script: {cmd: "worker_receipts.py {{ worker_receipt_action | default('verify') }}", executable: /usr/bin/python3.10}
+      changed_when: worker_receipt_action | default("verify") != "verify"
       register: profile
     - debug: var=profile.stdout_lines

@@ -1,0 +1,39 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import json, hashlib
+            from pathlib import Path
+            slot = "h-v4-noaa-11"
+            public = Path("/nfshome/ambit-projects")
+            private = Path("/var/lib/ambit-option-b/trials") / slot
+            project = public/slot/"project"
+            slots = sorted(p.name for p in public.iterdir() if p.name.startswith(("h-v4-", "rdcontrol-")))
+            markers = [str(p) for p in (private/"dispatch-claimed", private/"closure-approved.json", Path("/var/lib/ambit-call-boundaries")/slot) if p.exists()]
+            print(json.dumps(dict(open_slots=slots, attempt_markers=markers)), flush=True)
+            assert not markers
+            if slots:
+                assert slots == [slot]
+                fixture = json.loads((private/"project.json").read_bytes())
+                def digest(p):
+                    assert p.is_file() and not p.is_symlink()
+                    return hashlib.sha256(p.read_bytes()).hexdigest()
+                assert fixture["project"] == str(project) and fixture["flow"] == "noaa"
+                assert not project.is_symlink() and not (project/"inputs").is_symlink()
+                assert sorted(p.name for p in project.iterdir()) == ["README.md", "inputs"]
+                assert fixture["readme"] == digest(project/"README.md")
+                files = {p.name:digest(p) for p in (project/"inputs").iterdir()}
+                assert fixture["inputs"] == files
+                print(json.dumps(dict(cohort=fixture["cohort"], verified_inputs=len(files), readme=fixture["readme"])))
+            else:
+                assert not private.exists()
+      changed_when: false
+      register: result
+    - debug: var=result.stdout_lines

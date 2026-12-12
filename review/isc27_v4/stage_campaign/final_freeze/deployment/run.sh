@@ -3,6 +3,7 @@ set -euo pipefail
 slot=${1:?scheduled slot ID}
 tag="f23r1$(date -u +%s)"
 out="$PWD/temp/isc-campaign-shell-$tag"
+mkdir -p "$PWD/temp"
 mkdir -m 0700 "$out"
 printf 'Capture tag %s for %s\n' "$tag" "$slot"
 review=review/isc27_v4/stage_campaign

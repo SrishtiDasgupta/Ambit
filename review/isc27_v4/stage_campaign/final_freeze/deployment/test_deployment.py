@@ -34,3 +34,23 @@ def test_stop_blocks_successor():
     for change in (dict(stop_events=["gap"]),dict(closure={}),dict(cohort="variant"),dict(controller_rc=1)):
         with pytest.raises(ValueError):
             approve(schedule, slot, dict(packet, **change))
+
+
+def test_production_receiver_checks_scanner_digest_before_start(tmp_path, monkeypatch):
+    import hashlib
+    import receiver_window as receiver
+
+    tag = "f23r112345"
+    monkeypatch.setattr(receiver, "run", lambda *args: pytest.fail("Receiver started before digest validation"))
+    monkeypatch.setattr(receiver, "ROOT", tmp_path)
+    monkeypatch.setattr(receiver, "OWNER", tmp_path / "owner")
+    monkeypatch.setattr(receiver, "SOCKET", tmp_path / "socket")
+    (tmp_path / "journals").mkdir()
+    with pytest.raises(ValueError, match="digest"):
+        receiver.window("begin", tag)
+    raw = b"sealed bytes"
+    (tmp_path / "journals" / (tag + ".prefix.json")).write_bytes(raw)
+    with pytest.raises(ValueError, match="digest"):
+        receiver.window("begin", tag, "0" * 64)
+    assert not receiver.OWNER.exists()
+    assert receiver.prefix_digest(tag, hashlib.sha256(raw).hexdigest()) == hashlib.sha256(raw).hexdigest()

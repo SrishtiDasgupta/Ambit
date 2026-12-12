@@ -35,7 +35,20 @@ def configure():
             path.chmod(0o700 if path.is_dir() else 0o400)
 
 
-def window(action, tag):
+def prefix_digest(tag, expected):
+    production = re.fullmatch(r"f23r1[0-9]+", tag)
+    if production and not expected:
+        raise ValueError("Missing scanner digest")
+    path = ROOT/"journals"/(tag+".prefix.json")
+    if not expected and not path.exists():
+        return None
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if expected and actual != expected:
+        raise ValueError("Site prefix catalog digest mismatch")
+    return actual
+
+
+def window(action, tag, expected_digest=None):
     if not re.fullmatch("f23[a-z0-9]+",tag):
         raise ValueError("Invalid run tag")
     unit = "ambit-launcher-"+tag
@@ -46,6 +59,7 @@ def window(action, tag):
     if action == "begin":
         if SOCKET.exists():
             raise FileExistsError(SOCKET)
+        digest = prefix_digest(tag, expected_digest)
         with OWNER.open("x") as handle:
             json.dump(dict(tag=tag),handle)
         run("systemd-run", "--unit="+unit,"--working-directory="+str(ROOT),"--property=UMask=0077",
@@ -59,9 +73,8 @@ def window(action, tag):
             raise ValueError("Receiver failed during startup")
         owner = dict(tag=tag,inode=SOCKET.stat().st_ino,
                      invocation=run("systemctl","show",unit,"-p","InvocationID","--value"))
-        prefix = ROOT/"journals"/(tag+".prefix.json")
-        if prefix.exists():
-            owner["prefix_sha256"] = hashlib.sha256(prefix.read_bytes()).hexdigest()
+        if digest:
+            owner["prefix_sha256"] = digest
         OWNER.write_text(json.dumps(owner))
         return
     if action != "end":

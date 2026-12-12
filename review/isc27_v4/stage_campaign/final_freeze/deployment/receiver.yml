@@ -29,8 +29,10 @@
     - name: Seal site library identities before opening the receiver
       command:
         argv: [/usr/bin/python3.10, -B, -m, src.ambit.isc_site_prefix, '{{ private }}/journals', '{{ tag }}']
+      register: sealed_prefix
       args:
         chdir: '{{ campaign_reader_root }}'
       when: phase == 'begin' and (tag is match('^f23r1[0-9]+$') or final_prefix_catalog | default(false) | bool)
-    - command: /usr/bin/python3 -I -B {{ private }}/receiver_window.py {{ phase }} {{ tag }}
+    - command:
+        argv: "{{ ['/usr/bin/python3', '-I', '-B', private + '/receiver_window.py', phase, tag] + ([(sealed_prefix.stdout | from_json).sha256] if phase == 'begin' and sealed_prefix.stdout is defined else []) }}"
       when: phase in ['begin','end']
