@@ -1,0 +1,583 @@
+{
+  "h-v4-gr4j-03": {
+    "pairs": [],
+    "clock_offsets": [
+      {
+        "host": "white-lion-login",
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "anchors": 146,
+        "min_offset_ns": 1795022258361496857,
+        "max_offset_ns": 1795022258361514633
+      }
+    ],
+    "admitted_jobs": {},
+    "worker_inputs": {},
+    "worker_read_opens": 0,
+    "producer_mutations": {
+      "login": 297
+    }
+  },
+  "h-v4-lammps-03": {
+    "pairs": [],
+    "clock_offsets": [
+      {
+        "host": "white-lion-login",
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "anchors": 303,
+        "min_offset_ns": 1795022258361496836,
+        "max_offset_ns": 1795022258361498259
+      },
+      {
+        "host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "anchors": 144,
+        "min_offset_ns": 1796681350248702142,
+        "max_offset_ns": 1796681350248702953
+      }
+    ],
+    "admitted_jobs": {
+      "16783": "chatcmpl-tool-8c468bd3cfd1604a",
+      "16784": "chatcmpl-tool-8e81bf7d7a055889",
+      "16785": "chatcmpl-tool-81ae4cdd255c76b0"
+    },
+    "worker_inputs": {
+      "16784": [
+        "/",
+        "/.singularity.d/env/01-base.sh",
+        "/.singularity.d/env/10-docker2singularity.sh",
+        "/.singularity.d/env/90-environment.sh",
+        "/.singularity.d/env/94-appsbase.sh",
+        "/.singularity.d/env/95-apps.sh",
+        "/.singularity.d/env/99-base.sh",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/lammps/bin/lmp",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/var/lib/apptainer/mnt/session/mountinfo",
+        "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+        "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+        "/var/lib/sss/mc/group",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16784/slurm_script",
+        "/var/spool/slurmd/pmix.16784.0//pmix_dstor_ds12_2018440/dstore_sm.lock",
+        "/var/spool/slurmd/pmix.16784.0//pmix_dstor_ds12_2018440/initial-pmix_shared-segment-0",
+        "/var/spool/slurmd/pmix.16784.0//pmix_dstor_ds21_2018440/initial-pmix_shared-segment-0",
+        "/var/spool/slurmd/pmix.16784.0//pmix_dstor_ds21_2018440/smlockseg-slurm.pmix.16784.0"
+      ],
+      "16785": [
+        "/",
+        "/.singularity.d/env/01-base.sh",
+        "/.singularity.d/env/10-docker2singularity.sh",
+        "/.singularity.d/env/90-environment.sh",
+        "/.singularity.d/env/94-appsbase.sh",
+        "/.singularity.d/env/95-apps.sh",
+        "/.singularity.d/env/99-base.sh",
+        "/nfshome/ambit-projects/h-v4-lammps-03/project/inputs/trajectory.in",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/lammps/bin/lmp",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/var/lib/apptainer/mnt/session/mountinfo",
+        "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+        "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+        "/var/lib/sss/mc/group",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16785/slurm_script"
+      ]
+    },
+    "worker_read_opens": 249,
+    "producer_mutations": {
+      "login": 525,
+      "16783": 0,
+      "16784": 26,
+      "16785": 35
+    }
+  },
+  "h-v4-noaa-03": {
+    "pairs": [
+      {
+        "unit": [
+          "chatcmpl-tool-9848a589c18a4e72",
+          "chatcmpl-tool-bfc4977dfa5b24f7",
+          "16779",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 47154
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16779/replay/filesystem/filesystem.raw",
+          "source_sha256": "084bb46ffe47e3a19ac4c22502a5937d1d73b506f661c6055e7e7c42076c1e71",
+          "ordinal": 1820
+        },
+        "writer_range_ns": [
+          1797087687089686866,
+          1797087687089688427
+        ],
+        "consumer_range_ns": [
+          1797087711605862357,
+          1797087711605863179
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [],
+        "unordered_competitors": [],
+        "latest_observed_producer": true,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-9848a589c18a4e72",
+          "chatcmpl-tool-9f7534695b3eaaf9",
+          "16780",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 47154
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16780/replay/filesystem/filesystem.raw",
+          "source_sha256": "8782df614e8892f25ff2a6625533b4e6f13775ffa91e59cf2eb00c7dcb6753bf",
+          "ordinal": 1820
+        },
+        "writer_range_ns": [
+          1797087687089686866,
+          1797087687089688427
+        ],
+        "consumer_range_ns": [
+          1797087752686271391,
+          1797087752686272213
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/49833"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-ab178c21199bbf11",
+          "chatcmpl-tool-9f7534695b3eaaf9",
+          "16780",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 49833
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16780/replay/filesystem/filesystem.raw",
+          "source_sha256": "8782df614e8892f25ff2a6625533b4e6f13775ffa91e59cf2eb00c7dcb6753bf",
+          "ordinal": 1820
+        },
+        "writer_range_ns": [
+          1797087728337275741,
+          1797087728337277302
+        ],
+        "consumer_range_ns": [
+          1797087752686271391,
+          1797087752686272213
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [],
+        "unordered_competitors": [],
+        "latest_observed_producer": true,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-9848a589c18a4e72",
+          "chatcmpl-tool-98c0ae738658bd1b",
+          "16781",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 47154
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16781/replay/filesystem/filesystem.raw",
+          "source_sha256": "2b6e9aabf028070de8a9a75ee44dfbd07e587a9c5bf53018adc5660edd4eff47",
+          "ordinal": 1824
+        },
+        "writer_range_ns": [
+          1797087687089686866,
+          1797087687089688427
+        ],
+        "consumer_range_ns": [
+          1797087786416632296,
+          1797087786416633118
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/49833",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/51681"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-ab178c21199bbf11",
+          "chatcmpl-tool-98c0ae738658bd1b",
+          "16781",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 49833
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16781/replay/filesystem/filesystem.raw",
+          "source_sha256": "2b6e9aabf028070de8a9a75ee44dfbd07e587a9c5bf53018adc5660edd4eff47",
+          "ordinal": 1824
+        },
+        "writer_range_ns": [
+          1797087728337275741,
+          1797087728337277302
+        ],
+        "consumer_range_ns": [
+          1797087786416632296,
+          1797087786416633118
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/51681"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-8bf41cc10986d215",
+          "chatcmpl-tool-98c0ae738658bd1b",
+          "16781",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 51681
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16781/replay/filesystem/filesystem.raw",
+          "source_sha256": "2b6e9aabf028070de8a9a75ee44dfbd07e587a9c5bf53018adc5660edd4eff47",
+          "ordinal": 1824
+        },
+        "writer_range_ns": [
+          1797087760096014244,
+          1797087760096015805
+        ],
+        "consumer_range_ns": [
+          1797087786416632296,
+          1797087786416633118
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [],
+        "unordered_competitors": [],
+        "latest_observed_producer": true,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-9848a589c18a4e72",
+          "chatcmpl-tool-acc8a897c574f2b6",
+          "16782",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 47154
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16782/replay/filesystem/filesystem.raw",
+          "source_sha256": "f1a847d04d73a8c56ab39d98e7b1488ae6c74b18133af5d05ff2b21620139b11",
+          "ordinal": 1805
+        },
+        "writer_range_ns": [
+          1797087687089686866,
+          1797087687089688427
+        ],
+        "consumer_range_ns": [
+          1797087856171555643,
+          1797087856171556465
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/49833",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/51681",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/54993"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-ab178c21199bbf11",
+          "chatcmpl-tool-acc8a897c574f2b6",
+          "16782",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 49833
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16782/replay/filesystem/filesystem.raw",
+          "source_sha256": "f1a847d04d73a8c56ab39d98e7b1488ae6c74b18133af5d05ff2b21620139b11",
+          "ordinal": 1805
+        },
+        "writer_range_ns": [
+          1797087728337275741,
+          1797087728337277302
+        ],
+        "consumer_range_ns": [
+          1797087856171555643,
+          1797087856171556465
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/51681",
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/54993"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-8bf41cc10986d215",
+          "chatcmpl-tool-acc8a897c574f2b6",
+          "16782",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 51681
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16782/replay/filesystem/filesystem.raw",
+          "source_sha256": "f1a847d04d73a8c56ab39d98e7b1488ae6c74b18133af5d05ff2b21620139b11",
+          "ordinal": 1805
+        },
+        "writer_range_ns": [
+          1797087760096014244,
+          1797087760096015805
+        ],
+        "consumer_range_ns": [
+          1797087856171555643,
+          1797087856171556465
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [
+          "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/54993"
+        ],
+        "unordered_competitors": [],
+        "latest_observed_producer": false,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      },
+      {
+        "unit": [
+          "chatcmpl-tool-8e90ad3a0ad03be8",
+          "chatcmpl-tool-acc8a897c574f2b6",
+          "16782",
+          "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py"
+        ],
+        "producer_job": null,
+        "writer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde",
+          "ordinal": 54993
+        },
+        "consumer": {
+          "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+          "member": "job-16782/replay/filesystem/filesystem.raw",
+          "source_sha256": "f1a847d04d73a8c56ab39d98e7b1488ae6c74b18133af5d05ff2b21620139b11",
+          "ordinal": 1805
+        },
+        "writer_range_ns": [
+          1797087830898355361,
+          1797087830898356922
+        ],
+        "consumer_range_ns": [
+          1797087856171555643,
+          1797087856171556465
+        ],
+        "writer_flags": 577,
+        "reader_flags": 524288,
+        "ordered": true,
+        "subsequent_mutations": [],
+        "unordered_competitors": [],
+        "latest_observed_producer": true,
+        "byte_consumption": "unknown",
+        "strict_object_lineage": "unknown"
+      }
+    ],
+    "clock_offsets": [
+      {
+        "host": "white-lion-login",
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "anchors": 195,
+        "min_offset_ns": 1795022258361496794,
+        "max_offset_ns": 1795022258361498355
+      },
+      {
+        "host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "anchors": 32,
+        "min_offset_ns": 1796681350248702122,
+        "max_offset_ns": 1796681350248702944
+      }
+    ],
+    "admitted_jobs": {
+      "16779": "chatcmpl-tool-bfc4977dfa5b24f7",
+      "16780": "chatcmpl-tool-9f7534695b3eaaf9",
+      "16781": "chatcmpl-tool-98c0ae738658bd1b",
+      "16782": "chatcmpl-tool-acc8a897c574f2b6"
+    },
+    "worker_inputs": {
+      "16779": [
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230502.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230504.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230505.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230506.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230508.nc",
+        "/nfshome/user_srishti/.aws/credentials",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/opt/site/science/pyvenv.cfg",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16779/slurm_script"
+      ],
+      "16780": [
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230502.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230504.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230505.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230506.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230508.nc",
+        "/nfshome/user_srishti/.aws/credentials",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/opt/site/science/pyvenv.cfg",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16780/slurm_script"
+      ],
+      "16781": [
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+        "/nfshome/user_srishti/.aws/credentials",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/opt/site/science/pyvenv.cfg",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16781/slurm_script"
+      ],
+      "16782": [
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.py",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230502.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230504.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230505.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230506.nc",
+        "/nfshome/ambit-projects/h-v4-noaa-03/project/inputs/oisst-avhrr-v02r01.20230508.nc",
+        "/nfshome/user_srishti/.aws/credentials",
+        "/opt/flexcluster/ambit-egress/ambit-egress.so",
+        "/opt/site/modules/gr4j",
+        "/opt/site/modules/lammps",
+        "/opt/site/modules/python/sci",
+        "/opt/site/science/pyvenv.cfg",
+        "/var/lib/sss/mc/passwd",
+        "/var/spool/slurmd/job16782/slurm_script"
+      ]
+    },
+    "worker_read_opens": 125,
+    "producer_mutations": {
+      "login": 587,
+      "16779": 3,
+      "16780": 3,
+      "16781": 2,
+      "16782": 3
+    }
+  }
+}

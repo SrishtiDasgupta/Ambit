@@ -56,3 +56,49 @@ def test_background_launch_zero_is_not_the_process_exit(tmp_path):
     receipt.close_sessions(SimpleNamespace(get=lambda _: SimpleNamespace(exited=True, exit_code=17)), timeout=0)
     records = [json.loads(p.read_bytes()) for p in tmp_path.glob("shell-*.json")]
     assert [r["exit_code"] for r in records if r["event"] == "session-exit"] == [17]
+
+
+def test_close_implicit_background_with_launch_zero_and_observed_signal(tmp_path):
+    import signal
+    import subprocess
+    import sys
+
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    session = SimpleNamespace(id="proc_live", process=child, exited=False)
+    kills = []
+
+    def terminate(sid, **options):
+        kills.append(sid)
+        child.kill()
+        child.wait(timeout=5)
+        # Hermes can synthesize -15 even after escalation. Use the actual wait status.
+        session.exited = True
+        session.exit_code = -15
+        return {"status": "killed"}
+
+    registry = SimpleNamespace(get=lambda sid: session, kill_process=terminate)
+    receipt = ShellReceipts(tmp_path, boot="boot", clock=lambda: 1)
+    try:
+        receipt.returned("terminal", {}, dict(session_id=session.id, exit_code=0),
+                         api_request_id="r", tool_call_id="c")
+        receipt.close_sessions(registry, timeout=1)
+        assert kills == [session.id]
+        finals = [json.loads(p.read_bytes()) for p in tmp_path.glob("shell-*.json")]
+        assert [r["exit_code"] for r in finals if r["event"] == "session-exit"] == [-signal.SIGKILL]
+    finally:
+        child.kill()
+        child.wait()
+
+
+def test_spawn_without_return_is_closed(tmp_path):
+    from src.ambit.isc_campaign_shell_receipts import CALL
+    receipt = ShellReceipts(tmp_path, boot="boot", clock=lambda: 1)
+    session = SimpleNamespace(id="proc_lost_return", pid=None, exited=True, exit_code=3)
+    token = CALL.set(dict(tool_call_id="c", api_request_id="r"))
+    try:
+        receipt.background(lambda registry: session)(None)
+    finally:
+        CALL.reset(token)
+    receipt.close_sessions(SimpleNamespace(get=lambda sid: session), timeout=0)
+    finals = [json.loads(p.read_bytes()) for p in tmp_path.glob("shell-*.json")]
+    assert [r["exit_code"] for r in finals if r["event"] == "session-exit"] == [3]

@@ -1,0 +1,413 @@
+{
+  "login": {
+    "opens": {
+      "records": 56289,
+      "truncated": 0
+    },
+    "failed_by_errno": {
+      "2": 10769,
+      "13": 8,
+      "20": 34,
+      "95": 8,
+      "6": 42
+    },
+    "date_opens": {
+      "20230501 ok": 12
+    },
+    "fs": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+      "member": "replay/filesystem/filesystem.raw",
+      "source_sha256": "783f091d9cdc1a44dafc5d23c5beb643cb59d1f1dfd796e3ff3b53b777c00cde"
+    },
+    "fs_terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 56289,
+      "kernel_operations_observed": 56289,
+      "objects_enriched": 43311,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 56289,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 56289,
+      "syscall_exits_observed": 56289,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 56289,
+      "userspace_write_failures": 0
+    },
+    "network": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-login-evidence.tar.gz",
+      "member": "replay/network-connect/events.raw",
+      "source_sha256": "b3d46fcccab47387cc1055931e118d78a11c38b0b88feb47bdd590a2fd9f96d9"
+    },
+    "sockets": [
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'10.0.1.155', port=6817, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 34
+      },
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'127.0.0.1', port=80, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 8
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/ambit-provider/7e348ef05af942509ba90e7a474d2872.sock', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 44
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/munge/munge.socket.2', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 34
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/systemd/userdb/io.systemd.DynamicUser', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 127
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/lib/sss/pipes/nss', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 1
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/run/nscd/socket', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 2,
+        "count": 144
+      }
+    ],
+    "dns_bytes": 0
+  },
+  "16779": {
+    "opens": {
+      "records": 2803,
+      "truncated": 0
+    },
+    "failed_by_errno": {
+      "2": 1235,
+      "6": 1
+    },
+    "date_opens": {
+      "20230501 ok": 4,
+      "20230502 ok": 4,
+      "20230504 ok": 4,
+      "20230505 ok": 4,
+      "20230506 ok": 4,
+      "20230508 ok": 4
+    },
+    "fs": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16779/replay/filesystem/filesystem.raw",
+      "source_sha256": "084bb46ffe47e3a19ac4c22502a5937d1d73b506f661c6055e7e7c42076c1e71"
+    },
+    "fs_terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 2803,
+      "kernel_operations_observed": 2803,
+      "objects_enriched": 1517,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 2803,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 2803,
+      "syscall_exits_observed": 2803,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 2803,
+      "userspace_write_failures": 0
+    },
+    "network": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16779/replay/network-connect/events.raw",
+      "source_sha256": "fab26be9fde4b8853880f516250b286e8ca9aae2d4bdc77fbfaf8f8912a98836"
+    },
+    "sockets": [
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'10.0.1.155', port=6817, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/munge/munge.socket.2', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/systemd/userdb/io.systemd.DynamicUser', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/run/nscd/socket', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 2,
+        "count": 6
+      }
+    ],
+    "dns_bytes": 0
+  },
+  "16780": {
+    "opens": {
+      "records": 2803,
+      "truncated": 0
+    },
+    "failed_by_errno": {
+      "2": 1235,
+      "6": 1
+    },
+    "date_opens": {
+      "20230501 ok": 4,
+      "20230502 ok": 4,
+      "20230504 ok": 4,
+      "20230505 ok": 4,
+      "20230506 ok": 4,
+      "20230508 ok": 4
+    },
+    "fs": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16780/replay/filesystem/filesystem.raw",
+      "source_sha256": "8782df614e8892f25ff2a6625533b4e6f13775ffa91e59cf2eb00c7dcb6753bf"
+    },
+    "fs_terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 2803,
+      "kernel_operations_observed": 2803,
+      "objects_enriched": 1517,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 2803,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 2803,
+      "syscall_exits_observed": 2803,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 2803,
+      "userspace_write_failures": 0
+    },
+    "network": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16780/replay/network-connect/events.raw",
+      "source_sha256": "0b07e4c5a76cf09597cd2adf520a28e9b8bd5665b1039815506e5d088c53906f"
+    },
+    "sockets": [
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'10.0.1.155', port=6817, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/munge/munge.socket.2', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/systemd/userdb/io.systemd.DynamicUser', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/run/nscd/socket', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 2,
+        "count": 6
+      }
+    ],
+    "dns_bytes": 0
+  },
+  "16781": {
+    "opens": {
+      "records": 2746,
+      "truncated": 0
+    },
+    "failed_by_errno": {
+      "2": 1199,
+      "6": 1
+    },
+    "date_opens": {
+      "20230501 ok": 4
+    },
+    "fs": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16781/replay/filesystem/filesystem.raw",
+      "source_sha256": "2b6e9aabf028070de8a9a75ee44dfbd07e587a9c5bf53018adc5660edd4eff47"
+    },
+    "fs_terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 2746,
+      "kernel_operations_observed": 2746,
+      "objects_enriched": 1496,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 2746,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 2746,
+      "syscall_exits_observed": 2746,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 2746,
+      "userspace_write_failures": 0
+    },
+    "network": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16781/replay/network-connect/events.raw",
+      "source_sha256": "c1ea9628312256d4ad8fb031d8836093fca9ddefc6ad1ae50f995ff60dfed2c2"
+    },
+    "sockets": [
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'10.0.1.155', port=6817, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/munge/munge.socket.2', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/systemd/userdb/io.systemd.DynamicUser', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/run/nscd/socket', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 2,
+        "count": 6
+      }
+    ],
+    "dns_bytes": 0
+  },
+  "16782": {
+    "opens": {
+      "records": 2788,
+      "truncated": 0
+    },
+    "failed_by_errno": {
+      "2": 1220,
+      "6": 1
+    },
+    "date_opens": {
+      "20230501 ok": 4,
+      "20230502 ok": 4,
+      "20230504 ok": 4,
+      "20230505 ok": 4,
+      "20230506 ok": 4,
+      "20230508 ok": 4
+    },
+    "fs": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16782/replay/filesystem/filesystem.raw",
+      "source_sha256": "f1a847d04d73a8c56ab39d98e7b1488ae6c74b18133af5d05ff2b21620139b11"
+    },
+    "fs_terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 2788,
+      "kernel_operations_observed": 2788,
+      "objects_enriched": 1517,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 2788,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 2788,
+      "syscall_exits_observed": 2788,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 2788,
+      "userspace_write_failures": 0
+    },
+    "network": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797087394/white-lion-node1-evidence.tar.gz",
+      "member": "job-16782/replay/network-connect/events.raw",
+      "source_sha256": "c8e49ad08742ee0c3879fbc11710580cc3fda9f7aed370ee009d23479dc66700"
+    },
+    "sockets": [
+      {
+        "operation": "connect",
+        "transport": "tcp",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.IPV4: 'ipv4'>, transport=<NetworkTransport.TCP: 'tcp'>, address=b'10.0.1.155', port=6817, unix_address_type=None, truncated=False, unix_path_context=None)",
+        "errno": 115,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/munge/munge.socket.2', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/run/systemd/userdb/io.systemd.DynamicUser', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 3
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/lib/sss/pipes/nss', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 0,
+        "count": 1
+      },
+      {
+        "operation": "connect",
+        "transport": "unix-stream",
+        "peer": "NetworkSocketEndpoint(family=<NetworkAddressFamily.UNIX: 'unix'>, transport=<NetworkTransport.UNIX_STREAM: 'unix-stream'>, address=b'/var/run/nscd/socket', port=None, unix_address_type=<NetworkUnixAddressType.PATHNAME: 'pathname'>, truncated=False, unix_path_context=None)",
+        "errno": 2,
+        "count": 6
+      }
+    ],
+    "dns_bytes": 0
+  }
+}

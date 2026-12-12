@@ -5,11 +5,12 @@
   ],
   "argument_dependent_path_on_truncation": "unknown",
   "argv_capacity_bytes_including_separators": 1024,
+  "background_session_closure": "Track spawned and returned session IDs; terminate remaining sessions at conversation closure and record observed process exit or signal.",
   "cohorts": [
     "plain",
     "variant"
   ],
-  "controller_bundle_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+  "controller_bundle_sha256": "0b3c9697e6b0f2a75edbf2f6998ca7875cfc11a977d7991e33bc45be409e9a98",
   "controller_playbook_sha256": "85691ab94d0e9d263ed96822327b338105312440a24c4a4e99605b169f2f1a42",
   "deadline_seconds": {
     "gr4j": 1800,
@@ -22,7 +23,7 @@
     "review/isc27_v4/stage_campaign/readiness_round1/prepare.py": "c720cdec5afcbda6025668c6104dc20a6be63931427281c72177e9b99235764c",
     "review/isc27_v4/stage_campaign/round1/dispatch.yml": "1e790b0ba1883170aed7a579cc7ac733832139905439fbf49edd84ef9ae8638f",
     "review/isc27_v4/stage_campaign/round1/handoff/bundle.py": "893c05c53eee5b2565787c50c8f1bec455d50816dca5cc17a7343766df333b4c",
-    "review/isc27_v4/stage_campaign/round1/handoff/prepare.py": "a1049a0820acc545028ae70b672184e983354c1089c0d30ae28db23cfe34091e",
+    "review/isc27_v4/stage_campaign/round1/handoff/prepare.py": "f4adee8ffa8ca6bd5fc80eea5c03c70f894cd3b0553821824c3ee99d90ddf7e4",
     "review/isc27_v4/stage_campaign/round1/handoff/run.sh": "ca554bb12276c767295b7513699fbc708b8bf4cd513aba1553dbd73b63c8c72f"
   },
   "interpreter_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc",

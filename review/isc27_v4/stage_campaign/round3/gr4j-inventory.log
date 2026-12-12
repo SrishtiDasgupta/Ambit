@@ -1,0 +1,41 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  17:10:47 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:10:48 +0100 (0:00:00.705)       0:00:00.713 ***** 
+ok: [white-lion-login] => {
+    "space.stdout_lines": [
+        "       Avail Mounted on",
+        "  2061860864 /",
+        "124603334656 /nfshome",
+        "2664337408\t/var/tmp",
+        "54149120\t/var/tmp/isc-f22-retained-e2b-archive-export",
+        "37818368\t/var/tmp/isc-campaign-shell-f23f24sustain2",
+        "26574848\t/var/tmp/isc-transit-f06",
+        "26025984\t/var/tmp/isc-e3-canary01",
+        "21962752\t/var/tmp/isc-transit-f08",
+        "19783680\t/var/tmp/isc-transit-f05",
+        "18911232\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2",
+        "18612224\t/var/tmp/isc-transit-f09",
+        "18452480\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01",
+        "18153472\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1",
+        "18145280\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1",
+        "18100224\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1",
+        "18051072\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1",
+        "17985536\t/var/tmp/isc-transit-f21"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:10:48 +0100 (0:00:00.024)       0:00:00.737 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.71s
+debug ------------------------------------------------------------------- 0.02s

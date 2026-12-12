@@ -1,0 +1,10 @@
+{
+  "previous": "h-v4-lammps-03",
+  "packet_sha256": "61d9cfe42dfabf4aee1c7686d370c9b8c445f6752f20b4bc70ca7ba37b1dba0d",
+  "stop_events": [
+    "setup deviation: 16783",
+    "missing background terminal disposition"
+  ],
+  "decision": "Operator reviewed the stop and authorized continuation with the scheduled GR4J slot. Original LAMMPS packet and missing terminal status retained.",
+  "released_slot": "h-v4-gr4j-03"
+}

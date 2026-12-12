@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Require observed exit and signal in the authenticated control
+      assert:
+        that:
+          - records[-1].complete
+          - (records | selectattr('record','equalto','event') | map(attribute='event') | selectattr('kind','equalto','session-exit') | map(attribute='code') | sort | list) == [-9,17]
+      vars:
+        records: "{{ lookup('file', playbook_dir+'/closure-control.jsonl').splitlines() | map('from_json') | list }}"
+    - copy: {src: ../round1/handoff/profile.json, dest: /var/lib/ambit-readiness/profile.json, owner: root, mode: '0400'}
+- import_playbook: ../round1/install.yml

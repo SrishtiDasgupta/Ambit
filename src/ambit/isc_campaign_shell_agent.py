@@ -183,14 +183,13 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
         guards["idempotent_tools"] = sorted(guards["idempotent_tools"])
         save_record(journal/"loop-policy.json", dict(model=MODEL, provider=PROVIDER,
                     platform="cron", max_turns=None, sampling=sampling, run_budget_seconds=budget, guardrails=guards))
-    trial_deadline = time.monotonic() + budget
     conversation_closed = False
     try:
         with (restricted_dispatch() if option_b else nullcontext()), provider_wire(journal, provider_socket=provider_socket, on_request=ACTIVE.record_wire, validate_request=verify_request if option_b else None), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
             try:
                 outcome = agent.run_conversation(task, task_id=work.name)
             finally:
-                ACTIVE.receipts.close_sessions(process_registry, timeout=max(0, trial_deadline-time.monotonic()))
+                ACTIVE.receipts.close_sessions(process_registry)
         save_record(journal/"hermes-outcome.json", outcome)
         if option_b:
             save_record(journal/"termination.json", {key: outcome.get(key) for key in

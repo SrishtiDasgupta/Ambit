@@ -1,0 +1,29 @@
+- import_playbook: ../readiness_round1/verify_site.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Confirm the prelaunch failure and revalidate the existing claimed plain fixture
+      shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        test -z "$(sacct -nX -S 2026-12-12T16:13:23 -u user_srishti -o JobIDRaw)"
+        test ! -e /var/lib/ambit-call-boundaries/h-v4-gr4j-03
+        test ! -e /run/ambit-slurm-observer/owner.json
+        test -f /nfshome/ambit-isc-admission/isc-campaign-shell-f23r11797092003/trial-closed
+        cd /var/lib/ambit-option-b/trials/h-v4-gr4j-03
+        test -d dispatch-claimed
+        python3 - <<'PY'
+        import hashlib,json
+        from pathlib import Path
+        f=json.loads(Path('project.json').read_bytes())
+        p=Path('/nfshome/ambit-projects/h-v4-gr4j-03/project')
+        assert f['project']==str(p) and (f['flow'],f['cohort'])==('gr4j','plain')
+        assert {i.name for i in p.iterdir()}=={'README.md','inputs'}
+        def digest(path):
+            assert path.is_file() and not path.is_symlink()
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest(p/'README.md')==f['readme']
+        assert {i.name:digest(i) for i in (p/'inputs').iterdir()}==f['inputs']
+        PY
+        mkdir -m 0700 dispatch-claimed/retry-frozen-bundle

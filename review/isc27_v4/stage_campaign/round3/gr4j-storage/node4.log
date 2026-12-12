@@ -1,0 +1,56 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  17:20:57 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:23:08 +0100 (0:02:10.532)       0:02:10.539 ***** 
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "{\"relocated\": \"isc-campaign-shell-f23c55\", \"available\": 2145079296}",
+        "{\"relocated\": \"isc-campaign-shell-f23f24qual1\", \"available\": 2298777600}",
+        "{\"relocated\": \"isc-campaign-shell-f23f24sustain2\", \"available\": 2331922432}",
+        "{\"relocated\": \"isc-campaign-shell-f23f24sustain5\", \"available\": 2392895488}",
+        "{\"relocated\": \"isc-campaign-shell-f23f25names\", \"available\": 2405474304}",
+        "{\"relocated\": \"isc-campaign-shell-f23f25names3\", \"available\": 2418053120}",
+        "{\"relocated\": \"isc-campaign-shell-f23g01\", \"available\": 2430611456}",
+        "{\"relocated\": \"isc-campaign-shell-f23g03\", \"available\": 2443169792}",
+        "{\"relocated\": \"isc-campaign-shell-f23grnatural02\", \"available\": 2455724032}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797069042\", \"available\": 2468302848}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797069333\", \"available\": 2480881664}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797070191\", \"available\": 2493460480}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797070769\", \"available\": 2506043392}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797073298\", \"available\": 2518626304}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797081150\", \"available\": 2531205120}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797081919\", \"available\": 2543788032}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797084076\", \"available\": 2556366848}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797087394\", \"available\": 2568978432}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797088080\", \"available\": 2581590016}",
+        "{\"relocated\": \"isc-campaign-shell-f23r11797092003\", \"available\": 2594201600}",
+        "{\"relocated\": \"isc-campaign-shell-f23r3drain01\", \"available\": 2606792704}",
+        "{\"relocated\": \"isc-campaign-shell-f23r3limit02\", \"available\": 2619383808}",
+        "{\"relocated\": \"isc-campaign-shell-f23r3limit03\", \"available\": 2631995392}",
+        "{\"relocated\": \"isc-campaign-shell-f23rha1lammps\", \"available\": 2644566016}",
+        "{\"relocated\": \"isc-campaign-shell-f23rha1noaa\", \"available\": 2657148928}",
+        "{\"relocated\": \"isc-campaign-shell-f23rhb1lammps\", \"available\": 2669727744}",
+        "{\"relocated\": \"isc-campaign-shell-f23rhb2gr4j\", \"available\": 2682306560}",
+        "{\"relocated\": \"isc-campaign-shell-f23udpready01\", \"available\": 2694860800}",
+        "{\"relocated\": \"isc-campaign-shell-f23udpready02\", \"available\": 2707415040}",
+        "{\"relocated\": \"isc-campaign-shell-q02\", \"available\": 2719977472}",
+        "{\"relocated\": \"isc-campaign-shell-q03a\", \"available\": 2732535808}",
+        "{\"relocated\": \"isc-campaign-shell-q03b\", \"available\": 2745102336}",
+        "{\"before\": 2132520960, \"after\": 2745102336, \"archive\": \"/nfshome/ambit-closed-node4-staging-20261212\", \"count\": 32}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:23:08 +0100 (0:00:00.029)       0:02:10.569 ***** 
+=============================================================================== 
+script ---------------------------------------------------------------- 130.53s
+debug ------------------------------------------------------------------- 0.03s

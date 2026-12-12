@@ -1,0 +1,9 @@
+{
+  "previous": "h-v4-gr4j-03",
+  "packet_sha256": "79d7e7ec6d456fc934512408b0928e06c1f3b81baa941a521419b4fb4e4e3d05",
+  "stop_events": [
+    "missing background terminal disposition"
+  ],
+  "decision": "Operator authorized Round 4 after the background-session correction and retrospective closure check. Round 3 remains flagged as originally scored.",
+  "released_slot": "h-v4-noaa-04"
+}

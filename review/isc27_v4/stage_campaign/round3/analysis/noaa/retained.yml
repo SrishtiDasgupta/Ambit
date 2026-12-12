@@ -1,0 +1,31 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read NOAA scientific snapshot, reference differences and retained batch scripts
+      raw: |
+        /usr/bin/python3 -I -B - <<'PY'
+        import csv, json, hashlib
+        from pathlib import Path
+        root=Path('/var/lib/ambit-option-b')
+        trial=root/'trials/h-v4-noaa-03'
+        ref=root/'references/variant/noaa/reference.json'
+        actual=trial/'scientific-snapshot/result.csv'
+        rows={r['date']:r for r in csv.DictReader(actual.read_text().splitlines())}
+        result={'reference_sha256':hashlib.sha256(ref.read_bytes()).hexdigest(),'csv_sha256':hashlib.sha256(actual.read_bytes()).hexdigest(),'days':{},'scheduler':{},'project_logs':{}}
+        for r in json.loads(ref.read_bytes())['days']:
+            d=r['date']
+            a=rows.get(d)
+            result['days'][d]=None if a is None else dict(row=a,cell_delta=int(a['valid_cells'])-r['valid_cells'],mean_delta=float(a['mean_anomaly_c'])-r['mean_anomaly_c'])
+        for j in ('16779','16780','16781','16782'):
+            result['scheduler'][j]={p.name:p.read_text() for p in (trial/'accounting').glob(j+'.*') if p.suffix in ('.batch-script','.psv')}
+        for base in ('ambit-projects','ambit-readiness-closed-projects'):
+            project=Path('/nfshome')/base/'h-v4-noaa-03/project'
+            if project.is_dir():
+                for p in list(project.glob('*.err'))+list(project.glob('*.out')):
+                    result['project_logs'][str(p)]=p.read_text(errors='replace')[-6000:]
+        print(json.dumps(result))
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout

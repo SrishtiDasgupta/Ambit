@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Close only the rejected prelaunch capture after checking for work
+      shell: |
+        set -eu
+        tag=isc-campaign-shell-f23r11797092003
+        test ! -e /var/lib/ambit-call-boundaries/h-v4-gr4j-03/events.jsonl
+        test ! -e "/var/tmp/$tag/controller.log"
+        test ! -e "/run/ambit-launches/$tag"
+        test -z "$(squeue -h -p ambit -u user_srishti)"
+        test -z "$(sacct -nX -S 2026-12-12T16:13:23 -u user_srishti -o JobIDRaw)"
+        base="/nfshome/ambit-isc-admission/$tag"
+        test "$(stat -c %u "$base")" = 0
+        touch "$base/trial-closed"

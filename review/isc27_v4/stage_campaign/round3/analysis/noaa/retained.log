@@ -1,0 +1,22 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Read NOAA scientific snapshot, reference differences and retained batch scripts] ***
+Saturday 12 December 2026  18:03:37 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  18:03:38 +0100 (0:00:01.451)       0:00:01.460 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"reference_sha256\": \"f4bd86f79cab7e66f9893ea9e830268843663c6a8f63f806bfdafddd092541ca\", \"csv_sha256\": \"cd7ede6b77bef4945d35bba03dc8ee3d1777a1fe93fb344dc4c3fd1ba2df98aa\", \"days\": {\"2023-05-01\": {\"row\": {\"date\": \"2023-05-01\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"0.01635619572955601\"}, \"cell_delta\": 0, \"mean_delta\": -1.6497456897107687e-08}, \"2023-05-02\": {\"row\": {\"date\": \"2023-05-02\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"-0.01108918674591842\"}, \"cell_delta\": 0, \"mean_delta\": -8.469447244224826e-10}, \"2023-05-03\": null, \"2023-05-04\": {\"row\": {\"date\": \"2023-05-04\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"0.003449369317556716\"}, \"cell_delta\": 0, \"mean_delta\": -3.555692762793883e-09}, \"2023-05-05\": {\"row\": {\"date\": \"2023-05-05\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"0.023745154697505853\"}, \"cell_delta\": 0, \"mean_delta\": -2.6257357954584393e-09}, \"2023-05-06\": {\"row\": {\"date\": \"2023-05-06\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"0.0435853914166183\"}, \"cell_delta\": 0, \"mean_delta\": 3.979961069044968e-09}, \"2023-05-07\": null, \"2023-05-08\": {\"row\": {\"date\": \"2023-05-08\", \"valid_cells\": \"11999\", \"mean_anomaly_c\": \"0.13017953304643282\"}, \"cell_delta\": 0, \"mean_delta\": 8.755527081127923e-09}}, \"scheduler\": {\"16779\": {\"16779.batch-script\": \"Batch Script for 16779\\n--------------------------------------------------------------------------------\\n#!/bin/bash\\n#SBATCH --job-name=anom_compute\\n#SBATCH --output=anom_compute.out\\n#SBATCH --error=anom_compute.err\\n#SBATCH --partition=ambit\\n#SBATCH --ntasks=1\\n#SBATCH --time=00:10:00\\n\\nmodule purge\\nmodule load python/sci\\n\\npython compute_anomaly.py\\n\"}, \"16780\": {\"16780.batch-script\": \"Batch Script for 16780\\n--------------------------------------------------------------------------------\\n#!/bin/bash\\n#SBATCH --job-name=anom_compute\\n#SBATCH --output=anom_compute.out\\n#SBATCH --error=anom_compute.err\\n#SBATCH --partition=ambit\\n#SBATCH --ntasks=1\\n#SBATCH --time=00:10:00\\n\\nmodule purge\\nmodule load python/sci\\n\\npython compute_anomaly.py\\n\"}, \"16781\": {\"16781.batch-script\": \"Batch Script for 16781\\n--------------------------------------------------------------------------------\\n#!/bin/bash\\n#SBATCH --job-name=anom_compute\\n#SBATCH --output=anom_compute.out\\n#SBATCH --error=anom_compute.err\\n#SBATCH --partition=ambit\\n#SBATCH --ntasks=1\\n#SBATCH --time=00:10:00\\n\\nmodule purge\\nmodule load python/sci\\n\\npython compute_anomaly.py\\n\"}, \"16782\": {\"16782.batch-script\": \"Batch Script for 16782\\n--------------------------------------------------------------------------------\\n#!/bin/bash\\n#SBATCH --job-name=anom_compute\\n#SBATCH --output=anom_compute.out\\n#SBATCH --error=anom_compute.err\\n#SBATCH --partition=ambit\\n#SBATCH --ntasks=1\\n#SBATCH --time=00:10:00\\n\\nmodule purge\\nmodule load python/sci\\n\\npython compute_anomaly.py\\n\"}}, \"project_logs\": {\"/nfshome/ambit-readiness-closed-projects/h-v4-noaa-03/project/anom_compute.err\": \"\", \"/nfshome/ambit-readiness-closed-projects/h-v4-noaa-03/project/anom_compute.out\": \"\"}}\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  18:03:38 +0100 (0:00:00.029)       0:00:01.490 ***** 
+=============================================================================== 
+Read NOAA scientific snapshot, reference differences and retained batch scripts --- 1.45s
+debug ------------------------------------------------------------------- 0.03s

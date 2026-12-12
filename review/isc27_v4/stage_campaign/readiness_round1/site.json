@@ -52,7 +52,7 @@
     "/var/lib/ambit-option-b/references/variant/lammps/reference.json": "1270ac83710f5b69f61bd7379e3a35bed312bf588bb5863d4071386aadc027ff",
     "/var/lib/ambit-readiness/capture-freeze.json": "60de6e0d668db937249268ea7d2c77da92703e07ed4706f0538141b1f2b50670",
     "/var/lib/ambit-readiness/prepare.py": "c720cdec5afcbda6025668c6104dc20a6be63931427281c72177e9b99235764c",
-    "/var/lib/ambit-readiness/profile.json": "869652955b21642f45610dd2892fdc675e85326ad1b59cde7f328837da98b9a0",
+    "/var/lib/ambit-readiness/profile.json": "808e81f9d80d94dc62a99fe8ec89b210f13eafe3ea7c8548da2e5a2c4c0c0e70",
     "/var/lib/ambit-readiness/schedule.json": "7a7aa1fbfdcca9b7977ef8eef77c5bd9383ed709871a544ed28f1c474ca4c2e8",
     "/var/lib/ambit-readiness/stop-rules.md": "c2bfadf46709decb465f6464aa237c5a700b57dadc138295d986e198d4187bc7"
   },

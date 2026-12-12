@@ -31,6 +31,8 @@ class ShellReceipts:
         self.boundary_sender = boundary_sender
         self.sessions = {}
         self.completed_sessions = {}
+        self.observed_sessions = {}
+        self.reported_sessions = set()
         self.session_lock = threading.Lock()
         self.clock = clock
         self.boot = boot or Path("/proc/sys/kernel/random/boot_id").read_text().strip()
@@ -61,51 +63,58 @@ class ShellReceipts:
                 payload = json.loads(result) if isinstance(result, str) else result
             except ValueError:
                 return
-            if isinstance(payload, dict) and payload.get("session_id") and (
-                    args.get("background") is True or payload.get("exit_code") is None):
+            if isinstance(payload, dict) and payload.get("session_id"):
                 key = (metadata.get("api_request_id"), metadata.get("tool_call_id"))
-                sid = payload["session_id"]
-                with self.session_lock:
-                    self.sessions[key] = sid
-                    code = self.completed_sessions.get(sid)
-                if type(code) is int:
-                    self.record_exit(key, sid, code)
+                self.track(key, payload["session_id"])
 
-    def record_exit(self, key: tuple, sid: str, code: int) -> None:
+    def track(self, key: tuple, sid: str) -> None:
         with self.session_lock:
-            if self.sessions.get(key) != sid:
+            if (key, sid) in self.reported_sessions:
                 return
-            del self.sessions[key]
-        self.event("session-exit", api_request_id=key[0], tool_call_id=key[1],
-                   session_id=sid, exit_code=code)
+            self.sessions[(key, sid)] = sid
+            code = self.completed_sessions.get(sid)
+        if type(code) is int:
+            self.record_exit(key, sid, code)
 
-    def close_sessions(self, registry, *, timeout: float = 30) -> None:
-        """Join the originating call to Hermes' terminal state by returned session ID."""
-        deadline = time.monotonic() + timeout
-        while True:
-            with self.session_lock:
-                pending = list(self.sessions.items())
-            if not pending:
+    def record_exit(self, key: tuple, sid: str, code: int | None) -> None:
+        with self.session_lock:
+            if self.sessions.pop((key, sid), None) is None:
                 return
-            for (request, call), sid in pending:
-                with self.session_lock:
-                    code = self.completed_sessions.get(sid)
-                if code is None:
-                    session = registry.get(sid)
-                    if session is not None and session.exited:
-                        code = session.exit_code
-                if type(code) is int:
-                    self.record_exit((request, call), sid, code)
-                elif time.monotonic() >= deadline:
-                    with self.session_lock:
-                        if self.sessions.pop((request, call), None) is None:
-                            continue
-                    self.event("session-exit-unobserved", api_request_id=request, tool_call_id=call,
-                               session_id=sid)
-                else:
-                    continue
-            if self.sessions:
-                time.sleep(0.1)
+            self.reported_sessions.add((key, sid))
+            self.event("session-exit" if type(code) is int else "session-exit-unobserved",
+                       api_request_id=key[0], tool_call_id=key[1], session_id=sid, exit_code=code)
+
+    @staticmethod
+    def wait_status(session) -> int | None:
+        if session is None:
+            return None
+        proc = getattr(session, "process", None)
+        if proc is not None:
+            return proc.poll()
+        pty = getattr(session, "_pty", None)
+        if pty is not None:
+            # The Hermes PTY reader owns waitpid and sets these fields.
+            sig = getattr(pty, "signalstatus", None)
+            return -sig if type(sig) is int else getattr(pty, "exitstatus", None)
+        if session.exited and getattr(session, "completion_reason", "exited") == "exited":
+            return session.exit_code
+        return None
+
+    def close_sessions(self, registry, *, timeout: float = 5) -> None:
+        """End live trial sessions and publish their observed exit or signal."""
+        with self.session_lock:
+            pending = list(self.sessions)
+        for key, sid in pending:
+            session = self.observed_sessions.get(sid) or registry.get(sid)
+            code = self.wait_status(session)
+            if session is not None and type(code) is not int:
+                registry.kill_process(sid, source="trial_closure", consume_output=False)
+                deadline = time.monotonic() + timeout
+                code = self.wait_status(session)
+                while type(code) is not int and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    code = self.wait_status(session)
+            self.record_exit(key, sid, code)
 
     def dispatch(self, function):
         @wraps(function)
@@ -156,6 +165,10 @@ class ShellReceipts:
             pty = getattr(session, "_pty", None)
             argv = getattr(process, "args", None) if process is not None else getattr(pty, "argv", None)
             self.process(getattr(session, "pid", None), argv, start, "background", getattr(session, "id", None))
+            identity = CALL.get()
+            if identity and getattr(session, "id", None):
+                self.observed_sessions[session.id] = session
+                self.track((identity["api_request_id"], identity["tool_call_id"]), session.id)
             return session
         return record
 
@@ -163,12 +176,13 @@ class ShellReceipts:
         @wraps(function)
         def record(registry, session):
             result = function(registry, session)
-            if session.exited and type(session.exit_code) is int:
+            code = self.wait_status(session)
+            if type(code) is int:
                 with self.session_lock:
-                    self.completed_sessions[session.id] = session.exit_code
-                    keys = [key for key, sid in self.sessions.items() if sid == session.id]
+                    self.completed_sessions[session.id] = code
+                    keys = [key for key, sid in self.sessions if sid == session.id]
                 for key in keys:
-                    self.record_exit(key, session.id, session.exit_code)
+                    self.record_exit(key, session.id, code)
             return result
         return record
 
@@ -181,6 +195,9 @@ class ShellReceipts:
                                              self.foreground(local_environment._run_bash)))
             stack.enter_context(patch.object(process_registry_type, "spawn_local",
                                              self.background(process_registry_type.spawn_local)))
+            if hasattr(process_registry_type, "adopt_local"):
+                stack.enter_context(patch.object(process_registry_type, "adopt_local",
+                                                 self.background(process_registry_type.adopt_local)))
             if hasattr(process_registry_type, "_move_to_finished"):
                 stack.enter_context(patch.object(process_registry_type, "_move_to_finished",
                                                  self.finished(process_registry_type._move_to_finished)))

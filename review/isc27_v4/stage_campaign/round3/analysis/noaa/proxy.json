@@ -1,0 +1,52 @@
+{
+  "white-lion-login": {
+    "cursor": {
+      "begin": 1469,
+      "end": 1469,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "issues": [],
+    "policy_stable": true
+  },
+  "white-lion-node1": {
+    "cursor": {
+      "begin": 59864,
+      "end": 59864,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "issues": [],
+    "policy_stable": true
+  },
+  "white-lion-node2": {
+    "cursor": {
+      "begin": 60727,
+      "end": 60727,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "issues": [],
+    "policy_stable": true
+  },
+  "white-lion-node3": {
+    "cursor": {
+      "begin": 25032,
+      "end": 25032,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "issues": [],
+    "policy_stable": true
+  },
+  "white-lion-node4": {
+    "cursor": {
+      "begin": 119625,
+      "end": 119625,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "issues": [],
+    "policy_stable": true
+  }
+}

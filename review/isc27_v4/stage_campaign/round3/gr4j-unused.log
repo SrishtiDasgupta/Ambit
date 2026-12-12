@@ -1,0 +1,15 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Close only the rejected prelaunch capture after checking for work] *******
+Saturday 12 December 2026  17:18:29 +0100 (0:00:00.015)       0:00:00.015 ***** 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:18:31 +0100 (0:00:01.808)       0:00:01.823 ***** 
+=============================================================================== 
+Close only the rejected prelaunch capture after checking for work ------- 1.81s

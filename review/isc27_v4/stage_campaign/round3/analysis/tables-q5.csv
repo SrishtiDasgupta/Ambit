@@ -1,0 +1,58 @@
+workflow,job,category,application_raw,application_distinct,frozen_V4_raw,frozen_V4_distinct,AMBIT_raw,AMBIT_distinct,AMBIT_failed_raw,AMBIT_failed_distinct,AMBIT_unnamed_raw,job_scope_V4_raw,job_scope_V4_distinct
+lammps,16783,inventory,,,,,,,,,,,
+lammps,16784,container image,0,0,32,1,32,1,0,0,0,32,1
+lammps,16784,executable or wrapper path,0,0,40,3,48,4,8,1,0,40,3
+lammps,16784,other file,0,0,1262,142,2369,496,1107,354,0,1327,160
+lammps,16784,project directory,0,0,8,1,8,1,0,0,0,8,1
+lammps,16784,pseudo-file or device,0,0,450,68,451,69,1,1,0,1883,623
+lammps,16784,shared library,80,10,648,70,1814,318,1166,248,0,685,90
+lammps,16784,socket connect,,,,,172,6,88,1,0,,
+lammps,16784,unnamed file,0,0,0,0,1275,0,450,0,1275,0,0
+lammps,16784,other project path,,,,,,,,,,2,2
+lammps,16785,container image,0,0,32,1,32,1,0,0,0,32,1
+lammps,16785,executable or wrapper path,0,0,40,3,48,4,8,1,0,40,3
+lammps,16785,other file,8,1,1270,142,2441,500,1171,358,0,1292,145
+lammps,16785,other project path,9,9,9,9,9,9,0,0,0,11,11
+lammps,16785,project directory,0,0,8,1,8,1,0,0,0,8,1
+lammps,16785,project input,1,1,1,1,1,1,0,0,0,1,1
+lammps,16785,pseudo-file or device,3347,429,3798,497,4758,618,960,121,0,6155,664
+lammps,16785,shared library,280,10,812,41,4133,515,3321,474,0,824,41
+lammps,16785,socket connect,,,,,180,14,88,1,0,,
+lammps,16785,socket shutdown,,,,,8,0,0,0,8,,
+lammps,16785,unnamed file,0,0,0,0,1371,0,450,0,1371,0,0
+noaa,16779,executable or wrapper path,,,0,0,2,2,2,2,0,0,0
+noaa,16779,other file,,,1127,816,1861,1166,734,350,0,1141,826
+noaa,16779,other project path,,,3,2,6,5,3,3,0,5,4
+noaa,16779,project directory,,,2,1,2,1,0,0,0,2,1
+noaa,16779,project input,,,24,6,24,6,0,0,0,24,6
+noaa,16779,pseudo-file or device,,,6,3,7,4,1,1,0,140,48
+noaa,16779,shared library,,,216,105,553,237,337,132,0,222,109
+noaa,16779,socket connect,,,,,7,2,4,1,0,,
+noaa,16779,unnamed file,,,0,0,51,0,18,0,51,0,0
+noaa,16780,executable or wrapper path,,,0,0,2,2,2,2,0,0,0
+noaa,16780,other file,,,1127,816,1861,1166,734,350,0,1141,826
+noaa,16780,other project path,,,3,2,6,5,3,3,0,5,4
+noaa,16780,project directory,,,2,1,2,1,0,0,0,2,1
+noaa,16780,project input,,,24,6,24,6,0,0,0,24,6
+noaa,16780,pseudo-file or device,,,6,3,7,4,1,1,0,140,48
+noaa,16780,shared library,,,216,105,553,237,337,132,0,222,109
+noaa,16780,socket connect,,,,,7,2,4,1,0,,
+noaa,16780,unnamed file,,,0,0,51,0,18,0,51,0,0
+noaa,16781,executable or wrapper path,,,0,0,2,2,2,2,0,0,0
+noaa,16781,other file,,,1126,815,1820,1165,694,350,0,1140,825
+noaa,16781,other project path,,,3,1,6,4,3,3,0,5,3
+noaa,16781,project directory,,,2,1,2,1,0,0,0,2,1
+noaa,16781,project input,,,4,1,4,1,0,0,0,4,1
+noaa,16781,pseudo-file or device,,,6,3,7,4,1,1,0,140,48
+noaa,16781,shared library,,,216,105,553,237,337,132,0,222,109
+noaa,16781,socket connect,,,,,7,2,4,1,0,,
+noaa,16781,unnamed file,,,0,0,51,0,18,0,51,0,0
+noaa,16782,executable or wrapper path,,,0,0,2,2,2,2,0,0,0
+noaa,16782,other file,,,1127,816,1861,1166,734,350,0,1141,826
+noaa,16782,other project path,,,3,2,6,5,3,3,0,5,4
+noaa,16782,project directory,,,2,1,2,1,0,0,0,2,1
+noaa,16782,project input,,,24,6,24,6,0,0,0,24,6
+noaa,16782,pseudo-file or device,,,6,3,7,4,1,1,0,140,48
+noaa,16782,shared library,,,216,105,553,237,337,132,0,222,109
+noaa,16782,socket connect,,,,,8,3,4,1,0,,
+noaa,16782,unnamed file,,,0,0,51,0,18,0,51,0,0

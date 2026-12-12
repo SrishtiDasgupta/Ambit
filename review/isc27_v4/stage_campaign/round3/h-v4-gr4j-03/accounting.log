@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  17:30:20 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  17:30:20 +0100 (0:00:00.010)       0:00:00.015 ***** 
+ok: [white-lion-login]
+
+TASK [Include submissions that never became eligible in the accounting time window] ***
+Saturday 12 December 2026  17:30:21 +0100 (0:00:00.499)       0:00:00.514 ***** 
+ok: [white-lion-login -> white-lion-mgmt(10.0.1.155)]
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Saturday 12 December 2026  17:30:21 +0100 (0:00:00.778)       0:00:01.293 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:30:22 +0100 (0:00:00.619)       0:00:01.912 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-12T16:20:21\", \"end\": \"2026-12-12T16:30:22\", \"jobs\": []}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:30:22 +0100 (0:00:00.008)       0:00:01.921 ***** 
+=============================================================================== 
+Include submissions that never became eligible in the accounting time window --- 0.78s
+Export all allocations for the dedicated account in the claimed interval --- 0.62s
+stat -------------------------------------------------------------------- 0.50s
+assert ------------------------------------------------------------------ 0.01s
+debug ------------------------------------------------------------------- 0.01s

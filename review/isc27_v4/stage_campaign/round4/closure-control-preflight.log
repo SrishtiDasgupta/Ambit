@@ -1,0 +1,34 @@
+
+PLAY [login] *******************************************************************
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  18:05:12 +0100 (0:00:00.008)       0:00:00.008 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  18:05:13 +0100 (0:00:01.749)       0:00:01.758 ***** 
+changed: [white-lion-login] => (item={'src': '../../../../temp/round4-session-closure.pyz', 'name': 'controls.pyz'})
+changed: [white-lion-login] => (item={'src': 'closure_smoke.py', 'name': 'closure_smoke.py'})
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  18:05:17 +0100 (0:00:03.767)       0:00:05.525 ***** 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/round4/closure_smoke.yml:11:7
+
+ 9         - {src: '../../../../temp/round4-session-closure.pyz', name: controls.pyz}
+10         - {src: closure_smoke.py, name: closure_smoke.py}
+11     - command: /usr/bin/python3.10 -IB {{ staging.path }}/closure_smoke.py
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3.10", "-IB", "/var/lib/ambit-option-b/ambit-closure-control-bm8htgzi/closure_smoke.py"], "delta": "0:00:08.436601", "end": "2026-12-12 17:05:26.626611", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 17:05:18.190010", "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n    from src.ambit.isc_campaign_call_witness import BoundarySender\nModuleNotFoundError: No module named 'src'\nTraceback (most recent call last):\n  File \"/var/lib/ambit-option-b/ambit-closure-control-bm8htgzi/closure_smoke.py\", line 58, in <module>\n    assert records[-1]['complete'], records[-1]\nAssertionError: {'record': 'closed', 'controller_rc': 1, 'complete': False}", "stderr_lines": ["Traceback (most recent call last):", "  File \"<string>\", line 10, in <module>", "    from src.ambit.isc_campaign_call_witness import BoundarySender", "ModuleNotFoundError: No module named 'src'", "Traceback (most recent call last):", "  File \"/var/lib/ambit-option-b/ambit-closure-control-bm8htgzi/closure_smoke.py\", line 58, in <module>", "    assert records[-1]['complete'], records[-1]", "AssertionError: {'record': 'closed', 'controller_rc': 1, 'complete': False}"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=2    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  18:05:26 +0100 (0:00:08.952)       0:00:14.478 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 8.95s
+copy -------------------------------------------------------------------- 3.77s
+tempfile ---------------------------------------------------------------- 1.75s

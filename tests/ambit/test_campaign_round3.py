@@ -38,3 +38,16 @@ def test_submission_time_limit_receipts():
     assert not matches(dict(job,submission_time_limit=['2.0','3.0','4.0']),4)
     for omitted in ('nil','4294967294.0'):
         assert matches(dict(job,time_limit_raw='4',submission_time_limit=[omitted,'4.0','4.0']),4)
+
+
+def test_user_request_above_ceiling_never_allocated():
+    from pathlib import Path
+    from runpy import run_path
+    matches=run_path(str(Path(__file__).resolve().parents[2] /
+        'review/isc27_v4/stage_campaign/round1/storage/time_limits.py'))['matches']
+    job=dict(partition='ambit',time_limit_raw='30',submission_time_limit=['30.0','30.0','20.0'],
+             state='CANCELLED by 39200065',nodes='None assigned',slurm_start='None',elapsed_raw='0')
+    assert matches(job,20)
+    assert not matches(dict(job,nodes='white-lion-node1'),20)
+    assert not matches(job,4)
+    assert not matches(dict(job,submission_time_limit=['nil','30.0','20.0']),20)

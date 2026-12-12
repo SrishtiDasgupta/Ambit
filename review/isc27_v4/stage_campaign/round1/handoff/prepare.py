@@ -1,6 +1,7 @@
 """Bind one campaign controller to the saved slot, site qualification and retained project."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -53,7 +54,17 @@ def prepare(slot: str, tag: str, storage: Path) -> None:
     runtime['executable']='/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python'
     save('runtime.json', runtime)
     (out/'public-slot').write_text(slot+'\n')
-    build(out/'controls.pyz')
+    retained = os.environ.get('AMBIT_FROZEN_CONTROLLER_BUNDLE')
+    frozen = Path(retained) if retained else CAMPAIGN/'round4/controls.pyz'
+    if frozen.is_file() or retained:
+        package = frozen.read_bytes()
+        pin = json.loads((HERE/'profile.json').read_bytes())['controller_bundle_sha256']
+        if sha256(package).hexdigest() != pin:
+            raise ValueError('Retained controller differs from the frozen package')
+        with (out/'controls.pyz').open('xb') as stream:
+            stream.write(package)
+    else:
+        build(out/'controls.pyz')
 
 
 if __name__ == '__main__':

@@ -25,7 +25,7 @@
         start=local((base/'dispatch-claimed').stat().st_mtime)
         end=datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
         cmd=['sacct','-X','-nP','-u','user_srishti','-S',start,'-E',end,
-             '-o','JobIDRaw,Submit,Partition,State,ExitCode,NodeList,TimeLimitRaw,AdminComment%512']
+             '-o','JobIDRaw,Submit,Partition,State,ExitCode,NodeList,TimeLimitRaw,Start,ElapsedRaw,AdminComment%512']
         raw=subprocess.check_output(cmd,text=True)
         rows=set(raw.splitlines())
         if os.environ.get('SUBMIT_IDS'):
@@ -34,12 +34,12 @@
             rows.update(line.split('|',1)[1] for line in observed.splitlines() if line.startswith('user_srishti|'))
         jobs=[]
         for row in sorted(rows):
-            job,submit,partition,state,code,nodes,limit,comment=row.split('|')
+            job,submit,partition,state,code,nodes,limit,started,elapsed,comment=row.split('|')
             if submit < start: continue
             assert job.isdecimal()
             jobs.append(dict(job=job,submit=submit,partition=partition,state=state,exit_code=code,nodes=nodes))
             receipt=re.search(r'(?:^| )ambit-time=([^, ]+),([^, ]+),([^, ]+)$',comment)
-            jobs[-1].update(time_limit_raw=limit,submission_time_limit=receipt.groups() if receipt else None)
+            jobs[-1].update(time_limit_raw=limit,slurm_start=started,elapsed_raw=elapsed,submission_time_limit=receipt.groups() if receipt else None)
             for name,args in [('steps',['-nP','-o','JobIDRaw,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,Submit,Start,End,SubmitLine%16384']),
                               ('batch-script',['--batch-script']),('env-vars',['--env-vars'])]:
                 content=subprocess.check_output(['sacct','-j',job,*args])

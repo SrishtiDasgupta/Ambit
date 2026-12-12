@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: directory, path: /var/lib/ambit-option-b, prefix: ambit-closure-control-}
+      register: staging
+    - copy: {src: '{{ item.src }}', dest: '{{ staging.path }}/{{ item.name }}', mode: '0444', owner: root}
+      loop:
+        - {src: 'controls.pyz', name: controls.pyz}
+        - {src: closure_smoke.py, name: closure_smoke.py}
+    - command: /usr/bin/python3.10 -IB {{ staging.path }}/closure_smoke.py
+      register: smoke
+    - debug: var=smoke.stdout_lines
+    - fetch: {src: '{{ staging.path }}/journal/events.jsonl', dest: '{{ playbook_dir }}/closure-control.jsonl', flat: true}

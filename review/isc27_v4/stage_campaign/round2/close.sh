@@ -1,14 +1,15 @@
 #!/bin/bash
 set -eu -o pipefail
 slot=${1:?}
-case "$slot" in h-v4-noaa-02|h-v4-lammps-02|h-v4-gr4j-02|h-v4-noaa-03|h-v4-lammps-03|h-v4-gr4j-03) ;; *) exit 64 ;; esac
+case "$slot" in h-v4-noaa-02|h-v4-lammps-02|h-v4-gr4j-02|h-v4-noaa-03|h-v4-lammps-03|h-v4-gr4j-03|h-v4-noaa-04|h-v4-lammps-04|h-v4-gr4j-04) ;; *) exit 64 ;; esac
 review=review/isc27_v4/stage_campaign/round1
 round=${slot##*-0}
 reader=/var/lib/ambit-option-b/offline-round1-tree
-if [[ $round == 3 ]]; then reader=/nfshome/ambit-offline-round3-reader; fi
+if [[ $round == 3 || $round == 4 ]]; then reader=/nfshome/ambit-offline-round3-reader; fi
 output="$PWD/review/isc27_v4/stage_campaign/round$round/$slot"
 matches=()
 for marker in temp/isc-campaign-shell-f23r1*/public-slot; do
+    if [[ -n ${2:-} && "$marker" != "temp/isc-campaign-shell-$2/public-slot" ]]; then continue; fi
     if [[ $(cat "$marker") == "$slot" ]]; then matches+=("$(dirname "$marker")"); fi
 done
 [[ ${#matches[@]} == 1 ]]

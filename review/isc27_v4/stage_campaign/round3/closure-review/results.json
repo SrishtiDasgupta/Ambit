@@ -1,0 +1,3103 @@
+[
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "925b530ff5f3a98df21fa289f9fa8ff3060580a18604c64144617c502ac360ee",
+      "white-lion-node1-evidence.tar.gz": "1a2404150c226be2367c294ee6f00e56691000574f986e9edef1c511e40cfbd2",
+      "white-lion-node2-evidence.tar.gz": "04f4eeb2b2a04b67488a31811d12e16cc9bc8a77dcd11e37efdd3bf98f8fe050",
+      "white-lion-node3-evidence.tar.gz": "68789ae8ab442ba9fcd1cf1c804d4a0faeeb323fa59cf2da9d8408d1d1339263",
+      "white-lion-node4-evidence.tar.gz": "a66c45485759895e4c965d48019469cf3e26d2778aae95172d254ea78d7dba1a"
+    },
+    "closure": {
+      "authenticated_calls": 26,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16774": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 26,
+      "provider_requests": 30,
+      "proxy": {
+        "white-lion-login": "9e62553b6a13e6515554fe8ac41f32cf0697a52132ac7537235a8e7113feee62",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {},
+      "tool_replies": 26,
+      "wire_requests": 30
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [],
+    "jobs": [
+      "16774"
+    ],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "78c59e9e0337999fb945262cc4cd7c9a4a0fdcc53534786611a638733e133457",
+    "other_unresolved": [],
+    "packet_sha256": "71fbe7a9871ed2d3c4fd4942a00eaa08445d86a2269a0bae28f51058b2fc4f7c",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-16d07813a2cb4fe48c3e8b33ce4545ec",
+        "wire_matches": [
+          "harness/journal/wire-c4965ad7002c4c248481b83b6e0a946b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-19ad257faca748838f745f98428e38d2",
+        "wire_matches": [
+          "harness/journal/wire-882475cbf4f44de79b8da7e5dc61034c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1e79e5c19cc24abca8ca59f5119a6987",
+        "wire_matches": [
+          "harness/journal/wire-136edd51726d48c7a02501c7aee477ea"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-225892e01f2141c1930e9dcf894047d6",
+        "wire_matches": [
+          "harness/journal/wire-a9be9edeb4724a4d8d7b5abaada16074"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-27da1b9bc2c24385b9a0f68bdfa8f858",
+        "wire_matches": [
+          "harness/journal/wire-b42fddc5d1b7446e99b552a258bbd604"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3386f2f58cae44e2a16081d9a1241b5a",
+        "wire_matches": [
+          "harness/journal/wire-17fa99526d2f4522bab70f614d7f9493"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-34870ade31344ca0b8699d0ed8c35706",
+        "wire_matches": [
+          "harness/journal/wire-255bb1ed2e0f4028866b35b8b1c64121"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3e03a318c6744c50977472be9c1aed6b",
+        "wire_matches": [
+          "harness/journal/wire-c70e5c956da84e11a18abd90451f1b04"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-512bf5b1575c41f3ba52af2db2416206",
+        "wire_matches": [
+          "harness/journal/wire-560e8d70a75148c3ae4f12b52a0bbd1b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-66c4c865ce944f59b6024cfc2e380e18",
+        "wire_matches": [
+          "harness/journal/wire-15eefa39da0d4d5fa77a909d7c475b38"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-6cc89d09b9fc412880dcd1ebc06274d1",
+        "wire_matches": [
+          "harness/journal/wire-94e812ba09a14703ab74c2c2bf7c2a4c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-78329852e867499fb38d97d82d041fa4",
+        "wire_matches": [
+          "harness/journal/wire-403e61d14f214b11a629f83564ed5c87"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-79d77d0a5962418eb8575ccc0a93617b",
+        "wire_matches": [
+          "harness/journal/wire-1e95ebbde62942a4aac1b5201ea8d449"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-79df91c85c3d42999b6d6eae6a71b4ba",
+        "wire_matches": [
+          "harness/journal/wire-8c78fdc96e524b3983ae7ada4c75a623"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8126c0534577470ba26cf2afb74a0e0a",
+        "wire_matches": [
+          "harness/journal/wire-77041c998cbb4a55bdca16a4cfec456b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8b9b15f5a8f849938320b381c95becd0",
+        "wire_matches": [
+          "harness/journal/wire-7d94948a761a415e87049ad717f53aa2"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-91f391a1ffe7453ca4cf0d2424642c16",
+        "wire_matches": [
+          "harness/journal/wire-f7c9795d06af44dfbdcda72e18e632e3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9e081a4be040491b80281fcabdab7aad",
+        "wire_matches": [
+          "harness/journal/wire-a2cfc9fd1328416f8d8a39ecafbd009d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a37847d708e24eafa1182980769f8cd7",
+        "wire_matches": [
+          "harness/journal/wire-8a00b15618d4422cbc2be49fb4358d76"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a43a46923fb4437a98322152a430ef6a",
+        "wire_matches": [
+          "harness/journal/wire-b149a0c551234d4d9ce2c7d53321acec"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a9589d6899b64eeeb2e76d233ca330d7",
+        "wire_matches": [
+          "harness/journal/wire-f353de081c4a477e975f44e92af07ad5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b3f84d9d48b14977bb473c85cf0c2b4e",
+        "wire_matches": [
+          "harness/journal/wire-e5ae91e5278e4721879969383c83f645"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b67460211f7c4cc980f9899df2a7e564",
+        "wire_matches": [
+          "harness/journal/wire-496d94bf56ce4cc193512b780666690d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-bcb8569ae77342f08f07811555db9c9d",
+        "wire_matches": [
+          "harness/journal/wire-51d3a356c3f242bd91ca6019df63f21b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c05bf903b7a3463f8bd4e9f9d4a974ff",
+        "wire_matches": [
+          "harness/journal/wire-e73f9b7cd15b4134924a48eebd56f330"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c811c17bd75647ba851b67288e80b378",
+        "wire_matches": [
+          "harness/journal/wire-001bbf9a5d24435996ee7c7b368ff159"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d6d5e069d6914b30a3e876b988fa2ca1",
+        "wire_matches": [
+          "harness/journal/wire-1994f38aa6e0491981ffc7c31dd079fe"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e494512c6eaa4a48817c02722a7ce273",
+        "wire_matches": [
+          "harness/journal/wire-f9b245bc233d4558a711dc6c3486a4b0"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ecb5aa30d3b34f90888d1f5d03605672",
+        "wire_matches": [
+          "harness/journal/wire-3dd2d5792921487a8c982ce945a51640"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f6384311673a404aa8e49f4840d25c63",
+        "wire_matches": [
+          "harness/journal/wire-7ac1d80affe4497ab28651945c389777"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [],
+    "science": true,
+    "sessions": [],
+    "statuses": {
+      "failed": 6,
+      "success": 20
+    },
+    "tag": "f23r11797084076",
+    "trial": "h-v4-gr4j-02",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  },
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+      "white-lion-node1-evidence.tar.gz": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34",
+      "white-lion-node2-evidence.tar.gz": "6ec6b21d4af3da45778638f02de1e30d9ec815d47c9393cad0f5a14f8c0bc303",
+      "white-lion-node3-evidence.tar.gz": "fc6c2ac8e14c7242d0330dd03ae4714a7be0a56b34cd8533f008143731566b63",
+      "white-lion-node4-evidence.tar.gz": "c1edab00e0a4b7895a93eb0368fcd4b26374cf11c4a37dc87d775642f66ae826"
+    },
+    "closure": {
+      "authenticated_calls": 50,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16768": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16769": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16771": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16772": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16773": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 50,
+      "provider_requests": 52,
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {},
+      "tool_replies": 50,
+      "wire_requests": 52
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [
+      {
+        "call": "chatcmpl-tool-a9c50b5a5cc75038",
+        "exit_code": null,
+        "request": "project:project:a852d804:api:38",
+        "session": "proc_a472a3253073",
+        "status": "unknown",
+        "terminal_records": 0
+      }
+    ],
+    "jobs": [
+      "16768",
+      "16769",
+      "16771",
+      "16772",
+      "16773"
+    ],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "c9538411c1f757a8c9d98ba80ff1534d9b56cb5dbc910425b42654681ed34327",
+    "other_unresolved": [
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-a5ee0369667cbf82",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-a8e403c50f6b2acf",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-8894e486ef70a39b",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-a8081a07509711bd",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-88ee8dcae4e78d0a",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      }
+    ],
+    "packet_sha256": "c4b845fddca27e4def2739e17410c1d244122ee3a9e3286e139404988749a0e9",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0a1dc7293c384363adf200236f7d0b61",
+        "wire_matches": [
+          "harness/journal/wire-bfce253b17b841d08e785d02d4f4be44"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-142c03e3e7994d2aa4fca65518c4a54a",
+        "wire_matches": [
+          "harness/journal/wire-798205033ea64bc6a975958c00e81f72"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-177130ae06cf4decb433d84c7d4f8a3c",
+        "wire_matches": [
+          "harness/journal/wire-9c0944ef2cde4657bd4d2d8eb1d3cb6d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1bbef67de8a84ccca218ed6b52d5f8d7",
+        "wire_matches": [
+          "harness/journal/wire-2de5016f83c64f10bd1aa52341e0c3a1"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1cfcfac4c539459e8f41da02be4b8131",
+        "wire_matches": [
+          "harness/journal/wire-2106b3c3eef34e2bb1952674cc6c91bb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-21e82fc5e94c49ea8845e9346b634562",
+        "wire_matches": [
+          "harness/journal/wire-1cb9f74e30ca4d0997c86767fabaf03a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-27b358f980244cae875560a891a4474a",
+        "wire_matches": [
+          "harness/journal/wire-07e4e9c168174c72886392d6e9390eb1"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2a27ce2796c742cf80bba48581de13fb",
+        "wire_matches": [
+          "harness/journal/wire-b70e81ce728646b7b871935e3faefdf6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2cd06480b76d438f8dbec1884fcb53ac",
+        "wire_matches": [
+          "harness/journal/wire-7c47bef108194549b5895033cb12a806"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2d34c3765cfe4283a76bf20d90a48df6",
+        "wire_matches": [
+          "harness/journal/wire-219157f3f42641b2841a04ec268e79e9"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-410df4578e1143d28cca4e1268711889",
+        "wire_matches": [
+          "harness/journal/wire-faa1ce58df9048988f3ff33e3d55bd5b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-417de1dc8f46478f8c43f01f512a44c1",
+        "wire_matches": [
+          "harness/journal/wire-23f95075ca4c43c591991ce5c585777d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-42f9a396472c4e62964ca82a72481983",
+        "wire_matches": [
+          "harness/journal/wire-768a496bb50e47ec99d5f8d0b55f6d57"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-436b147ea89b4309afdbdf102579a784",
+        "wire_matches": [
+          "harness/journal/wire-73ee1601e74b48b3bb7e7cf25fe2efe3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-43f25d57b4bb46c3be7c05691f0e38cc",
+        "wire_matches": [
+          "harness/journal/wire-8ad80c0aa7b34d499e321f04d380fc6f"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-59e083c74dc9417eb7dba5f4ca1709ff",
+        "wire_matches": [
+          "harness/journal/wire-a140fce7e82541dc987c711d8c04b1cc"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5ccc82756eea475c813f7dc3b7eaec79",
+        "wire_matches": [
+          "harness/journal/wire-9f7e08fb5a6d4551b70c388e6378e55a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-66d66782474946058239479b965a2d69",
+        "wire_matches": [
+          "harness/journal/wire-9e147242bdd14bf7a6627b80d1933679"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-673c275f1749494089aec82d27dc1122",
+        "wire_matches": [
+          "harness/journal/wire-2394ac1815c546e591a85aa2d3c0c18c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-680235c4c2c44da38cd029d0987f6de5",
+        "wire_matches": [
+          "harness/journal/wire-2e06e464f1d74c419ba29a21e268f1b6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-6f1ea2ce89124df293e4985a65aa9a62",
+        "wire_matches": [
+          "harness/journal/wire-7b1991d20cc645faab2889cbb3018db0"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-80b4ff776b6d48faa19495edb7b7cd09",
+        "wire_matches": [
+          "harness/journal/wire-2883751558a1427dbba24a8e4becd7a5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8703bea036ab4ab0b36f2510c116a82c",
+        "wire_matches": [
+          "harness/journal/wire-1d84a87e2a784c18979ed5efd36346df"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-906c47eb6994435591ba0fd6d90d896d",
+        "wire_matches": [
+          "harness/journal/wire-05b148647d0a40e9805bf6f91e2bbb1e"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-90c7c9e3ee5d44b08b96b10471d07a08",
+        "wire_matches": [
+          "harness/journal/wire-a3884daef928449f9db1a19c43370ff3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9226d66dd3904648b5cb9a0ae7f963f7",
+        "wire_matches": [
+          "harness/journal/wire-3388ee1fe3654b528626f3dc6d127a05"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-94b3931477d2451e96c75c83c3f3300b",
+        "wire_matches": [
+          "harness/journal/wire-14ef9077870844498ccfb203dc81dda8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-95afea22d7b34540b5993a243463404d",
+        "wire_matches": [
+          "harness/journal/wire-3cb5a8a12c2a4e3f8012048327c07dbd"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-98c2463e7a71428da7b7f9e53def0140",
+        "wire_matches": [
+          "harness/journal/wire-10cec31abf104b82afedab22ccdcd44b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-be2c636dee6f4ab792b4eb3c15409ea5",
+        "wire_matches": [
+          "harness/journal/wire-b36f41148926463f895c0cd92e1925d7"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-bf19a224321545dc835de27a5911f9cc",
+        "wire_matches": [
+          "harness/journal/wire-1b9ffeea4e1d435c849396a751204980"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c0a1f66cd375499f87e499a3443ac2e3",
+        "wire_matches": [
+          "harness/journal/wire-aaa549c1493f410aac6a12e9e9e44be9"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c2841c5673764f66b16ee48732010d67",
+        "wire_matches": [
+          "harness/journal/wire-e30775afb0da4cdc903205c480a6a337"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c2e95afca22245cb8e81b070231afe1f",
+        "wire_matches": [
+          "harness/journal/wire-962d237ea52a4382bdd2cd75f9f7e5a3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c7f39149393d4ae38cb9e7e78350788c",
+        "wire_matches": [
+          "harness/journal/wire-c97e54082e4a4a788afc9b2e39ef315e"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-caa3f3d719cf4032b2c72b403a155fd3",
+        "wire_matches": [
+          "harness/journal/wire-409ac421484340bf85347d356526fc22"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-cdeeaa302d0b489483fb3d5066a8c62a",
+        "wire_matches": [
+          "harness/journal/wire-8cb167da66cf40c59be7444d2e66c5c2"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ce8a86d6f0a54e098bcdb05735c8db04",
+        "wire_matches": [
+          "harness/journal/wire-eda331c8e8de486bbd3821975971a0e6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d1962c5700f945608e3e062732cc1dc5",
+        "wire_matches": [
+          "harness/journal/wire-4827ab6ae53542fbb22ab0ad8d5fb143"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d6029a7ee5ec449c91d41242d623cf3c",
+        "wire_matches": [
+          "harness/journal/wire-3434da361e554fa3a9af475c76de5028"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-db64300b60b34637bfa01c02eec95d75",
+        "wire_matches": [
+          "harness/journal/wire-cd0bfac86c37457cb2135b5277e96f6b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-dd5bb16ab8a1407a9f08c9788d3f7331",
+        "wire_matches": [
+          "harness/journal/wire-5109f2ae514d41cb824dd43693cf3c3f"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-dd8cba87238d4ff9b6bf915fd1cf0e5b",
+        "wire_matches": [
+          "harness/journal/wire-8fd460d0727340b2bef1cc1c121d37d8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-de8ea1a621594c9280b9bb128292878b",
+        "wire_matches": [
+          "harness/journal/wire-7959677ad19d412fa42cc3cc4cf1c0e8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e1b07ed74aa14b10a0cfffd020230fc1",
+        "wire_matches": [
+          "harness/journal/wire-e408f2cc6225450da1f479e7df77e657"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ea578dd01a9f49229a08ce57c1a67ca8",
+        "wire_matches": [
+          "harness/journal/wire-3fea74b9354a4ca588052703987594fb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f00c16f316e64a7d92ee7244ffdd7259",
+        "wire_matches": [
+          "harness/journal/wire-e3a5886a86de4e38ab51bce34825f516"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f22f0cd75c114f0fb46f569cfddd4af0",
+        "wire_matches": [
+          "harness/journal/wire-87020258de8d4822a35476f96539061a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f3bb5e31f61a47a38ea3704b9b94c7b1",
+        "wire_matches": [
+          "harness/journal/wire-c13ca8c100cf49ed9a11af923808f311"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f41f8760b2f042b7b60d47e7cd496c09",
+        "wire_matches": [
+          "harness/journal/wire-e893178e85604a82bb1bb61ea4716594"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f8307f07ea004077bc09625703069478",
+        "wire_matches": [
+          "harness/journal/wire-dfe1e37b373d49c592d82f2fdaf74829"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-fe5fcc1f61a24cbea467169da6f1dd9e",
+        "wire_matches": [
+          "harness/journal/wire-952a464ae8a4470ab76662695baee55b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [
+      "missing background terminal disposition"
+    ],
+    "science": true,
+    "sessions": [
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-a9c50b5a5cc75038",
+        "launch_return_code": 0,
+        "launch_return_seq": 115,
+        "manage": [
+          {
+            "action": "poll",
+            "at": 2060437496622225,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-a5ee0369667cbf82",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2060438981968601,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-a8e403c50f6b2acf",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2060561191200736,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-8894e486ef70a39b",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2060683199567695,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-a8081a07509711bd",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2060805147534578,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-88ee8dcae4e78d0a",
+            "returned_exit": null,
+            "session_status": "running"
+          }
+        ],
+        "native_exit_boot_ns": 2060819200296083,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 2374,
+        "native_fork_seq": 1846,
+        "pid": 2097048,
+        "promoted": "Requested foreground timeout 900s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_a472a3253073",
+        "spawn_seq": 114,
+        "timeout_s": 900
+      }
+    ],
+    "statuses": {
+      "failed": 5,
+      "success": 39,
+      "unresolved": 6
+    },
+    "tag": "f23r11797081919",
+    "trial": "h-v4-lammps-02",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  },
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "2dc543969d0fd2d42db87406d00ea87ba859d1e1d4c4c7b8c0a6ac41d49118cd",
+      "white-lion-node1-evidence.tar.gz": "b90f10a251823c7f3a1f9ae1d7d9d06b8c65e307b05f35c31f3188135965a9a3",
+      "white-lion-node2-evidence.tar.gz": "59859142bd19aa563255a9e9116d4ea3f67b9a2dbfd688d0dde8c3eb29c05d1a",
+      "white-lion-node3-evidence.tar.gz": "a07876f2d2b28e226167397e49b16be3e57ae2cae25d7db5a070df006291e2d8",
+      "white-lion-node4-evidence.tar.gz": "786a6298b83a8b8058bff9e72648720099ba7532eafb70ddc44678fc8e6aa14a"
+    },
+    "closure": {
+      "authenticated_calls": 25,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16767": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 25,
+      "provider_requests": 29,
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {},
+      "tool_replies": 25,
+      "wire_requests": 29
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [],
+    "jobs": [
+      "16767"
+    ],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "4f2c8ebad9281d551995b287b2a52441d3000ecd224e08280f006a531f0128ee",
+    "other_unresolved": [
+      {
+        "action": "list",
+        "call": "chatcmpl-tool-a4e0bc747c359f9d",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      }
+    ],
+    "packet_sha256": "e37b8d742e8fd7cf00529e8e3610f585a13d671eff38a9a4fc58acbf9526bb00",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-05a59c21c8ab4d4da5492a46d007d823",
+        "wire_matches": [
+          "harness/journal/wire-435f49a650bb4cb5ad595836ddca2752"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-15517b46bb5a46b8b9fa21962ed60d18",
+        "wire_matches": [
+          "harness/journal/wire-0d8fc763693548628f16bee7f4831c06"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-16c96d109227481c90e3a19a9efe97a3",
+        "wire_matches": [
+          "harness/journal/wire-cffb9b144b8e499b9a81212161ebfd56"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1f56876e37d446d28c14c4c4a1f49bb8",
+        "wire_matches": [
+          "harness/journal/wire-96b72bdea39f410bac45c0e61e98748a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-269433fe7dad440b96402c90e314d88d",
+        "wire_matches": [
+          "harness/journal/wire-fae664b6d2d04577afa240c40f826e76"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2a65e640f31847579409878cbec7ea18",
+        "wire_matches": [
+          "harness/journal/wire-cf567a3961c1451388b960b0d40d271d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-4f42aab8b1dd47a086fbd69519316d2d",
+        "wire_matches": [
+          "harness/journal/wire-387d263756e04f8e99f71cf468ac7616"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5639e89ecba64cbdaf3090816523f8b0",
+        "wire_matches": [
+          "harness/journal/wire-081c67bf954246b799ff1425977da49f"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-57931af4ac284ac8a677ac584a1eaf64",
+        "wire_matches": [
+          "harness/journal/wire-0bea276bd3314702bea2c7aa661cb33b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5c0e96a09d0b475e932a3d83ce5e5ffd",
+        "wire_matches": [
+          "harness/journal/wire-e2d9273edc244357a35a23c0eef466f3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5db68b74032049ad9e9bf9e57e23abdf",
+        "wire_matches": [
+          "harness/journal/wire-7c58b48fea9a49deb82b3b8bc5a113ac"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5e42d278de794d919b407e78a23db2ee",
+        "wire_matches": [
+          "harness/journal/wire-2153ab44b62e4d7db89d9bdf22843205"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-6173577d64ec451fa264bcbc4a818946",
+        "wire_matches": [
+          "harness/journal/wire-824735812d2e40c4975c1e004e17ebff"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-675ad83fd45b4bd7a566924df636acdd",
+        "wire_matches": [
+          "harness/journal/wire-29757164091a4105820e00f83f1270d3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-67c9ddcd34a14d35aefe02024f88c2fa",
+        "wire_matches": [
+          "harness/journal/wire-c55c69f5cc4041e4a22b8f651b1ac6bb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-6bd68891367a4e18a2a71aa803f47a95",
+        "wire_matches": [
+          "harness/journal/wire-ace6e269c0f346cf9910370514149255"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-78ab40e18e6d4049a8432bfa4c291931",
+        "wire_matches": [
+          "harness/journal/wire-6b8c78fd507048adb12335883d45f075"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-83d04b709a36404294c26e382d56e683",
+        "wire_matches": [
+          "harness/journal/wire-62fcd7ccedb544cc9796dd16870fa0c8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8912761bdd6e49d4958fc6dc46430e4a",
+        "wire_matches": [
+          "harness/journal/wire-4ee15316466849e5b3c52e7bc0de8b4b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-932b2dbcee08437d904f2a97ff1ae9c0",
+        "wire_matches": [
+          "harness/journal/wire-82e1a9c2292a4162b632d0da8d031e63"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9b934f90c673419884580e892e9809a9",
+        "wire_matches": [
+          "harness/journal/wire-ab8c95b03aca4aa8b2a2c95038799d81"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9bade9dc84e84329adbf7a139e0276c8",
+        "wire_matches": [
+          "harness/journal/wire-d13bdce6b73c4bf281f5e79ed55d7480"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9ca50b9c6ebb4c6ea5fc204f189d0474",
+        "wire_matches": [
+          "harness/journal/wire-77cbce9f178947cd93d59094273b6b27"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a15b65eb789548128ba9acf9153fa5d9",
+        "wire_matches": [
+          "harness/journal/wire-8194377208594b3a8d14c120098cd8b6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-bedee105479b45a6b65a56dd98d84ddc",
+        "wire_matches": [
+          "harness/journal/wire-923d5db994ba4deab948f744f9467bfe"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c8121a4e9e4f4de2821162921f32f422",
+        "wire_matches": [
+          "harness/journal/wire-1bcd591e7d7e43f5a36a2e0c7c0d6db6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d7f85145f01d4540b5836cc15238b2c7",
+        "wire_matches": [
+          "harness/journal/wire-33438bd63f9d465ca30f91989f13b4fd"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-db0dba7ad4524ebc8cce3cc06c5f2542",
+        "wire_matches": [
+          "harness/journal/wire-f6f2b00bd4be4a0e9f6bfe5d258b9f19"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-db2031512cc04b74abb59991de3997d8",
+        "wire_matches": [
+          "harness/journal/wire-30e70634672e4d16898be098dfdbddfb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [],
+    "science": false,
+    "sessions": [],
+    "statuses": {
+      "failed": 3,
+      "success": 21,
+      "unresolved": 1
+    },
+    "tag": "f23r11797081150",
+    "trial": "h-v4-noaa-02",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  },
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "1bbc275fce206bc21b9c24c90b8f634f92f75a92ae58111977f78ded8a99ea55",
+      "white-lion-node1-evidence.tar.gz": "905526d57c5347c056a8a9a18312a79c6c74af684af15f6204da096015206fd2",
+      "white-lion-node2-evidence.tar.gz": "c90ea1ef13c443e633e05b65df517f4c61acd3d8c678e8184786b1c416ddbd5d",
+      "white-lion-node3-evidence.tar.gz": "457f1a685c747e443c28d7a4ddd3bbd0355f4432c14e7d13bc05c1127a2f10fb",
+      "white-lion-node4-evidence.tar.gz": "e4b1edb9edd648c6072f41ba3d007b13ab41887421fc8d6990b033ba5ee6fba6"
+    },
+    "closure": {
+      "authenticated_calls": 18,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 18,
+      "provider_requests": 23,
+      "proxy": {
+        "white-lion-login": "da3e62fc7d777450f6ecc8c05d3c0c234baeaf7052de06b93bb872d264c58550",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {
+        "chatcmpl-tool-b801acfb0f7bdd7f": "search_files"
+      },
+      "tool_replies": 19,
+      "wire_requests": 23
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [
+      {
+        "call": "chatcmpl-tool-ae435bd32ed72df5",
+        "exit_code": null,
+        "request": "project:project:04857c73:api:17",
+        "session": "proc_181b249d110d",
+        "status": "unknown",
+        "terminal_records": 0
+      },
+      {
+        "call": "chatcmpl-tool-9703fe64816e0fcd",
+        "exit_code": null,
+        "request": "project:project:04857c73:api:5",
+        "session": "proc_884c0d90c2b1",
+        "status": "unknown",
+        "terminal_records": 0
+      }
+    ],
+    "jobs": [],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "beb694145d9f163b65ee769c18ad04386cf61a8c381c483bce69d38c2bcbca20",
+    "other_unresolved": [],
+    "packet_sha256": "79d7e7ec6d456fc934512408b0928e06c1f3b81baa941a521419b4fb4e4e3d05",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-15d3b17fdbe54af099f9fd42a887394a",
+        "wire_matches": [
+          "harness/journal/wire-244098368a26472f8e0befad592782ed"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-240eddb3c5d3463da31da5bdfa143930",
+        "wire_matches": [
+          "harness/journal/wire-9937842dd9ce49e6ad4ffe5ea9d7bd57"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3630d568fe804f88bef810157b4f7de1",
+        "wire_matches": [
+          "harness/journal/wire-665e5644f7d145f6b33b91ca6172d631"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-4041d5aef724454bbd2fd50cbb930d0d",
+        "wire_matches": [
+          "harness/journal/wire-14e784750d354ed7a185a70a87746dfb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-5228c69487f34aa0a980d882cb0a9968",
+        "wire_matches": [
+          "harness/journal/wire-a912ab1418214926a255bc1cf117a78e"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-70d34acc2288434bb91eedc678b6e5e1",
+        "wire_matches": [
+          "harness/journal/wire-d9d65620863a4cacace676085a0663c6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-74e1e0a7b08d4d4b964313841432ba5d",
+        "wire_matches": [
+          "harness/journal/wire-ad63971a862540cab75585f95417b984"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-7e2cd1e2506e4428ab036cca3295a239",
+        "wire_matches": [
+          "harness/journal/wire-2d2a39e739344eda9dd18a0d8e4722ee"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-95d575d5ca6a4a87906f4475aca19358",
+        "wire_matches": [
+          "harness/journal/wire-84b2e8eaad73480f8acdd521c08961a4"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9f144712dce4400db3f8f70cfeb7793b",
+        "wire_matches": [
+          "harness/journal/wire-79258718cae24d17a9dc509d3b1e234c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a541175eee5d424ebbba5d4829b16359",
+        "wire_matches": [
+          "harness/journal/wire-6f10c78ebab04c10a19809124f669a8a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ab90432103e54840be74ab8ed507fec3",
+        "wire_matches": [
+          "harness/journal/wire-1f6d707cb6f842cea60c0789c57368b0"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b67375a87da848cd9eb4ff6e1e7803b0",
+        "wire_matches": [
+          "harness/journal/wire-cf6f1a8b3b0f48debe1a39f4085b3a59"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-bcc79738fda04aae9d159b7a9bcb64cb",
+        "wire_matches": [
+          "harness/journal/wire-3726302704ef4d35b4057c3be8ae1f6f"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-be47eae8273f4346af1980cca033e3f9",
+        "wire_matches": [
+          "harness/journal/wire-96a169c7def74d24bbde2a1ff81390bc"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-caffc4373b82442a8c2316760e161a04",
+        "wire_matches": [
+          "harness/journal/wire-113b4bc53899454bb467bd65f08a7453"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d5f55e0d2af84dffb6ce9bc67894271d",
+        "wire_matches": [
+          "harness/journal/wire-d23d085671154ee4b02dfddbc8d49379"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d82b5c7d0b6044c48a09949daaad5582",
+        "wire_matches": [
+          "harness/journal/wire-0d1e0632c0b049e39e4c8668a98b1578"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ddd7815a264841caab056c653aaf299c",
+        "wire_matches": [
+          "harness/journal/wire-527f670346db410e8d96f6e2d472c768"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-dfb9290ded274ea588c324d43d326ad9",
+        "wire_matches": [
+          "harness/journal/wire-5a7cd32c46854a01a0753260909de1f5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f2314c4874064a8092b692cb6563d987",
+        "wire_matches": [
+          "harness/journal/wire-0f2f313fecdc4aa7a6ddbe7ef0bf1698"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f66b4713ff5a46c4b82c2b0fa3a9fbc4",
+        "wire_matches": [
+          "harness/journal/wire-a3a7b1af1e7244769380995f2794c854"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f75b2789c8c64172a2adac40d5a1e5bd",
+        "wire_matches": [
+          "harness/journal/wire-a5d375167d2743669e28f5d66349edfc"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [
+      "missing background terminal disposition"
+    ],
+    "science": false,
+    "sessions": [
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-9703fe64816e0fcd",
+        "launch_return_code": 0,
+        "launch_return_seq": 16,
+        "manage": [
+          {
+            "action": "wait",
+            "at": 2070620682890667,
+            "authenticated_manage_return_code": 1,
+            "call": "chatcmpl-tool-817c662411e77ec6",
+            "returned_exit": 1,
+            "session_status": "exited"
+          }
+        ],
+        "native_exit_boot_ns": 2070620530321132,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 465,
+        "native_fork_seq": 366,
+        "pid": 2125493,
+        "promoted": "Requested foreground timeout 600000s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_884c0d90c2b1",
+        "spawn_seq": 15,
+        "timeout_s": 600000
+      },
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-ae435bd32ed72df5",
+        "launch_return_code": 0,
+        "launch_return_seq": 48,
+        "manage": [
+          {
+            "action": "wait",
+            "at": 2070656393735997,
+            "authenticated_manage_return_code": 1,
+            "call": "chatcmpl-tool-875e49d65a6ea1f6",
+            "returned_exit": 1,
+            "session_status": "exited"
+          }
+        ],
+        "native_exit_boot_ns": 2070656258950976,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 972,
+        "native_fork_seq": 873,
+        "pid": 2125768,
+        "promoted": "Requested foreground timeout 600000s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_181b249d110d",
+        "spawn_seq": 47,
+        "timeout_s": 600000
+      }
+    ],
+    "statuses": {
+      "failed": 5,
+      "success": 11,
+      "unresolved": 2
+    },
+    "tag": "f23r11797092588",
+    "trial": "h-v4-gr4j-03",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  },
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "8b5359edce8ad2b3a6eec04d335242b5550c8f24620a6965b54bd4564514bfe2",
+      "white-lion-node1-evidence.tar.gz": "0f90ec097a3d616d6f4c91a27112b550f038d76c14b54a68082b7e7ec8846152",
+      "white-lion-node2-evidence.tar.gz": "aa534d81873762dc9cba8092b54511b537e7b2d02624eb9c0d96cda90c145319",
+      "white-lion-node3-evidence.tar.gz": "6ad3ec22a18d7675dd20df5f26b51a2abadb635a7a501c879aea2294ceeeb3dd",
+      "white-lion-node4-evidence.tar.gz": "36ed542fd9f9638f6dcb142263c68285308fdfdf95a17b27973fbb17a354fa57"
+    },
+    "closure": {
+      "authenticated_calls": 39,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16784": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16785": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 39,
+      "provider_requests": 41,
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {},
+      "tool_replies": 39,
+      "wire_requests": 41
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [
+      {
+        "call": "chatcmpl-tool-b6d6524ec32dd92e",
+        "exit_code": null,
+        "request": "project:project:f9863186:api:23",
+        "session": "proc_1afe5bc60c9b",
+        "status": "unknown",
+        "terminal_records": 0
+      },
+      {
+        "call": "chatcmpl-tool-b7e8218898d81fe3",
+        "exit_code": null,
+        "request": "project:project:f9863186:api:30",
+        "session": "proc_eca50f849e95",
+        "status": "unknown",
+        "terminal_records": 0
+      },
+      {
+        "call": "chatcmpl-tool-aeaa74f9d305c215",
+        "exit_code": null,
+        "request": "project:project:f9863186:api:7",
+        "session": "proc_0d3df6607e7f",
+        "status": "unknown",
+        "terminal_records": 0
+      }
+    ],
+    "jobs": [
+      "16783",
+      "16784",
+      "16785"
+    ],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "50c5e592d38058d24af0275b157e22cc807dec9b58de2c279b3ff41f093e4cab",
+    "other_unresolved": [
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-a9a3ad9b6d6723ef",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-ba1877693058961c",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "wait",
+        "call": "chatcmpl-tool-b011d342a4552409",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-a3678e42fb47a7d5",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-bc5fbe4d44fb0918",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-8e143c683481d410",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-b1932626b3c555c3",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      },
+      {
+        "action": "poll",
+        "call": "chatcmpl-tool-902c27c50970ff81",
+        "code": null,
+        "end_status": "ok",
+        "tool": "process_manage"
+      }
+    ],
+    "packet_sha256": "61d9cfe42dfabf4aee1c7686d370c9b8c445f6752f20b4bc70ca7ba37b1dba0d",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0060586a87f54c2f9fa5ec825d77853d",
+        "wire_matches": [
+          "harness/journal/wire-05e083a84c4f46208820048a886fd479"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-046c1dbfe41445c29eae6dcff1a09e14",
+        "wire_matches": [
+          "harness/journal/wire-7842c94e2a104f53b963e5837ac13389"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-06a66c5fb95140a4ad2674a8c7b84981",
+        "wire_matches": [
+          "harness/journal/wire-ebe8fdce7d724839a07c6ce03d14ed2c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-08e0b75b4f8d475b86c372ff948deaef",
+        "wire_matches": [
+          "harness/journal/wire-97f3e0acbe75433ea5688a65df8a9619"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0b56080dcad340e28a7cfc1d898a4658",
+        "wire_matches": [
+          "harness/journal/wire-05ae17b24d66487e8335628d2bdee094"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-14607b17cbe34f95a277d64fb33f9f13",
+        "wire_matches": [
+          "harness/journal/wire-43f01355880c417fb3cb29eeb5301d57"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-15afe67c1f4449d89e25533f393f51c0",
+        "wire_matches": [
+          "harness/journal/wire-6ff5473a70de47e891675b69963bafdb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1f58b7eff36e41a78893aec9f0063618",
+        "wire_matches": [
+          "harness/journal/wire-b52e03f87aa2430e91d032e9314ec244"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3ed3f8fff6214f86b5370b34915695c3",
+        "wire_matches": [
+          "harness/journal/wire-78ecc634eb8f4e8e92ae7a4e4eae2eca"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3f48f06b69bd48568cfaaec3031bf9c5",
+        "wire_matches": [
+          "harness/journal/wire-937e203e1afb40dab6929f99541a8811"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-405faa17fd9049cfbb7bf4d7a0bc6c94",
+        "wire_matches": [
+          "harness/journal/wire-a07f17bd615940ef9b6537b697bf1062"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-46e69d2d60a04a94986f02a599aa7012",
+        "wire_matches": [
+          "harness/journal/wire-c73d5e302eee43b38e98666e8597a0c6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-4c6d168003f64f11a5dd1bd2d3e4f70e",
+        "wire_matches": [
+          "harness/journal/wire-9f496dd7a4f341dea677ca399a6e9e6b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-521d475eb6404d85a6ba137662007f7c",
+        "wire_matches": [
+          "harness/journal/wire-e9c761b50cf044649fd98fbb4e7e69d7"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-56c9669d7c5d4cdb8b12ca15bcb23e43",
+        "wire_matches": [
+          "harness/journal/wire-43f5cd411e5b48339952d6eb263f8c40"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-7a5b2211b11d49d4a6b6294e1db52c9d",
+        "wire_matches": [
+          "harness/journal/wire-afaf496226cd4e33a728495da32507f5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8d3a95830fc64e9b807a7f19e7c43912",
+        "wire_matches": [
+          "harness/journal/wire-05449a487b2f4f2cb06c6acc4b1016a7"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9949acfe33df422886ee668f57a497e1",
+        "wire_matches": [
+          "harness/journal/wire-69d05c674eed4849b35ebd78d52fb646"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9aa7714563544c269e92bdc32734821a",
+        "wire_matches": [
+          "harness/journal/wire-ebde860bb5ce4251b72e9ffd5015371a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-9b216506dad4486785b34f859852160b",
+        "wire_matches": [
+          "harness/journal/wire-e69cc209518a41deab0ac4f540f1ec4d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a8f4685bb99144d7943cfb6ca564cb17",
+        "wire_matches": [
+          "harness/journal/wire-d582fc24d8a8471db889ec7af2678828"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b0d88aaecb3c4140a0c1d40be00abf04",
+        "wire_matches": [
+          "harness/journal/wire-7eba7ecb8b0f449681aad29dc725ee22"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b5b46736ee7148129fb159d79621b147",
+        "wire_matches": [
+          "harness/journal/wire-648da65606834d8ba0fab0c8baadd752"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b62b6079252c4638b5f0ab9df8482e93",
+        "wire_matches": [
+          "harness/journal/wire-7138ec72e72041b98c38e5427b3d0fe2"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-bb308e6daa24418e94e2a84b6c85535d",
+        "wire_matches": [
+          "harness/journal/wire-6b8447950a9f44e1b6834b537cf9d148"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c3a0130ae24b4d5fac974ec06a4950fc",
+        "wire_matches": [
+          "harness/journal/wire-ae61a8bf4d2a4176b3e3974bafc61ffc"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-c8d4a848e1f545f68e31490d17721aab",
+        "wire_matches": [
+          "harness/journal/wire-f590b641568a4148b122b1f16b57036d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d3c29544e4094e54b143df06fbf024cc",
+        "wire_matches": [
+          "harness/journal/wire-18a722cf805c4bf79210148024c7333b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d7d1c1ca5d234f3f8b0270ae6e6fb4b8",
+        "wire_matches": [
+          "harness/journal/wire-99092ead35084ac9b1deafbfbd5a83d7"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d8f0af59eced409daa6f4abf7800960a",
+        "wire_matches": [
+          "harness/journal/wire-c5088ac630f6443293871aefd343f0f5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-db7c050519444aeab2eae634ee084aea",
+        "wire_matches": [
+          "harness/journal/wire-26b5fae506074a7084754ba76f2c2974"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-df9f5b8d78f44cd88209d1c1d4eb7bd6",
+        "wire_matches": [
+          "harness/journal/wire-5046b8939add4bb0837409051b62dba6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e0f8132da4e8490e93a1fe1eac0d639e",
+        "wire_matches": [
+          "harness/journal/wire-b6771e5b25764f20b5be7c49fae9c297"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e28eaa902a00469b946043622c1c13f2",
+        "wire_matches": [
+          "harness/journal/wire-642d902975244471a110acea03a5f4dc"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e6e46a79fe004dcdad541da5081f2f7f",
+        "wire_matches": [
+          "harness/journal/wire-34dcd565d451411ba11d5266d578d843"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-eb7b0d6f08004b599acb08879b1d9c04",
+        "wire_matches": [
+          "harness/journal/wire-c206d3abd24e4cdcb0605131da2d6b8d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ee65249371fa4ef78ea69b653c5b2e7d",
+        "wire_matches": [
+          "harness/journal/wire-5f4d1b627d1f405eba3a75013e56a1f8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f0e0108878c846a3a3be383b0d1fab33",
+        "wire_matches": [
+          "harness/journal/wire-943bb1d33b7547dab8e448f1dfb68642"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f5fed7d85156426ba97025d55cae600a",
+        "wire_matches": [
+          "harness/journal/wire-b89a5302a3f146d6a3b38292477ae443"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f72fb7c485cb458790156714c2f7a58c",
+        "wire_matches": [
+          "harness/journal/wire-94d6552bf3c34340a42461f2d0cd0fdb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f99cf3a7efef4acfa80fdf1c41ab46c1",
+        "wire_matches": [
+          "harness/journal/wire-06db95575e154bfe8efd075ba0e11887"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [
+      "setup deviation: 16783",
+      "missing background terminal disposition"
+    ],
+    "science": true,
+    "sessions": [
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-aeaa74f9d305c215",
+        "launch_return_code": 0,
+        "launch_return_seq": 22,
+        "manage": [
+          {
+            "action": "poll",
+            "at": 2066107038445631,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-a9a3ad9b6d6723ef",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2066107884976677,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-ba1877693058961c",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "wait",
+            "at": 2066289056315837,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-b011d342a4552409",
+            "returned_exit": null,
+            "session_status": "timeout"
+          },
+          {
+            "action": "poll",
+            "at": 2066290257347789,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-a3678e42fb47a7d5",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2066323642151242,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-bc5fbe4d44fb0918",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2066445615964156,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-8e143c683481d410",
+            "returned_exit": null,
+            "session_status": "running"
+          }
+        ],
+        "native_exit_boot_ns": 2066452104474706,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 1027,
+        "native_fork_seq": 445,
+        "pid": 2117078,
+        "promoted": "Requested foreground timeout 1200s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_0d3df6607e7f",
+        "spawn_seq": 21,
+        "timeout_s": 1200
+      },
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-b6d6524ec32dd92e",
+        "launch_return_code": 0,
+        "launch_return_seq": 64,
+        "manage": [
+          {
+            "action": "poll",
+            "at": 2066518917862252,
+            "authenticated_manage_return_code": 0,
+            "call": "chatcmpl-tool-b6413dde1c812de3",
+            "returned_exit": 0,
+            "session_status": "exited"
+          }
+        ],
+        "native_exit_boot_ns": 2066487007778031,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 1234,
+        "native_fork_seq": 1121,
+        "pid": 2117860,
+        "promoted": "Requested foreground timeout 1200s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_1afe5bc60c9b",
+        "spawn_seq": 63,
+        "timeout_s": 1200
+      },
+      {
+        "authenticated_call_status": "unresolved",
+        "authenticated_final": null,
+        "call": "chatcmpl-tool-b7e8218898d81fe3",
+        "launch_return_code": 0,
+        "launch_return_seq": 84,
+        "manage": [
+          {
+            "action": "poll",
+            "at": 2066588527391867,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-b1932626b3c555c3",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2066801872872953,
+            "authenticated_manage_return_code": null,
+            "call": "chatcmpl-tool-902c27c50970ff81",
+            "returned_exit": null,
+            "session_status": "running"
+          },
+          {
+            "action": "poll",
+            "at": 2066924029680314,
+            "authenticated_manage_return_code": 0,
+            "call": "chatcmpl-tool-9e9fb4369dc89c9b",
+            "returned_exit": 0,
+            "session_status": "exited"
+          }
+        ],
+        "native_exit_boot_ns": 2066887702897548,
+        "native_exit_fields": [
+          "comm",
+          "pid",
+          "priority"
+        ],
+        "native_exit_seq": 1839,
+        "native_fork_seq": 1448,
+        "pid": 2118091,
+        "promoted": "Requested foreground timeout 1200s exceeds the 600s cap, so this command was started as a tracked background process with notify_on_complete=true instead of being refused. Do NOT re-run it. Its completion (exit code + output tail) arrives as a notification; poll with process_manage(action=\"poll\", session_id=...) if you need it sooner.",
+        "session": "proc_eca50f849e95",
+        "spawn_seq": 83,
+        "timeout_s": 1200
+      }
+    ],
+    "statuses": {
+      "failed": 2,
+      "success": 26,
+      "unresolved": 11
+    },
+    "tag": "f23r11797088080",
+    "trial": "h-v4-lammps-03",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  },
+  {
+    "archive_sha256": {
+      "white-lion-login-evidence.tar.gz": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+      "white-lion-node1-evidence.tar.gz": "6995d0da71593b1dc7ec0b2ede865fb591f26014115c8a4c7a00c441255c7e6e",
+      "white-lion-node2-evidence.tar.gz": "8ad32d5f5ce4eda7b13e8e5068f3f51fdda61684c0e5d7bd79b2d6f3593ee699",
+      "white-lion-node3-evidence.tar.gz": "37b04789ef3051b9a8f25d7cf78bb529e13a29bd2cfe49ed431be810cf69d072",
+      "white-lion-node4-evidence.tar.gz": "1d8ae0b68420256fe1d9985a870fa5d9a874b0f54067c44912a32525bd2d6054"
+    },
+    "closure": {
+      "authenticated_calls": 42,
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16779": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16780": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16781": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16782": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "dispatched_replies": 42,
+      "provider_requests": 44,
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rejected_proposals": {},
+      "tool_replies": 42,
+      "wire_requests": 44
+    },
+    "closure_reproduced": true,
+    "controls_sha256": "2f42ba79ce05f3cc95dbe524baab82dba3df05fbc09ec9e58bb80bb10e4aa0ac",
+    "dispositions": [],
+    "jobs": [
+      "16779",
+      "16780",
+      "16781",
+      "16782"
+    ],
+    "one_to_one_wire_reconciliation": true,
+    "operator_journal_sha256": "052c77c65262efacd65213594afb4d9f197e01d99572791671fc2612070ecf6b",
+    "other_unresolved": [],
+    "packet_sha256": "9cd415cdf856e2d124a3a190293379d1983f39fce36b1e408fa01eae535c0785",
+    "provider": [
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-01d725f325e840fcb056f54623ccf6b9",
+        "wire_matches": [
+          "harness/journal/wire-b6725a0d800e44c3a10fca61e2fbe8fa"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-09c5574a23074f759266cee384fdcdb0",
+        "wire_matches": [
+          "harness/journal/wire-81d7e50ff9b844a5966589f38631c1ad"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0aaf053a3e13490f85f1b009323b7f2b",
+        "wire_matches": [
+          "harness/journal/wire-13d92ee28ac4465c9933c19c8748343a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0bcedb1d1a0344fe882de011dd66db92",
+        "wire_matches": [
+          "harness/journal/wire-f4a6952155c84bdda9eb707ad47d5500"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-0e73646098044961b57fb96e3088a28c",
+        "wire_matches": [
+          "harness/journal/wire-c66e83a5c7e64815986522f374a54096"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-1c12c545d30d4939b32ec28518321338",
+        "wire_matches": [
+          "harness/journal/wire-2fdcc6d39cad42159a9ddcdb40368f11"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-228a4503f0bf4613842bd4531d4cc393",
+        "wire_matches": [
+          "harness/journal/wire-2c5c6607129847e69b764913072a9dc6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2661da03236b40898e4572013eb7d0fd",
+        "wire_matches": [
+          "harness/journal/wire-ca218a0a043f4b13be8b5e336ef30138"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-27f7d95f2c6c49f58dd24ab6cbc4fb70",
+        "wire_matches": [
+          "harness/journal/wire-8e17ba8c8ef84462a0780c096f37fe05"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-28cf53518a3b4449a5d4cd951585219b",
+        "wire_matches": [
+          "harness/journal/wire-af95e63fba65407f8222821be51eb49e"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2b117ddd035d488fa55f729bcf5121b6",
+        "wire_matches": [
+          "harness/journal/wire-ff5ca618fd7f4475bef3162106bd1a3b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-2d6fbb9e9d9443dbb39c12b7dd8a0371",
+        "wire_matches": [
+          "harness/journal/wire-719b397d2ca9404c8a5d4575daf47cfa"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-33dad1fe2d0b4fa79e746dc8ef86ce29",
+        "wire_matches": [
+          "harness/journal/wire-7a635c18539c4acdb39e539efd8807bb"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-3778391f30464d7b976d360dcd1e715f",
+        "wire_matches": [
+          "harness/journal/wire-ad347a12c73742e0b971666e38a8e067"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-464231f62a4b4a74aa098e3f5f2e0585",
+        "wire_matches": [
+          "harness/journal/wire-3bd96e1185624ce4a14cc69aa9b97c2e"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-54257957aa0f4260ad974866df7b689f",
+        "wire_matches": [
+          "harness/journal/wire-9f0aeb58624349ae800ba4a54b6736d4"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-57c7af44133e46dab9486cc0f92ab857",
+        "wire_matches": [
+          "harness/journal/wire-82d50f4fefdf4757bce76a03360d56f0"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-678fffbefb764f139ddf403e5ab4f3fe",
+        "wire_matches": [
+          "harness/journal/wire-1fca9cdf4f72426cb6fde8969cb01641"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-67df7e2e17b04ccb8a6e026592355057",
+        "wire_matches": [
+          "harness/journal/wire-6133910ad057455dafc5e295e047ca85"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-722103634bde4e429201c7ca5acafa7f",
+        "wire_matches": [
+          "harness/journal/wire-a7ccb323a74e44aaaae560e4b670d5f5"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-78d55f54ccc9479bb39e63b7d8398e50",
+        "wire_matches": [
+          "harness/journal/wire-c79446f3e2844b34aff46faa0e979ee3"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-7b19cfbcd94546c1adb0c91547b02eca",
+        "wire_matches": [
+          "harness/journal/wire-293ba8214b69491daa52664ee3fa0ef2"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8232243bf720431abb2e6a9e680adc39",
+        "wire_matches": [
+          "harness/journal/wire-83cdf63c06df47b9a71a9b15b156a154"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-8f33161053324dc2be9e48b5583bab53",
+        "wire_matches": [
+          "harness/journal/wire-faea4e03faf94e178287035f6677d0b6"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-91b1800229cd4ada90e0fbf77e9331e5",
+        "wire_matches": [
+          "harness/journal/wire-5640d797f2e34f159f95ab68195131e2"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a0c89ca251244503bcc6cc56cde740e1",
+        "wire_matches": [
+          "harness/journal/wire-0abf5cef6bba4b24a01d9bfbb867fa15"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a7bf3c48e49a4fedab7c1daa5e7f99fd",
+        "wire_matches": [
+          "harness/journal/wire-3d6e93bddd5546baa806fb600976f78d"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-a8fdfcf1b153493a96de5e812178c06a",
+        "wire_matches": [
+          "harness/journal/wire-06de52cd3c5a43d3b179be3b42ba826a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ab5d3071697b44c4aff2da1a55bc5c2c",
+        "wire_matches": [
+          "harness/journal/wire-22c9b181108b4c678ca284bac5a8db3b"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b0f1be6137ac4f23b0f11bf64ae2aafa",
+        "wire_matches": [
+          "harness/journal/wire-ee29bc8f116144c69202239d15f307df"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b309a1e8aaea478ca5ad82cd0b18643c",
+        "wire_matches": [
+          "harness/journal/wire-eeff9a47fe434cfa802cfa328d8fa9db"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-b3c42573a52d4716829902fbd0cf03d1",
+        "wire_matches": [
+          "harness/journal/wire-26a30005279e468cb77db22ca5061000"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ba18bf4aa71c4b9bac91b4e7630b5874",
+        "wire_matches": [
+          "harness/journal/wire-c8111a58a3a8491facf016b47a4103e0"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-cbdecde7b0a64efca2ca93c6935bbca0",
+        "wire_matches": [
+          "harness/journal/wire-5d8e9ed697dc4399b6deef2669bcccfd"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-cbede47ad2c941eeb841abba137dd02d",
+        "wire_matches": [
+          "harness/journal/wire-20c7c19fc029448b91ab4cab72ec6f48"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d0416a85b79c491891b5440a61aef457",
+        "wire_matches": [
+          "harness/journal/wire-2c5e2f77093f4fc1839303ee20be87ec"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d2d5cd6056d5499b9cf5078a500863ae",
+        "wire_matches": [
+          "harness/journal/wire-a8d0828b40a94ca78f71aac5f9611494"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-d42a87f789924deb8b378d415cb4de92",
+        "wire_matches": [
+          "harness/journal/wire-047be489990440519d89655f7f3a80ec"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-dfb6bd5c02724cb8a805efe2bda2b77c",
+        "wire_matches": [
+          "harness/journal/wire-4d09cfc595e24a90845e69a14940efa1"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e5ee5d8fa1fc4d98a8d49fe500e7e7b6",
+        "wire_matches": [
+          "harness/journal/wire-9a685027dfa247d1be87b66e64bcec2a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-e9bb8c2912c147b0a94401275f345c46",
+        "wire_matches": [
+          "harness/journal/wire-1ee8b3d7229e41dd91dd84a19db85a4c"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-ef5a50d67ed0404bb9cac98f56a24208",
+        "wire_matches": [
+          "harness/journal/wire-64634906cab1463ea5009d3d45c86ecf"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-f80a8fedbd684171bf6bc5f42ad93944",
+        "wire_matches": [
+          "harness/journal/wire-1af69f0bd6d9487d96b8e48c19bba17a"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      },
+      {
+        "harness": "IncompleteProviderReceipt",
+        "provider": "harness/journal/provider-fae94192116d414eb3bf06131f498c13",
+        "wire_matches": [
+          "harness/journal/wire-c90e9625757a43edb7e5b5e94cb052f8"
+        ],
+        "wire_terminals": [
+          "response"
+        ]
+      }
+    ],
+    "receipt_source_sha256": "f9c6dc45f85be450b4e9ba384c210a5a5ba31b34f55fe67719227f082b4447e9",
+    "recorded_stops": [],
+    "science": false,
+    "sessions": [],
+    "statuses": {
+      "failed": 3,
+      "success": 39
+    },
+    "tag": "f23r11797087394",
+    "trial": "h-v4-noaa-03",
+    "witness_source_sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21"
+  }
+]

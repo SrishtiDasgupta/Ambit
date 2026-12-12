@@ -1,0 +1,23 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  16:07:33 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Record verified closure for the next scheduled fixture rotation] *********
+Saturday 12 December 2026  16:07:33 +0100 (0:00:00.012)       0:00:00.019 ***** 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  16:07:35 +0100 (0:00:01.879)       0:00:01.899 ***** 
+=============================================================================== 
+Record verified closure for the next scheduled fixture rotation --------- 1.88s
+assert ------------------------------------------------------------------ 0.01s

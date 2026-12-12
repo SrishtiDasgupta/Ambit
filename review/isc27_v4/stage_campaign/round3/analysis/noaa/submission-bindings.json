@@ -1,0 +1,162 @@
+[
+  {
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 66
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2065431185438770,
+      "incomplete_hosts": [],
+      "job": "16779",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 66,
+      "native_host": "white-lion-login",
+      "native_pid": 2113231,
+      "native_session_id": 2113230,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2065431213148061
+    },
+    "credited_calls": [
+      "chatcmpl-tool-bfc4977dfa5b24f7"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-03/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 66,
+      "source_sha256": "6d12ddac1450d8a1edc1944fe7a96bcc1eede8dc860bddc4dbd93c59940fba7e"
+    },
+    "job": "16779",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16779-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 109
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2065471380965346,
+      "incomplete_hosts": [],
+      "job": "16780",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 109,
+      "native_host": "white-lion-login",
+      "native_pid": 2113500,
+      "native_session_id": 2113499,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2065471405621590
+    },
+    "credited_calls": [
+      "chatcmpl-tool-9f7534695b3eaaf9"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-03/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 109,
+      "source_sha256": "6d12ddac1450d8a1edc1944fe7a96bcc1eede8dc860bddc4dbd93c59940fba7e"
+    },
+    "job": "16780",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16780-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 141
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2065502750067079,
+      "incomplete_hosts": [],
+      "job": "16781",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 141,
+      "native_host": "white-lion-login",
+      "native_pid": 2113695,
+      "native_session_id": 2113694,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2065502771710267
+    },
+    "credited_calls": [
+      "chatcmpl-tool-98c0ae738658bd1b"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-03/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 141,
+      "source_sha256": "6d12ddac1450d8a1edc1944fe7a96bcc1eede8dc860bddc4dbd93c59940fba7e"
+    },
+    "job": "16781",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16781-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 181
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2065573725275945,
+      "incomplete_hosts": [],
+      "job": "16782",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 181,
+      "native_host": "white-lion-login",
+      "native_pid": 2114099,
+      "native_session_id": 2114097,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2065573750712099
+    },
+    "credited_calls": [
+      "chatcmpl-tool-acc8a897c574f2b6"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-03/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 181,
+      "source_sha256": "6d12ddac1450d8a1edc1944fe7a96bcc1eede8dc860bddc4dbd93c59940fba7e"
+    },
+    "job": "16782",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16782-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  }
+]

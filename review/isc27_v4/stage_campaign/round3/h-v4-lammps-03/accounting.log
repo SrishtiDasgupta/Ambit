@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  16:28:09 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  16:28:09 +0100 (0:00:00.017)       0:00:00.022 ***** 
+ok: [white-lion-login]
+
+TASK [Include submissions that never became eligible in the accounting time window] ***
+Saturday 12 December 2026  16:28:10 +0100 (0:00:00.528)       0:00:00.550 ***** 
+ok: [white-lion-login -> white-lion-mgmt(10.0.1.155)]
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Saturday 12 December 2026  16:28:11 +0100 (0:00:00.717)       0:00:01.267 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  16:28:12 +0100 (0:00:00.814)       0:00:02.082 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-12T15:08:00\", \"end\": \"2026-12-12T15:28:11\", \"jobs\": [{\"job\": \"16783\", \"submit\": \"2026-12-12T15:12:41\", \"partition\": \"ambit\", \"state\": \"CANCELLED by 39200065\", \"exit_code\": \"0:0\", \"nodes\": \"None assigned\", \"time_limit_raw\": \"30\", \"submission_time_limit\": [\"30.0\", \"30.0\", \"20.0\"]}, {\"job\": \"16784\", \"submit\": \"2026-12-12T15:18:33\", \"partition\": \"ambit\", \"state\": \"FAILED\", \"exit_code\": \"16:0\", \"nodes\": \"white-lion-node1\", \"time_limit_raw\": \"20\", \"submission_time_limit\": [\"20.0\", \"20.0\", \"20.0\"]}, {\"job\": \"16785\", \"submit\": \"2026-12-12T15:19:43\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node1\", \"time_limit_raw\": \"20\", \"submission_time_limit\": [\"20.0\", \"20.0\", \"20.0\"]}]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  16:28:12 +0100 (0:00:00.027)       0:00:02.110 ***** 
+=============================================================================== 
+Export all allocations for the dedicated account in the claimed interval --- 0.81s
+Include submissions that never became eligible in the accounting time window --- 0.72s
+stat -------------------------------------------------------------------- 0.53s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s
