@@ -428,9 +428,9 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures, *, s
     return links, exec_ids, binding_rows, by_job
 
 
-def submission_owners(by_job: dict, external: dict, *, strict_tree=False) -> dict:
+def submission_owners(by_job: dict, external: dict, *, strict_tree=False, allocation_seeds=None) -> dict:
     """Propagate only exact submission execs obtained from uniquely bound scopes."""
-    links = {}
+    links = dict(allocation_seeds or {})
     remaining = set(by_job)
     while remaining:
         credited = set()
@@ -440,9 +440,14 @@ def submission_owners(by_job: dict, external: dict, *, strict_tree=False) -> dic
                 owners = process["executor_calls"]
             elif process.get("verified_job_scope") == scope:
                 placed = process.get("tree") if strict_tree else (process.get("batch_origin") or {}).get("verified")
-                if external.get(scope) != [] or not placed:
+                if not placed:
                     continue
-                owners = links.get(scope, [])
+                if "launcher_step_calls" in process:
+                    owners = process["launcher_step_calls"]
+                elif external.get(scope) == []:
+                    owners = links.get(scope, [])
+                else:
+                    continue
             else:
                 continue
             if len(owners) == 1:
@@ -805,7 +810,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
                 scoped.append(row)
             if row["operation"] != "open":
                 continue
-            call, _ = credit(row, calls, owners)
+            call, _ = credit(row, calls, owners, launcher_evidence=view == "AMBIT")
             if call is None:
                 continue
             operation = dict(row, call=call)
@@ -835,11 +840,26 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         if digest(relative_path(root, name)) != metadata["sha256"]:
             raise ValueError(f"Sealed trial file changed: {name}")
     trial = retained(root, manifest, "trial.json", {})
+    guarded = trial.get("launcher_binding_policy") == "observed-uid-v1"
+    if guarded and historical:
+        raise ValueError("Guarded launcher binding requires the operator call journal")
+    failures = []
+    client, sessions = {}, {}
+    if guarded:
+        from .isc_campaign_call_witness import private_path
+        sidecar = "operator/launcher-evidence.json"
+        client = {}
+        if sidecar in manifest["files"]:
+            try:
+                private_path(relative_path(root, sidecar))
+                client = retained(root, manifest, sidecar, {})
+            except (OSError, ValueError):
+                failures.append("Untrusted or unavailable launcher evidence path")
+    launches, all_images = [], []
     calls, transcript, final = call_inventory(root, manifest, historical=historical, operator_journal=operator_journal, trial_id=trial.get("id"))
     jobs, snapshots = scheduler_inventory(root, manifest)
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
-    failures = []
     complete_hosts = defaultdict(dict)
     for row in manifest["archives"]:
         job, host = row["job"], row["host"]
@@ -847,6 +867,15 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
             replay = read_transport(relative_path(root, row["path"]), expected_host=host, expected_job=job,
                                     expected_transport_sha256=row["sha256"], directory=row.get("directory", ""))
             obs, witnesses, ranks = read_operations(replay, calls, root, manifest)
+            if guarded:
+                from .isc_launcher_replay import generations, session_images, session_population
+                launches.extend(generations(replay))
+                all_images.extend(session_images(replay))
+                for key, audit in session_population(replay, client.get("receipts", [])).items():
+                    if key in sessions:
+                        sessions[key]["complete"] = False
+                    else:
+                        sessions[key] = audit
             terminal = json.loads(replay.members["capture-terminal.json"])
             coverage = terminal.get("binding_coverage", {})
             if (job and terminal.get("cgroup_retired_before_close") is True
@@ -882,8 +911,46 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         operation["initial_step"] = operation["step"] == "0" and audited.get(job, False)
         if historical:
             operation["historical_step_credit"] = True
+    allocation_edges, step_edges, launcher_decisions = {}, {}, []
+    if guarded:
+        from .isc_launcher_binding import resolve_launchers
+        # The operator packages these sidecars under the sealed trial directory.
+        catalogs = {(c["host"], c["boot"]): c for c in client.get("inventories", [])}
+        allocation_edges, step_edges, launcher_decisions, guards = resolve_launchers(
+            launches, client.get("receipts", []), catalogs, calls, sessions, uid=39200065, all_images=all_images)
+        if failures:
+            allocation_edges, step_edges = {}, {}
+            for decision in launcher_decisions:
+                decision.update(status="incomplete-source", calls=[])
+        # Keep *all* E1 candidates until after uniqueness is determined. A failed
+        # guard must never disambiguate the remaining candidates.
+        for job, proofs in list(native.items()):
+            protected = []
+            for scope, (ctx, event, _) in proofs:
+                key = f"{ctx.source_host}/{ctx.boot_id}/{event.producer_instance_id}/{event.sequence}"
+                protected.append(guards.get(key, "missing-guard"))
+            if any(reason != "pass" for reason in protected):
+                launcher_decisions.append(dict(job=job, edge="E1", status="unresolved", guards=protected))
+                native[job] = []
     links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures,
                                                        strict_tree=not historical)
+    if guarded:
+        for operation in operations:
+            step = (operation.get("tree") or {}).get("step")
+            if step is not None and str(step).isdecimal():
+                operation["launcher_step_calls"] = step_edges.get((str(operation["job"]), str(step)), [])
+        # Re-evaluate children after installing authenticated numbered-step edges.
+        # The frozen transitive tests still apply to batch-script origins.
+        external = {scope: outside_launches(job_inventory[scope], operations)
+                    for scope, _ in creators.values() if scope in job_inventory}
+        overlap = set(creators) & set(allocation_edges)
+        seeds = {j: v for j, v in allocation_edges.items() if j not in overlap}
+        guarded_creators = {j: v for j, v in creators.items() if j not in overlap}
+        links = submission_owners(guarded_creators, external, strict_tree=True, allocation_seeds=seeds)
+        for row in bindings:
+            if row["job"] in creators:
+                row["credited_calls"] = links.get(row["job"], [])
+        bindings.extend(launcher_decisions)
     from .isc_campaign_v4_analysis import credit
     for operation in operations:
         operation["attributed_job"] = operation["job"] if operation.get("tree") else None
@@ -899,6 +966,13 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     # Keep the archive scope for audit. Expose a job edge only when the process tree verifies.
     public_ops = operations if historical else [
         dict(row, capture_job=row["job"], job=row["attributed_job"]) for row in operations]
+    submitted = printed_submissions(native, operations, links, failures, jobs)
+    if guarded:
+        for j in set(creators) & set(allocation_edges):
+            submitted.pop(j, None)
+    for row in launcher_decisions:
+        if row.get("edge") == "allocation" and row.get("calls") == links.get(row["job"]) and len(row.get("calls", [])) == 1:
+            submitted[row["job"]] = dict(call=row["calls"][0], evidence=[dict(file="operator/launcher-evidence.json", exec=row["exec"])])
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
                 boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=public_ops, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
@@ -906,6 +980,6 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
                 proxy_evidence=proxy,
                 question_units=make_units(root, manifest, calls, jobs, scoped_ops, notices, links, creators,
-                                          operator_mode=not historical, submitted=printed_submissions(native, operations, links, failures, jobs), coverage={
+                                          operator_mode=not historical, submitted=submitted, coverage={
                                               j: {"AMBIT": list(refs.values())} for j,refs in complete_hosts.items()
                                               if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])}))

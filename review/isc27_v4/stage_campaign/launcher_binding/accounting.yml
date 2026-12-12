@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  tasks:
+    - name: Read independent scheduler times and allocated nodes for the first-open control
+      ansible.builtin.command:
+        argv: [/usr/bin/sacct, '-nP', '-j', '16799,16800', '-o', 'JobIDRaw,JobName,State,ExitCode,NodeList,Submit,Eligible,Start,End,AllocCPUS,SubmitLine%512']
+      changed_when: false
+      register: accounting
+    - debug: var=accounting.stdout_lines

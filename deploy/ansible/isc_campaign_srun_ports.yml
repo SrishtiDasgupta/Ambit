@@ -1,0 +1,32 @@
+---
+- hosts: head:login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - assert:
+        that:
+          - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+    - command: /usr/bin/squeue --noheader --format=%i
+      register: jobs
+      changed_when: false
+      run_once: true
+    - assert:
+        that: jobs.stdout | trim == ''
+    - command: readlink -f /etc/slurm/slurm.conf
+      register: config
+      changed_when: false
+    - lineinfile:
+        path: '{{ config.stdout }}'
+        regexp: '(?i)^\s*SrunPortRange\s*='
+        line: SrunPortRange=58000-59999
+        backup: true
+    - command: /usr/bin/scontrol reconfigure
+      when: inventory_hostname == 'white-lion-mgmt'
+    - shell: /usr/bin/scontrol show config | grep '^SrunPortRange'
+      register: active
+      changed_when: false
+      until: "'58000-59999' in active.stdout"
+      retries: 5
+      delay: 2
+    - debug: var=active.stdout

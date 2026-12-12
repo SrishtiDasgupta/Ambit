@@ -1,0 +1,28 @@
+- hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../../../..'
+    request: '{{ repo }}/temp/launcher-receipt-build/{{ dataset }}-{{ inventory_hostname }}.json'
+  tasks:
+    - block:
+        - tempfile: {state: directory, prefix: ambit-library-catalog-}
+          register: stage
+        - copy: {src: '{{ repo }}/src/ambit/isc_launcher_object_catalog.py', dest: '{{ stage.path }}/catalog.py', mode: '0400'}
+        - copy: {src: '{{ request }}', dest: '{{ stage.path }}/paths.json', mode: '0400'}
+        - shell: |
+            python3 -I -B - <<'PY'
+            import json, os, pathlib, runpy, socket
+            inspect = runpy.run_path("catalog.py")["inspect_site_object"]
+            paths = json.loads(pathlib.Path("paths.json").read_bytes())
+            assert all(p.startswith('/') for p in paths)
+            result=dict(host=socket.gethostname(),boot=pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                        objects={p:inspect(p) for p in paths})
+            pathlib.Path("catalog.json").write_text(json.dumps(result,sort_keys=True))
+            PY
+          args: {chdir: '{{ stage.path }}'}
+        - fetch:
+            src: '{{ stage.path }}/catalog.json'
+            dest: '{{ repo }}/temp/launcher-receipt-build/{{ dataset }}-catalog-{{ inventory_hostname }}.json'
+            flat: true
+      when: lookup('fileglob', request) | length > 0

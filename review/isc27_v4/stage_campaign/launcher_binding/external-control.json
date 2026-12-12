@@ -1,0 +1,104 @@
+{
+  "calls": {
+    "alloc-A": {
+      "status": "unresolved",
+      "returned": 2085314399179872
+    },
+    "step-B": {
+      "status": "failed",
+      "returned": 2085338137649691
+    },
+    "same-session": {
+      "status": "failed",
+      "returned": 2085338273091796
+    },
+    "missing-receipt": {
+      "status": "success",
+      "returned": 2085361110165983
+    }
+  },
+  "rejected": [
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "gid": 39200065,
+      "host": "white-lion-login",
+      "pid": 2154573,
+      "raw": "31207374657020312030",
+      "reason": "launcher image mismatch",
+      "received_ns": 2085159556612201,
+      "sent_realtime_ns": 1797107417917829163,
+      "status": "rejected",
+      "uid": 39200065
+    }
+  ],
+  "guards": {
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/47": "incomplete-opens",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76": "pass",
+    "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/81": "pass"
+  },
+  "edges": [
+    {
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76"
+      ],
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76"
+      ],
+      "status": "unique",
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76",
+      "edge": "step",
+      "job": "16830",
+      "step": "0",
+      "calls": [
+        "step-B"
+      ]
+    },
+    {
+      "status": "unproven-sender",
+      "edge": "allocation",
+      "job": "16830",
+      "calls": []
+    }
+  ],
+  "step_calls": {
+    "16830.0": [
+      "step-B"
+    ]
+  },
+  "allocation_calls": {},
+  "possible_images": [
+    {
+      "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14928c9c-39d0-47fb-af8b-54af8f068551/76",
+      "host": "white-lion-login",
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "pid": 2155572,
+      "sid": 2155505,
+      "uid": 39200065,
+      "start": 2085337728333589,
+      "earliest": 1797107596089830457,
+      "filename": "/usr/bin/srun"
+    }
+  ],
+  "e1": {},
+  "e1_calls": {},
+  "control_external": {},
+  "missing_step_receipts": [
+    {
+      "job": "16831",
+      "reason": "no numbered step receipt",
+      "worker_status": "retained"
+    }
+  ],
+  "swapped_ids": [
+    {
+      "job": 16830,
+      "changed": "job",
+      "rejected": true
+    },
+    {
+      "job": 16830,
+      "changed": "step",
+      "rejected": true
+    }
+  ]
+}

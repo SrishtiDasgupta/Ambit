@@ -1,0 +1,234 @@
+{
+  "receipts": [
+    {
+      "source": "receipt01.jsonl",
+      "job": 16803,
+      "kind": "step",
+      "pid": 2147012,
+      "session": 2147000,
+      "scheduler": [
+        "white-lion-login",
+        2147012
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt01.jsonl",
+      "job": 16804,
+      "kind": "allocation",
+      "pid": 2147023,
+      "session": 2147000,
+      "scheduler": [
+        "white-lion-login",
+        2147000
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt01.jsonl",
+      "job": 16804,
+      "kind": "step",
+      "pid": 2147026,
+      "session": 2147000,
+      "scheduler": [
+        "white-lion-login",
+        2147026
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16805,
+      "kind": "step",
+      "pid": 2147638,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147638
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16806,
+      "kind": "allocation",
+      "pid": 2147649,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147626
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16806,
+      "kind": "step",
+      "pid": 2147652,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147652
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16807,
+      "kind": "step",
+      "pid": 2147663,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147663
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16808,
+      "kind": "step",
+      "pid": 2147664,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147664
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16809,
+      "kind": "allocation",
+      "pid": 2147683,
+      "session": 2147683,
+      "scheduler": [
+        "white-lion-login",
+        2147683
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16809,
+      "kind": "step",
+      "pid": 2147688,
+      "session": 2147688,
+      "scheduler": [
+        "white-lion-login",
+        2147688
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16811,
+      "kind": "step",
+      "pid": 2147708,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147708
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16812,
+      "kind": "step",
+      "pid": 2147718,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147718
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16815,
+      "kind": "step",
+      "pid": 2147744,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147744
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16817,
+      "kind": "allocation",
+      "pid": 2147757,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147626
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16818,
+      "kind": "allocation",
+      "pid": 2147761,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147626
+      ],
+      "match": true
+    },
+    {
+      "source": "receipt02.jsonl",
+      "job": 16821,
+      "kind": "allocation",
+      "pid": 2147771,
+      "session": 2147626,
+      "scheduler": [
+        "white-lion-login",
+        2147626
+      ],
+      "match": true
+    }
+  ],
+  "timing": {
+    "srun": {
+      "False": {
+        "samples_ms": [
+          316.921034,
+          317.113109,
+          317.267252
+        ],
+        "median_ms": 317.113109
+      },
+      "True": {
+        "samples_ms": [
+          316.99647,
+          317.022527,
+          316.805067
+        ],
+        "median_ms": 316.99647
+      }
+    },
+    "salloc": {
+      "False": {
+        "samples_ms": [
+          166.305455,
+          216.609015,
+          166.45427
+        ],
+        "median_ms": 166.45427
+      },
+      "True": {
+        "samples_ms": [
+          216.313551,
+          166.339492,
+          216.425812
+        ],
+        "median_ms": 216.313551
+      }
+    }
+  }
+}

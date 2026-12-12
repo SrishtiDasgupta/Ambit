@@ -1,0 +1,29 @@
+{
+  "effective_after_round": 4,
+  "srun_port_range": [
+    58000,
+    59999
+  ],
+  "worker_dest": "10.0.1.101",
+  "protocol": "tcp",
+  "workers": [
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4"
+  ],
+  "uid": 39200065,
+  "association_max_jobs": 3,
+  "gate_watchdog_seconds": 120,
+  "external_egress": "existing proxy-only policy",
+  "evidence": {
+    "review/isc27_v4/stage_campaign/launcher_binding/effective/white-lion-node1.txt": "425216a39ad4c0b486dde285e5f735626133026b92f357591d29baf1a86662a7",
+    "review/isc27_v4/stage_campaign/launcher_binding/effective/white-lion-node2.txt": "6a66bf07d436ab16aaaffe39d808dd9630757fabb1f3c6ce66526b36a32853fe",
+    "review/isc27_v4/stage_campaign/launcher_binding/effective/white-lion-node3.txt": "45e6bad091e9c66f9e8db140bf35afb53ed5d7825355d070326e1d81d8fedf16",
+    "review/isc27_v4/stage_campaign/launcher_binding/effective/white-lion-node4.txt": "66dd280c1aace82e2ddb99f51b0494dbac649c90e19400736b5018a6ef98de02",
+    "review/isc27_v4/stage_campaign/launcher_binding/ports.log": "7514c354cd25118a7cf3881d3e7a01c77b75604f3af7020a3109e485442e61bc",
+    "review/isc27_v4/stage_campaign/launcher_binding/verify_site.log": "50eceff6476df971f1458e2bb5880bf973875a27b2f618e30a998b60e85cc7f0",
+    "deploy/ansible/files/isc_campaign_egress/worker.nft": "e7e927be417e392b04f8a992ad5968e4e739e77d08b11467f4b0c901e04af539",
+    "deploy/ansible/isc_campaign_srun_ports.yml": "13c3d5ecb070e230a7aeb0703bdfaf653225d513896bb523c0ff40d6e8713d56"
+  }
+}

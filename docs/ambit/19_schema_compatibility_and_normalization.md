@@ -6213,3 +6213,7 @@ Stage F keeps the existing exact-cgroup profile and native successful-exec schem
 ## Option B rehearsal candidate — 11 December 2026
 
 Review the [userspace collector and receipt changes, offline tests and outstanding platform checks](isc_option_b_rehearsal_review.md) before dispatch.
+
+### Launcher receipt candidate
+
+A trial declaring `launcher_binding_policy=observed-uid-v1` uses operator-owned launcher receipts, live scheduler snapshots, native launcher lifetimes and per-host resolved-object inventories. Numbered-step and allocation edges have independent decisions. A missing step edge leaves numbered-step call attribution unknown. The library check applies to E1 as well. Historical projections retain their original semantics. [Source requirements and evidence](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)

@@ -1,0 +1,56 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  20:57:30 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  20:57:33 +0100 (0:00:03.141)       0:00:03.150 ***** 
+ok: [white-lion-login] => {
+    "check.stdout_lines": [
+        "SrunPortRange           = 58000-59999"
+    ]
+}
+ok: [white-lion-node1] => {
+    "check.stdout_lines": [
+        "\t\tip daddr 10.0.1.101 tcp dport 58000-59999 counter packets 17 bytes 2763 accept",
+        "SrunPortRange           = 58000-59999"
+    ]
+}
+ok: [white-lion-node2] => {
+    "check.stdout_lines": [
+        "\t\tip daddr 10.0.1.101 tcp dport 58000-59999 counter packets 15 bytes 2521 accept",
+        "SrunPortRange           = 58000-59999"
+    ]
+}
+ok: [white-lion-node3] => {
+    "check.stdout_lines": [
+        "\t\tip daddr 10.0.1.101 tcp dport 58000-59999 counter packets 0 bytes 0 accept",
+        "SrunPortRange           = 58000-59999"
+    ]
+}
+ok: [white-lion-node4] => {
+    "check.stdout_lines": [
+        "\t\tip daddr 10.0.1.101 tcp dport 58000-59999 counter packets 0 bytes 0 accept",
+        "SrunPortRange           = 58000-59999"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:57:33 +0100 (0:00:00.043)       0:00:03.193 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.14s
+debug ------------------------------------------------------------------- 0.04s

@@ -1,0 +1,94 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Read capacity, package and scheduler state for launcher qualification] ***
+Saturday 12 December 2026  19:46:13 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  19:46:16 +0100 (0:00:02.587)       0:00:02.594 ***** 
+ok: [white-lion-login] => {
+    "host_info.stdout_lines": [
+        "white-lion-login",
+        "       Avail Mounted on",
+        "  2140631040 /",
+        "123325120512 /nfshome",
+        "slurm-smd-client\t25.05.3-1",
+        "CliFilterPlugins        = (null)",
+        "PrologFlags             = Alloc,Contain",
+        "SlurmctldHost[0]        = white-lion-mgmt",
+        "ambit-campaign|user_srishti|3",
+        "-rw-r--r-- 1 root root 218799 Jul  5  2024 /usr/include/slurm/slurm.h",
+        "-rw-r--r-- 1 root root  18369 Jul  5  2024 /usr/include/slurm/spank.h"
+    ]
+}
+ok: [white-lion-node1] => {
+    "host_info.stdout_lines": [
+        "white-lion-node1",
+        "       Avail Mounted on",
+        "  3366285312 /",
+        "123325120512 /nfshome",
+        "slurm-smd-client\t25.05.3-1",
+        "CliFilterPlugins        = (null)",
+        "PrologFlags             = Alloc,Contain",
+        "SlurmctldHost[0]        = white-lion-mgmt",
+        "ambit-campaign|user_srishti|3"
+    ]
+}
+ok: [white-lion-node2] => {
+    "host_info.stdout_lines": [
+        "white-lion-node2",
+        "       Avail Mounted on",
+        "  3987513344 /",
+        "123325120512 /nfshome",
+        "slurm-smd-client\t25.05.3-1",
+        "CliFilterPlugins        = (null)",
+        "PrologFlags             = Alloc,Contain",
+        "SlurmctldHost[0]        = white-lion-mgmt",
+        "ambit-campaign|user_srishti|3"
+    ]
+}
+ok: [white-lion-node3] => {
+    "host_info.stdout_lines": [
+        "white-lion-node3",
+        "       Avail Mounted on",
+        "  5955145728 /",
+        "123325120512 /nfshome",
+        "slurm-smd-client\t25.05.3-1",
+        "CliFilterPlugins        = (null)",
+        "PrologFlags             = Alloc,Contain",
+        "SlurmctldHost[0]        = white-lion-mgmt",
+        "ambit-campaign|user_srishti|3"
+    ]
+}
+ok: [white-lion-node4] => {
+    "host_info.stdout_lines": [
+        "white-lion-node4",
+        "       Avail Mounted on",
+        "  2669264896 /",
+        "123325120512 /nfshome",
+        "slurm-smd-client\t25.05.3-1",
+        "CliFilterPlugins        = (null)",
+        "PrologFlags             = Alloc,Contain",
+        "SlurmctldHost[0]        = white-lion-mgmt",
+        "ambit-campaign|user_srishti|3"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  19:46:16 +0100 (0:00:00.038)       0:00:02.633 ***** 
+=============================================================================== 
+Read capacity, package and scheduler state for launcher qualification --- 2.59s
+debug ------------------------------------------------------------------- 0.04s

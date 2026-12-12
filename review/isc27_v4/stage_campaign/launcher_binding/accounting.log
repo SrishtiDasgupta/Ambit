@@ -1,0 +1,29 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Read independent scheduler times and allocated nodes for the first-open control] ***
+Saturday 12 December 2026  19:54:09 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  19:54:09 +0100 (0:00:00.536)       0:00:00.543 ***** 
+ok: [white-lion-login] => {
+    "accounting.stdout_lines": [
+        "16799|sh|COMPLETED|0:0|white-lion-node1|2026-12-12T18:51:50|2026-12-12T18:51:50|2026-12-12T18:51:50|2026-12-12T18:52:12|1|srun -p ambit -N1 -n1 -w white-lion-node1 -t 00:03:00 /bin/sh -c cat /nfshome/user_srishti/isc-campaign-shell-f23uid01/direct-first; sleep 3",
+        "16799.extern|extern|COMPLETED|0:0|white-lion-node1|2026-12-12T18:51:50|2026-12-12T18:51:50|2026-12-12T18:51:50|2026-12-12T18:52:12|1|",
+        "16799.0|sh|CANCELLED|0:53|white-lion-node1|2026-12-12T18:52:12|2026-12-12T18:52:12|2026-12-12T18:52:12|2026-12-12T18:52:12|1|srun -p ambit -N1 -n1 -w white-lion-node1 -t 00:03:00 /bin/sh -c cat /nfshome/user_srishti/isc-campaign-shell-f23uid01/direct-first; sleep 3",
+        "16800|interactive|FAILED|1:0|white-lion-node1|2026-12-12T18:51:50|2026-12-12T18:51:50|2026-12-12T18:52:12|2026-12-12T18:52:40|1|salloc -p ambit -N1 -n1 -w white-lion-node1 -t 00:03:00 srun -n1 /bin/cat /nfshome/user_srishti/isc-campaign-shell-f23uid01/allocator-first",
+        "16800.extern|extern|COMPLETED|0:0|white-lion-node1|2026-12-12T18:52:12|2026-12-12T18:52:12|2026-12-12T18:52:12|2026-12-12T18:52:40|1|",
+        "16800.0|cat|CANCELLED|0:53|white-lion-node1|2026-12-12T18:52:40|2026-12-12T18:52:40|2026-12-12T18:52:40|2026-12-12T18:52:40|1|srun -n1 /bin/cat /nfshome/user_srishti/isc-campaign-shell-f23uid01/allocator-first"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  19:54:09 +0100 (0:00:00.022)       0:00:00.565 ***** 
+=============================================================================== 
+Read independent scheduler times and allocated nodes for the first-open control --- 0.54s
+debug ------------------------------------------------------------------- 0.02s

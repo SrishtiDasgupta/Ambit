@@ -1,0 +1,38 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {stage: /opt/ambit/launcher-receipt-q1, tag: f23uid03}
+  tasks:
+    - copy:
+        src: ../../../../src/ambit/isc_launcher_receiver.py
+        dest: '{{ stage }}/src/ambit/isc_launcher_receiver.py'
+        mode: '0444'
+      when: action == 'begin'
+    - command:
+        argv: [systemd-run, '--unit=ambit-launcher-{{ tag }}', '--working-directory={{ stage }}', '--property=RuntimeMaxSec=1200', '--property=UMask=0077', /usr/bin/python3, -B, -m, src.ambit.isc_launcher_receiver, --uid, '39200065', --pins, '{{ stage }}/pins.json', --output, '{{ stage }}/journal/{{ tag }}.jsonl']
+      when: action == 'begin'
+    - wait_for: {path: /run/ambit-launcher/receipts.sock, timeout: 10}
+      when: action == 'begin'
+    - command:
+        argv:
+          - runuser
+          - -u
+          - user_srishti
+          - --
+          - python3
+          - -I
+          - -c
+          - "import socket; s=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM); s.sendto(b'1 step 1 0','/run/ambit-launcher/receipts.sock')"
+      when: action == 'begin'
+    - command: 'systemctl stop ambit-launcher-{{ tag }}'
+      when: action == 'end'
+    - file: {path: /run/ambit-launcher/receipts.sock, state: absent}
+      when: action == 'end'
+    - fetch:
+        src: '{{ item.src }}'
+        dest: '{{ playbook_dir }}/{{ item.dest }}'
+        flat: true
+      loop:
+        - {src: '{{ stage }}/journal/{{ tag }}.jsonl', dest: '{{ tag }}-clients.jsonl'}
+        - {src: '/var/lib/ambit-call-boundaries/isc-campaign-shell-{{ tag | replace(''retry'', '''') }}/events.jsonl', dest: '{{ tag }}-operator.jsonl'}
+      when: action == 'end'

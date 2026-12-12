@@ -1,0 +1,37 @@
+
+PLAY [login] *******************************************************************
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  21:39:57 +0100 (0:00:00.011)       0:00:00.011 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  21:40:17 +0100 (0:00:20.101)       0:00:20.112 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"relocated\": \"replay\", \"available\": 2123730944}",
+        "{\"relocated\": \"replay\", \"available\": 2126413824}",
+        "{\"relocated\": \"replay\", \"available\": 2131161088}",
+        "{\"relocated\": \"replay\", \"available\": 2133913600}",
+        "{\"relocated\": \"replay\", \"available\": 2140962816}",
+        "{\"relocated\": \"replay\", \"available\": 2154790912}",
+        "{\"relocated\": \"replay\", \"available\": 2158280704}",
+        "{\"relocated\": \"replay\", \"available\": 2167504896}",
+        "{\"relocated\": \"replay\", \"available\": 2173378560}",
+        "{\"relocated\": \"replay\", \"available\": 2178514944}",
+        "{\"relocated\": \"replay\", \"available\": 2183217152}",
+        "{\"relocated\": \"replay\", \"available\": 2187493376}",
+        "{\"relocated\": \"replay\", \"available\": 2192764928}",
+        "{\"before\": 2123558912, \"after\": 2192764928, \"archive\": \"/nfshome/ambit-closed-login-staging-20261212-launcher-review\", \"count\": 13}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  21:40:17 +0100 (0:00:00.032)       0:00:20.144 ***** 
+=============================================================================== 
+script ----------------------------------------------------------------- 20.10s
+debug ------------------------------------------------------------------- 0.03s

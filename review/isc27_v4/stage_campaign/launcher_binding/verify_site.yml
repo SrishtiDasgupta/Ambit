@@ -1,0 +1,15 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test "$(scontrol show config | awk '/^SrunPortRange / {print $3}')" = 58000-59999
+        if test "$(hostname -s)" != white-lion-login; then
+          test "$(sha256sum /etc/ambit-campaign-egress.nft | cut -d' ' -f1)" = '{{ lookup("file", playbook_dir + "/../../../../deploy/ansible/files/isc_campaign_egress/worker.nft", rstrip=false) | hash("sha256") }}'
+          nft list chain inet ambit_campaign_egress campaign | grep -F 'ip daddr 10.0.1.101 tcp dport 58000-59999'
+        fi
+        scontrol show config | grep '^SrunPortRange'
+      changed_when: false
+      register: check
+    - debug: var=check.stdout_lines

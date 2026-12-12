@@ -1,0 +1,88 @@
+[
+  {
+    "job": "16801",
+    "host": "white-lion-node1",
+    "archive_sha256": "2b26f97514663c9b585e6eedba4115c84f513c26a78902364ef51c43dba39579",
+    "gate": {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 423298104104649,
+      "cgroup_id": 374393,
+      "collectors_ready_ns": 423318174396729,
+      "finished_ns": 423318198367520,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "16801",
+      "started_ns": 423298103584478,
+      "status": "ready",
+      "uid": 39200065
+    },
+    "closed": true,
+    "collector_exits": {
+      "filesystem": 0,
+      "network-connect": 0,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "target": "/nfshome/user_srishti/isc-campaign-shell-f23uid02/direct-first",
+    "opens": [
+      {
+        "ordinal": 1361,
+        "pid": 2054573,
+        "entry_ns": 423320318120268,
+        "result": 3,
+        "cat_execs": [
+          2
+        ],
+        "object": [
+          0,
+          52,
+          6713282
+        ]
+      }
+    ]
+  },
+  {
+    "job": "16802",
+    "host": "white-lion-node2",
+    "archive_sha256": "9e4d571457f3e0caadf3cf7d70bad30511eebb3c0a33e641bd8e2b55bacb2cc6",
+    "gate": {
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "cgroup_first_seen_ns": 423102602190652,
+      "cgroup_id": 240066,
+      "collectors_ready_ns": 423123262725837,
+      "finished_ns": 423123292645023,
+      "gap": false,
+      "host": "white-lion-node2",
+      "job": "16802",
+      "started_ns": 423102601696304,
+      "status": "ready",
+      "uid": 39200065
+    },
+    "closed": true,
+    "collector_exits": {
+      "filesystem": 0,
+      "network-connect": 0,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "target": "/nfshome/user_srishti/isc-campaign-shell-f23uid02/allocator-first",
+    "opens": [
+      {
+        "ordinal": 1363,
+        "pid": 473063,
+        "entry_ns": 423124829845106,
+        "result": 3,
+        "cat_execs": [
+          1
+        ],
+        "object": [
+          0,
+          50,
+          6713283
+        ]
+      }
+    ]
+  }
+]

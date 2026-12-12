@@ -32,7 +32,7 @@ def printed_submissions(native, operations, job_calls, failures, jobs=()) -> dic
                 continue
             if scope not in external:
                 external[scope] = outside_launches(inventory[scope], operations)
-            owners = job_calls.get(scope, []) if external[scope] == [] else []
+            owners = op.get("launcher_step_calls", job_calls.get(scope, []) if external[scope] == [] else [])
         if len(owners) == 1:
             locator = dict(op["evidence"])
             locator.pop("ordinal", None)

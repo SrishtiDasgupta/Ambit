@@ -11462,3 +11462,7 @@ The Stage F cohort retained 15 replay-equivalent Stage E slots and accepted ten 
 ## Option B rehearsal candidate — 11 December 2026
 
 Review the [userspace collector and receipt changes, offline tests and outstanding platform checks](isc_option_b_rehearsal_review.md) before dispatch.
+
+### Post-round-4 Slurm I/O correction
+
+The campaign workers now permit TCP callbacks to login on Slurm ports 58000–59999. The first enrolled overlapping controls completed on nodes 1 and 2. Their worker traces include both first workload opens. The launcher receipt reader remains a qualification candidate. [Control records and limitations](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)

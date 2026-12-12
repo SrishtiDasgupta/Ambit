@@ -1,0 +1,83 @@
+[
+  {
+    "trial": "h-v4-gr4j-01",
+    "archive_sha256": "8bc4623894bf02802fad21c4ac4bdbf66031101919dc966387e6b9160ad6f48a",
+    "images": 175,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-lammps-01",
+    "archive_sha256": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "images": 318,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-noaa-01",
+    "archive_sha256": "b183e88208bb9abcf20201b7743f296b0acd9f4ed4e99ffb0a8d559a74a5c65d",
+    "images": 62,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-gr4j-02",
+    "archive_sha256": "925b530ff5f3a98df21fa289f9fa8ff3060580a18604c64144617c502ac360ee",
+    "images": 144,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-lammps-02",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "images": 295,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-noaa-02",
+    "archive_sha256": "2dc543969d0fd2d42db87406d00ea87ba859d1e1d4c4c7b8c0a6ac41d49118cd",
+    "images": 201,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-gr4j-03",
+    "archive_sha256": "1bbc275fce206bc21b9c24c90b8f634f92f75a92ae58111977f78ded8a99ea55",
+    "images": 146,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-lammps-03",
+    "archive_sha256": "8b5359edce8ad2b3a6eec04d335242b5550c8f24620a6965b54bd4564514bfe2",
+    "images": 303,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  },
+  {
+    "trial": "h-v4-noaa-03",
+    "archive_sha256": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+    "images": 195,
+    "launchers": [],
+    "truncated": 0,
+    "lifecycle_complete": true,
+    "collector_exit": 0
+  }
+]

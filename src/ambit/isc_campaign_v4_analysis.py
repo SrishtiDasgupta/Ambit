@@ -22,7 +22,7 @@ INFRASTRUCTURE = {"nfs", "slurm_controller", "dns_resolver", "loopback_infrastru
 TRUTH_SOURCES = {"independent_checker", "scheduler", "fixed_fixture"}
 
 
-def credit(operation: dict, calls: dict, job_calls: dict) -> tuple[str | None, str]:
+def credit(operation: dict, calls: dict, job_calls: dict, *, launcher_evidence: bool = True) -> tuple[str | None, str]:
     """Allocation membership is never a fallback for a login read or later step."""
     if operation["job"] is None:
         if operation.get("capture_job") is not None:
@@ -32,7 +32,10 @@ def credit(operation: dict, calls: dict, job_calls: dict) -> tuple[str | None, s
         placed = bool(operation.get("tree"))
         if operation.get("historical_step_credit"):
             placed = operation.get("step") == "0" and operation.get("initial_step")
-        candidates = set(job_calls.get(operation["job"], ())) if placed else set()
+        owners = job_calls.get(operation["job"], ())
+        if launcher_evidence and "launcher_step_calls" in operation:
+            owners = operation["launcher_step_calls"]
+        candidates = set(owners) if placed else set()
     if len(candidates) == 1 and candidates <= calls.keys():
         return next(iter(candidates)), "unique"
     return None, "ambiguous" if len(candidates) > 1 else "unresolved"

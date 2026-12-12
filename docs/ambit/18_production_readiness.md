@@ -8391,3 +8391,7 @@ Stage F is frozen after all 25 primary scenario slots and the 48-arm P3b compari
 ## Option B rehearsal candidate — 11 December 2026
 
 Review the [userspace collector and receipt changes, offline tests and outstanding platform checks](isc_option_b_rehearsal_review.md) before dispatch.
+
+### Launcher binding qualification after round 4
+
+The worker-to-login Slurm correction is live. Qualification separated capture of an observed UID's allocations from offline ownership. Both numbered steps and both E1 batch submissions in the enrolled control were attributable. Fresh allocation ownership remains unresolved when the launcher shares its submitting session with other possible creators. Round 5 remains held for review. [Qualification](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)

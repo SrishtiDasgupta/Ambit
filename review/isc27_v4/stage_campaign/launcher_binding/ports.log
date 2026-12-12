@@ -1,0 +1,346 @@
+
+PLAY [head:login:compute] ******************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  20:09:54 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  20:09:54 +0100 (0:00:00.104)       0:00:00.112 ***** 
+ok: [white-lion-mgmt]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  20:09:57 +0100 (0:00:02.919)       0:00:03.032 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  20:09:57 +0100 (0:00:00.113)       0:00:03.145 ***** 
+ok: [white-lion-mgmt]
+ok: [white-lion-node-small]
+ok: [white-lion-node1]
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node5]
+ok: [white-lion-node3]
+ok: [white-lion-node6]
+ok: [white-lion-node10]
+ok: [white-lion-node9]
+ok: [white-lion-node7]
+ok: [white-lion-node8]
+ok: [white-lion-node11]
+ok: [white-lion-node13]
+ok: [white-lion-node12]
+ok: [white-lion-node14]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+
+TASK [lineinfile] **************************************************************
+Saturday 12 December 2026  20:10:04 +0100 (0:00:06.459)       0:00:09.605 ***** 
+changed: [white-lion-mgmt]
+changed: [white-lion-node5]
+changed: [white-lion-node3]
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node-small]
+changed: [white-lion-node6]
+changed: [white-lion-node9]
+changed: [white-lion-node8]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node7]
+changed: [white-lion-node10]
+changed: [white-lion-node15]
+changed: [white-lion-node14]
+changed: [white-lion-node16]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  20:10:05 +0100 (0:00:01.619)       0:00:11.225 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+changed: [white-lion-mgmt]
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  20:10:06 +0100 (0:00:00.661)       0:00:11.886 ***** 
+ok: [white-lion-node5]
+ok: [white-lion-node4]
+ok: [white-lion-mgmt]
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node-small]
+ok: [white-lion-node2]
+ok: [white-lion-node6]
+ok: [white-lion-node13]
+ok: [white-lion-node10]
+ok: [white-lion-node12]
+ok: [white-lion-node11]
+ok: [white-lion-node7]
+ok: [white-lion-node9]
+ok: [white-lion-node8]
+ok: [white-lion-node14]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  20:10:07 +0100 (0:00:01.550)       0:00:13.437 ***** 
+ok: [white-lion-mgmt] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-login] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node1] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node2] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node-small] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node3] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node4] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node5] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node6] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node7] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node8] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node9] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node10] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node11] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node12] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node13] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node14] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node15] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+ok: [white-lion-node16] => {
+    "active.stdout": "SrunPortRange           = 58000-59999"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-mgmt            : ok=8    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node-small      : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node10          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node11          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node12          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node13          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node14          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node15          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node16          : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node5           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node6           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node7           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node8           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node9           : ok=6    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:10:08 +0100 (0:00:00.086)       0:00:13.523 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 6.46s
+command ----------------------------------------------------------------- 2.92s
+lineinfile -------------------------------------------------------------- 1.62s
+shell ------------------------------------------------------------------- 1.55s
+command ----------------------------------------------------------------- 0.66s
+assert ------------------------------------------------------------------ 0.11s
+assert ------------------------------------------------------------------ 0.10s
+debug ------------------------------------------------------------------- 0.09s

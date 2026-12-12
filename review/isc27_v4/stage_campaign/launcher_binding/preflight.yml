@@ -1,0 +1,16 @@
+- hosts: login:compute
+  gather_facts: false
+  tasks:
+    - name: Read capacity, package and scheduler state for launcher qualification
+      shell: |
+        hostname
+        df -B1 --output=avail,target /var/lib/ambit /nfshome
+        dpkg-query -W slurm-smd-client
+        squeue -h -p ambit -o '%i|%u|%T|%N'
+        scontrol show config | grep -E '^Prolog(Flags|[[:space:]])|^CliFilterPlugins|^SlurmctldHost'
+        sacctmgr -nP show qos format=Name,GrpJobs | grep -i ambit
+        sacctmgr -nP show assoc where user=user_srishti format=Account,User,GrpJobs
+        ls -l /usr/include/slurm/spank.h /usr/include/slurm/slurm.h 2>/dev/null || true
+      changed_when: false
+      register: host_info
+    - debug: var=host_info.stdout_lines

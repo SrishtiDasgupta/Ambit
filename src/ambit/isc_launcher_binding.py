@@ -1,0 +1,196 @@
+"""Conservative adjudication of operator-verified allocation and step evidence."""
+from collections.abc import Iterable, Mapping
+
+
+def library_guard(opens: Iterable[tuple | None], catalog: Mapping[tuple, str], *, complete: bool) -> str:
+    """Check all successful opens in one native exec generation against a same-host object catalog."""
+    kinds = {catalog.get(key) if key is not None else None for key in opens}
+    if "outside-library" in kinds:
+        return "outside-library"
+    if not complete:
+        return "incomplete-opens"
+    if not kinds or not kinds <= {"site-library", "verified-nonlibrary"}:
+        return "unclassified-open"
+    return "pass"
+
+
+def decide_owner(possible: Iterable[str], witnessed: Iterable[str], *, complete: bool,
+                 guarded: Mapping[str, str]) -> dict:
+    """Possible creators are enumerated from independent platform records, before considering receipts."""
+    candidates = set(possible)
+    claims = set(witnessed)
+    row = dict(possible=sorted(candidates), witnessed=sorted(claims))
+    if len(candidates) > 1:
+        return dict(row, status="ambiguous")
+    if not complete:
+        return dict(row, status="incomplete-candidates")
+    if not candidates:
+        return dict(row, status="missing-creator")
+    if claims != candidates:
+        return dict(row, status="conflict" if claims else "missing-witness")
+    creator = next(iter(candidates))
+    guard = guarded.get(creator, "missing-guard")
+    if guard != "pass":
+        return dict(row, status=guard)
+    return dict(row, status="unique", exec=creator)
+
+
+def scheduler_creator(receipt: dict, edge: str, uid: int) -> tuple[str, int] | None:
+    """Extract the independently observed host/SID or host/PID for exactly one scheduler object."""
+    import re
+    if edge not in ("allocation", "step"):
+        raise ValueError(edge)
+    def fields(snapshot, name):
+        return re.findall(r"(?:^|\s)" + re.escape(name) + r"=(\S+)", snapshot, re.MULTILINE)
+    job = receipt.get("job_snapshot", {})
+    job_text = job.get("stdout", "")
+    if job.get("rc") != 0 or fields(job_text, "JobId") != [str(receipt["job"])]:
+        return None
+    users = fields(job_text, "UserId")
+    if len(users) != 1 or not re.fullmatch(r"[^()\s]+\(" + str(uid) + r"\)", users[0]):
+        return None
+    identifiers = fields(job_text, "AllocNode:Sid")
+    if len(identifiers) != 1 or not re.fullmatch(r"[A-Za-z0-9._-]+:[1-9][0-9]*", identifiers[0]):
+        return None
+    if edge == "step":
+        step = receipt.get("step_snapshot", {})
+        step_text = step.get("stdout", "")
+        if step.get("rc") != 0 or fields(step_text, "StepId") != [f"{receipt['job']}.{receipt['step']}"]:
+            return None
+        identifiers = fields(step_text, "SrunHost:Pid")
+    if len(identifiers) == 1:
+        pair = re.fullmatch(r"([A-Za-z0-9._-]+):([1-9][0-9]*)", identifiers[0])
+        if pair:
+            return pair[1], int(pair[2])
+    return None
+
+
+def guard_generation(opens: list[dict], inventory: dict, *, host: str, boot: str,
+                     exec_realtime_min_ns: int | None, complete: bool) -> str:
+    """A later inventory can corroborate an object only when its ctime predates the launch."""
+    catalog = {}
+    if (inventory.get("host"), inventory.get("boot")) != (host, boot) or not exec_realtime_min_ns:
+        return "missing-host-inventory"
+    for entry in inventory["objects"].values():
+        if entry.get("status") != "verified" or entry["ctime_ns"] >= exec_realtime_min_ns:
+            continue
+        key = tuple(entry["object"])
+        kind = entry["kind"]
+        if key in catalog and catalog[key] != kind:
+            return "conflicting-object-classification"
+        catalog[key] = kind
+    keys = [tuple(row["object"]) if row.get("object") else None for row in opens]
+    return library_guard(keys, catalog, complete=complete)
+
+
+def matching_sender(receipt: dict, generations: list[dict]) -> list[dict]:
+    """The enqueued message and its receiver inspection must fall in the same native image."""
+    if receipt.get("status") != "received" or not receipt.get("sent_realtime_ns"):
+        return []
+    matches = []
+    for row in generations:
+        if not all(row.get(k) == receipt.get(k) for k in ("host", "boot", "pid", "uid", "sid", "pidns", "executable")):
+            continue
+        if not row.get("complete") or row["filename"] != "/usr/bin/" + receipt["launcher"] or row["truncated"]:
+            continue
+        if (row["latest"] is not None and row["latest"] < receipt["sent_realtime_ns"]
+                and row["start"] <= receipt["received_ns"] < row["stop"]):
+            matches.append(row)
+    return matches
+
+
+def receipt_edge(receipts: list[dict], generations: list[dict], guards: dict, *, edge: str,
+                 uid: int, candidates_complete: bool) -> dict:
+    """Resolve one scheduler object. A receipt can corroborate but never remove a possible creator."""
+    if not receipts:
+        return dict(status="missing-witness")
+    jobs = {r.get("job") for r in receipts}
+    objects = jobs if edge == "allocation" else {(r.get("job"), r.get("step")) for r in receipts}
+    if len(objects) != 1:
+        return dict(status="conflict")
+    checks = {scheduler_creator(r, edge, uid) for r in receipts}
+    if None in checks or len(checks) != 1:
+        return dict(status="missing-or-conflicting-scheduler-evidence")
+    host, number = next(iter(checks))
+    claims = set()
+    for r in receipts:
+        matches = matching_sender(r, generations)
+        if len(matches) != 1:
+            return dict(status="unproven-sender")
+        claims.add(matches[0]["id"])
+    if edge == "step":
+        # The independent scheduler field identifies the launcher PID. Require
+        # the same process lifetime as the kernel-authenticated message.
+        possible = {g["id"] for g in generations if g["host"] == host and g["pid"] == number
+                    and g["uid"] == uid and any(g["boot"] == r["boot"] and g["start"] <= r["received_ns"]
+                                                and (g["stop"] is None or r["received_ns"] < g["stop"]) for r in receipts)}
+    else:
+        # Keep older launchers, including launchers without receipts. The
+        # earliest controller snapshot is an upper bound on creation only.
+        possible = {g["id"] for g in generations if g["host"] == host and g["sid"] == number
+                    and g["uid"] == uid and all(g["host"] != r["host"] or g["boot"] != r["boot"]
+                                                or g["start"] <= min(r["received_ns"],r["job_snapshot"]["end"]) for r in receipts)}
+    return decide_owner(possible, claims, complete=candidates_complete, guarded=guards)
+
+
+def call_for_generation(row: dict, calls: dict) -> list[str]:
+    """Bind the exec to the enrolled fork, independent of the call return."""
+    ancestors = {(pid, born) for pid, born, _ in row["ancestry"]}
+    return sorted({key for key, call in calls.items() for window in call.get("executor_windows", [])
+                   if window["host"] == row["host"] and window["boot"] == row["boot"]
+                   and any(pid == window["pid"] and window["begin"] <= born <= window["end"]
+                           for pid, born in ancestors)})
+
+
+def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict, calls: dict,
+                      session_audits: dict, *, uid: int, all_images: tuple | list = ()) -> tuple[dict, dict, list, dict]:
+    """Return allocation and step edges separately. Only an audited session can yield fresh allocation credit."""
+    from collections import defaultdict
+    guards = {r["id"]: guard_generation(r["opens"], inventories.get((r["host"],r["boot"]), {}),
+                                        host=r["host"],boot=r["boot"],exec_realtime_min_ns=r["earliest"],
+                                        complete=r["complete"]) for r in rows}
+    by_id = {r["id"]:r for r in rows}
+    accepted = [r for r in receipts if r.get("status") == "received" and r["uid"] == uid]
+    job_receipts = defaultdict(list)
+    step_receipts = defaultdict(list)
+    for r in accepted:
+        job_receipts[str(r["job"])].append(r)
+        if r["kind"] == "step":
+            step_receipts[str(r["job"]),str(r["step"])].append(r)
+    decisions = []
+    alloc, steps = {}, {}
+    for (job,step), claims in step_receipts.items():
+        # A live scheduler PID selects a single host process. Its image must span the datagram.
+        d=receipt_edge(claims,rows,guards,edge="step",uid=uid,candidates_complete=True)
+        owners=call_for_generation(by_id[d["exec"]],calls) if d.get("exec") else []
+        if len(owners)==1:
+            steps[job,step]=owners
+        decisions.append(dict(d,edge="step",job=job,step=step,calls=owners))
+    for job, claims in job_receipts.items():
+        # Subsequent step receipts are never allocation claims when the allocator callback exists.
+        creators=[r for r in claims if r["kind"]=="allocation"]
+        if not creators:
+            creators=[r for r in claims if scheduler_creator(r,"allocation",uid)==(r["host"],r["sid"])]
+        keys={(r["host"],r["boot"],r["sid"]) for r in creators}
+        audit=session_audits.get((*next(iter(keys)),job)) if len(keys)==1 else None
+        complete=bool(audit and audit.get("complete") is True and audit.get("evidence")
+                      and isinstance(audit.get("possible_execs"),list))
+        d=receipt_edge(creators,rows,guards,edge="allocation",uid=uid,candidates_complete=complete)
+        if "possible" in d:
+            other = {image["id"] for image in all_images
+                     for claim in creators if (image["host"],image["boot"],image["sid"],image["uid"])
+                     == (claim["host"],claim["boot"],claim["sid"],uid)
+                     and image["start"] <= min(claim["received_ns"],claim["job_snapshot"]["end"])}
+            # An independently closed audit can rule an image out only with an
+            # explicit evidence locator (e.g. retirement before job creation).
+            ruled_out = {k for k,v in audit.get("excluded_with_evidence", {}).items() if v} if complete else set()
+            other -= ruled_out
+            # A second creator can be unbound or use another Slurm client. Never
+            # discard it because it lacks a plugin receipt or native launcher row.
+            d=decide_owner(set(d["possible"]) | other | (set(audit["possible_execs"]) if complete else set()), d["witnessed"],
+                           complete=complete,guarded=guards)
+        owners=call_for_generation(by_id[d["exec"]],calls) if d.get("exec") else []
+        if len(owners)==1:
+            alloc[job]=owners
+        decisions.append(dict(d,edge="allocation",job=job,calls=owners))
+    return alloc, steps, decisions, guards

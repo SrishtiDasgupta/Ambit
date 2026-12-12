@@ -1,0 +1,154 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  21:00:12 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login] => (item=/opt/ambit/launcher-receipt-q1)
+ok: [white-lion-login] => (item=/opt/ambit/launcher-receipt-q1/src)
+ok: [white-lion-login] => (item=/opt/ambit/launcher-receipt-q1/src/ambit)
+ok: [white-lion-login] => (item=/run/ambit-launcher)
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  21:00:15 +0100 (0:00:03.356)       0:00:03.365 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  21:00:16 +0100 (0:00:00.511)       0:00:03.876 ***** 
+ok: [white-lion-login] => (item=launcher_receipt.so)
+ok: [white-lion-login] => (item=cli_filter_ambit_receipt.so)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  21:00:18 +0100 (0:00:02.626)       0:00:06.503 ***** 
+ok: [white-lion-login] => (item=isc_launcher_receiver.py)
+ok: [white-lion-login] => (item=isc_campaign_call_witness.py)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  21:00:21 +0100 (0:00:02.615)       0:00:09.119 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  21:00:22 +0100 (0:00:01.323)       0:00:10.442 ***** 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  21:00:24 +0100 (0:00:01.955)       0:00:12.398 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  21:00:46 +0100 (0:00:22.027)       0:00:34.426 ***** 
+ok: [white-lion-login] => {
+    "control.stderr_lines": [
+        "salloc: Granted job allocation 16806",
+        "salloc: Nodes white-lion-node2 are ready for job",
+        "salloc: Relinquishing job allocation 16806",
+        "salloc: Granted job allocation 16809",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16809",
+        "srun: job 16810 queued and waiting for resources",
+        "srun: job 16810 has been allocated resources",
+        "srun: job 16811 queued and waiting for resources",
+        "srun: job 16811 has been allocated resources",
+        "srun: job 16812 queued and waiting for resources",
+        "srun: job 16812 has been allocated resources",
+        "srun: job 16813 queued and waiting for resources",
+        "srun: job 16813 has been allocated resources",
+        "srun: job 16814 queued and waiting for resources",
+        "srun: job 16814 has been allocated resources",
+        "srun: job 16815 queued and waiting for resources",
+        "srun: job 16815 has been allocated resources",
+        "salloc: Pending job allocation 16816",
+        "salloc: job 16816 queued and waiting for resources",
+        "salloc: job 16816 has been allocated resources",
+        "salloc: Granted job allocation 16816",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16816",
+        "salloc: Pending job allocation 16817",
+        "salloc: job 16817 queued and waiting for resources",
+        "salloc: job 16817 has been allocated resources",
+        "salloc: Granted job allocation 16817",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16817",
+        "salloc: Pending job allocation 16818",
+        "salloc: job 16818 queued and waiting for resources",
+        "salloc: job 16818 has been allocated resources",
+        "salloc: Granted job allocation 16818",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16818",
+        "salloc: Pending job allocation 16819",
+        "salloc: job 16819 queued and waiting for resources",
+        "salloc: job 16819 has been allocated resources",
+        "salloc: Granted job allocation 16819",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16819",
+        "salloc: Job allocation 16819 has been revoked.",
+        "salloc: Pending job allocation 16820",
+        "salloc: job 16820 queued and waiting for resources",
+        "salloc: job 16820 has been allocated resources",
+        "salloc: Granted job allocation 16820",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16820",
+        "salloc: Pending job allocation 16821",
+        "salloc: job 16821 queued and waiting for resources",
+        "salloc: job 16821 has been allocated resources",
+        "salloc: Granted job allocation 16821",
+        "salloc: Nodes white-lion-node1 are ready for job",
+        "salloc: Relinquishing job allocation 16821"
+    ]
+}
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  21:00:46 +0100 (0:00:00.016)       0:00:34.443 ***** 
+ok: [white-lion-login] => {
+    "control.stdout_lines": [
+        "{\"pid\": 2147663, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"sleep\", \"3\"], \"exit\": 0}",
+        "{\"pid\": 2147664, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node2\", \"sleep\", \"3\"], \"exit\": 0}",
+        "{\"pid\": 2147688, \"argv\": [\"srun\", \"--jobid=16809\", \"-n1\", \"sleep\", \"2\"], \"exit\": 0}",
+        "{\"pid\": 2147683, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/sh\", \"-c\", \"echo \\\"$SLURM_JOB_ID\\\" > \\\"$1\\\"; sleep 8\", \"sh\", \"/tmp/tmpo9x1_wvl/job\"], \"exit\": 0}",
+        "{\"pid\": 2147700, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 0, \"enabled\": false, \"wall_ns\": 316921034}",
+        "{\"pid\": 2147708, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 0, \"enabled\": true, \"wall_ns\": 316996470}",
+        "{\"pid\": 2147718, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 1, \"enabled\": true, \"wall_ns\": 317022527}",
+        "{\"pid\": 2147728, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 1, \"enabled\": false, \"wall_ns\": 317113109}",
+        "{\"pid\": 2147736, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 2, \"enabled\": false, \"wall_ns\": 317267252}",
+        "{\"pid\": 2147744, \"argv\": [\"srun\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"srun\", \"pair\": 2, \"enabled\": true, \"wall_ns\": 316805067}",
+        "{\"pid\": 2147754, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 0, \"enabled\": false, \"wall_ns\": 166305455}",
+        "{\"pid\": 2147757, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 0, \"enabled\": true, \"wall_ns\": 216313551}",
+        "{\"pid\": 2147761, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 1, \"enabled\": true, \"wall_ns\": 166339492}",
+        "{\"pid\": 2147765, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 1, \"enabled\": false, \"wall_ns\": 216609015}",
+        "{\"pid\": 2147768, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 2, \"enabled\": false, \"wall_ns\": 166454270}",
+        "{\"pid\": 2147771, \"argv\": [\"salloc\", \"-p\", \"ambit\", \"-N1\", \"-n1\", \"-t\", \"2\", \"-w\", \"white-lion-node1\", \"/bin/true\"], \"exit\": 0}",
+        "{\"launcher\": \"salloc\", \"pair\": 2, \"enabled\": true, \"wall_ns\": 216425812}"
+    ]
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  21:00:46 +0100 (0:00:00.011)       0:00:34.455 ***** 
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=10   changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  21:00:47 +0100 (0:00:00.490)       0:00:34.945 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------ 22.03s
+file -------------------------------------------------------------------- 3.36s
+copy -------------------------------------------------------------------- 2.63s
+copy -------------------------------------------------------------------- 2.62s
+copy -------------------------------------------------------------------- 1.96s
+copy -------------------------------------------------------------------- 1.32s
+file -------------------------------------------------------------------- 0.51s
+fetch ------------------------------------------------------------------- 0.49s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.01s

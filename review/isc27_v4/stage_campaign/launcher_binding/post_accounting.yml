@@ -1,0 +1,8 @@
+- hosts: login
+  gather_facts: false
+  tasks:
+    - command:
+        argv: [sacct, '-nP', '--starttime=2026-12-12T19:40:00', '-u', user_srishti, '-o', 'JobIDRaw,JobName,State,ExitCode,NodeList,Submit,Start,End,SubmitLine%512']
+      register: rows
+      changed_when: false
+    - debug: var=rows.stdout_lines

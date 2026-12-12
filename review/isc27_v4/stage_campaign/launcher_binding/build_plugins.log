@@ -1,0 +1,45 @@
+
+PLAY [head] ********************************************************************
+
+TASK [tempfile] ****************************************************************
+Saturday 12 December 2026  20:42:22 +0100 (0:00:00.006)       0:00:00.006 ***** 
+changed: [white-lion-mgmt]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  20:42:23 +0100 (0:00:00.479)       0:00:00.486 ***** 
+changed: [white-lion-mgmt]
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  20:42:25 +0100 (0:00:02.124)       0:00:02.610 ***** 
+changed: [white-lion-mgmt]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  20:42:27 +0100 (0:00:02.154)       0:00:04.765 ***** 
+ok: [white-lion-mgmt] => {
+    "result.stdout_lines": [
+        "066407b2dc2d55c0d1adb78e4d4704c642ded560ed045e885c235e0bfc33d6c3  /var/tmp/slurm-build/slurm-smd-dev_25.05.3-1_amd64.deb",
+        "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55  launcher_receipt.c",
+        "20905596960211ad92e4a303a39f87234c6d91b1733b76870f0fee408a221bc4  cli_filter_ambit_receipt.so",
+        "b8daab808e0e99d07943830de40354f1ff2ebe02bcf968c3df7a7b264112d5dc  launcher_receipt.so",
+        "265c894adf2348550ee3a113199053587c5085806f95c957fe8d97b55e0367de  headers/usr/include/slurm/spank.h",
+        "5523bebb61b34500b88361375ab77d2eb56776482dece6a6c86a73fbbab327fd  headers/usr/include/slurm/slurm_version.h"
+    ]
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  20:42:27 +0100 (0:00:00.025)       0:00:04.790 ***** 
+changed: [white-lion-mgmt] => (item=launcher_receipt.so)
+changed: [white-lion-mgmt] => (item=cli_filter_ambit_receipt.so)
+
+PLAY RECAP *********************************************************************
+white-lion-mgmt            : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:42:28 +0100 (0:00:01.272)       0:00:06.063 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.16s
+copy -------------------------------------------------------------------- 2.12s
+fetch ------------------------------------------------------------------- 1.27s
+tempfile ---------------------------------------------------------------- 0.48s
+debug ------------------------------------------------------------------- 0.03s

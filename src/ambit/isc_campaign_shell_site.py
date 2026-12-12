@@ -61,20 +61,24 @@ def prepare(root: Path) -> dict:
         raise ValueError("Observer artifacts differ from F2.2")
     control = json.loads((root / "control-input.json").read_bytes())
     campaign = bool(control.get("campaign_slot") or control.get("lifecycle_control"))
-    if campaign:
+    uid_candidate = candidate.get("capture_scope") == "observed-uid"
+    if campaign or uid_candidate:
         site = json.loads(Path("/var/lib/ambit-readiness/site.json").read_bytes())
         for helper in ("isc_scope_e1_live", "isc_scope_s1_live", "isc_campaign_trial_lifecycle","isc_campaign_shell_site"):
             path = root / ("operator.py" if helper == "isc_campaign_shell_site" else helper + ".py")
-            if sha(path) != site["login"]["/nfshome/ambit-live-round1/src/ambit/" + helper + ".py"]:
+            expected_helper = site["login"]["/nfshome/ambit-live-round1/src/ambit/" + helper + ".py"]
+            if uid_candidate and helper == "isc_campaign_shell_site":
+                expected_helper = candidate["operator_sha256"]
+            if sha(path) != expected_helper:
                 raise ValueError(f"Unverified campaign helper: {helper}")
     sustained = control.get("kind") == "sustained"
     if sustained and candidate.get("version") != "F2.4":
         raise ValueError("Sustained qualification requires F2.4")
     for launcher in ("isc_scope_e1_live.py", "isc_scope_s1_live.py"):
         expected = manifest["launchers_sha256"][launcher]
-        if launcher == "isc_scope_e1_live.py" and (sustained or campaign):
+        if launcher == "isc_scope_e1_live.py" and (sustained or campaign or uid_candidate):
             expected = control["worker_launcher_sha256"]
-        if launcher == "isc_scope_s1_live.py" and campaign:
+        if launcher == "isc_scope_s1_live.py" and (campaign or uid_candidate):
             profile = json.loads(Path("/var/lib/ambit-readiness/site.json").read_bytes())
             expected = profile["login"]["/nfshome/ambit-live-round1/src/ambit/" + launcher]
         if sha(root / launcher) != expected:
@@ -115,6 +119,7 @@ def prepare(root: Path) -> dict:
     (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
     independent = gate and gate_config.get("name_independent") is True
     return dict(setup, campaign=campaign, control_minutes=control.get("control_minutes",20), lifecycle_control=control.get("lifecycle_control", False), f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
+                uid_capture=independent and candidate.get("capture_scope") == "observed-uid",
                 name_independent=independent, excluded_jobs=gate_config["excluded_jobs"] if independent else [],
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
                 spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
@@ -123,9 +128,32 @@ def prepare(root: Path) -> dict:
                 qualification=control.get("kind") in {"qualification", "rehearsal"})
 
 
+def record_launcher_config(root: Path) -> None:
+    """Preserve the resolved identities of Slurm configuration files before an enrolled job can launch."""
+    from isc_launcher_object_catalog import inspect_site_object
+    paths = ("/etc/slurm/slurm.conf", "/etc/slurm/plugstack.conf",
+             "/etc/slurm/flexcluster-ambit-slurm.conf", "/etc/slurm/flexcluster-ambit.plugstack.conf",
+             "/etc/slurm/flexcluster-ambit-egress.conf")
+    result = dict(host=os.uname().nodename, boot=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                  objects={path: inspect_site_object(path) for path in paths})
+    with (root/"launcher-config.json").open("x") as stream:
+        json.dump(result, stream, sort_keys=True)
+
+
+def uid_capture_scope(snapshot: str, job: str, uid: int) -> dict | None:
+    """Authorize data collection independently of submitting process identity."""
+    ids = re.findall(r"(?:^|\s)JobId=(\S+)", snapshot)
+    users = re.findall(r"(?:^|\s)UserId=(\S+)", snapshot)
+    states = re.findall(r"(?:^|\s)JobState=(\S+)", snapshot)
+    if (ids != [job] or len(users) != 1 or not re.fullmatch(r"[^()]+\(" + str(uid) + r"\)", users[0])
+            or states not in (["CONFIGURING"], ["RUNNING"], ["COMPLETING"])):
+        return None
+    return dict(job=job, uid=uid, capture_eligible=True, reason="observed-uid", ownership="unevaluated")
+
+
 def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False, fail_open_on_setup_error: bool = False,
            spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False,
-           extra_seconds: int = 0, name_independent: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
+           extra_seconds: int = 0, name_independent: bool = False, uid_capture: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -165,24 +193,30 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
                                  text=True, capture_output=True, timeout=5)
             if raw.returncode:
                 continue
-            try:
-                snapshot = parse_snapshot(raw.stdout)
-            except ValueError:
-                continue
-            if snapshot["uid"] != user.pw_uid or not name_independent and snapshot["workdir"] != str(WORK):
-                continue
+            if uid_capture:
+                scope = uid_capture_scope(raw.stdout, job, user.pw_uid)
+                if scope is None:
+                    continue
+            else:
+                try:
+                    snapshot = parse_snapshot(raw.stdout)
+                except (KeyError, ValueError):
+                    continue
+                if snapshot["uid"] != user.pw_uid or not name_independent and snapshot["workdir"] != str(WORK):
+                    continue
             target = Path(f"/sys/fs/cgroup/system.slice/slurmstepd.scope/job_{job}")
             if not target.is_dir():
                 status[job] = dict(flagged=True, reason="job-cgroup-not-yet-present")
                 continue
             first_seen = seen.setdefault(job, clock())
-            verdict = authorizer.examine(snapshot)
-            admitted_at = clock() if verdict["admitted"] else None
+            verdict = scope if uid_capture else authorizer.examine(snapshot)
+            eligible = verdict["capture_eligible"] if uid_capture else verdict["admitted"]
+            admitted_at = clock() if eligible else None
             status[job] = verdict
             if not name_independent and name.endswith("-delayed"):
                 status[job] = dict(verdict, flagged=True, reason="deliberately-withheld-admission")
                 continue
-            if not verdict["admitted"]:
+            if not eligible:
                 continue
             subset = root / ("job-" + job)
             subset.mkdir(mode=0o700)
@@ -199,11 +233,13 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
                     status="unavailable", failure_reason=reason, failed_ns=clock())).encode(), 0o400)
 
             def record_ready(binding):
+                if uid_capture:
+                    record_launcher_config(subset)
                 bound.update(binding)
                 if gate:
                     marker = F23_STATE/"ready"/(job+".json")
                     write_new(marker, json.dumps(dict(
-                        host=host, boot=binding["boot_id"], job=job, uid=user.pw_uid, admitted=verdict["admitted"],
+                        host=host, boot=binding["boot_id"], job=job, uid=user.pw_uid, admitted=eligible,
                         cgroup_id=binding["target_cgroup_id"],
                         worker_admission_ns=admitted_at,
                         collectors_ready_ns=binding["collectors_ready_boottime_ns"],
@@ -219,7 +255,7 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
                     continue
                 options = {"until_retired": True} if campaign else {"notice_seconds": 2260} if sustained else {}
                 report = capture_worker_job(subset, job, record_ready,
-                                            authority=authority, admission=verdict, **options)
+                                            authority=None if uid_capture else authority, admission=None if uid_capture else verdict, **options)
                 if fail_open_on_setup_error and not bound:
                     unavailable("capture-setup-failed")
                 body_path = WORK / f"body-{job}.json"
@@ -268,7 +304,7 @@ def observed_worker(setup: dict, host: str) -> dict:
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
                         spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
                         qualification=setup["qualification"], extra_seconds=setup["extra_seconds"], name_independent=setup["name_independent"],
-                        excluded_jobs=setup["excluded_jobs"])
+                        uid_capture=setup["uid_capture"], excluded_jobs=setup["excluded_jobs"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
     return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)
@@ -287,6 +323,8 @@ def main() -> None:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         setup = prepare(ROOT)
         if host == "white-lion-login":
+            if setup["uid_capture"]:
+                record_launcher_config(ROOT)
             import isc_scope_s1_live as supervisor
             from isc_scope_e1_live import wait_for
 
@@ -348,6 +386,11 @@ def main() -> None:
                         drain(time.monotonic())
                     (AUTHORITY/"trial-closed").touch()
                 result["storage_stop"] = (ROOT/"reserve-stop").exists()
+            elif setup["uid_capture"] and (ROOT/"candidate.json").is_file() and json.loads(
+                    (ROOT/"candidate.json").read_bytes()).get("enrolled_qualification") is True:
+                from isc_campaign_call_witness import BoundaryReceiver, STORE
+                receiver = BoundaryReceiver(STORE/ROOT.name, ROOT.name, 39200065)
+                result = supervisor.controller(ROOT, timeout=timeout, boundary_receiver=receiver)
             else:
                 result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
         else:

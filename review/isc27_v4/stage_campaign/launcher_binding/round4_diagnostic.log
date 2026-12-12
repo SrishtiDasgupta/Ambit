@@ -1,0 +1,72 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  20:04:26 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  20:04:29 +0100 (0:00:03.087)       0:00:03.095 ***** 
+ok: [white-lion-node1] => {
+    "diagnosis.stdout_lines": [
+        "white-lion-node1.gcs-devcloud.hpc.lrz.de",
+        "10.0.1.101      white-lion-login.gcs-devcloud.hpc.lrz.de white-lion-login",
+        "10.0.1.37       white-lion-node1.gcs-devcloud.hpc.lrz.de white-lion-node1",
+        "PrologEpilogTimeout     = 65534",
+        "SlurmctldTimeout        = 30 sec",
+        "SlurmdLogFile           = /var/log/slurm/slurmd.log",
+        "SrunPortRange           = 0-0",
+        "Dec 12 17:51:29 white-lion-node1 slurmd[2035027]: [2026-12-12T17:51:29.004] warning: slurmstepd startup took 119 sec, possible file system problem or full memory",
+        "Dec 12 17:51:35 white-lion-node1 slurmd[2035027]: [2026-12-12T17:51:35.366] launch task StepId=16796.0 request from UID:39200065 GID:39200065 HOST:10.0.1.101 PORT:54754",
+        "Dec 12 17:51:35 white-lion-node1 slurmd[2035027]: [2026-12-12T17:51:35.366] task/affinity: lllp_distribution: JobId=16796 implicit auto binding: sockets,one_thread, dist 8192",
+        "Dec 12 17:51:35 white-lion-node1 slurmd[2035027]: [2026-12-12T17:51:35.366] task/affinity: _task_layout_lllp_cyclic: _task_layout_lllp_cyclic",
+        "Dec 12 17:51:35 white-lion-node1 slurmd[2035027]: [2026-12-12T17:51:35.367] task/affinity: _lllp_generate_cpu_bind: _lllp_generate_cpu_bind jobid [16796]: mask_cpu,one_thread, 0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80",
+        "Dec 12 17:56:58 white-lion-node1 slurmd[2035027]: [2026-12-12T17:56:58.418] warning: slurmstepd startup took 120 sec, possible file system problem or full memory",
+        "Dec 12 17:57:04 white-lion-node1 slurmd[2035027]: [2026-12-12T17:57:04.770] launch task StepId=16798.0 request from UID:39200065 GID:39200065 HOST:10.0.1.101 PORT:41600",
+        "Dec 12 17:57:04 white-lion-node1 slurmd[2035027]: [2026-12-12T17:57:04.771] task/affinity: lllp_distribution: JobId=16798 implicit auto binding: sockets,one_thread, dist 8192",
+        "Dec 12 17:57:04 white-lion-node1 slurmd[2035027]: [2026-12-12T17:57:04.771] task/affinity: _task_layout_lllp_cyclic: _task_layout_lllp_cyclic",
+        "Dec 12 17:57:04 white-lion-node1 slurmd[2035027]: [2026-12-12T17:57:04.771] task/affinity: _lllp_generate_cpu_bind: _lllp_generate_cpu_bind jobid [16798]: mask_cpu,one_thread, 0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80",
+        "Dec 12 17:51:35 white-lion-node1 kernel: AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.37 DST=10.0.1.101 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=39488 DF PROTO=TCP SPT=39030 DPT=40135 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+        "Dec 12 17:57:04 white-lion-node1 kernel: AMBIT_CAMPAIGN_REJECT IN= OUT=ens3 SRC=10.0.1.37 DST=10.0.1.101 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=57024 DF PROTO=TCP SPT=55064 DPT=43639 WINDOW=42340 RES=0x00 SYN URGP=0 UID=39200065 GID=39200065 ",
+        "[2026-12-12T17:49:29.149] [16796.extern] task/cgroup: _memcg_initialize: job: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:49:29.149] [16796.extern] task/cgroup: _memcg_initialize: step: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:51:29.004] [16796.extern] prolog for job 16796 ran for 119 seconds",
+        "[2026-12-12T17:51:35.366] launch task StepId=16796.0 request from UID:39200065 GID:39200065 HOST:10.0.1.101 PORT:54754",
+        "[2026-12-12T17:51:35.366] task/affinity: lllp_distribution: JobId=16796 implicit auto binding: sockets,one_thread, dist 8192",
+        "[2026-12-12T17:51:35.367] task/affinity: _lllp_generate_cpu_bind: _lllp_generate_cpu_bind jobid [16796]: mask_cpu,one_thread, 0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80",
+        "[2026-12-12T17:51:35.464] [16796.0] task/cgroup: _memcg_initialize: job: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:51:35.464] [16796.0] task/cgroup: _memcg_initialize: step: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:51:35.493] [16796.0] error: connect io: No route to host",
+        "[2026-12-12T17:51:35.495] [16796.0] error: _fork_all_tasks: IO setup failed: Slurmd could not connect IO",
+        "[2026-12-12T17:51:35.496] [16796.0] error: job_manager: exiting abnormally: Slurmd could not connect IO",
+        "[2026-12-12T17:51:35.500] [16796.0] get_exit_code task 0 died by signal: 53",
+        "[2026-12-12T17:51:35.512] [16796.0] stepd_cleanup: done with step (rc[0xfb5]:Slurmd could not connect IO, cleanup_rc[0xfb5]:Slurmd could not connect IO)",
+        "[2026-12-12T17:51:35.523] [16796.extern] x11 forwarding shutdown complete",
+        "[2026-12-12T17:51:35.531] [16796.extern] done with step",
+        "[2026-12-12T17:54:58.558] [16798.extern] task/cgroup: _memcg_initialize: job: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:54:58.558] [16798.extern] task/cgroup: _memcg_initialize: step: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:56:58.418] [16798.extern] prolog for job 16798 ran for 120 seconds",
+        "[2026-12-12T17:57:04.770] launch task StepId=16798.0 request from UID:39200065 GID:39200065 HOST:10.0.1.101 PORT:41600",
+        "[2026-12-12T17:57:04.771] task/affinity: lllp_distribution: JobId=16798 implicit auto binding: sockets,one_thread, dist 8192",
+        "[2026-12-12T17:57:04.771] task/affinity: _lllp_generate_cpu_bind: _lllp_generate_cpu_bind jobid [16798]: mask_cpu,one_thread, 0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80",
+        "[2026-12-12T17:57:04.852] [16798.0] task/cgroup: _memcg_initialize: job: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:57:04.852] [16798.0] task/cgroup: _memcg_initialize: step: alloc=97452MB mem.limit=96964MB memsw.limit=unlimited",
+        "[2026-12-12T17:57:04.881] [16798.0] error: connect io: No route to host",
+        "[2026-12-12T17:57:04.882] [16798.0] error: _fork_all_tasks: IO setup failed: Slurmd could not connect IO",
+        "[2026-12-12T17:57:04.883] [16798.0] error: job_manager: exiting abnormally: Slurmd could not connect IO",
+        "[2026-12-12T17:57:04.888] [16798.0] get_exit_code task 0 died by signal: 53",
+        "[2026-12-12T17:57:04.900] [16798.0] stepd_cleanup: done with step (rc[0xfb5]:Slurmd could not connect IO, cleanup_rc[0xfb5]:Slurmd could not connect IO)",
+        "[2026-12-12T17:57:04.911] [16798.extern] x11 forwarding shutdown complete",
+        "[2026-12-12T17:57:04.921] [16798.extern] done with step"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:04:29 +0100 (0:00:00.021)       0:00:03.117 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.09s
+debug ------------------------------------------------------------------- 0.02s

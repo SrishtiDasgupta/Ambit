@@ -1,0 +1,101 @@
+
+PLAY [Apply or inspect the AMBIT campaign worker-only UID firewall] ************
+
+TASK [ansible.builtin.assert] **************************************************
+Saturday 12 December 2026  20:10:08 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Check that the selected workers match the pinned policy and are idle] ****
+Saturday 12 December 2026  20:10:08 +0100 (0:00:00.024)       0:00:00.031 ***** 
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [ansible.builtin.assert] **************************************************
+Saturday 12 December 2026  20:10:09 +0100 (0:00:00.754)       0:00:00.786 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 12 December 2026  20:10:09 +0100 (0:00:00.046)       0:00:00.832 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 12 December 2026  20:10:11 +0100 (0:00:02.162)       0:00:02.995 ***** 
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+
+TASK [ansible.builtin.systemd_service] *****************************************
+Saturday 12 December 2026  20:10:13 +0100 (0:00:01.513)       0:00:04.508 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+
+TASK [Read back effective firewall and policy hashes] **************************
+Saturday 12 December 2026  20:10:14 +0100 (0:00:01.726)       0:00:06.235 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 12 December 2026  20:10:15 +0100 (0:00:00.770)       0:00:07.006 ***** 
+changed: [white-lion-node2 -> localhost]
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node1 -> localhost]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=8    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=8    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=8    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=8    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:10:16 +0100 (0:00:00.706)       0:00:07.713 ***** 
+=============================================================================== 
+ansible.builtin.copy ---------------------------------------------------- 2.16s
+ansible.builtin.systemd_service ----------------------------------------- 1.73s
+ansible.builtin.copy ---------------------------------------------------- 1.51s
+Read back effective firewall and policy hashes -------------------------- 0.77s
+Check that the selected workers match the pinned policy and are idle ---- 0.75s
+ansible.builtin.copy ---------------------------------------------------- 0.71s
+ansible.builtin.assert -------------------------------------------------- 0.05s
+ansible.builtin.assert -------------------------------------------------- 0.02s

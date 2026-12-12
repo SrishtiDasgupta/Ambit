@@ -1,5 +1,6 @@
 - import_playbook: ../../../../deploy/ansible/campaign_storage_preflight.yml
   vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}
+- import_playbook: ../launcher_binding/verify_site.yml
 - hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
   gather_facts: false
   become: true

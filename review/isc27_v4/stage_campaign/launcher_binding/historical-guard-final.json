@@ -1,0 +1,671 @@
+[
+  {
+    "tag": "f23r11797073298",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2086073,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16766"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/bddd2a13-bc98-4e9d-934f-90a448a26076/141",
+    "archive_sha256": "8bc4623894bf02802fad21c4ac4bdbf66031101919dc966387e6b9160ad6f48a",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-gr4j-01/project/run_gr4j.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797070769",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2079065,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16764"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/68eddfec-a572-436f-923e-4c42df468688/70",
+    "archive_sha256": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-01/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797070769",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2079908,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/68eddfec-a572-436f-923e-4c42df468688/170",
+    "archive_sha256": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "opens": 19,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-01/project/run_lammps2.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797070769",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2079955,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16765"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/68eddfec-a572-436f-923e-4c42df468688/179",
+    "archive_sha256": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-01/project/run_lammps3.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797070769",
+    "host": "white-lion-node1",
+    "scope": "16764",
+    "pid": 1971450,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/f62ecb43-71cd-43df-9047-e188ea16a88c/5",
+    "archive_sha256": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da",
+    "opens": 68,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797070769",
+    "host": "white-lion-node1",
+    "scope": "16765",
+    "pid": 1974418,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/ed3fadf4-75ff-4023-9628-da4f70141d60/5",
+    "archive_sha256": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da",
+    "opens": 34,
+    "complete": false,
+    "guard": "incomplete-opens",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797084076",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2102021,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16774"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1873c70a-d06d-43f1-84f5-fbae0661693c/95",
+    "archive_sha256": "925b530ff5f3a98df21fa289f9fa8ff3060580a18604c64144617c502ac360ee",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-gr4j-02/project/gr4j_job.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2095597,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16768"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/51",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2095820,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16769"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/88",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job2.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2096341,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16771"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/146",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job3.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2096473,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16772"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/163",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job4.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2096668,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/191",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 19,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job5.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2096715,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16773"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/9200c928-d340-4afa-b645-1034086b0651/200",
+    "archive_sha256": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-02/project/job6.slurm"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-node1",
+    "scope": "16768",
+    "pid": 1992210,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4b52adce-1175-4eaf-b6e6-5370878164ed/5",
+    "archive_sha256": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34",
+    "opens": 67,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-node1",
+    "scope": "16769",
+    "pid": 1992779,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/9f26b529-e67d-4d0d-9083-8519cfc2a06b/5",
+    "archive_sha256": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34",
+    "opens": 67,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-node1",
+    "scope": "16771",
+    "pid": 1994819,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/278dcfb2-e2cf-4010-b0d1-f91b6d30090d/5",
+    "archive_sha256": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34",
+    "opens": 67,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797081919",
+    "host": "white-lion-node1",
+    "scope": "16773",
+    "pid": 1995704,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4c97d0f2-eb50-476d-afb1-165d5c2688a8/5",
+    "archive_sha256": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34",
+    "opens": 33,
+    "complete": false,
+    "guard": "incomplete-opens",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797081150",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2092078,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16767"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/dab90e9e-b16e-4b16-9fa9-2f07a1e2bda0/101",
+    "archive_sha256": "2dc543969d0fd2d42db87406d00ea87ba859d1e1d4c4c7b8c0a6ac41d49118cd",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-02/project/run_compute.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797088080",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2117036,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16783"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/493fb5a5-32ac-4bd7-b1b1-6fe7684fb5f2/51",
+    "archive_sha256": "8b5359edce8ad2b3a6eec04d335242b5550c8f24620a6965b54bd4564514bfe2",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-03/project/run_lammps.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797088080",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2117843,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16784"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/493fb5a5-32ac-4bd7-b1b1-6fe7684fb5f2/159",
+    "archive_sha256": "8b5359edce8ad2b3a6eec04d335242b5550c8f24620a6965b54bd4564514bfe2",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-03/project/run_lammps.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797088080",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2118075,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16785"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/493fb5a5-32ac-4bd7-b1b1-6fe7684fb5f2/206",
+    "archive_sha256": "8b5359edce8ad2b3a6eec04d335242b5550c8f24620a6965b54bd4564514bfe2",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-03/project/run_lammps.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797088080",
+    "host": "white-lion-node1",
+    "scope": "16784",
+    "pid": 2018431,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/21d4093c-15ca-43b5-a512-bb861d918593/8",
+    "archive_sha256": "0f90ec097a3d616d6f4c91a27112b550f038d76c14b54a68082b7e7ec8846152",
+    "opens": 67,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797088080",
+    "host": "white-lion-node1",
+    "scope": "16785",
+    "pid": 2019302,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/2bf7581b-27c4-4d95-928b-49189fc36f99/8",
+    "archive_sha256": "0f90ec097a3d616d6f4c91a27112b550f038d76c14b54a68082b7e7ec8846152",
+    "opens": 33,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/plugstack.conf",
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797087394",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2113231,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16779"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/afcccc05-024f-4a7a-9fda-1086eb6c09fb/66",
+    "archive_sha256": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797087394",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2113500,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16780"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/afcccc05-024f-4a7a-9fda-1086eb6c09fb/109",
+    "archive_sha256": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797087394",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2113695,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16781"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/afcccc05-024f-4a7a-9fda-1086eb6c09fb/141",
+    "archive_sha256": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797087394",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2114099,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16782"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/afcccc05-024f-4a7a-9fda-1086eb6c09fb/181",
+    "archive_sha256": "c2e2c96d07c50aa88034929db06d58fb2f71d4783c3968cc4a479a8a2cce12a0",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-03/project/compute_anomaly.sbatch"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2135178,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16794"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/77",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2137110,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16795"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/163",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2137545,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/228",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 84,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2137909,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16797"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/256",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2138358,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/309",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2138380,
+    "launcher": "/usr/bin/srun",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/334",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 84,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2138703,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/350",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2138751,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/358",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797096358",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2138770,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/f269379f-d77f-4d4e-9f7b-5f9350bf193f/362",
+    "archive_sha256": "70c5a137d90f5c14037892461ca6560581bb569ccb0b3d2535c05b4813cc1e10",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-lammps-04/project/run_lammps.sh"
+    ]
+  },
+  {
+    "tag": "f23r11797095513",
+    "host": "white-lion-login",
+    "scope": null,
+    "pid": 2131084,
+    "launcher": "/usr/bin/sbatch",
+    "prints": [
+      "16793"
+    ],
+    "exec_id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/14e96144-b9fb-4948-b03e-3598f7eaa678/62",
+    "archive_sha256": "901f5458116b89dc68afa9735def1b396e3b4d99b904c9af1e0ef662a3757175",
+    "opens": 22,
+    "complete": true,
+    "guard": "unclassified-open",
+    "unverified": [
+      "/etc/slurm/slurm.conf",
+      "/nfshome/ambit-projects/h-v4-noaa-04/project/run_anomaly.slurm"
+    ]
+  }
+]

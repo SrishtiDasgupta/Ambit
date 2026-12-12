@@ -1,0 +1,13 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        ls -l /var/tmp/isc-campaign-shell-f23uid03/qualification.json /nfshome/user_srishti/isc-campaign-shell-f23uid03/agent-done.json
+        squeue -h -p ambit
+        for f in /var/tmp/isc-campaign-shell-f23uid03/job-*/qualification.json; do
+          test ! -f "$f" || python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1],d["status"])' "$f"
+        done
+      changed_when: false
+      register: status
+    - debug: var=status.stdout_lines

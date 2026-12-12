@@ -1,0 +1,7 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - script: {cmd: relocate.py, executable: /usr/bin/python3}
+      register: result
+    - debug: var=result.stdout_lines

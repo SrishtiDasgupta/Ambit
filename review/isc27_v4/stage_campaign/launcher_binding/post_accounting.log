@@ -1,0 +1,35 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  20:57:33 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  20:57:34 +0100 (0:00:00.687)       0:00:00.692 ***** 
+ok: [white-lion-login] => {
+    "rows.stdout_lines": [
+        "16801|sh|FAILED|0:9|white-lion-node1|2026-12-12T19:44:08|2026-12-12T19:44:08|2026-12-12T19:44:32|srun -p ambit -N1 -n1 -t 00:03:00 -w white-lion-node1 /bin/sh -c cat /nfshome/user_srishti/isc-campaign-shell-f23uid02/direct-first; sleep 35",
+        "16801.extern|extern|COMPLETED|0:0|white-lion-node1|2026-12-12T19:44:08|2026-12-12T19:44:08|2026-12-12T19:44:32|",
+        "16801.0|sh|CANCELLED by 39200065|0:9|white-lion-node1|2026-12-12T19:44:30|2026-12-12T19:44:30|2026-12-12T19:44:32|srun -p ambit -N1 -n1 -t 00:03:00 -w white-lion-node1 /bin/sh -c cat /nfshome/user_srishti/isc-campaign-shell-f23uid02/direct-first; sleep 35",
+        "16802|interactive|COMPLETED|0:0|white-lion-node2|2026-12-12T19:44:08|2026-12-12T19:44:08|2026-12-12T19:44:30|salloc -p ambit -N1 -n1 -t 00:03:00 -w white-lion-node2 srun -n1 /bin/cat /nfshome/user_srishti/isc-campaign-shell-f23uid02/allocator-first",
+        "16802.extern|extern|COMPLETED|0:0|white-lion-node2|2026-12-12T19:44:08|2026-12-12T19:44:08|2026-12-12T19:44:30|",
+        "16802.0|cat|COMPLETED|0:0|white-lion-node2|2026-12-12T19:44:30|2026-12-12T19:44:30|2026-12-12T19:44:30|srun -n1 /bin/cat /nfshome/user_srishti/isc-campaign-shell-f23uid02/allocator-first",
+        "16803|sleep|COMPLETED|0:0|white-lion-node1|2026-12-12T19:45:50|2026-12-12T19:45:50|2026-12-12T19:45:53|srun -p ambit -N1 -n1 -w white-lion-node1 -t 2 /bin/sleep 3",
+        "16803.extern|extern|COMPLETED|0:0|white-lion-node1|2026-12-12T19:45:50|2026-12-12T19:45:50|2026-12-12T19:45:53|",
+        "16803.0|sleep|COMPLETED|0:0|white-lion-node1|2026-12-12T19:45:50|2026-12-12T19:45:50|2026-12-12T19:45:53|srun -p ambit -N1 -n1 -w white-lion-node1 -t 2 /bin/sleep 3",
+        "16804|interactive|COMPLETED|0:0|white-lion-node2|2026-12-12T19:45:53|2026-12-12T19:45:53|2026-12-12T19:45:56|salloc -p ambit -N1 -n1 -w white-lion-node2 -t 2 srun -n1 /bin/sleep 3",
+        "16804.extern|extern|COMPLETED|0:0|white-lion-node2|2026-12-12T19:45:53|2026-12-12T19:45:53|2026-12-12T19:45:56|",
+        "16804.0|sleep|COMPLETED|0:0|white-lion-node2|2026-12-12T19:45:53|2026-12-12T19:45:53|2026-12-12T19:45:56|srun -n1 /bin/sleep 3"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  20:57:34 +0100 (0:00:00.023)       0:00:00.716 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 0.69s
+debug ------------------------------------------------------------------- 0.02s

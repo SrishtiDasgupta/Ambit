@@ -1,0 +1,28 @@
+- hosts: head
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: directory, prefix: ambit-launcher-build-}
+      register: stage
+    - copy:
+        src: ../../../../src/ambit/slurm_spank/launcher_receipt.c
+        dest: '{{ stage.path }}/launcher_receipt.c'
+        mode: '0444'
+    - shell: |
+        set -eu
+        test "$(scontrol --version)" = "slurm 25.05.3"
+        pkg=/var/tmp/slurm-build/slurm-smd-dev_25.05.3-1_amd64.deb
+        dpkg-deb -x "$pkg" headers
+        inc=headers/usr/include
+        test -f "$inc/slurm/spank.h"
+        cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$inc" -fPIC -shared launcher_receipt.c -o launcher_receipt.so
+        cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$inc" -DAMBIT_ALLOC_FILTER -fPIC -shared launcher_receipt.c -o cli_filter_ambit_receipt.so
+        sha256sum "$pkg" launcher_receipt.c *so "$inc/slurm/spank.h" "$inc/slurm/slurm_version.h"
+      args: {chdir: '{{ stage.path }}'}
+      register: result
+    - debug: var=result.stdout_lines
+    - fetch:
+        src: '{{ stage.path }}/{{ item }}'
+        dest: '{{ playbook_dir }}/../../../../temp/launcher-receipt-build/{{ item }}'
+        flat: true
+      loop: [launcher_receipt.so, cli_filter_ambit_receipt.so]

@@ -1,0 +1,63 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    stage: /opt/ambit/launcher-receipt-q1
+    repo: '{{ playbook_dir }}/../../../..'
+  tasks:
+    - file: {path: '{{ item }}', state: directory, owner: root, mode: '0755'}
+      loop: ['{{ stage }}', '{{ stage }}/src', '{{ stage }}/src/ambit', /run/ambit-launcher]
+    - file: {path: '{{ stage }}/journal', state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: '{{ repo }}/temp/launcher-receipt-build/{{ item }}'
+        dest: '{{ stage }}/{{ item }}'
+        mode: '0555'
+      loop: [launcher_receipt.so, cli_filter_ambit_receipt.so]
+    - copy:
+        src: '{{ repo }}/src/ambit/{{ item }}'
+        dest: '{{ stage }}/src/ambit/{{ item }}'
+        mode: '0444'
+      loop: [isc_launcher_receiver.py, isc_campaign_call_witness.py]
+    - copy:
+        dest: '{{ stage }}/pins.json'
+        content: '{"srun":"c4c6d467349b1afa7a55ded3e184112c5821b9896e7eda732ae5eef9dd306ccf","salloc":"e12be66a494913111267169b3759139e539977c6ae80fa7e12be547185a869e9"}'
+        mode: '0444'
+    - copy: {src: launcher_cases.py, dest: "{{ stage }}/launcher_cases.py", mode: "0444"}
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        python3 - <<'PY'
+        import pathlib, re, subprocess
+        stage = pathlib.Path('{{ stage }}')
+        config = subprocess.check_output(['scontrol','show','config'], text=True)
+        def field(name):
+            return re.search('^'+name+r'\s*=\s*(\S+)',config,re.M)[1]
+        assert field('CliFilterPlugins') == '(null)'
+        text = pathlib.Path('/etc/slurm/slurm.conf').read_text()
+        names = ('PluginDir','PlugStackConfig','CliFilterPlugins')
+        text = '\n'.join(line for line in text.splitlines() if not any(re.match('^'+name+r'\s*=',line,re.I) for name in names))
+        (stage/'slurm.conf').write_text(text+'\nPluginDir='+str(stage)+':'+field('PluginDir')+'\nPlugStackConfig='+str(stage/'plugstack.conf')+'\nCliFilterPlugins=cli_filter/ambit_receipt\n')
+        (stage/'plugstack.conf').write_text('include '+field('PlugStackConfig')+'\noptional '+str(stage/'launcher_receipt.so')+'\n')
+        PY
+        cd '{{ stage }}'
+        test ! -e /run/ambit-launcher/receipts.sock
+        /usr/bin/python3 -B -m src.ambit.isc_launcher_receiver --uid 39200065 --pins '{{ stage }}/pins.json' --output '{{ stage }}/journal/{{ tag }}.jsonl' &
+        receiver=$!
+        trap 'kill "$receiver" 2>/dev/null || true; wait "$receiver" || true; unlink /run/ambit-launcher/receipts.sock || true' EXIT
+        for i in $(seq 1 50); do test ! -S /run/ambit-launcher/receipts.sock || break; sleep .1; done
+        test -S /run/ambit-launcher/receipts.sock
+        cd /tmp
+        runuser -u user_srishti -- env SLURM_CONF='{{ stage }}/slurm.conf' srun -p ambit -N1 -n1 -w white-lion-node1 -t 2 /bin/sleep 3
+        runuser -u user_srishti -- env SLURM_CONF='{{ stage }}/slurm.conf' salloc -p ambit -N1 -n1 -w white-lion-node2 -t 2 srun -n1 /bin/sleep 3
+        if test '{{ extended | default(false) | bool }}' = True; then
+          runuser -u user_srishti -- python3 -I -B '{{ stage }}/launcher_cases.py'
+        fi
+      args: {executable: /bin/bash}
+      register: control
+    - debug: var=control.stderr_lines
+    - debug: var=control.stdout_lines
+    - fetch:
+        src: '{{ stage }}/journal/{{ tag }}.jsonl'
+        dest: '{{ playbook_dir }}/{{ tag }}.jsonl'
+        flat: true
