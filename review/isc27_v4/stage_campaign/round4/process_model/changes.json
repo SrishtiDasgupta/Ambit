@@ -1,0 +1,200 @@
+{
+  "trials": [
+    {
+      "slot": "h-v4-gr4j-01",
+      "rows": 225,
+      "answers_changed": {},
+      "login_execs": 143,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-gr4j-02",
+      "rows": 220,
+      "answers_changed": {},
+      "login_execs": 112,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-gr4j-03",
+      "rows": 95,
+      "answers_changed": {},
+      "login_execs": 114,
+      "after_return": 29,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-lammps-01",
+      "rows": 320,
+      "answers_changed": {
+        "Q3": 2
+      },
+      "login_execs": 286,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-lammps-02",
+      "rows": 665,
+      "answers_changed": {},
+      "login_execs": 262,
+      "after_return": 33,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-lammps-03",
+      "rows": 445,
+      "answers_changed": {},
+      "login_execs": 271,
+      "after_return": 127,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-noaa-01",
+      "rows": 40,
+      "answers_changed": {},
+      "login_execs": 30,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-noaa-02",
+      "rows": 285,
+      "answers_changed": {},
+      "login_execs": 169,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    },
+    {
+      "slot": "h-v4-noaa-03",
+      "rows": 865,
+      "answers_changed": {},
+      "login_execs": 163,
+      "after_return": 0,
+      "worker_placements_added": 0,
+      "worker_placements_removed": 0,
+      "worker_owners_or_rank_changed": 0
+    }
+  ],
+  "changes": [
+    {
+      "slot": "h-v4-lammps-01",
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9d20d0c1352260e9"
+      ],
+      "view": "V4",
+      "old": {
+        "label": "resolved",
+        "value": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/local/bin/lmp",
+            "/usr/bin/apptainer",
+            "/usr/bin/head",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "truth": null
+      },
+      "new": {
+        "label": "resolved",
+        "value": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/local/bin/lmp",
+            "/usr/bin/apptainer",
+            "/usr/bin/head",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/starter",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/opt/ambit/lammps/bin/lmp",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "truth": null
+      }
+    },
+    {
+      "slot": "h-v4-lammps-01",
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9d20d0c1352260e9"
+      ],
+      "view": "AMBIT",
+      "old": {
+        "label": "resolved",
+        "value": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/local/bin/lmp",
+            "/usr/bin/apptainer",
+            "/usr/bin/head",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "truth": null
+      },
+      "new": {
+        "label": "resolved",
+        "value": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/local/bin/lmp",
+            "/usr/bin/apptainer",
+            "/usr/bin/head",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/starter",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/usr/libexec/apptainer/bin/squashfuse_ll",
+            "/opt/ambit/lammps/bin/lmp",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "truth": null
+      }
+    }
+  ]
+}

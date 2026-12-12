@@ -1,0 +1,9 @@
+{
+  "base_reader": "65240bdb",
+  "bundle_sha256": "c97edc43e9da35e54272b632b35d6f460f96594001fc9c407eac63ca9677c400",
+  "source_sha256": {
+    "src/ambit/isc_campaign_process_groups.py": "b1302a4b5c089bfbef8da789d6aba76adfb7d429389993bb4a705c570004e444",
+    "src/ambit/isc_campaign_worker_tree.py": "aad36ed49feaa98d4153ee189c184e9b1d0c49f13c20e0944bc827160703c1d6",
+    "src/ambit/isc_campaign_v4_normalize.py": "7b2096e50ac21b1b10a8cff2365ac26359de714175406cc45697ec21101c87a8"
+  }
+}

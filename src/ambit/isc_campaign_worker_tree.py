@@ -3,6 +3,7 @@ from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass, replace
 
+from .isc_campaign_process_groups import ProcessGroups
 from .schemas.process_sensor_records import ExecEvent, ExitEvent, ForkEvent
 
 
@@ -40,13 +41,14 @@ class Branch:
 class WorkerTree:
     """Intervals of live membership, bounded by the clean process stream's end."""
 
-    def __init__(self, replay, process, execs, notices, through):
+    def __init__(self, replay, process, execs, notices, through, groups=None):
         self.through = through
         self.history = defaultdict(list)
         if not replay.job or any(replay.health.get(k, {}).get("status") != "clean"
                                  for k in ("process", "success")):
             return
 
+        groups = groups if groups is not None else ProcessGroups(process)
         handovers = defaultdict(list)
         for native in execs:
             if native.exec_pid != native.old_pid and native.exec_pid == native.tgid and not native.filename_truncated:
@@ -157,7 +159,7 @@ class WorkerTree:
                     seeds.pop(key, None)
                     transfers.pop(key, None)
                     change(key, at, None)
-                if (old and leader and old_start < leader[0] < at and incumbent is None
+                if (common.sequence in groups.handovers and old and leader and old_start < leader[0] < at and incumbent is None
                         and old.root == leader[1].root and leader[1].matches(common.uid, common.cgroup_id)
                         and len(matches) == 1 and at <= matches[0].boot_ns
                         and old.matches(common.uid, common.cgroup_id) and common.tgid == pid

@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Campaign thread-group replay, 12 December 2026
+
+The campaign reader identifies a process by its thread group within a host and boot, anchored to the observed group birth. The fork record carries parent and child task IDs. A member’s observed TID/TGID, or the kernel exec record pairing the former TID with the resulting leader PID, establishes membership. A witnessed nonleader exec preserves the original process birth. A leader exit can precede that transfer. Conflicting lifetimes give unknown. The frozen fork schema omits clone flags. [Replay and limits](../../review/isc27_v4/stage_campaign/round4/process_model/README.md)
+
 ## Round 1 operation attribution, 12 December 2026
 
 In operator mode, capture_job identifies the worker archive. A populated job field requires witnessed job-tree membership. Q1 reports object identity when available. Q5 aggregates job-level resource records. Q7 reports descriptive step exits, failures and input opens. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)

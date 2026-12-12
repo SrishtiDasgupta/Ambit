@@ -6,7 +6,8 @@ from src.ambit.schemas.process_sensor_records import ExitEvent, ForkEvent
 
 
 def event(at, payload, uid, leaf):
-    return Record(common=Record(boot_ns=at, sequence=at, cgroup_id=leaf, uid=uid), event=payload)
+    pid = payload.parent_pid if isinstance(payload, ForkEvent) else payload.pid
+    return Record(common=Record(pid=pid, tgid=pid, boot_ns=at, sequence=at, cgroup_id=leaf, uid=uid), event=payload)
 
 
 def image(pid, at, filename):

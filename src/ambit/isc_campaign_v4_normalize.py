@@ -25,7 +25,8 @@ from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
 from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .study_history_noaa import file_records
-from .worker_profile_replay import _ancestors, _native_notices, _rank_process_intervals
+from .isc_campaign_process_groups import ProcessGroups
+from .worker_profile_replay import _native_notices, _rank_process_intervals
 
 ROOT = "white-lion-login"
 
@@ -266,16 +267,15 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                if isinstance(row, ProcessLifecycleEvent)]
     records = decode_successful_exec_with_stdout(data["success/events.jsonl"])
     execs = [row for row in records if isinstance(row, TrustedSuccessfulExecObservation)]
-    births, exits = defaultdict(list), defaultdict(list)
+    groups = ProcessGroups(process, clean=replay.health.get("process", {}).get("status") == "clean")
+    births = defaultdict(list)
     for row in process:
         if isinstance(row.event, ForkEvent):
             births[row.event.child_pid].append(row)
-        elif isinstance(row.event, ExitEvent):
-            exits[row.event.pid].append(row.common.boot_ns)
     notices = _native_notices(data["notices.jsonl"], replay.host, boot) if replay.job else []
     through = max((row.boot_ns for row in stream if isinstance(row, ProcessSensorHealth)
                    and row.status.value == "stopped"), default=0)
-    tree = WorkerTree(replay, process, execs, notices, through)
+    tree = WorkerTree(replay, process, execs, notices, through, groups)
     # Closed rank intervals remain available for explicit historical comparisons.
     intervals, _ = _rank_process_intervals(process, execs, notices)
     binds = retained(root, manifest, f"jobs/{replay.job}/launch.json", {}).get("binds", [])
@@ -303,7 +303,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                 executor_roots[(receipt["pid"], candidates[0])].add(identifier)
 
     def operation(pid: int, at: int, member: str, ordinal: int, kind: str, **fields: object) -> dict:
-        ancestry = _ancestors(pid, at, births, exits)
+        ancestry = groups.ancestry(pid, at)
         candidates = set().union(*(executor_roots[(ancestor, born)] for ancestor, born, _ in ancestry))
         placement = {(str(job), str(step), rank) for lo, hi, (job, step, rank) in intervals.get(pid, [])
                      if lo <= at <= hi and str(job) == replay.job}

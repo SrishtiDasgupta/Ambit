@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Campaign thread-group replay, 12 December 2026
+
+The offline thread-group replay uses the existing fork, exec and exit streams. Keep the historical qualification, the nine campaign rescoring packets and the worker handover audit together when citing coverage. Job 16773 has a partial worker observation window. Round 4 jobs 16796 and 16798 lack a worker replay in the sealed packet. [Replay and limits](../../review/isc27_v4/stage_campaign/round4/process_model/README.md)
+
 ## Campaign worker closure and baseline replay — 12 December 2026
 
 The operator checks the scheduled partition limit at activation and launch. Slurm records the ceiling and assigned time at submission. The supervisor drains trial jobs before closing worker capture. The retained six-trial replay extends the Darshan projection to non-MPI processes and requires whole-job evidence for a negative input-open claim. [Qualification and replay](../../review/isc27_v4/stage_campaign/round3/README.md)
