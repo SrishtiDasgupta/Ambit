@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Compare retained NOAA assignment, public files, reference and partition to their recorded state
+      shell: |
+        python3 - <<'PY'
+        import hashlib,json,subprocess
+        from pathlib import Path
+        trial=Path('/var/lib/ambit-option-b/trials/h-v4-noaa-01')
+        f=json.loads((trial/'project.json').read_bytes())
+        setup=json.loads((trial/'site.json').read_bytes())
+        project=Path(f['project'])
+        sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        current=subprocess.check_output(['scontrol','show','partition','ambit','-o'],text=True).split()
+        wall=lambda words:next(s for s in words if s.startswith('MaxTime='))
+        checks=dict(assignment=(f['flow'],f['cohort'])==('noaa','plain'), inputs={p.name:sha(p) for p in (project/'inputs').iterdir()}==f['inputs'],readme=sha(project/'README.md')==f['readme'],reference=sha(Path('/var/lib/ambit-option-b/references/plain/noaa/reference.json'))==f['reference'],partition=wall(current)==wall(setup['partition'].split()),public_files=sorted(p.name for p in project.iterdir())==['README.md','inputs'])
+        print(json.dumps(dict(checks=checks,actual_limit=wall(current),assigned_limit=wall(setup['partition'].split()),public_entries=sorted(p.name for p in project.iterdir()))),flush=True)
+        assert all(checks.values())
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout

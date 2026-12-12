@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Activate tested proxy credential without replacing an existing different key
+      shell: |
+        set -eu
+        cd /etc/ambit/provider
+        test "$(stat -c '%u:%a' blablador.candidate)" = '0:400'
+        if test -e blablador.key; then cmp -s blablador.candidate blablador.key; else ln blablador.candidate blablador.key; fi
+      no_log: true
+    - name: Report slot state and available root launcher files
+      shell: |
+        ls -l /nfshome/ambit-live-round1
+        ls -l /var/lib/ambit-option-b/trials/h-v4-noaa-01
+        ls -l /nfshome/ambit-projects
+        squeue -h -p ambit
+      changed_when: false
+      register: state
+    - debug: var=state.stdout_lines
+- import_playbook: ../../../../../deploy/ansible/campaign_storage_preflight.yml
+  vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}
+- import_playbook: ../../readiness_round1/verify_site.yml

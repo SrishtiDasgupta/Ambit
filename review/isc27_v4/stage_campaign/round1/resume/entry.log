@@ -1,0 +1,52 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Test the frozen entry's custody predicate against the capture staging parent] ***
+Saturday 12 December 2026  10:40:30 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  10:40:31 +0100 (0:00:01.750)       0:00:01.758 ***** 
+ok: [white-lion-login] => {
+    "custody.stdout": "{\"staging_parent\": \"/var/tmp\", \"mode\": \"0o1777\", \"entry_error\": \"Untrusted operator path /var/tmp\"}"
+}
+
+TASK [Check if the scheduled worker UID can load the installed entry directly] ***
+Saturday 12 December 2026  10:40:31 +0100 (0:00:00.026)       0:00:01.784 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  10:40:32 +0100 (0:00:00.527)       0:00:02.311 ***** 
+ok: [white-lion-login] => {
+    "readable.rc": 1
+}
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  10:40:32 +0100 (0:00:00.025)       0:00:02.336 ***** 
+[ERROR]: Task failed: Action failed: Pre-launch isolation stop. Frozen entry rejects capture staging parent.
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/round1/resume/entry.yml:33:7
+
+31       failed_when: false
+32     - debug: var=readable.rc
+33     - assert: {that: custody.rc == 0, fail_msg: 'Pre-launch isolation stop. Frozen entry rejects capture staging p...
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {
+    "assertion": "custody.rc == 0",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Pre-launch isolation stop. Frozen entry rejects capture staging parent."
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  10:40:32 +0100 (0:00:00.016)       0:00:02.353 ***** 
+=============================================================================== 
+Test the frozen entry's custody predicate against the capture staging parent --- 1.75s
+Check if the scheduled worker UID can load the installed entry directly --- 0.53s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s

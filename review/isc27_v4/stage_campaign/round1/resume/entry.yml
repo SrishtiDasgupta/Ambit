@@ -1,0 +1,33 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Test the frozen entry's custody predicate against the capture staging parent
+      shell: |
+        cd /nfshome/ambit-live-round1
+        /usr/bin/python3.10 -B - <<'PY'
+        import ast,json,stat
+        from pathlib import Path
+        source=Path('entry.py')
+        tree=ast.parse(source.read_bytes())
+        tree.body=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name=='trusted']
+        assert len(tree.body)==1
+        space={'stat':stat,'Path':Path}
+        exec(compile(tree,str(source),'exec'),space)
+        try:
+            space['trusted'](Path('/var/tmp'))
+        except PermissionError as exc:
+            print(json.dumps(dict(staging_parent='/var/tmp',mode=oct(Path('/var/tmp').lstat().st_mode & 0o7777),entry_error=str(exc))),flush=True)
+            raise SystemExit(75)
+        PY
+      register: custody
+      changed_when: false
+      failed_when: false
+    - debug: var=custody.stdout
+    - name: Check if the scheduled worker UID can load the installed entry directly
+      command: /usr/sbin/runuser -u user_srishti -- test -r /nfshome/ambit-live-round1/entry.py
+      register: readable
+      changed_when: false
+      failed_when: false
+    - debug: var=readable.rc
+    - assert: {that: custody.rc == 0, fail_msg: 'Pre-launch isolation stop. Frozen entry rejects capture staging parent.'}

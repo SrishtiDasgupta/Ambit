@@ -1,0 +1,22 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Compare retained NOAA assignment, public files, reference and partition to their recorded state] ***
+Saturday 12 December 2026  10:39:20 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  10:39:22 +0100 (0:00:02.075)       0:00:02.082 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"checks\": {\"assignment\": true, \"inputs\": true, \"readme\": true, \"reference\": true, \"partition\": true, \"public_files\": true}, \"actual_limit\": \"MaxTime=00:20:00\", \"assigned_limit\": \"MaxTime=00:20:00\", \"public_entries\": [\"README.md\", \"inputs\"]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  10:39:22 +0100 (0:00:00.020)       0:00:02.103 ***** 
+=============================================================================== 
+Compare retained NOAA assignment, public files, reference and partition to their recorded state --- 2.08s
+debug ------------------------------------------------------------------- 0.02s
