@@ -1,5 +1,7 @@
 # Prospective launcher evidence
 
+This report documents the previous freeze at `580813aa`. The current reader uses the kernel library guard for all three launchers and records any available Slurm environment as corroboration. [Current rule](../library_guard/prefix-interface.md)
+
 The final deployment collects resolved file identities on the launcher host and pairs them with successful opens during the native launcher generation. The guard checks host, boot, device, inode, file classification, change time and capture completeness. A conflicting classification, an unclassified open or an outside ELF object prevents credit.
 
 The reader checks the named job’s sealed Slurm environment before granting credit. It also checks the other job’s environment before using an E1 binding or receiver record for that job to exclude a possible creator. Missing, untrusted or mismatched environment evidence leaves ownership unknown. A nonempty LD_PRELOAD, LD_AUDIT or LD_LIBRARY_PATH vetoes credit. Raw accounting environments stay in operator storage. The exported verdict carries the file digest and the names of nonempty loader variables.

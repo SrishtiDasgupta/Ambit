@@ -1,5 +1,7 @@
 # Allocation ownership control replay
 
+This report documents the previous freeze at `580813aa`. The current reader uses the kernel library guard for all three launchers and records any available Slurm environment as corroboration. [Current rule](../library_guard/prefix-interface.md)
+
 One of the six allocations with launcher receipts has a unique owner at the allocation decision, job 16826. The prior reader credited zero. The same six numbered steps and two E1 batch submissions have witnesses in both replays. The table shows these results before the target job's environment check. **Final prospective credit is zero across these controls** because none of the ten jobs has a sealed job environment in the retained control package. The replay applies the production environment veto and records the reason for each job.
 
 | Job | Prior allocation call | Prospective allocation call | Independent step or submission result | Deciding evidence |
