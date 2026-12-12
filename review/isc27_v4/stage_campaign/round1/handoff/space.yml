@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /var/tmp /nfshome
+        for d in /var/lib/ambit/isc-campaign-shell-f23r11797069042 /var/lib/ambit/isc-campaign-shell-f23r11797069333 /var/tmp/isc-campaign-shell-f23r11797069042 /var/tmp/isc-campaign-shell-f23r11797069333; do
+          test ! -d "$d" || du -sx -B1 "$d"
+        done
+        squeue --noheader --partition=ambit
+        test ! -e /var/lib/ambit-call-boundaries/h-v4-noaa-01
+        test ! -e /var/lib/ambit-option-b/trials/h-v4-noaa-01/dispatch-claimed
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

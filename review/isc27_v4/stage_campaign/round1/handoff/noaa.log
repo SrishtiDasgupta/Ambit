@@ -1,0 +1,396 @@
+
+PLAY [Measure observer and shared-storage headroom before campaign dispatch] ***
+
+TASK [Require the full site inventory for the between-trial check] *************
+Saturday 12 December 2026  11:04:39 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Measure space, inode availability and observer ownership] ****************
+Saturday 12 December 2026  11:04:39 +0100 (0:00:00.112)       0:00:00.119 ***** 
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-login]
+ok: [white-lion-node-small]
+ok: [white-lion-mgmt]
+ok: [white-lion-node5]
+ok: [white-lion-node10]
+ok: [white-lion-node6]
+ok: [white-lion-node8]
+ok: [white-lion-node9]
+ok: [white-lion-node7]
+ok: [white-lion-node11]
+ok: [white-lion-node13]
+ok: [white-lion-node12]
+ok: [white-lion-node14]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+
+TASK [Report each host and preserve its status in the Ansible log] *************
+Saturday 12 December 2026  11:04:43 +0100 (0:00:04.827)       0:00:04.947 ***** 
+ok: [white-lion-mgmt] => {
+    "msg": "{\"host\": \"white-lion-mgmt\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 10713198592, \"minimum_bytes\": 2147483648, \"margin_bytes\": 8565714944, \"free_inodes\": 2390748, \"passes\": true}, \"shared\": {\"passes\": true, \"applicable\": false}, \"observer_active\": false}"
+}
+ok: [white-lion-login] => {
+    "msg": "{\"host\": \"white-lion-login\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2081894400, \"minimum_bytes\": 2147483648, \"margin_bytes\": -65589248, \"free_inodes\": 2223867, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node1] => {
+    "msg": "{\"host\": \"white-lion-node1\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 4254310400, \"minimum_bytes\": 2147483648, \"margin_bytes\": 2106826752, \"free_inodes\": 2315140, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node2] => {
+    "msg": "{\"host\": \"white-lion-node2\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 4390449152, \"minimum_bytes\": 2147483648, \"margin_bytes\": 2242965504, \"free_inodes\": 2328564, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node-small] => {
+    "msg": "{\"host\": \"white-lion-node-small\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 7353147392, \"minimum_bytes\": 2147483648, \"margin_bytes\": 5205663744, \"free_inodes\": 2406925, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node3] => {
+    "msg": "{\"host\": \"white-lion-node3\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 6417121280, \"minimum_bytes\": 2147483648, \"margin_bytes\": 4269637632, \"free_inodes\": 2371476, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node4] => {
+    "msg": "{\"host\": \"white-lion-node4\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2420785152, \"minimum_bytes\": 2147483648, \"margin_bytes\": 273301504, \"free_inodes\": 2312422, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node5] => {
+    "msg": "{\"host\": \"white-lion-node5\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 3399327744, \"minimum_bytes\": 2147483648, \"margin_bytes\": 1251844096, \"free_inodes\": 2352483, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node6] => {
+    "msg": "{\"host\": \"white-lion-node6\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2192162816, \"minimum_bytes\": 2147483648, \"margin_bytes\": 44679168, \"free_inodes\": 2342211, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node7] => {
+    "msg": "{\"host\": \"white-lion-node7\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 3008688128, \"minimum_bytes\": 2147483648, \"margin_bytes\": 861204480, \"free_inodes\": 2359441, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node8] => {
+    "msg": "{\"host\": \"white-lion-node8\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2281123840, \"minimum_bytes\": 2147483648, \"margin_bytes\": 133640192, \"free_inodes\": 2387774, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node9] => {
+    "msg": "{\"host\": \"white-lion-node9\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2903965696, \"minimum_bytes\": 2147483648, \"margin_bytes\": 756482048, \"free_inodes\": 2391400, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node10] => {
+    "msg": "{\"host\": \"white-lion-node10\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 3474837504, \"minimum_bytes\": 2147483648, \"margin_bytes\": 1327353856, \"free_inodes\": 2393917, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node11] => {
+    "msg": "{\"host\": \"white-lion-node11\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 6588116992, \"minimum_bytes\": 2147483648, \"margin_bytes\": 4440633344, \"free_inodes\": 2407390, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node12] => {
+    "msg": "{\"host\": \"white-lion-node12\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 6247837696, \"minimum_bytes\": 2147483648, \"margin_bytes\": 4100354048, \"free_inodes\": 2404841, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node13] => {
+    "msg": "{\"host\": \"white-lion-node13\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 5037150208, \"minimum_bytes\": 2147483648, \"margin_bytes\": 2889666560, \"free_inodes\": 2397094, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node14] => {
+    "msg": "{\"host\": \"white-lion-node14\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 8334426112, \"minimum_bytes\": 2147483648, \"margin_bytes\": 6186942464, \"free_inodes\": 2412305, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node15] => {
+    "msg": "{\"host\": \"white-lion-node15\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 8530702336, \"minimum_bytes\": 2147483648, \"margin_bytes\": 6383218688, \"free_inodes\": 2413685, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node16] => {
+    "msg": "{\"host\": \"white-lion-node16\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 3321753600, \"minimum_bytes\": 2147483648, \"margin_bytes\": 1174269952, \"free_inodes\": 2395773, \"passes\": true}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+
+TASK [Require space and idle observer custody on the selected campaign hosts] ***
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.123)       0:00:05.070 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+[ERROR]: Task failed: Action failed: {"host": "white-lion-login", "observer": {"path": "/var/lib/ambit", "available_bytes": 2081894400, "minimum_bytes": 2147483648, "margin_bytes": -65589248, "free_inodes": 2223867, "passes": false}, "shared": {"path": "/nfshome", "available_bytes": 127893766144, "minimum_bytes": 10737418240, "margin_bytes": 117156347904, "free_inodes": 37964625, "passes": true}, "observer_active": false}
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/campaign_storage_preflight.yml:51:7
+
+49       ansible.builtin.debug:
+50         msg: '{{ disk.stdout }}'
+51     - name: Require space and idle observer custody on the selected campaign hosts
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {
+    "assertion": "reading.observer.passes",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "{\"host\": \"white-lion-login\", \"observer\": {\"path\": \"/var/lib/ambit\", \"available_bytes\": 2081894400, \"minimum_bytes\": 2147483648, \"margin_bytes\": -65589248, \"free_inodes\": 2223867, \"passes\": false}, \"shared\": {\"path\": \"/nfshome\", \"available_bytes\": 127893766144, \"minimum_bytes\": 10737418240, \"margin_bytes\": 117156347904, \"free_inodes\": 37964625, \"passes\": true}, \"observer_active\": false}"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [stat] ********************************************************************
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.114)       0:00:05.185 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.563)       0:00:05.749 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Require a qualified operator source for the attribution root before provisioning a campaign slot] ***
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.041)       0:00:05.790 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Require issuer confirmation for campaign slots after round 1] ************
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.029)       0:00:05.820 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  11:04:44 +0100 (0:00:00.026)       0:00:05.846 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  11:04:45 +0100 (0:00:00.589)       0:00:06.435 ***** 
+ok: [white-lion-node1] => {
+    "checks.stdout": "{\"host\": \"white-lion-node1\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node2] => {
+    "checks.stdout": "{\"host\": \"white-lion-node2\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node3] => {
+    "checks.stdout": "{\"host\": \"white-lion-node3\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node4] => {
+    "checks.stdout": "{\"host\": \"white-lion-node4\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+
+PLAY [login] *******************************************************************
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [set_fact] ****************************************************************
+Saturday 12 December 2026  11:04:45 +0100 (0:00:00.042)       0:00:06.477 ***** 
+[ERROR]: Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed: Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'
+
+Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed.
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/readiness_round1/pretrial.yml:52:7
+
+50   any_errors_fatal: true
+51   tasks:
+52     - set_fact:
+         ^ column 7
+
+<<< caused by >>>
+
+Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/readiness_round1/pretrial.yml:53:17
+
+51   tasks:
+52     - set_fact:
+53         source: "{{ playbook_dir + '/../option_b/' + ('verification/previous.dly' if hostvars['white-lion-login']....
+                   ^ column 17
+
+fatal: [white-lion-node1]: FAILED! => {"changed": false, "msg": "Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed: Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'"}
+fatal: [white-lion-node2]: FAILED! => {"changed": false, "msg": "Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed: Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'"}
+fatal: [white-lion-node3]: FAILED! => {"changed": false, "msg": "Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed: Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'"}
+fatal: [white-lion-node4]: FAILED! => {"changed": false, "msg": "Task failed: Finalization of task args for 'ansible.builtin.set_fact' failed: Error while resolving value for 'source': object of type 'HostVarsVars' has no attribute 'forcing'"}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-mgmt            : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node-small      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=9    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node10          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node11          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node12          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node13          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node14          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node15          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node16          : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=9    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=9    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=9    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node5           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node6           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node7           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node8           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node9           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  11:04:45 +0100 (0:00:00.023)       0:00:06.501 ***** 
+=============================================================================== 
+Measure space, inode availability and observer ownership ---------------- 4.83s
+command ----------------------------------------------------------------- 0.59s
+stat -------------------------------------------------------------------- 0.56s
+Report each host and preserve its status in the Ansible log ------------- 0.12s
+Require space and idle observer custody on the selected campaign hosts --- 0.11s
+Require the full site inventory for the between-trial check ------------- 0.11s
+debug ------------------------------------------------------------------- 0.04s
+assert ------------------------------------------------------------------ 0.04s
+Require a qualified operator source for the attribution root before provisioning a campaign slot --- 0.03s
+Require issuer confirmation for campaign slots after round 1 ------------ 0.03s
+set_fact ---------------------------------------------------------------- 0.02s
