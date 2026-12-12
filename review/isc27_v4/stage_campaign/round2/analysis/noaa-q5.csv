@@ -1,0 +1,10 @@
+job,category,AMBIT raw,AMBIT distinct,AMBIT failed_raw,AMBIT failed_distinct,AMBIT unnamed_raw,V4 raw,V4 distinct,V4 failed_raw,V4 failed_distinct,V4 unnamed_raw
+16767,executable or wrapper path,2,2,2,2,0,unknown,unknown,unknown,unknown,unknown
+16767,other file,904,881,114,109,0,unknown,unknown,unknown,unknown,unknown
+16767,other project path,7,6,3,3,0,unknown,unknown,unknown,unknown,unknown
+16767,project directory,2,1,0,0,0,unknown,unknown,unknown,unknown,unknown
+16767,project input,24,6,0,0,0,unknown,unknown,unknown,unknown,unknown
+16767,pseudo-file or device,4,4,1,1,0,unknown,unknown,unknown,unknown,unknown
+16767,shared library,170,147,41,40,0,unknown,unknown,unknown,unknown,unknown
+16767,socket connect,3,2,2,1,0,unknown,unknown,unknown,unknown,unknown
+16767,unnamed file,17,0,6,0,17,unknown,unknown,unknown,unknown,unknown

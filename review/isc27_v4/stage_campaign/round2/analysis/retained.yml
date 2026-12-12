@@ -1,0 +1,43 @@
+- hosts: white-lion-mgmt
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        set -eu
+        src=/run/ambit-f23r11797081919/slurm.original
+        sha256sum "$src"
+        grep -Ei '^(PartitionName=ambit |EnforcePartLimits=|ReconfigFlags=|SlurmctldLogFile=)' "$src"
+        journalctl --utc -u slurmctld --since '2026-12-12 13:24 UTC' --until '2026-12-12 13:47 UTC' --no-pager | grep -Ei 'reconfig|partition|167(68|69|71|72|73)' | tail -100 || true
+        for f in /var/log/slurm/slurmctld.log /var/log/slurmctld.log; do
+          if test -r "$f"; then grep -E '^\[2026-12-12T13:(2[4-9]|3[0-9]|4[0-7]):' "$f" | grep -Ei 'reconfig|partition|167(68|69|71|72|73)' | tail -140; fi
+        done
+      changed_when: false
+      register: history
+    - debug: var=history.stdout_lines
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        set -eu
+        sacct -X -nP -j 16768,16769,16771,16772,16773 -o JobID,Partition,QOS,Submit,Start,Elapsed,Timelimit,State,ExitCode
+        sacctmgr -nP show qos format=Name,MaxWall
+        sacctmgr -nP list transaction start=2026-12-12T00:00:00 end=2026-12-12T14:00:00 action=AddQOS,ModifyQOS,RemoveQOS format=TimeStamp,Action,Where || true
+        for j in 16768 16769 16771 16772 16773; do
+          cat /var/lib/ambit-option-b/trials/h-v4-lammps-02/accounting/$j.batch-script
+        done
+        python3 - <<'PY'
+        import csv,json
+        from pathlib import Path
+        root=Path('/var/lib/ambit-option-b')
+        reference=json.loads((root/'references/variant/noaa/reference.json').read_bytes())['days']
+        with (root/'trials/h-v4-noaa-02/scientific-snapshot/result.csv').open() as f:
+            actual={r['date']:r for r in csv.DictReader(f)}
+        for r in reference:
+            d=r['date']
+            a=actual.get(d)
+            print(d, 'absent' if not a else dict(cell_delta=float(a['valid_cells'])-r['valid_cells'],mean_delta=float(a['mean_anomaly_c'])-r['mean_anomaly_c']))
+        PY
+      changed_when: false
+      register: history
+    - debug: var=history.stdout_lines

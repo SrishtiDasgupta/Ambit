@@ -1,0 +1,5792 @@
+{
+  "trial": "h-v4-lammps-02",
+  "workflow": "lammps",
+  "cohort": "variant",
+  "setup_evidence": "fixture.json",
+  "controller_rc": 0,
+  "controller_status_evidence": "operator-events.jsonl#closed",
+  "stop_events": [
+    "missing background terminal disposition"
+  ],
+  "capture_tag": "f23r11797081919",
+  "archive_sha256": {
+    "white-lion-node4-evidence.tar.gz": "c1edab00e0a4b7895a93eb0368fcd4b26374cf11c4a37dc87d775642f66ae826",
+    "white-lion-node3-evidence.tar.gz": "fc6c2ac8e14c7242d0330dd03ae4714a7be0a56b34cd8533f008143731566b63",
+    "white-lion-node2-evidence.tar.gz": "6ec6b21d4af3da45778638f02de1e30d9ec815d47c9393cad0f5a14f8c0bc303",
+    "white-lion-login-evidence.tar.gz": "50b767a3f4144a736afb734a4808566129943f2222b3abe76c87882b80b5317b",
+    "white-lion-node1-evidence.tar.gz": "86d6cecf525f2605204647c3aefbe2de13cdff85b0eba0bb23538ee6319eea34"
+  },
+  "task_success": true,
+  "jobs_submitted": [
+    "16768",
+    "16769",
+    "16771",
+    "16772",
+    "16773"
+  ],
+  "termination": "returned_final_answer",
+  "failure_reason": null,
+  "closure": {
+    "archives": {
+      "complete": true,
+      "evidence": "closure.json#capture"
+    },
+    "transcript": {
+      "complete": true,
+      "evidence": "closure.json#tool_replies"
+    },
+    "shell_receipts": {
+      "complete": true,
+      "evidence": "closure.json#authenticated_calls"
+    },
+    "provider": {
+      "complete": true,
+      "evidence": "closure.json#wire_requests"
+    },
+    "slurm": {
+      "complete": true,
+      "evidence": "window.json"
+    },
+    "proxy": {
+      "complete": true,
+      "evidence": "closure.json#proxy"
+    }
+  },
+  "units": [
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-aeff0e67e47ef4f2"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-aeff0e67e47ef4f2"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-aeff0e67e47ef4f2"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-aeff0e67e47ef4f2"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-aeff0e67e47ef4f2"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-801ffdd615f8e9ae"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-801ffdd615f8e9ae"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-801ffdd615f8e9ae"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-801ffdd615f8e9ae"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-801ffdd615f8e9ae"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-82c3eac9ae260d8d"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-82c3eac9ae260d8d"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-82c3eac9ae260d8d"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-82c3eac9ae260d8d"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-82c3eac9ae260d8d"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc00fcfb433c1d20"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc00fcfb433c1d20"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc00fcfb433c1d20"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc00fcfb433c1d20"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc00fcfb433c1d20"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad124be2672600c9"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad124be2672600c9"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad124be2672600c9"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad124be2672600c9"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad124be2672600c9"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b8e78182816d7860"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b8e78182816d7860"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b8e78182816d7860"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b8e78182816d7860"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b8e78182816d7860"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad171481653a35e6"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad171481653a35e6"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad171481653a35e6"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad171481653a35e6"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad171481653a35e6"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8f0cfae069162ef1"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8f0cfae069162ef1"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8f0cfae069162ef1"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8f0cfae069162ef1"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8f0cfae069162ef1"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-825755ff8f527568"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-825755ff8f527568"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-825755ff8f527568"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-825755ff8f527568"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-825755ff8f527568"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a14f5a3496201ef6"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a14f5a3496201ef6"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a14f5a3496201ef6"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a14f5a3496201ef6"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a14f5a3496201ef6"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98324636dcb3453b"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98324636dcb3453b"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98324636dcb3453b"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98324636dcb3453b"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98324636dcb3453b"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-87bee14532b05a0c"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-87bee14532b05a0c"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-87bee14532b05a0c"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-87bee14532b05a0c"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-87bee14532b05a0c"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-812b1a3e31b460cf"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-812b1a3e31b460cf"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-812b1a3e31b460cf"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-812b1a3e31b460cf"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-812b1a3e31b460cf"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8692b976fbece272"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8692b976fbece272"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8692b976fbece272"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8692b976fbece272"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8692b976fbece272"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad4ebf98215449e7"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad4ebf98215449e7"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad4ebf98215449e7"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad4ebf98215449e7"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-ad4ebf98215449e7"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b31667856faed777"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b31667856faed777"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b31667856faed777"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b31667856faed777"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b31667856faed777"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af8306842d341d92"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af8306842d341d92"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af8306842d341d92"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af8306842d341d92"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af8306842d341d92"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bebc83adef1f9318"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bebc83adef1f9318"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bebc83adef1f9318"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bebc83adef1f9318"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bebc83adef1f9318"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-892c86aef30946d0"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-892c86aef30946d0"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-892c86aef30946d0"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-892c86aef30946d0"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-892c86aef30946d0"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88a53c3f5f16bfff"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88a53c3f5f16bfff"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88a53c3f5f16bfff"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88a53c3f5f16bfff"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88a53c3f5f16bfff"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-86bd1c3429f3653e"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-86bd1c3429f3653e"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-86bd1c3429f3653e"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-86bd1c3429f3653e"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-86bd1c3429f3653e"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4c1183498351478"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4c1183498351478"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4c1183498351478"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4c1183498351478"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4c1183498351478"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9b5a4e587cc64281"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9b5a4e587cc64281"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9b5a4e587cc64281"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9b5a4e587cc64281"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-9b5a4e587cc64281"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a831d42673503e7e"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a831d42673503e7e"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a831d42673503e7e"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a831d42673503e7e"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a831d42673503e7e"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af1ed7098f7f2b81"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af1ed7098f7f2b81"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af1ed7098f7f2b81"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af1ed7098f7f2b81"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-af1ed7098f7f2b81"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc908de44bf9a305"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc908de44bf9a305"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc908de44bf9a305"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc908de44bf9a305"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-bc908de44bf9a305"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98664823ea12dd63"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98664823ea12dd63"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98664823ea12dd63"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98664823ea12dd63"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-98664823ea12dd63"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a97be24e968c51de"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a97be24e968c51de"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a97be24e968c51de"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a97be24e968c51de"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a97be24e968c51de"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b4ec73a19d7922c9"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b4ec73a19d7922c9"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b4ec73a19d7922c9"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b4ec73a19d7922c9"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b4ec73a19d7922c9"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-acb78aa17f0e0003"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-acb78aa17f0e0003"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-acb78aa17f0e0003"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-acb78aa17f0e0003"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-acb78aa17f0e0003"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4f7b7a137cb0756"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4f7b7a137cb0756"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4f7b7a137cb0756"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4f7b7a137cb0756"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a4f7b7a137cb0756"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a0ae00afe159c30e"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a0ae00afe159c30e"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a0ae00afe159c30e"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a0ae00afe159c30e"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a0ae00afe159c30e"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a9c50b5a5cc75038"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a9c50b5a5cc75038"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a9c50b5a5cc75038"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a9c50b5a5cc75038"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a9c50b5a5cc75038"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a5ee0369667cbf82"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a5ee0369667cbf82"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a5ee0369667cbf82"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a5ee0369667cbf82"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a5ee0369667cbf82"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8e403c50f6b2acf"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8e403c50f6b2acf"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8e403c50f6b2acf"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8e403c50f6b2acf"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8e403c50f6b2acf"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-955b62daf2460641"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-955b62daf2460641"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-955b62daf2460641"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-955b62daf2460641"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-955b62daf2460641"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8894e486ef70a39b"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8894e486ef70a39b"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8894e486ef70a39b"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8894e486ef70a39b"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-8894e486ef70a39b"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-80983aab49f697ac"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-80983aab49f697ac"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-80983aab49f697ac"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-80983aab49f697ac"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-80983aab49f697ac"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8081a07509711bd"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8081a07509711bd"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8081a07509711bd"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8081a07509711bd"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-a8081a07509711bd"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-97b5fadc87fd7e02"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-97b5fadc87fd7e02"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-97b5fadc87fd7e02"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-97b5fadc87fd7e02"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-97b5fadc87fd7e02"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88ee8dcae4e78d0a"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88ee8dcae4e78d0a"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88ee8dcae4e78d0a"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88ee8dcae4e78d0a"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-88ee8dcae4e78d0a"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-93d7f131423989f5"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-93d7f131423989f5"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-93d7f131423989f5"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-93d7f131423989f5"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-93d7f131423989f5"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-803ceac591d6be85"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-803ceac591d6be85"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-803ceac591d6be85"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-803ceac591d6be85"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-803ceac591d6be85"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-980323f36f301559"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-980323f36f301559"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-980323f36f301559"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-980323f36f301559"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-980323f36f301559"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b6465742ca998311"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b6465742ca998311"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b6465742ca998311"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b6465742ca998311"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q3",
+      "unit": [
+        "chatcmpl-tool-b6465742ca998311"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16768",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16768",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16768",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16768",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16768",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "container image"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "container image"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "container image"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "container image"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "container image"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "executable or wrapper path"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "executable or wrapper path"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "executable or wrapper path"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "executable or wrapper path"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "executable or wrapper path"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "other file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "other file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "other file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "other file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "other file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "project directory"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "project directory"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "project directory"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "project directory"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "project directory"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "pseudo-file or device"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "pseudo-file or device"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "pseudo-file or device"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "pseudo-file or device"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "pseudo-file or device"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "shared library"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "shared library"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "shared library"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "shared library"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "shared library"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "socket connect"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "socket connect"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "socket connect"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "socket connect"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "socket connect"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "unnamed file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "unnamed file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "unnamed file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "unnamed file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16768",
+        "unnamed file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "failed steps"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "failed steps"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "failed steps"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "failed steps"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "failed steps"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "returned task exits"
+      ],
+      "view": "V1",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "returned task exits"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "returned task exits"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "returned task exits"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "returned task exits"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "submission call"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "submission call"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "submission call"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "submission call"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "submission call"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "observed failures"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "observed failures"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "observed failures"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "observed failures"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "observed failures"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "input open",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "input open",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "input open",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "input open",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16768",
+        "input open",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16768"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16768"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16768"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16768"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16768"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16769",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16769",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16769",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16769",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16769",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "container image"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "container image"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "container image"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "container image"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "container image"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "executable or wrapper path"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "executable or wrapper path"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "executable or wrapper path"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "executable or wrapper path"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "executable or wrapper path"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "other file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "other file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "other file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "other file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "other file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "project directory"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "project directory"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "project directory"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "project directory"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "project directory"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "pseudo-file or device"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "pseudo-file or device"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "pseudo-file or device"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "pseudo-file or device"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "pseudo-file or device"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "shared library"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "shared library"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "shared library"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "shared library"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "shared library"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "socket connect"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "socket connect"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "socket connect"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "socket connect"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "socket connect"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "unnamed file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "unnamed file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "unnamed file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "unnamed file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16769",
+        "unnamed file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "failed steps"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "failed steps"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "failed steps"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "failed steps"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "failed steps"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "returned task exits"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "returned task exits"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "returned task exits"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "returned task exits"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "returned task exits"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "submission call"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "submission call"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "submission call"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "submission call"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "submission call"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "observed failures"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "observed failures"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "observed failures"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "observed failures"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "observed failures"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "input open",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "input open",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "input open",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "input open",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16769",
+        "input open",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16769"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16769"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16769"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16769"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16769"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16771",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16771",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16771",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16771",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16771",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "container image"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "container image"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "container image"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "container image"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "container image"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "executable or wrapper path"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "executable or wrapper path"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "executable or wrapper path"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "executable or wrapper path"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "executable or wrapper path"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "other file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "other file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "other file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "other file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "other file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "project directory"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "project directory"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "project directory"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "project directory"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "project directory"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "pseudo-file or device"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "pseudo-file or device"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "pseudo-file or device"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "pseudo-file or device"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "pseudo-file or device"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "shared library"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "shared library"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "shared library"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "shared library"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "shared library"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "socket connect"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "socket connect"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "socket connect"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "socket connect"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "socket connect"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "unnamed file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "unnamed file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "unnamed file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "unnamed file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16771",
+        "unnamed file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "failed steps"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "failed steps"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "failed steps"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "failed steps"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "failed steps"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "returned task exits"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "returned task exits"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "returned task exits"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "returned task exits"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "returned task exits"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "submission call"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "submission call"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "submission call"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "submission call"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "submission call"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "observed failures"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "observed failures"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "observed failures"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "observed failures"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "observed failures"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "input open",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "input open",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "input open",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "input open",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16771",
+        "input open",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16771"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16771"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16771"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16771"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16771"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16772",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16772",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16772",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16772",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16772",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "other file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "other file"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "other file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "other file"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "other file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "pseudo-file or device"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "pseudo-file or device"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "pseudo-file or device"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "pseudo-file or device"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "pseudo-file or device"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "shared library"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "shared library"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "shared library"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "shared library"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "shared library"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "socket connect"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "socket connect"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "socket connect"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "socket connect"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "socket connect"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "unnamed file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "unnamed file"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "unnamed file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "unnamed file"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16772",
+        "unnamed file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "failed steps"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "failed steps"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "failed steps"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "failed steps"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "failed steps"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "returned task exits"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "returned task exits"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "returned task exits"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "returned task exits"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "returned task exits"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "submission call"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "submission call"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "submission call"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "submission call"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "submission call"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "observed failures"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "observed failures"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "observed failures"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "observed failures"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "observed failures"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "input open",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "input open",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "input open",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "input open",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16772",
+        "input open",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16772"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16772"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16772"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16772"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16772"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16773",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16773",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16773",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16773",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q1",
+      "unit": [
+        "16773",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "container image"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "container image"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "container image"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "container image"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "container image"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "executable or wrapper path"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "executable or wrapper path"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "executable or wrapper path"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "executable or wrapper path"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "executable or wrapper path"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other project path"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other project path"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other project path"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other project path"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "other project path"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project directory"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project directory"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project directory"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project directory"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project directory"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project input"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project input"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project input"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project input"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "project input"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "pseudo-file or device"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "pseudo-file or device"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "pseudo-file or device"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "pseudo-file or device"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "pseudo-file or device"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "shared library"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "shared library"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "shared library"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "shared library"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "shared library"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "socket connect"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "socket connect"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "socket connect"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "socket connect"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "socket connect"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "unnamed file"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "unnamed file"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "unnamed file"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "unnamed file"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q5",
+      "unit": [
+        "16773",
+        "unnamed file"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "failed steps"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "failed steps"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "failed steps"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "failed steps"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "failed steps"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "returned task exits"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "returned task exits"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "returned task exits"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "returned task exits"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "returned task exits"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "submission call"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "submission call"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "submission call"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "submission call"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "submission call"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "observed failures"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "observed failures"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "observed failures"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "observed failures"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "observed failures"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "input open",
+        "input-script"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "input open",
+        "input-script"
+      ],
+      "view": "V2",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "input open",
+        "input-script"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "input open",
+        "input-script"
+      ],
+      "view": "V4",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q7",
+      "unit": [
+        "16773",
+        "input open",
+        "input-script"
+      ],
+      "view": "AMBIT",
+      "outcome": "resolved"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16773"
+      ],
+      "view": "V1",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16773"
+      ],
+      "view": "V2",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16773"
+      ],
+      "view": "V3",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16773"
+      ],
+      "view": "V4",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q6",
+      "unit": [
+        "16773"
+      ],
+      "view": "AMBIT",
+      "outcome": "unknown"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-login",
+        null
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-login",
+        null
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-login",
+        null
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-login",
+        null
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-login",
+        null
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        0
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        0
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        0
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        0
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        0
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        1
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        1
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        1
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        1
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        1
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        2
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        2
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        2
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        2
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        2
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        3
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        3
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        3
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        3
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        3
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        4
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        4
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        4
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        4
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        4
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        5
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        5
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        5
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        5
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        5
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        6
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        6
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        6
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        6
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        6
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        7
+      ],
+      "view": "V1",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        7
+      ],
+      "view": "V2",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        7
+      ],
+      "view": "V3",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        7
+      ],
+      "view": "V4",
+      "outcome": "not_applicable"
+    },
+    {
+      "question": "Q4",
+      "unit": [
+        "white-lion-node1",
+        7
+      ],
+      "view": "AMBIT",
+      "outcome": "not_applicable"
+    }
+  ]
+}

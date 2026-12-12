@@ -2,6 +2,6 @@
   gather_facts: false
   become: true
   tasks:
-    - assert: {that: "slot is match('^h-v4-(noaa|gr4j|lammps)-01$')"}
+    - assert: {that: "slot is match('^h-v4-(noaa|gr4j|lammps)-(01|02)$')"}
     - name: Record verified closure for the next scheduled fixture rotation
       copy: {src: '{{ packet }}', dest: '/var/lib/ambit-option-b/trials/{{ slot }}/closure-approved.json', owner: root, mode: '0400', force: false}

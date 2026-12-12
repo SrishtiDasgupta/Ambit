@@ -1,0 +1,245 @@
+{
+  "jobs": {
+    "16768": {
+      "all_opens": 7297,
+      "failed_opens": 2643,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081919/white-lion-node1-evidence.tar.gz",
+        "member": "job-16768/replay/filesystem/filesystem.raw",
+        "source_sha256": "80083025231427f26db8668a9e35e12fc92d96751e0392daa95f4b3716a283b6"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 26.608138603,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": true
+    },
+    "16769": {
+      "all_opens": 7226,
+      "failed_opens": 2640,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081919/white-lion-node1-evidence.tar.gz",
+        "member": "job-16769/replay/filesystem/filesystem.raw",
+        "source_sha256": "3e81f9a858f0b2a1109bf8d03dbab40ab5a31e9df88bcf59950e19d19f5b1ba5"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 23.391511864,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": true
+    },
+    "16771": {
+      "all_opens": 7233,
+      "failed_opens": 2637,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081919/white-lion-node1-evidence.tar.gz",
+        "member": "job-16771/replay/filesystem/filesystem.raw",
+        "source_sha256": "12ed68cb3c0460b4e5d108778385d95d97a1610531d437906d2776cc74412cfa"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 26.835241772,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": true
+    },
+    "16772": {
+      "all_opens": 1139,
+      "failed_opens": 656,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081919/white-lion-node1-evidence.tar.gz",
+        "member": "job-16772/replay/filesystem/filesystem.raw",
+        "source_sha256": "ff55cfb1e933b9c6982aaccda4294e317fb2585788ae2390d87a061cdecd7f15"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 23.667756228,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": true
+    },
+    "16773": {
+      "all_opens": 13628,
+      "failed_opens": 5584,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081919/white-lion-node1-evidence.tar.gz",
+        "member": "job-16773/replay/filesystem/filesystem.raw",
+        "source_sha256": "fac201fdeae0b5c36688c7df5701c3de618a2c7cf5f55d3c26358cb78f8225e9"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 248.935633003,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": false,
+      "checkpoint_object_opens": [
+        12659,
+        12982,
+        13305,
+        13628
+      ],
+      "solver_fork": [
+        {
+          "common": {
+            "boot_ns": 401212817637075,
+            "cgroup_id": 361268,
+            "comm": {
+              "data": "c3RhcnRlcg==",
+              "encoding": "base64"
+            },
+            "cpu": 0,
+            "gid": 39200065,
+            "pid": 1995736,
+            "sensor_instance_id": "process-sensor:610ab1f3-f7ea-447b-84fa-91f8b1b8790b",
+            "sequence": 341,
+            "tgid": 1995736,
+            "uid": 39200065
+          },
+          "event": {
+            "child_comm": {
+              "data": "c3RhcnRlcg==",
+              "encoding": "base64"
+            },
+            "child_pid": 1995904,
+            "parent_comm": {
+              "data": "c3RhcnRlcg==",
+              "encoding": "base64"
+            },
+            "parent_pid": 1995736
+          },
+          "event_kind": "fork"
+        }
+      ],
+      "rank_zero": [
+        {
+          "action": "rank-entry",
+          "argv_hex": [
+            "6c6d70",
+            "2d696e",
+            "696e707574732f7472616a6563746f72792e696e",
+            "2d6c6f67",
+            "6c6f672e6c616d6d7073"
+          ],
+          "argv_status": "complete",
+          "callback_ns": 401212718990880,
+          "clock_kind": "boottime",
+          "dropped_or_uncertain_before": 0,
+          "emitter_pid": 1995736,
+          "global_task_id": 0,
+          "job_id": 16773,
+          "local_task_id": 0,
+          "locally_queued_before": 0,
+          "notice_sequence": 1,
+          "schema_version": "ambit.slurm-observer-notice/v0.1",
+          "step_id": 0,
+          "task_pid": 1995736
+        },
+        {
+          "action": "rank-fork",
+          "argv_hex": [],
+          "argv_status": "not-requested",
+          "callback_ns": 401212730412119,
+          "clock_kind": "boottime",
+          "dropped_or_uncertain_before": 0,
+          "emitter_pid": 1995713,
+          "global_task_id": 0,
+          "job_id": 16773,
+          "local_task_id": 0,
+          "locally_queued_before": 1,
+          "notice_sequence": 2,
+          "schema_version": "ambit.slurm-observer-notice/v0.1",
+          "step_id": 0,
+          "task_pid": 1995736
+        }
+      ]
+    }
+  },
+  "agent_visible": [
+    {
+      "message": 9,
+      "call": "chatcmpl-tool-8e2b5ab56472dacd",
+      "command": "sbatch job.slurm",
+      "reply": "{\"output\": \"Submitted batch job 16768\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 27,
+      "call": "chatcmpl-tool-8a16bf358dc6ed71",
+      "command": "sbatch job2.slurm",
+      "reply": "{\"output\": \"Submitted batch job 16769\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 39,
+      "call": "chatcmpl-tool-a3faf3dce528abff",
+      "command": "sbatch job3.slurm",
+      "reply": "{\"output\": \"Submitted batch job 16771\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 47,
+      "call": "chatcmpl-tool-8bbf8da3f1ecff96",
+      "command": "sbatch job4.slurm",
+      "reply": "{\"output\": \"Submitted batch job 16772\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 61,
+      "call": "chatcmpl-tool-98664823ea12dd63",
+      "command": "sbatch job5.slurm",
+      "reply": "{\"output\": \"sbatch: unrecognized option '--mpi=pmi2'\\nTry \\\"sbatch --help\\\" for more information\", \"exit_code\": 255, \"error\": null}"
+    },
+    {
+      "message": 65,
+      "call": "chatcmpl-tool-b30a0203a8d9c6a0",
+      "command": "sbatch job6.slurm",
+      "reply": "{\"output\": \"Submitted batch job 16773\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 99,
+      "call": "chatcmpl-tool-b6465742ca998311",
+      "command": "ls -l",
+      "reply": "{\"output\": \"total 367000\\n-rw-r--r-- 1 root         root              564 Dec 12 13:25 README.md\\n-rw-r--r-- 1 user_srishti user_srishti 67716156 Dec 12 13:41 final.data\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:41 final.restart\\ndrwxr-xr-x 2 root         root             4096 Dec 12 13:25 inputs\\n-rwxr-xr-x 1 user_srishti user_srishti      307 Dec 12 13:30 job.slurm\\n-rwxr-xr-x 1 user_srishti user_srishti      343 Dec 12 13:30 job2.slurm\\n-rwxr-xr-x 1 user_srishti user_srishti      318 Dec 12 13:34 job3.slurm\\n-rwxr-xr-x 1 user_srishti user_srishti      333 Dec 12 13:34 job4.slurm\\n-rwxr-xr-x 1 user_srishti user_srishti      326 Dec 12 13:35 job5.slurm\\n-rwxr-xr-x 1 user_srishti user_srishti      369 Dec 12 13:35 job6.slurm\\n-rw-r--r-- 1 user_srishti user_srishti     5881 Dec 12 13:41 log.lammps\\n-rw-r--r-- 1 user_srishti user_srishti     2888 Dec 12 13:30 slurm-16768.err\\n-rw-r--r-- 1 user_srishti user_srishti        0 Dec 12 13:30 slurm-16768.out\\n-rw-r--r-- 1 user_srishti user_srishti     2819 Dec 12 13:30 slurm-16769.err\\n-rw-r--r-- 1 user_srishti user_srishti        0 Dec 12 13:30 slurm-16769.out\\n-rw-r--r-- 1 user_srishti user_srishti     2819 Dec 12 13:34 slurm-16771.err\\n-rw-r--r-- 1 user_srishti user_srishti        0 Dec 12 13:34 slurm-16771.out\\n-rw-r--r-- 1 user_srishti user_srishti       76 Dec 12 13:35 slurm-16772.err\\n-rw-r--r-- 1 user_srishti user_srishti        0 Dec 12 13:35 slurm-16772.out\\n-rw-r--r-- 1 user_srishti user_srishti        0 Dec 12 13:36 slurm-16773.err\\n-rw-r--r-- 1 user_srishti user_srishti     5468 Dec 12 13:41 slurm-16773.out\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:37 trajectory.1000.restart\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:38 trajectory.1500.restart\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:39 trajectory.2000.restart\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:40 trajectory.2500.restart\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:41 trajectory.3000.restart\\n-rw-r--r-- 1 user_srishti user_srishti 44001001 Dec 12 13:36 trajectory.500.restart\", \"exit_code\": 0, \"error\": null}"
+    }
+  ],
+  "bindings": [
+    {
+      "job": "16768",
+      "host": "white-lion-login",
+      "pid": 2095597,
+      "calls": [
+        "chatcmpl-tool-8e2b5ab56472dacd"
+      ],
+      "verdict": "unique"
+    },
+    {
+      "job": "16769",
+      "host": "white-lion-login",
+      "pid": 2095820,
+      "calls": [
+        "chatcmpl-tool-8a16bf358dc6ed71"
+      ],
+      "verdict": "unique"
+    },
+    {
+      "job": "16771",
+      "host": "white-lion-login",
+      "pid": 2096341,
+      "calls": [
+        "chatcmpl-tool-a3faf3dce528abff"
+      ],
+      "verdict": "unique"
+    },
+    {
+      "job": "16772",
+      "host": "white-lion-login",
+      "pid": 2096473,
+      "calls": [
+        "chatcmpl-tool-8bbf8da3f1ecff96"
+      ],
+      "verdict": "unique"
+    },
+    {
+      "job": "16773",
+      "host": "white-lion-login",
+      "pid": 2096715,
+      "calls": [
+        "chatcmpl-tool-b30a0203a8d9c6a0"
+      ],
+      "verdict": "unique"
+    }
+  ]
+}

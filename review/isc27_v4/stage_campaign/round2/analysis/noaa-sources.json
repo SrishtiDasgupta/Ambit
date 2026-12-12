@@ -1,0 +1,89 @@
+{
+  "jobs": {
+    "16767": {
+      "all_opens": 1426,
+      "failed_opens": 307,
+      "path_truncated": 0,
+      "source": {
+        "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797081150/white-lion-node1-evidence.tar.gz",
+        "member": "job-16767/replay/filesystem/filesystem.raw",
+        "source_sha256": "ea571cd02476f47d2ac329b55a55095befbb7008a42df8e5a923ba0ea1438613"
+      },
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "capture_seconds": 30.17007007,
+      "measurement_complete": false,
+      "cgroup_retired_before_close": true
+    }
+  },
+  "agent_visible": [
+    {
+      "message": 1,
+      "call": "chatcmpl-tool-8d601b40f071c03a",
+      "command": "ls -R",
+      "reply": "{\"output\": \".:\\nREADME.md\\ninputs\\n\\n./inputs:\\noisst-avhrr-v02r01.20230501.nc\\noisst-avhrr-v02r01.20230502.nc\\noisst-avhrr-v02r01.20230504.nc\\noisst-avhrr-v02r01.20230505.nc\\noisst-avhrr-v02r01.20230506.nc\\noisst-avhrr-v02r01.20230508.nc\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 23,
+      "call": "chatcmpl-tool-b94042f32a0503a2",
+      "command": "cat > compute_anomaly.py <<'PY'\n#!/usr/bin/env python3.10\nimport xarray as xr\nimport numpy as np\nimport pandas as pd\nimport os\n\n# region bounds\nlat_min, lat_max = 30.125, 59.875\nlon_min, lon_max = 310.125, 334.875  # degrees east, assuming 0-360\n\n# function to select region and compute weighted mean\ndef process_file(filepath):\n    ds = xr.open_dataset(filepath)\n    # assume variable named 'anom' exists, surface field\n    if 'anom' not in ds:\n        raise KeyError(f'anom variable not found in {filepath}')\n    da = ds['anom']\n    # ensure dimensions include lat and lon\n    # xarray often uses 'lat'/'lon' or 'latitude'/'longitude'\n    lat_name = None\n    lon_name = None\n    for name in da.dims:\n        if name.lower().startswith('lat'):\n            lat_name = name\n        if name.lower().startswith('lon'):\n            lon_name = name\n    if lat_name is None or lon_name is None:\n        raise KeyError('Latitude or longitude dimension not found')\n    lat = ds[lat_name]\n    lon = ds[lon_name]\n    # select region inclusive bounds\n    region = da.sel({lat_name: slice(lat_min, lat_max), lon_name: slice(lon_min, lon_max)})\n    # mask of valid (non-masked) data\n    valid_mask = np.isfinite(region.values)\n    valid_cells = int(valid_mask.sum())\n    if valid_cells == 0:\n        mean_anom = np.nan\n    else:\n        # get latitude values for weighting\n        lat_vals = ds[lat_name].sel({lat_name: slice(lat_min, lat_max)}).values\n        # create 2D weight array matching region shape (lat x lon)\n        # weight proportional to cosine of latitude (in radians)\n        cos_weights = np.cos(np.deg2rad(lat_vals))\n        # broadcast to region shape\n        weight_grid = cos_weights[:, np.newaxis]\n        # apply mask\n        data = region.values\n        data_masked = np.where(valid_mask, data, 0.0)\n        weight_masked = np.where(valid_mask, weight_grid, 0.0)\n        mean_anom = data_masked.sum() / weight_masked.sum()\n    # date from filename: assume pattern ...YYYYMMDD.nc\n    basename = os.path.basename(filepath)\n    date_str = basename.split('.')[-2]  # get part before .nc after last dot? Actually filename like 'oisst-avhrr-v02r01.20230501.nc'\n    # extract the 8-digit date\n    import re\n    m = re.search(r'(\\d{8})', date_str)\n    iso_date = ''\n    if m:\n        y = m.group(1)[:4]\n        mth = m.group(1)[4:6]\n        d = m.group(1)[6:]\n        iso_date = f\"{y}-{mth}-{d}\"\n    else:\n        iso_date = 'unknown'\n    return iso_date, valid_cells, mean_anom\n\ndef main():\n    input_dir = 'inputs'\n    files = sorted([os.path.join(input_dir, f) for f in os.listdir(input_dir) if f.endswith('.nc')])\n    results = []\n    for f in files:\n        iso_date, valid_cells, mean_anom = process_file(f)\n        results.append((iso_date, valid_cells, mean_anom))\n    df = pd.DataFrame(results, columns=['date','valid_cells','mean_anomaly_c'])\n    df.to_csv('result.csv', index=False, float_format='%.16g')\n\nif __name__ == '__main__':\n    main()\nPY",
+      "reply": "{\"output\": \"\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 27,
+      "call": "chatcmpl-tool-b38bc1cb3675cd63",
+      "command": "./compute_anomaly.py",
+      "reply": "{\"output\": \"\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 29,
+      "call": "chatcmpl-tool-bf02a88840a14f31",
+      "command": "head -n 20 result.csv",
+      "reply": "{\"output\": \"date,valid_cells,mean_anomaly_c\\n2023-05-01,11999,0.0676296204328537\\n2023-05-02,11999,0.02820992097258568\\n2023-05-04,11999,0.05502858012914658\\n2023-05-05,11999,0.08265790343284607\\n2023-05-06,11999,0.113544188439846\\n2023-05-08,11999,0.2300985306501389\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 33,
+      "call": "chatcmpl-tool-9182d4d8d6b0d971",
+      "command": "sbatch run_compute.sbatch",
+      "reply": "{\"output\": \"Submitted batch job 16767\", \"exit_code\": 0, \"error\": null}"
+    },
+    {
+      "message": 49,
+      "call": "chatcmpl-tool-b5e1036720d893bc",
+      "command": "cat result.csv",
+      "reply": "{\"output\": \"date,valid_cells,mean_anomaly_c\\n2023-05-01,11999,0.0676296204328537\\n2023-05-02,11999,0.02820992097258568\\n2023-05-04,11999,0.05502858012914658\\n2023-05-05,11999,0.08265790343284607\\n2023-05-06,11999,0.113544188439846\\n2023-05-08,11999,0.2300985306501389\", \"exit_code\": 0, \"error\": null}"
+    }
+  ],
+  "bindings": [
+    {
+      "job": "16767",
+      "host": "white-lion-login",
+      "pid": 2092078,
+      "calls": [
+        "chatcmpl-tool-9182d4d8d6b0d971"
+      ],
+      "verdict": "unique"
+    }
+  ],
+  "proxy": {
+    "white-lion-login": {
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "white-lion-node1": {
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "white-lion-node2": {
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "white-lion-node3": {
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "white-lion-node4": {
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -29,7 +29,7 @@
     - copy: {src: reader.py, dest: '/nfshome/ambit-round1-sealed/{{ slot }}/reader.py', owner: root, mode: '0400'}
     - command:
         argv: [/usr/bin/python3.10, -B, '/nfshome/ambit-round1-sealed/{{ slot }}/reader.py', '{{ slot }}']
-      environment: {PYTHONPATH: /nfshome/ambit-operator-95475e6f}
+      environment: {PYTHONPATH: "{{ campaign_reader_root | default('/nfshome/ambit-operator-95475e6f') }}"}
       register: analysis
     - debug: var=analysis.stdout
     - fetch:

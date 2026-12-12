@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  14:23:47 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Saturday 12 December 2026  14:23:47 +0100 (0:00:00.015)       0:00:00.022 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  14:23:48 +0100 (0:00:00.724)       0:00:00.747 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-12T13:12:29\", \"end\": \"2026-12-12T13:23:48\", \"jobs\": [{\"job\": \"16767\", \"submit\": \"2026-12-12T13:18:05\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node1\"}]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  14:23:48 +0100 (0:00:00.020)       0:00:00.768 ***** 
+=============================================================================== 
+Export all allocations for the dedicated account in the claimed interval --- 0.72s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s

@@ -5,8 +5,8 @@ import sys
 import tarfile
 from pathlib import Path
 
-slot, tag = sys.argv[1:]
-out = Path(__file__).parent / slot
+slot, tag = sys.argv[1:3]
+out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).parent / slot
 raw = Path('temp') / ('isc-campaign-shell-' + tag)
 def read(name):
     return json.loads((out / name).read_bytes())

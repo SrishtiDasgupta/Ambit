@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  14:23:49 +0100 (0:00:00.005)       0:00:00.005 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Seal submitted output files and run the installed scientific scorer] *****
+Saturday 12 December 2026  14:23:49 +0100 (0:00:00.013)       0:00:00.018 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  14:23:54 +0100 (0:00:05.815)       0:00:05.834 ***** 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"task_success\": false, \"scientific_result\": \"fail\", \"reason\": \"scientific comparison failed\"}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  14:23:54 +0100 (0:00:00.020)       0:00:05.854 ***** 
+=============================================================================== 
+Seal submitted output files and run the installed scientific scorer ----- 5.82s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

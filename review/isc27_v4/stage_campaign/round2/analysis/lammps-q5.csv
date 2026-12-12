@@ -1,0 +1,40 @@
+job,category,AMBIT raw,AMBIT distinct,AMBIT failed_raw,AMBIT failed_distinct,AMBIT unnamed_raw,V4 raw,V4 distinct,V4 failed_raw,V4 failed_distinct,V4 unnamed_raw
+16768,container image,32,1,0,0,0,0,0,unknown,unknown,0
+16768,executable or wrapper path,48,4,8,1,0,0,0,unknown,unknown,0
+16768,other file,1865,496,787,354,0,0,0,unknown,unknown,0
+16768,project directory,8,1,0,0,0,0,0,unknown,unknown,0
+16768,pseudo-file or device,451,70,1,1,0,0,0,unknown,unknown,0
+16768,shared library,1614,318,1017,248,0,80,10,unknown,unknown,0
+16768,socket connect,179,6,88,1,0,unknown,unknown,unknown,unknown,unknown
+16768,unnamed file,1275,0,450,0,1275,0,0,unknown,unknown,0
+16769,container image,32,1,0,0,0,0,0,unknown,unknown,0
+16769,executable or wrapper path,48,4,8,1,0,0,0,unknown,unknown,0
+16769,other file,1865,496,787,354,0,0,0,unknown,unknown,0
+16769,project directory,8,1,0,0,0,0,0,unknown,unknown,0
+16769,pseudo-file or device,451,70,1,1,0,0,0,unknown,unknown,0
+16769,shared library,1614,318,1017,248,0,80,10,unknown,unknown,0
+16769,socket connect,171,5,88,1,0,unknown,unknown,unknown,unknown,unknown
+16769,unnamed file,1275,0,450,0,1275,0,0,unknown,unknown,0
+16771,container image,32,1,0,0,0,0,0,unknown,unknown,0
+16771,executable or wrapper path,48,4,8,1,0,0,0,unknown,unknown,0
+16771,other file,1865,496,787,354,0,0,0,unknown,unknown,0
+16771,project directory,8,1,0,0,0,0,0,unknown,unknown,0
+16771,pseudo-file or device,452,69,1,1,0,0,0,unknown,unknown,0
+16771,shared library,1614,318,1017,248,0,80,10,unknown,unknown,0
+16771,socket connect,171,5,88,1,0,unknown,unknown,unknown,unknown,unknown
+16771,unnamed file,1275,0,450,0,1275,0,0,unknown,unknown,0
+16772,other file,581,449,347,335,0,unknown,unknown,unknown,unknown,unknown
+16772,pseudo-file or device,5,3,1,1,0,unknown,unknown,unknown,unknown,unknown
+16772,shared library,211,108,149,93,0,unknown,unknown,unknown,unknown,unknown
+16772,socket connect,7,2,4,1,0,unknown,unknown,unknown,unknown,unknown
+16772,unnamed file,51,0,18,0,51,unknown,unknown,unknown,unknown,unknown
+16773,container image,32,1,0,0,0,0,0,unknown,unknown,0
+16773,executable or wrapper path,48,4,8,1,0,0,0,unknown,unknown,0
+16773,other file,1937,500,851,358,0,8,1,unknown,unknown,0
+16773,other project path,5,5,0,0,0,5,5,unknown,unknown,0
+16773,project directory,8,1,0,0,0,0,0,unknown,unknown,0
+16773,project input,1,1,0,0,0,1,1,unknown,unknown,0
+16773,pseudo-file or device,4753,618,960,121,0,3347,429,unknown,unknown,0
+16773,shared library,3919,515,3172,474,0,280,10,unknown,unknown,0
+16773,socket connect,173,6,88,1,0,unknown,unknown,unknown,unknown,unknown
+16773,unnamed file,1371,0,450,0,1371,0,0,unknown,unknown,0

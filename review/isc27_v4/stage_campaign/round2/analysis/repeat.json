@@ -1,0 +1,10 @@
+{
+  "slot": "h-v4-lammps-11",
+  "workflow": "lammps",
+  "cohort": "variant",
+  "after": "h-v4-gr4j-10",
+  "repeats": "h-v4-lammps-02",
+  "status": "scheduled, awaiting verified four-minute treatment",
+  "reason": "Capture activation reloaded the 30-minute partition limit before all five Round 2 submissions.",
+  "retention": "Report both slots separately. Preserve the original outcome and setup deviation."
+}

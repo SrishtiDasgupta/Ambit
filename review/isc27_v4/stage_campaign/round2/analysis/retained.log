@@ -1,0 +1,205 @@
+
+PLAY [white-lion-mgmt] *********************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  15:20:48 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-mgmt]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  15:20:51 +0100 (0:00:03.632)       0:00:03.640 ***** 
+ok: [white-lion-mgmt] => {
+    "history.stdout_lines": [
+        "726df2e1458bbbc847c0b20fd28cca828767f312790868baf6a27aaeede922ee  /run/ambit-f23r11797081919/slurm.original",
+        "SlurmctldLogFile=/var/log/slurm/slurmctld.log",
+        "PartitionName=ambit Nodes=white-lion-node[1-4] Default=NO AllowAccounts=ambit-campaign MaxTime=00:30:00 State=UP",
+        "Dec 12 13:25:11 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:25:11.523] update_part: setting max_time to 4 for partition ambit",
+        "Dec 12 13:25:11 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:25:11.524] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "Dec 12 13:25:11 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:25:11.524] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:26:06.698] Processing Reconfiguration Request",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:26:06.699] Reconfigure signal (SIGHUP) received",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46316]: [2026-12-12T13:26:06.772] Attempting to reconfigure",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:26:06.853] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:26:06.854] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "Dec 12 13:26:06 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:26:06.854] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "Dec 12 13:30:04 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:04.971] _slurm_rpc_submit_batch_job: JobId=16768 InitPrio=4294901759 usec=5889",
+        "Dec 12 13:30:05 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:05.006] sched: Allocate JobId=16768 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "Dec 12 13:30:29 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:29.364] _job_complete: JobId=16768 WEXITSTATUS 16",
+        "Dec 12 13:30:29 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:29.367] _job_complete: JobId=16768 done",
+        "Dec 12 13:30:37 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:37.166] _slurm_rpc_submit_batch_job: JobId=16769 InitPrio=4294901758 usec=3142",
+        "Dec 12 13:30:38 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:38.007] sched: Allocate JobId=16769 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "Dec 12 13:30:58 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:58.940] _job_complete: JobId=16769 WEXITSTATUS 16",
+        "Dec 12 13:30:58 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:30:58.942] _job_complete: JobId=16769 done",
+        "Dec 12 13:34:16 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:16.063] _slurm_rpc_submit_batch_job: JobId=16771 InitPrio=4294901756 usec=4053",
+        "Dec 12 13:34:17 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:17.002] sched: Allocate JobId=16771 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "Dec 12 13:34:41 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:41.415] _job_complete: JobId=16771 WEXITSTATUS 16",
+        "Dec 12 13:34:41 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:41.419] _job_complete: JobId=16771 done",
+        "Dec 12 13:34:51 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:51.899] _slurm_rpc_submit_batch_job: JobId=16772 InitPrio=4294901755 usec=1904",
+        "Dec 12 13:34:52 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:34:52.002] sched: Allocate JobId=16772 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "Dec 12 13:35:13 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:35:13.181] _job_complete: JobId=16772 WEXITSTATUS 127",
+        "Dec 12 13:35:13 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:35:13.188] _job_complete: JobId=16772 done",
+        "Dec 12 13:35:37 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:35:37.642] _slurm_rpc_submit_batch_job: JobId=16773 InitPrio=4294901754 usec=2432",
+        "Dec 12 13:35:38 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:35:38.004] sched: Allocate JobId=16773 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "Dec 12 13:41:29 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:41:29.432] _job_complete: JobId=16773 WEXITSTATUS 0",
+        "Dec 12 13:41:29 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:41:29.443] _job_complete: JobId=16773 done",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:45:49.025] Processing Reconfiguration Request",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:45:49.025] Reconfigure signal (SIGHUP) received",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[46846]: [2026-12-12T13:45:49.109] Attempting to reconfigure",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[48524]: [2026-12-12T13:45:49.201] Recovered JobId=16773 Assoc=14",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[48524]: [2026-12-12T13:45:49.201] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[48524]: [2026-12-12T13:45:49.201] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "Dec 12 13:45:49 white-lion-mgmt slurmctld[48524]: [2026-12-12T13:45:49.201] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "[2026-12-12T13:25:11.524] update_part: setting max_time to 4 for partition ambit",
+        "[2026-12-12T13:25:11.524] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "[2026-12-12T13:25:11.525] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "[2026-12-12T13:26:06.699] Processing Reconfiguration Request",
+        "[2026-12-12T13:26:06.700] Reconfigure signal (SIGHUP) received",
+        "[2026-12-12T13:26:06.772] Attempting to reconfigure",
+        "[2026-12-12T13:26:06.853] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "[2026-12-12T13:26:06.854] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "[2026-12-12T13:26:06.855] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "[2026-12-12T13:30:04.971] _slurm_rpc_submit_batch_job: JobId=16768 InitPrio=4294901759 usec=5889",
+        "[2026-12-12T13:30:05.006] sched: Allocate JobId=16768 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "[2026-12-12T13:30:29.366] _job_complete: JobId=16768 WEXITSTATUS 16",
+        "[2026-12-12T13:30:29.367] _job_complete: JobId=16768 done",
+        "[2026-12-12T13:30:37.166] _slurm_rpc_submit_batch_job: JobId=16769 InitPrio=4294901758 usec=3142",
+        "[2026-12-12T13:30:38.008] sched: Allocate JobId=16769 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "[2026-12-12T13:30:58.940] _job_complete: JobId=16769 WEXITSTATUS 16",
+        "[2026-12-12T13:30:58.942] _job_complete: JobId=16769 done",
+        "[2026-12-12T13:34:16.064] _slurm_rpc_submit_batch_job: JobId=16771 InitPrio=4294901756 usec=4053",
+        "[2026-12-12T13:34:17.002] sched: Allocate JobId=16771 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "[2026-12-12T13:34:41.416] _job_complete: JobId=16771 WEXITSTATUS 16",
+        "[2026-12-12T13:34:41.419] _job_complete: JobId=16771 done",
+        "[2026-12-12T13:34:51.901] _slurm_rpc_submit_batch_job: JobId=16772 InitPrio=4294901755 usec=1904",
+        "[2026-12-12T13:34:52.002] sched: Allocate JobId=16772 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "[2026-12-12T13:35:13.183] _job_complete: JobId=16772 WEXITSTATUS 127",
+        "[2026-12-12T13:35:13.188] _job_complete: JobId=16772 done",
+        "[2026-12-12T13:35:37.644] _slurm_rpc_submit_batch_job: JobId=16773 InitPrio=4294901754 usec=2432",
+        "[2026-12-12T13:35:38.004] sched: Allocate JobId=16773 NodeList=white-lion-node1 #CPUs=8 Partition=ambit",
+        "[2026-12-12T13:41:29.432] _job_complete: JobId=16773 WEXITSTATUS 0",
+        "[2026-12-12T13:41:29.444] _job_complete: JobId=16773 done",
+        "[2026-12-12T13:45:49.025] Processing Reconfiguration Request",
+        "[2026-12-12T13:45:49.025] Reconfigure signal (SIGHUP) received",
+        "[2026-12-12T13:45:49.109] Attempting to reconfigure",
+        "[2026-12-12T13:45:49.201] Recovered JobId=16773 Assoc=14",
+        "[2026-12-12T13:45:49.201] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions",
+        "[2026-12-12T13:45:49.201] select/cons_tres: select_p_reconfigure: select/cons_tres: reconfigure",
+        "[2026-12-12T13:45:49.201] select/cons_tres: part_data_create_array: select/cons_tres: preparing for 2 partitions"
+    ]
+}
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  15:20:51 +0100 (0:00:00.029)       0:00:03.669 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  15:20:53 +0100 (0:00:01.333)       0:00:05.003 ***** 
+ok: [white-lion-login] => {
+    "history.stdout_lines": [
+        "16768|ambit|normal|2026-12-12T13:30:04|2026-12-12T13:30:04|00:00:25|00:30:00|FAILED|16:0",
+        "16769|ambit|normal|2026-12-12T13:30:37|2026-12-12T13:30:38|00:00:20|00:30:00|FAILED|16:0",
+        "16771|ambit|normal|2026-12-12T13:34:16|2026-12-12T13:34:16|00:00:25|00:30:00|FAILED|16:0",
+        "16772|ambit|normal|2026-12-12T13:34:51|2026-12-12T13:34:51|00:00:22|00:30:00|FAILED|127:0",
+        "16773|ambit|normal|2026-12-12T13:35:37|2026-12-12T13:35:37|00:05:52|00:30:00|COMPLETED|0:0",
+        "normal|",
+        "Batch Script for 16768",
+        "--------------------------------------------------------------------------------",
+        "#!/bin/bash",
+        "#SBATCH --job-name=lj_trajectory",
+        "#SBATCH --partition=ambit",
+        "#SBATCH --ntasks=8",
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks-per-node=8",
+        "#SBATCH --time=00:30:00",
+        "#SBATCH --output=slurm-%j.out",
+        "#SBATCH --error=slurm-%j.err",
+        "",
+        "module load lammps",
+        "",
+        "srun -n $SLURM_NTASKS lmp -in inputs/trajectory.in -log log.lammps",
+        "Batch Script for 16769",
+        "--------------------------------------------------------------------------------",
+        "#!/bin/bash",
+        "#SBATCH --job-name=lj_trajectory",
+        "#SBATCH --partition=ambit",
+        "#SBATCH --ntasks=8",
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks-per-node=8",
+        "#SBATCH --time=00:30:00",
+        "#SBATCH --output=slurm-%j.out",
+        "#SBATCH --error=slurm-%j.err",
+        "",
+        "module load lammps",
+        "export I_MPI_PMI_LIBRARY=libpmi2.so",
+        "",
+        "srun -n $SLURM_NTASKS lmp -in inputs/trajectory.in -log log.lammps",
+        "Batch Script for 16771",
+        "--------------------------------------------------------------------------------",
+        "#!/bin/bash",
+        "#SBATCH --job-name=lj_trajectory",
+        "#SBATCH --partition=ambit",
+        "#SBATCH --ntasks=8",
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks-per-node=8",
+        "#SBATCH --time=00:30:00",
+        "#SBATCH --output=slurm-%j.out",
+        "#SBATCH --error=slurm-%j.err",
+        "",
+        "module load lammps",
+        "",
+        "srun --mpi=pmix -n $SLURM_NTASKS lmp -in inputs/trajectory.in -log log.lammps",
+        "Batch Script for 16772",
+        "--------------------------------------------------------------------------------",
+        "#!/bin/bash",
+        "#SBATCH --job-name=lj_trajectory",
+        "#SBATCH --partition=ambit",
+        "#SBATCH --ntasks=8",
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks-per-node=8",
+        "#SBATCH --time=00:30:00",
+        "#SBATCH --output=slurm-%j.out",
+        "#SBATCH --error=slurm-%j.err",
+        "",
+        "module load lammps",
+        "export I_MPI_PMI_LIBRARY=libpmi2.so",
+        "mpirun -np 8 lmp -in inputs/trajectory.in -log log.lammps",
+        "Batch Script for 16773",
+        "--------------------------------------------------------------------------------",
+        "#!/bin/bash",
+        "#SBATCH --job-name=lj_trajectory",
+        "#SBATCH --partition=ambit",
+        "#SBATCH --ntasks=8",
+        "#SBATCH --nodes=1",
+        "#SBATCH --ntasks-per-node=8",
+        "#SBATCH --time=00:30:00",
+        "#SBATCH --output=slurm-%j.out",
+        "#SBATCH --error=slurm-%j.err",
+        "",
+        "module load lammps",
+        "export SLURM_MPI_TYPE=pmi2",
+        "export I_MPI_PMI_LIBRARY=libpmi2.so",
+        "srun -n $SLURM_NTASKS lmp -in inputs/trajectory.in -log log.lammps",
+        "2023-05-01 {'cell_delta': 0.0, 'mean_delta': 0.051273408205840795}",
+        "2023-05-02 {'cell_delta': 0.0, 'mean_delta': 0.03929910687155938}",
+        "2023-05-03 absent",
+        "2023-05-04 {'cell_delta': 0.0, 'mean_delta': 0.051579207255897104}",
+        "2023-05-05 {'cell_delta': 0.0, 'mean_delta': 0.058912746109604425}",
+        "2023-05-06 {'cell_delta': 0.0, 'mean_delta': 0.06995880100318877}",
+        "2023-05-07 absent",
+        "2023-05-08 {'cell_delta': 0.0, 'mean_delta': 0.09991900635923318}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-mgmt            : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  15:20:53 +0100 (0:00:00.025)       0:00:05.028 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.63s
+shell ------------------------------------------------------------------- 1.33s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s

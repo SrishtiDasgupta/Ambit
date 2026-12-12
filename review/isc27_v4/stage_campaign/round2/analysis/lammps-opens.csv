@@ -1,0 +1,6 @@
+job,ordinal,comm,pid,flags,result,path,resolved,mount_ns,mount,major,minor,inode
+16773,12417,lmp,1995904,0,18,inputs/trajectory.in,/nfshome/ambit-projects/h-v4-lammps-02/project/inputs/trajectory.in,4026533300,1457,0,52,16672576
+16773,12659,lmp,1995904,577,19,trajectory.500.restart,/nfshome/ambit-projects/h-v4-lammps-02/project/trajectory.500.restart,4026533300,1457,0,52,16673403
+16773,12982,lmp,1995904,577,19,trajectory.1000.restart,/nfshome/ambit-projects/h-v4-lammps-02/project/trajectory.1000.restart,4026533300,1457,0,52,16673414
+16773,13305,lmp,1995904,577,19,trajectory.1500.restart,/nfshome/ambit-projects/h-v4-lammps-02/project/trajectory.1500.restart,4026533300,1457,0,52,16673450
+16773,13628,lmp,1995904,577,19,trajectory.2000.restart,/nfshome/ambit-projects/h-v4-lammps-02/project/trajectory.2000.restart,4026533300,1457,0,52,16673481

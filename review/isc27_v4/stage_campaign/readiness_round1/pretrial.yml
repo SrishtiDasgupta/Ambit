@@ -14,14 +14,12 @@
         that: (lookup('file', playbook_dir + '/site.json') | from_json).operator_witnessed_call_boundaries
         fail_msg: 'Missing qualified operator call boundaries'
       when: slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots
-    # Operator deferred issuer verification for round 1 after the supervised HTTP 200 control.
-    - name: Require issuer confirmation for campaign slots after round 1
-      assert:
-        that: (lookup('file', playbook_dir + '/site.json') | from_json).project_credential_scope_verified
-        fail_msg: 'Active campaign credential scope has not been verified'
-      when: >-
-        slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots and
-        (lookup('file', playbook_dir + '/schedule.json') | from_json).slots[slot].round != 1
+    # Operator defers issuer confirmation for all scheduled rounds. Preserve the
+    # actual scope verdict in the profile and in the preflight log.
+    - name: Record project credential scope under the all-round operator deferral
+      debug:
+        msg: "Project credential scope verified={{ (lookup('file', playbook_dir + '/site.json') | from_json).project_credential_scope_verified }}. Issuer confirmation deferred for all rounds."
+      when: slot in (lookup('file', playbook_dir + '/schedule.json') | from_json).slots
     - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
       changed_when: false
       register: checks

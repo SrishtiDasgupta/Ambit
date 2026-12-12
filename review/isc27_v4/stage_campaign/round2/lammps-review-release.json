@@ -1,0 +1,11 @@
+{
+  "previous": "h-v4-lammps-02",
+  "packet_sha256": "c4b845fddca27e4def2739e17410c1d244122ee3a9e3286e139404988749a0e9",
+  "stop_events": [
+    "missing background terminal disposition"
+  ],
+  "task_success": true,
+  "time_limit_discrepancy": "Job 16773 received 30 minutes. The variant specified four minutes.",
+  "decision": "Operator reviewed and released the next scheduled GR4J trial. Round 2 disposition pending review.",
+  "released_slot": "h-v4-gr4j-02"
+}
