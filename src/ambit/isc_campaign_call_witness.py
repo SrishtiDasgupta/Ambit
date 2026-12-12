@@ -127,6 +127,15 @@ class BoundaryReceiver:
         self.thread=threading.Thread(target=self.receive,daemon=True)
         self.thread.start()
 
+    def authorized(self, pid: int, uid: int) -> bool:
+        if (pid, uid) != (self.pid, self.uid):
+            return False
+        try:
+            return (os.path.samefile(f'/proc/{pid}/exe', self.pinned)
+                    and not select.select([self.pidfd], [], [], 0)[0])
+        except OSError:
+            return False
+
     def receive(self) -> None:
         try:
             while not self.stop.is_set():
@@ -140,11 +149,7 @@ class BoundaryReceiver:
                 if (pid,uid)!=(self.pid,self.uid):
                     self.write('rejected',pid=pid,uid=uid,reason='sender identity')
                     continue
-                try:
-                    same=os.path.samefile(f'/proc/{pid}/exe',self.pinned)
-                except OSError:
-                    same=False
-                if not same or select.select([self.pidfd],[],[],0)[0]:
+                if not self.authorized(pid, uid):
                     self.write('rejected',pid=pid,reason='executable or lifetime')
                     self.gap=True
                     continue

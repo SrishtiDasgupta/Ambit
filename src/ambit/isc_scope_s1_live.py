@@ -70,16 +70,24 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
         os.setgid(acct.pw_gid)
         os.setuid(acct.pw_uid)
 
+    provider_proxy = None
+
     def launch(_binding):
-        nonlocal process
+        nonlocal process, provider_proxy
+        proxy_env = {}
+        if boundary_receiver:
+            from isc_campaign_provider_proxy import ProviderProxy, ENV_SOCKET
+            provider_proxy = ProviderProxy(boundary_receiver)
+            proxy_env[ENV_SOCKET] = str(provider_proxy.path)
         with (root / "control-input.json").open("rb") as source, (root / "controller.log").open("xb") as log:
             process = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(root / "control.py"), *arguments],
                 stdin=source, stdout=log, stderr=subprocess.STDOUT, preexec_fn=enter,
                 pass_fds=(boundary_receiver.tx.fileno(),) if boundary_receiver else (),
-                env=dict(ENV, HOME=acct.pw_dir, **({"AMBIT_OPERATOR_CALL_FD": str(boundary_receiver.tx.fileno())}
+                env=dict(ENV, HOME=acct.pw_dir, **proxy_env, **({"AMBIT_OPERATOR_CALL_FD": str(boundary_receiver.tx.fileno())}
                          if boundary_receiver else {})))
             if boundary_receiver:
                 boundary_receiver.enroll(process.pid)
+                provider_proxy.start()
 
     start = time.monotonic()
     def done() -> bool:
@@ -97,6 +105,8 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
         if process is not None and process.poll() is None:
             process.terminate()
             process.wait(timeout=10)
+        if provider_proxy:
+            provider_proxy.close()
         if boundary_receiver:
             boundary_receiver.close(process.returncode if process else None)
         scope_path.rmdir()

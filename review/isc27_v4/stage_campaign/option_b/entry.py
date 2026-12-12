@@ -16,11 +16,11 @@ def trusted(path: Path) -> None:
             raise PermissionError(f'Untrusted operator path {component}')
 
 
-def main(root: Path, provider_fd: int) -> None:
+def main(root: Path) -> None:
     from placement import placement
     placement()
     root = root.absolute()
-    for name in ('policy.json','launch.json','runtime.json','public-slot','plugin'):
+    for name in ('policy.json','launch.json','runtime.json','public-slot'):
         trusted(root/name)
     launch = root/'launch.json'
     plan = json.loads(launch.read_bytes())
@@ -41,8 +41,8 @@ def main(root: Path, provider_fd: int) -> None:
         raise ValueError('Public workspace and terminal namespace differ')
     run(work,Path(policy['private_journal']),root/'policy.json',launch,
         sha256(launch.read_bytes()).hexdigest(),plan['task'],runtime,root/'plugin',
-        provider_fd=provider_fd,assignment=plan['workflow'])
+        provider_fd=None,assignment=plan['workflow'])
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]), int(sys.argv[2]))
+    main(Path(sys.argv[1]))

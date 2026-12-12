@@ -95,7 +95,7 @@ class SessionLog:
 
 
 def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approval_sha256: str,
-        task: str, runtime: dict, plugin: Path, *, provider_fd: int, assignment: str) -> None:
+        task: str, runtime: dict, plugin: Path, *, provider_fd: int | None, assignment: str) -> None:
     """Prepare a fresh run following explicit approval of the site-qualified freeze."""
     global ACTIVE
     freeze = json.loads(freeze_path.read_bytes())
@@ -110,15 +110,29 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     if sha256(task.encode()).hexdigest() != freeze.get("task_sha256", {}).get(assignment):
         raise ValueError("The campaign task differs from the frozen assignment")
     verify_account(work, policy, os.getuid())
-    # The operator supplies the provider credential by inherited descriptor.
-    with os.fdopen(provider_fd, "r", encoding="utf-8") as source:
-        key = source.read().strip()
-    if not key:
-        raise ValueError("Missing provider credential")
+    option_b = freeze.get("cohort") == "option-b"
+    provider_socket = None
+    base_url = f"https://{PROVIDER}/v1"
+    if option_b:
+        from .isc_campaign_pinned_plugin import install_discovery, verify_hooks
+        from .isc_campaign_provider_proxy import ENV_SOCKET, LOCAL_BASE
+        if provider_fd is not None:
+            raise ValueError("Option B credentials belong to the supervisor")
+        provider_socket = os.environ.pop(ENV_SOCKET)
+        base_url = LOCAL_BASE
+        key = "local-proxy"  # SDK placeholder, never transmitted.
+    else:
+        with os.fdopen(provider_fd, "r", encoding="utf-8") as source:
+            key = source.read().strip()
+        if not key:
+            raise ValueError("Missing provider credential")
     evidence.mkdir(mode=0o700)
     home, journal = evidence/"hermes", evidence/"journal"
     journal.mkdir(mode=0o700)
-    shutil.copytree(plugin, home / "plugins/ambit-campaign-receipt")
+    if option_b:
+        home.mkdir(mode=0o700)
+    else:
+        shutil.copytree(plugin, home / "plugins/ambit-campaign-receipt")
     save_record(home/"config.yaml", dict(terminal=dict(backend="local", cwd=str(work)),
                 plugins=dict(enabled=["ambit-campaign-receipt"], isolation="in_process"),
                 agent=dict(api_max_retries=3, auto_recovery_cycles=0, max_turns="none")))
@@ -132,6 +146,8 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
         import socket
         from .isc_campaign_call_witness import BoundarySender, FD_ENV
         ACTIVE.receipts.boundary_sender = BoundarySender(socket.socket(fileno=int(os.environ.pop(FD_ENV))))
+    if option_b:
+        install_discovery()
     import model_tools
     from run_agent import AIAgent
     from tools.environments.local import LocalEnvironment
@@ -145,19 +161,19 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
 
     # Keep Hermes' published terminal schema and scheduling settings.
     save_record(journal/"task.json", {"task": task, "working_directory": str(work), "launch_freeze": approval_sha256})
-    option_b = freeze.get("cohort") == "option-b"
     from contextlib import nullcontext
     budget, sampling = 1800, {"temperature": 0, "top_p": 1}
     if option_b:
         from .isc_campaign_trial_profile import SECONDS, SAMPLING, restricted_dispatch, restrict_schemas, verify_request
         budget, sampling = SECONDS[assignment], SAMPLING
     agent = RecordedAgent(**({"platform": "cron"} if option_b else {}), model=MODEL, provider="custom", api_mode="chat_completions",
-                          base_url=f"https://{PROVIDER}/v1", api_key=key,
+                          base_url=base_url, api_key=key,
                           enabled_toolsets=["terminal"], quiet_mode=True, skip_memory=True, skip_context_files=True,
                           skip_background_review=True, run_budget_seconds=budget,
                           max_tokens=4096, request_overrides=dict(sampling),
                           session_id=work.name)
     if option_b:
+        verify_hooks()
         restrict_schemas(agent)
     save_record(journal/"resolved-tools.json", agent.tools)
     if option_b:
@@ -170,7 +186,7 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     trial_deadline = time.monotonic() + budget
     conversation_closed = False
     try:
-        with (restricted_dispatch() if option_b else nullcontext()), provider_wire(journal, on_request=ACTIVE.record_wire, validate_request=verify_request if option_b else None), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
+        with (restricted_dispatch() if option_b else nullcontext()), provider_wire(journal, provider_socket=provider_socket, on_request=ACTIVE.record_wire, validate_request=verify_request if option_b else None), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):
             try:
                 outcome = agent.run_conversation(task, task_id=work.name)
             finally:

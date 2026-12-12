@@ -54,6 +54,7 @@
         - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
+        - {src: src/ambit/isc_campaign_provider_proxy.py, leaf: isc_campaign_provider_proxy.py}
         - {src: src/ambit/isc_campaign_call_witness.py, leaf: isc_campaign_call_witness.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
@@ -84,7 +85,8 @@
           bundle = Path(__file__).with_name("controls.pyz")
           fixture = bundle.with_name("scientific-fixture.tar.gz")
           fixture_args = [str(fixture) if fixture.is_file() else "", {{ (qualification_subset | default('all')) | to_json }}]
-          os.execv(python, [python, "-B", str(bundle), root, *fixture_args])
+          isolated = ["-I"] if "AMBIT_OPERATOR_CALL_FD" in os.environ else []
+          os.execv(python, [python, *isolated, "-B", str(bundle), root, *fixture_args])
         dest: '{{ remote }}/control.py'
         mode: '0444'
     - ansible.builtin.copy:

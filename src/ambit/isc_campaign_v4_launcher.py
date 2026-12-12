@@ -227,7 +227,7 @@ class CampaignBinding(hermes_trial_binding.HermesBinding):
 
 
 @contextmanager
-def provider_wire(directory: Path, *, on_request=None, validate_request=None):
+def provider_wire(directory: Path, *, provider_socket=None, on_request=None, validate_request=None):
     from unittest.mock import patch
     from uuid import uuid4
 
@@ -235,10 +235,14 @@ def provider_wire(directory: Path, *, on_request=None, validate_request=None):
 
     from .noaa_oisst_controller import PROVIDER
 
+    base_url = f"https://{PROVIDER}/v1"
+    if provider_socket:
+        from .isc_campaign_provider_proxy import LOCAL_BASE, exchange
+        base_url = LOCAL_BASE
     original = httpx.Client.send
 
     def send(client, request, **kwargs):
-        if request.method != "POST" or str(request.url) != f"https://{PROVIDER}/v1/chat/completions":
+        if request.method != "POST" or str(request.url) != f"{base_url}/chat/completions":
             return original(client, request, **kwargs)
         if validate_request is not None:
             validate_request(json.loads(request.read()))
@@ -249,7 +253,11 @@ def provider_wire(directory: Path, *, on_request=None, validate_request=None):
         (folder / "request").write_bytes(request.read())
         save_record(folder / "request.json", dict(method=request.method, url=str(request.url), at_ns=clock()))
         try:
-            response = original(client, request, **kwargs)
+            if provider_socket:
+                status, content_type, body = exchange(provider_socket, request.read())
+                response = httpx.Response(status, content=body, headers={"content-type": content_type}, request=request)
+            else:
+                response = original(client, request, **kwargs)
             with (folder / "response").open("xb") as stream:
                 # Read transport bytes before Hermes sees them. HTTPX continues to
                 # present the same completed response through .iter_bytes().
