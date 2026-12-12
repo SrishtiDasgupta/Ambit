@@ -3,10 +3,20 @@
   become: true
   tasks:
     - assert: {that: "slot is match('^(qualification-handoff-[0-9]+|h-v4-(noaa|lammps|gr4j)-[0-9]+)$')"}
+    - stat: {path: '/var/lib/ambit-option-b/trials/{{ slot }}/dispatch-claimed'}
+      register: claim
+    - name: Include submissions that never became eligible in the accounting time window
+      command:
+        argv: [journalctl, -u, slurmctld, --since, '@{{ claim.stat.mtime | int }}', --no-pager, -o, cat]
+      delegate_to: white-lion-mgmt
+      changed_when: false
+      register: journal
     - name: Export all allocations for the dedicated account in the claimed interval
+      environment:
+        SUBMIT_IDS: "{{ journal.stdout | regex_findall('_slurm_rpc_(?:submit_batch_job|allocate_resources): JobId=([0-9]+)') | unique | join(',') }}"
       shell: |
         python3 - '{{ slot }}' <<'PY'
-        import datetime,json,os,subprocess,sys
+        import datetime,json,os,re,subprocess,sys
         from pathlib import Path
         base=Path('/var/lib/ambit-option-b/trials')/sys.argv[1]
         dst=base/'accounting'
@@ -15,18 +25,32 @@
         start=local((base/'dispatch-claimed').stat().st_mtime)
         end=datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
         cmd=['sacct','-X','-nP','-u','user_srishti','-S',start,'-E',end,
-             '-o','JobIDRaw,Submit,Partition,State,ExitCode,NodeList']
+             '-o','JobIDRaw,Submit,Partition,State,ExitCode,NodeList,TimeLimitRaw,AdminComment%512']
         raw=subprocess.check_output(cmd,text=True)
+        rows=set(raw.splitlines())
+        if os.environ.get('SUBMIT_IDS'):
+            observed=subprocess.check_output(['sacct','-X','-nP','-j',os.environ['SUBMIT_IDS'],
+                '-o','User,'+cmd[-1]],text=True)
+            rows.update(line.split('|',1)[1] for line in observed.splitlines() if line.startswith('user_srishti|'))
         jobs=[]
-        for row in raw.splitlines():
-            job,submit,partition,state,code,nodes=row.split('|')
+        for row in sorted(rows):
+            job,submit,partition,state,code,nodes,limit,comment=row.split('|')
             if submit < start: continue
             assert job.isdecimal()
             jobs.append(dict(job=job,submit=submit,partition=partition,state=state,exit_code=code,nodes=nodes))
+            receipt=re.search(r'(?:^| )ambit-time=([^, ]+),([^, ]+),([^, ]+)$',comment)
+            jobs[-1].update(time_limit_raw=limit,submission_time_limit=receipt.groups() if receipt else None)
             for name,args in [('steps',['-nP','-o','JobIDRaw,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,Submit,Start,End,SubmitLine%16384']),
                               ('batch-script',['--batch-script']),('env-vars',['--env-vars'])]:
                 content=subprocess.check_output(['sacct','-j',job,*args])
                 if not content.strip(): raise ValueError(f'Empty {name} for {job}')
+                if name=='steps':
+                    terminal={'BOOT_FAIL','CANCELLED','COMPLETED','DEADLINE','FAILED','NODE_FAIL',
+                              'OUT_OF_MEMORY','PREEMPTED','REVOKED','SPECIAL_EXIT','TIMEOUT'}
+                    for line in content.decode().splitlines():
+                        fields=line.split('|')
+                        if fields[1].split()[0] not in terminal or fields[9] in ('','Unknown','None'):
+                            raise ValueError(f'Unclosed Slurm record: {fields[0]}')
                 path=dst/(job+'.'+name)
                 if path.exists() and path.read_bytes()!=content: raise ValueError(f'Conflicting {name} for {job}')
                 if not path.exists(): path.write_bytes(content)

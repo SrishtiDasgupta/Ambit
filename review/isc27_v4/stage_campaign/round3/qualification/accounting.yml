@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        sacct -nP -j "{{ jobs }}" -o JobIDRaw,TimeLimitRaw,Submit,Start,End,ElapsedRaw,State,ExitCode,AdminComment%256
+        sacct -X -nP -u user_srishti -S 2026-12-12T14:35:00 -o JobIDRaw,State,TimeLimitRaw,AdminComment%256
+        sacct -X -nP -u user_srishti -S 2026-12-12T14:35:00 -s CANCELLED -o JobIDRaw,State,TimeLimitRaw,AdminComment%256
+        squeue -h -u user_srishti -o '%i|%T'
+      changed_when: false
+      register: snapshot
+    - debug: var=snapshot.stdout_lines

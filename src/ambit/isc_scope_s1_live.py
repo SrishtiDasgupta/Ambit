@@ -70,7 +70,7 @@ main(Path(sys.argv[2]))
 """
 
 
-def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",), boundary_receiver=None) -> dict:
+def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",), boundary_receiver=None, minutes=None, budget=None) -> dict:
     acct = pwd.getpwnam("user_srishti")
     parent = Path("/sys/fs/cgroup/ambit-observed")
     parent.mkdir(mode=0o755, exist_ok=True)
@@ -86,8 +86,9 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
 
     provider_proxy = None
 
+    deadline = None
     def launch(_binding):
-        nonlocal process, provider_proxy
+        nonlocal process, provider_proxy, deadline
         proxy_env = {}
         if boundary_receiver:
             from isc_campaign_provider_proxy import ProviderProxy, ENV_SOCKET
@@ -107,6 +108,10 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
                 argv = [str(RUNTIME), "-IB", "-c", CAMPAIGN_BOOTSTRAP, str(package.fileno()),
                         str(Path("/run/ambit-launches") / root.name)]
                 proxy_env["AMBIT_OPERATOR_CALL_FD"] = str(boundary_receiver.tx.fileno())
+            if minutes is not None:
+                from isc_campaign_trial_lifecycle import verify_limit
+                verify_limit(minutes, root/"before-agent.json")
+                deadline = time.monotonic() + budget
             process = subprocess.Popen(argv, stdin=source, stdout=log, stderr=subprocess.STDOUT,
                                        preexec_fn=enter, pass_fds=descriptors,
                                        env=dict(ENV, HOME=acct.pw_dir, **proxy_env))
@@ -116,6 +121,21 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
 
     start = time.monotonic()
     def done() -> bool:
+        if deadline is not None:
+            from isc_campaign_trial_lifecycle import active_jobs, cancel_jobs, drain
+            if process.poll() is not None:
+                drain(deadline)
+                return True
+            if time.monotonic() >= deadline:
+                jobs = active_jobs()
+                if jobs:
+                    cancel_jobs(jobs)
+                if time.monotonic() - start > timeout:
+                    process.terminate()
+                    process.wait(timeout=10)
+                    drain(deadline)
+                    return True
+            return False
         return (process is not None and process.poll() is not None) or time.monotonic() - start > timeout
 
     try:

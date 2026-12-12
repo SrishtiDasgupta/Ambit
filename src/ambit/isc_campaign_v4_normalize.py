@@ -358,6 +358,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                                 object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
                                            row.device_minor, row.inode] if row.object_enriched else None))
         opened = output[-1]
+        opened["path_truncated"] = row.input_path_truncated or row.resolved_path_truncated
         current = live_image(images[row.tgid], opened["birth"], row.entry_boot_ns)
         opened["application"] = bool(current and not current["filename_truncated"] and (
             current["filename"] == "/opt/ambit/lammps/bin/lmp" or current["argv_status"] == "complete"
@@ -563,7 +564,7 @@ def workflow_episodes(root: Path, manifest: dict, jobs, operations, calls, links
 
 
 
-def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, operator_mode=False):
+def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, operator_mode=False, coverage=None):
     from .isc_campaign_v4_analysis import credit
 
     units = []
@@ -615,7 +616,8 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     for job in jobs:
         identifier = job["job"]
         if public_inputs is not None:
-            q1_units = question_units(identifier, public_inputs, ops, notices, calls)
+            q1_units = question_units(identifier, public_inputs, ops, notices, calls, all_processes=operator_mode,
+                                      coverage=(coverage or {}).get(identifier))
             units.extend(q1_units)
             sacct_file = manifest["jobs"].get(identifier, {}).get("sacct")
             sacct_text = (relative_path(root, sacct_file).read_text()
@@ -626,7 +628,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
                 job, ops, public_inputs, retained(root, manifest, "project.json", {}).get("project"),
                 sacct_text, sacct_file, owners if len(owners) == 1 and owners[0] in calls else [],
                 creator[1]["evidence"] if creator else None, calls=calls, call_sources=call_sources,
-                q1_units=q1_units))
+                q1_units=q1_units, all_processes=operator_mode))
         science = obligations(root, manifest, job, ops) if public_inputs is None else []
         ranked = [row for row in ops if row["job"] == identifier and row["rank"] is not None]
         for record in science:
@@ -810,12 +812,25 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
     failures = []
+    complete_hosts = defaultdict(dict)
     for row in manifest["archives"]:
         job, host = row["job"], row["host"]
         try:
             replay = read_transport(relative_path(root, row["path"]), expected_host=host, expected_job=job,
                                     expected_transport_sha256=row["sha256"], directory=row.get("directory", ""))
             obs, witnesses, ranks = read_operations(replay, calls, root, manifest)
+            terminal = json.loads(replay.members["capture-terminal.json"])
+            coverage = terminal.get("binding_coverage", {})
+            if (job and terminal.get("cgroup_retired_before_close") is True
+                    and coverage.get("unbound_event_status") == "no-gap" and coverage.get("flags") == []
+                    # First sight of an existing cgroup gives no lower bound on birth.
+                    # Require an independent same-boot lower bound on creation.
+                    and isinstance(coverage.get("binding_ready_boottime_ns"), int)
+                    and isinstance(coverage.get("cgroup_creation_lower_bound_boottime_ns"), int)
+                    and coverage["binding_ready_boottime_ns"] <= coverage["cgroup_creation_lower_bound_boottime_ns"]
+                    and all(replay.health.get(k, {}).get("status") == "clean" for k in ("filesystem","process","success"))
+                    and all(o.get("tree") for o in obs if o["operation"]=="open" and o["success"])):
+                complete_hosts[job][host] = replay.evidence("capture-terminal.json")
             operations.extend(obs)
             notices.extend((host, rank) for rank in ranks)
             for identity, witness in witnesses:
@@ -863,4 +878,6 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
                 proxy_evidence=proxy,
                 question_units=make_units(root, manifest, calls, jobs, scoped_ops, notices, links, creators,
-                                          operator_mode=not historical))
+                                          operator_mode=not historical, coverage={
+                                              j: {"AMBIT": list(refs.values())} for j,refs in complete_hosts.items()
+                                              if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])}))

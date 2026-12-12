@@ -12,7 +12,8 @@ all=head:login:compute
 run() { local limit=$1; shift; AMBIT_ANSIBLE_LIMIT="$limit" ./deploy/ansible/run_white_lion_ansible.sh "$@"; }
 run "$all" deploy/ansible/campaign_storage_preflight.yml -e campaign_require_storage=true -e campaign_expected_storage_hosts=19 -e observer_free_minimum=2147483648 -e shared_free_minimum=10737418240 > "$out/storage.log" 2>&1
 python3 "$review/round1/handoff/prepare.py" "$slot" "$tag" "$out/storage.log"
-run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
+minutes=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["partition_minutes"])' "$out/launch.json")
+run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_campaign_minutes="$minutes" -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
 restore() { run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_action=restore -e f23_tag="$tag" > "$out/restore.log" 2>&1; }
 trap restore EXIT
 rc=0

@@ -60,14 +60,21 @@ def prepare(root: Path) -> dict:
             or sha(root/"runtime.pyz") != candidate["runtime_sha256"]):
         raise ValueError("Observer artifacts differ from F2.2")
     control = json.loads((root / "control-input.json").read_bytes())
+    campaign = bool(control.get("campaign_slot") or control.get("lifecycle_control"))
+    if campaign:
+        site = json.loads(Path("/var/lib/ambit-readiness/site.json").read_bytes())
+        for helper in ("isc_scope_e1_live", "isc_scope_s1_live", "isc_campaign_trial_lifecycle","isc_campaign_shell_site"):
+            path = root / ("operator.py" if helper == "isc_campaign_shell_site" else helper + ".py")
+            if sha(path) != site["login"]["/nfshome/ambit-live-round1/src/ambit/" + helper + ".py"]:
+                raise ValueError(f"Unverified campaign helper: {helper}")
     sustained = control.get("kind") == "sustained"
     if sustained and candidate.get("version") != "F2.4":
         raise ValueError("Sustained qualification requires F2.4")
     for launcher in ("isc_scope_e1_live.py", "isc_scope_s1_live.py"):
         expected = manifest["launchers_sha256"][launcher]
-        if launcher == "isc_scope_e1_live.py" and sustained:
+        if launcher == "isc_scope_e1_live.py" and (sustained or campaign):
             expected = control["worker_launcher_sha256"]
-        if launcher == "isc_scope_s1_live.py" and control.get("campaign_slot"):
+        if launcher == "isc_scope_s1_live.py" and campaign:
             profile = json.loads(Path("/var/lib/ambit-readiness/site.json").read_bytes())
             expected = profile["login"]["/nfshome/ambit-live-round1/src/ambit/" + launcher]
         if sha(root / launcher) != expected:
@@ -107,7 +114,7 @@ def prepare(root: Path) -> dict:
     (root/"pins.json").write_text(json.dumps(pins))
     (root/"staged.json").write_text(json.dumps(dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})))
     independent = gate and gate_config.get("name_independent") is True
-    return dict(setup, f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
+    return dict(setup, campaign=campaign, control_minutes=control.get("control_minutes",20), lifecycle_control=control.get("lifecycle_control", False), f22_predecessor=release["release_id"], baseline_artifacts=native, gate=gate,
                 name_independent=independent, excluded_jobs=gate_config["excluded_jobs"] if independent else [],
                 fail_open_on_setup_error=candidate.get("version") == "F2.4",
                 spool_reserve_bytes=storage["minimum_free_bytes"], sustained=sustained,
@@ -116,7 +123,7 @@ def prepare(root: Path) -> dict:
                 qualification=control.get("kind") in {"qualification", "rehearsal"})
 
 
-def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_error: bool = False,
+def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False, fail_open_on_setup_error: bool = False,
            spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False,
            extra_seconds: int = 0, name_independent: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
@@ -140,8 +147,10 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
     user = pwd.getpwnam(ACCOUNT)
     clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
 
-    while time.monotonic() < deadline:
-        if ((WORK/"agent-done.json").exists() or (AUTHORITY/"trial-closed").exists()) and done_grace is None:
+    while campaign or time.monotonic() < deadline:
+        if campaign and (AUTHORITY/"trial-closed").is_file():
+            break
+        if not campaign and ((WORK/"agent-done.json").exists() or (AUTHORITY/"trial-closed").exists()) and done_grace is None:
             done_grace = time.monotonic() + 30
         if done_grace is not None and time.monotonic() > done_grace:
             break
@@ -208,7 +217,7 @@ def worker(root: Path, host: str, *, gate: bool = False, fail_open_on_setup_erro
                                      available_bytes=free, minimum_free_bytes=spool_reserve_bytes)
                     (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
                     continue
-                options = {"notice_seconds": 2260} if sustained else {}
+                options = {"until_retired": True} if campaign else {"notice_seconds": 2260} if sustained else {}
                 report = capture_worker_job(subset, job, record_ready,
                                             authority=authority, admission=verdict, **options)
                 if fail_open_on_setup_error and not bound:
@@ -255,7 +264,7 @@ def observed_worker(setup: dict, host: str) -> dict:
     write_new(ROOT/"idle-stack.backup", old)
     replace_stack(STACK, old, candidate, service_owner=svc)
     try:
-        result = worker(ROOT, host, gate=setup["gate"],
+        result = worker(ROOT, host, campaign=setup["campaign"], gate=setup["gate"],
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
                         spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
                         qualification=setup["qualification"], extra_seconds=setup["extra_seconds"], name_independent=setup["name_independent"],
@@ -291,7 +300,17 @@ def main() -> None:
             supervisor.LABEL, supervisor.SPOOL, supervisor.GATES = ROOT.name, WORK, AUTHORITY
             timeout = (2340 if setup["sustained"] or setup["qualification"] else 975 if setup["gate"]
                        else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140)
-            if setup["rehearsal"]:
+            if setup["lifecycle_control"]:
+                from isc_campaign_trial_lifecycle import verify_limit, drain
+                minutes = setup["control_minutes"]
+                verify_limit(minutes, ROOT/"after-activation.json")
+                try:
+                    result = supervisor.controller(ROOT, timeout=520, minutes=minutes, budget=330 if minutes==20 else 75,
+                                                   arguments=(str(HERMES_PYTHON), str(WORK)))
+                finally:
+                    drain(time.monotonic())
+                    (AUTHORITY/"trial-closed").touch()
+            elif setup["rehearsal"]:
                 timeout += setup["extra_seconds"]
                 import threading
                 import reserve
@@ -312,11 +331,21 @@ def main() -> None:
                         if project != Path("/nfshome/ambit-projects")/slot/"project" or launch.get("slot", slot) != slot:
                             raise ValueError("Operator trial identity differs from project")
                         receiver = BoundaryReceiver(STORE/slot, slot, 39200065)
+                    lifecycle = {}
+                    if setup["campaign"]:
+                        from isc_campaign_trial_lifecycle import verify_limit
+                        minutes = launch["partition_minutes"]
+                        verify_limit(minutes, ROOT/"after-activation.json")
+                        lifecycle = dict(minutes=minutes, budget=2700 if launch["workflow"] == "lammps" else 1800)
                     result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)),
-                                                   boundary_receiver=receiver)
+                                                   boundary_receiver=receiver, **lifecycle)
                 finally:
                     finished.set()
                     guard.join()
+                    if setup["campaign"]:
+                        from isc_campaign_trial_lifecycle import drain
+                        # An exceptional supervisor exit ends the trial. Preserve workers until Slurm drains.
+                        drain(time.monotonic())
                     (AUTHORITY/"trial-closed").touch()
                 result["storage_stop"] = (ROOT/"reserve-stop").exists()
             else:

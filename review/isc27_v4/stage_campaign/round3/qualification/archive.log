@@ -1,0 +1,31 @@
+
+PLAY [login] *******************************************************************
+
+TASK [script] ******************************************************************
+Saturday 12 December 2026  15:31:52 +0100 (0:00:00.007)       0:00:00.007 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  15:32:36 +0100 (0:00:44.016)       0:00:44.023 ***** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21\", \"available\": 2165600256}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r2\", \"available\": 2188525568}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r3\", \"available\": 2211442688}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-01-e4-f21-r4\", \"available\": 2234331136}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-02-e4-f21\", \"available\": 2257252352}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-03-e4-f21\", \"available\": 2280169472}",
+        "{\"relocated\": \"ambit-worker-profiles-isc-s1-scoped-s1-04-e4-f21\", \"available\": 2303094784}",
+        "{\"before\": 2142691328, \"after\": 2303094784, \"archive\": \"/nfshome/ambit-closed-login-staging-20261212\", \"count\": 7}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  15:32:36 +0100 (0:00:00.033)       0:00:44.057 ***** 
+=============================================================================== 
+script ----------------------------------------------------------------- 44.02s
+debug ------------------------------------------------------------------- 0.03s

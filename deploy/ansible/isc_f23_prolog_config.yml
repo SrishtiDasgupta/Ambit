@@ -152,6 +152,12 @@
             path: '{{ (site.stdout | from_json).path }}'
             regexp: '^Prolog\s*='
             line: 'Prolog={{ f23_exec }}/prolog.sh'
+        - name: Persist the campaign cohort limit in the activated controller configuration
+          when: f23_campaign_minutes is defined
+          ansible.builtin.replace:
+            path: '{{ (site.stdout | from_json).path }}'
+            regexp: '^(PartitionName=ambit [^\n]*?MaxTime=)\S+'
+            replace: '\g<1>00:{{ "%02d" | format(f23_campaign_minutes | int) }}:00'
         - ansible.builtin.stat:
             path: '{{ (site.stdout | from_json).path }}'
             checksum_algorithm: sha256

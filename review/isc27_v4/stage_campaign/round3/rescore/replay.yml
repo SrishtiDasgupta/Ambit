@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: /nfshome/ambit-offline-round3-reader
+    slots: [h-v4-gr4j-01, h-v4-lammps-01, h-v4-noaa-01, h-v4-noaa-02, h-v4-lammps-02, h-v4-gr4j-02]
+  tasks:
+    - file: {path: '{{ work }}', state: directory, owner: root, group: root, mode: '0700'}
+    - unarchive:
+        src: '{{ bundle }}'
+        dest: '{{ work }}'
+        owner: root
+    - command:
+        argv: [/usr/bin/python3.10, -B, '{{ work }}/replay.py', '{{ item }}', '{{ work }}/{{ item }}.json.gz']
+      environment: {PYTHONPATH: '{{ work }}'}
+      loop: '{{ slots }}'
+    - fetch:
+        src: '{{ work }}/{{ item }}.json.gz'
+        dest: '{{ playbook_dir }}/{{ item }}.json.gz'
+        flat: true
+      loop: '{{ slots }}'

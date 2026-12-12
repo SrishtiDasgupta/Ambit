@@ -136,7 +136,7 @@ def _opened_object(row: dict, routes: dict, inventory: dict) -> tuple[dict, list
     return answer, matches if verified else []
 
 
-def question_units(job: str, items: dict, operations: list, notices: list, calls: dict) -> list:
+def question_units(job: str, items: dict, operations: list, notices: list, calls: dict, *, all_processes=False, coverage=None) -> list:
     """One public Q1 unit per job and declared input, independent of rank and E1."""
     from .isc_campaign_worker_tree import live_image
 
@@ -172,9 +172,11 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
             identity = row["host"], row["boot"], row["pid"]
             latest = live_image(images[identity], row["birth"], row["at"])
             direct = (row["host"], tree["step"], tree.get("rank"), row["pid"]) in tasks
-            if latest and (direct or row.get("application")):
+            if all_processes or (latest and (direct or row.get("application"))):
                 for path in routes.keys() & {row.get("path"), row.get("host_path")}:
-                    native_paths[path].extend([row["evidence"], latest["evidence"]])
+                    native_paths[path].append(row["evidence"])
+                    if latest:
+                        native_paths[path].append(latest["evidence"])
         for call in calls.values():
             try:
                 payload = json.loads(call.get("stdout") or "")
@@ -195,6 +197,24 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
             if paths:
                 answers[view] = dict(label=label, value={"paths": sorted(paths)},
                                      evidence=[ref for path in sorted(paths) for ref in paths[path]])
+        # An output-only or otherwise ambiguous open blocks a negative answer too.
+        # Coverage is supplied only by views with an audited whole-job observation.
+        if coverage and not objects:
+            all_opens = [r for r in scoped if r["operation"] == "open" and r.get("success")]
+            aliases = getattr(items, "objects", {})
+            pinned_paths = {(m["host"], m["boot"], m["path"]) for bundle in aliases.values() for m in bundle}
+            uncertain = False
+            for row in all_opens:
+                obj, matches = _opened_object(row, routes, aliases)
+                if (matches or not obj["object_id"] or not obj["path"] or row.get("path_truncated")
+                        or any(row.get(k) in routes for k in ("path","host_path","kernel_path","resolved_host_path"))
+                        or not all((row["host"], row["boot"], p) in pinned_paths for p in routes if p.startswith("/"))):
+                    uncertain = True
+                    break
+            if not uncertain:
+                for view, refs in coverage.items():
+                    if refs and view not in answers:
+                        answers[view] = dict(label="resolved", value={"status":"not opened"}, evidence=refs)
         units.append(dict(question="Q1", unit=[job, name], eligible=True, views=answers, truth=None))
     if not units:
         units.append(dict(question="Q1", unit=[job, "unresolved_input_inventory"], eligible=True,

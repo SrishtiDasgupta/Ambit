@@ -1,0 +1,19 @@
+- hosts: white-lion-mgmt
+  gather_facts: false
+  become: true
+  tasks:
+    - stat: {path: /etc/slurm/job_submit.lua, checksum_algorithm: sha256}
+      register: policy
+    - assert:
+        that: policy.stat.checksum in [old_policy, qualified_previous, new_policy]
+      vars:
+        qualified_previous: 4cf6553f677f3f83682c2c6e6cb2b5750df4cb94a23edd112b2ac532aab04425
+        old_policy: 17d026f372d2c7749bb45640b89c21116177f61bedbdc399a62eb8bed617dbfc
+        new_policy: "{{ lookup('file', playbook_dir + '/../../../../../deploy/ansible/files/isc_ambit_partition/job_submit.lua', rstrip=false) | hash('sha256') }}"
+    - copy:
+        src: ../../../../../deploy/ansible/files/isc_ambit_partition/job_submit.lua
+        dest: /etc/slurm/job_submit.lua
+        owner: root
+        mode: '0644'
+        backup: true
+- import_playbook: ../../round1/handoff/install.yml

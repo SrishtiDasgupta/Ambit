@@ -258,7 +258,7 @@ def compute(root: Path) -> dict:
     return report
 
 
-def capture_worker_job(root: Path, job: str, on_ready, *, authority: Path | None = None, admission: dict | None = None) -> dict:
+def capture_worker_job(root: Path, job: str, on_ready, *, until_retired: bool = False, notice_seconds: int = 240, authority: Path | None = None, admission: dict | None = None) -> dict:
     """Capture a scheduler-admitted job and restore the local passive hook."""
     from session import LEGACY, replace_stack, write_new
     from src.ambit.slurm_observer_deployment import read_active_stack
@@ -289,12 +289,12 @@ def capture_worker_job(root: Path, job: str, on_ready, *, authority: Path | None
         with (root / "notices.log").open("xb") as log:
             receiver = subprocess.Popen([sys.executable, "-I", "-S", "-c", bootstrap, runtime,
                 "--socket", str(OWNER / "s"), "--output", str(root / "notices"),
-                "--maximum-seconds", "240", "--observed-job-id", job], stdout=log, stderr=subprocess.STDOUT)
+                *([] if until_retired else ["--maximum-seconds", str(notice_seconds)]), "--observed-job-id", job], stdout=log, stderr=subprocess.STDOUT)
         wait_for(lambda: True if (OWNER / "s").is_socket() else None, seconds=10)
         replace_stack(STACK, old, candidate, service_owner=owner)
         switched = True
         report = native_capture(root, release, on_ready,
-                               lambda: not target.exists() or receiver.poll() is not None,
+                               lambda: not target.exists() or (not until_retired and receiver.poll() is not None),
                                authority=authority, admission=admission)
         report["job"] = job
     finally:

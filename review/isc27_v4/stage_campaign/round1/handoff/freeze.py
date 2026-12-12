@@ -16,7 +16,7 @@ def write(path, value):
 profile = json.loads((campaign/'provider_proxy/profile.json').read_bytes())
 site_path = campaign/'readiness_round1/site.json'
 site = json.loads(site_path.read_bytes())
-for name in ('isc_scope_s1_live','isc_campaign_shell_site','hermes_science_trial'):
+for name in ('isc_scope_s1_live','isc_scope_e1_live','isc_campaign_trial_lifecycle','isc_campaign_shell_site','hermes_science_trial'):
     rel = 'src/ambit/'+name+'.py'
     pin = digest(repo/rel)
     key = '/nfshome/ambit-live-round1/'+rel

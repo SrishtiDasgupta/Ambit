@@ -1,0 +1,242 @@
+[
+  {
+    "pid": 2097048,
+    "sequence": 1847,
+    "exe": "/usr/bin/bash"
+  },
+  {
+    "pid": 2097049,
+    "sequence": 1850,
+    "exe": "/usr/bin/groups"
+  },
+  {
+    "pid": 2097050,
+    "sequence": 1853,
+    "exe": "/usr/bin/locale-check"
+  },
+  {
+    "pid": 2097051,
+    "sequence": 1856,
+    "exe": "/usr/bin/id"
+  },
+  {
+    "pid": 2097052,
+    "sequence": 1860,
+    "exe": "/usr/bin/locale"
+  },
+  {
+    "pid": 2097054,
+    "sequence": 1864,
+    "exe": "/usr/share/lmod/lmod/libexec/lmod"
+  },
+  {
+    "pid": 2097055,
+    "sequence": 1866,
+    "exe": "/bin/sh"
+  },
+  {
+    "pid": 2097056,
+    "sequence": 1868,
+    "exe": "/usr/bin/stty"
+  },
+  {
+    "pid": 2097060,
+    "sequence": 1878,
+    "exe": "/usr/bin/uname"
+  },
+  {
+    "pid": 2097061,
+    "sequence": 1881,
+    "exe": "/usr/share/lmod/lmod/libexec/addto"
+  },
+  {
+    "pid": 2097062,
+    "sequence": 1884,
+    "exe": "/usr/share/lmod/lmod/libexec/addto"
+  },
+  {
+    "pid": 2097063,
+    "sequence": 1887,
+    "exe": "/usr/share/lmod/lmod/libexec/addto"
+  },
+  {
+    "pid": 2097064,
+    "sequence": 1890,
+    "exe": "/usr/bin/readlink"
+  },
+  {
+    "pid": 2097065,
+    "sequence": 1893,
+    "exe": "/usr/bin/expr"
+  },
+  {
+    "pid": 2097066,
+    "sequence": 1896,
+    "exe": "/usr/bin/basename"
+  },
+  {
+    "pid": 2097067,
+    "sequence": 1902,
+    "exe": "/usr/share/lmod/lmod/libexec/lmod"
+  },
+  {
+    "pid": 2097069,
+    "sequence": 1905,
+    "exe": "/bin/sh"
+  },
+  {
+    "pid": 2097070,
+    "sequence": 1907,
+    "exe": "/usr/bin/stty"
+  },
+  {
+    "pid": 2097073,
+    "sequence": 1915,
+    "exe": "/usr/bin/lesspipe"
+  },
+  {
+    "pid": 2097074,
+    "sequence": 1917,
+    "exe": "/usr/bin/basename"
+  },
+  {
+    "pid": 2097076,
+    "sequence": 1921,
+    "exe": "/usr/bin/dirname"
+  },
+  {
+    "pid": 2097077,
+    "sequence": 1926,
+    "exe": "/usr/bin/dircolors"
+  },
+  {
+    "pid": 2097078,
+    "sequence": 1929,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097079,
+    "sequence": 1932,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097148,
+    "sequence": 1975,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097149,
+    "sequence": 1978,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097194,
+    "sequence": 1981,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097195,
+    "sequence": 1984,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097244,
+    "sequence": 1987,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097245,
+    "sequence": 1990,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097299,
+    "sequence": 1993,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097301,
+    "sequence": 1996,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097366,
+    "sequence": 2055,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097367,
+    "sequence": 2058,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097420,
+    "sequence": 2061,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097421,
+    "sequence": 2064,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097464,
+    "sequence": 2067,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097465,
+    "sequence": 2070,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097519,
+    "sequence": 2073,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097520,
+    "sequence": 2076,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097595,
+    "sequence": 2131,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097596,
+    "sequence": 2134,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097634,
+    "sequence": 2137,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097635,
+    "sequence": 2140,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097702,
+    "sequence": 2143,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097703,
+    "sequence": 2146,
+    "exe": "/usr/bin/sleep"
+  },
+  {
+    "pid": 2097742,
+    "sequence": 2149,
+    "exe": "/usr/bin/squeue"
+  },
+  {
+    "pid": 2097743,
+    "sequence": 2152,
+    "exe": "/usr/bin/sleep"
+  }
+]

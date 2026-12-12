@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Campaign worker closure and baseline replay — 12 December 2026
+
+The operator checks the scheduled partition limit at activation and launch. Slurm records the ceiling and assigned time at submission. The supervisor drains trial jobs before closing worker capture. The retained six-trial replay extends the Darshan projection to non-MPI processes and requires whole-job evidence for a negative input-open claim. [Qualification and replay](../../review/isc27_v4/stage_campaign/round3/README.md)
+
 ## Round 1 operation attribution, 12 December 2026
 
 Job 16766 had zero captured opens of either forcing file. Its submitted script wrote zeros. The strict replay attributes 16765’s trajectory read to the job and identifies the shared NFSv4 object. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)

@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "after-activation": {
+      "time_ns": 1797087199698142914,
+      "expected": "00:04:00",
+      "observed": "00:04:00",
+      "partition": "ambit"
+    },
+    "before-agent": {
+      "time_ns": 1797087217486618588,
+      "expected": "00:04:00",
+      "observed": "00:04:00",
+      "partition": "ambit"
+    }
+  },
+  "hosts": {
+    "white-lion-login": {
+      "archive": "e773136c1eaa91fddff50a4a637cdb876e957f2586a54c558f90d521b5ed4da2"
+    },
+    "white-lion-node1": {
+      "archive": "b5f1477c7394790aee764b8a6dc5e26e0f076e21cd5ea2fd27ff13159b6b61be",
+      "job": "16778",
+      "opens": [
+        {
+          "ordinal": 239,
+          "pid": 2009377,
+          "inode": 6710692,
+          "seconds_after_start": 25.310687251
+        }
+      ],
+      "retired": true,
+      "capture_seconds": 27.536268358
+    },
+    "white-lion-node2": {
+      "archive": "91174739a278e96b903f40a235a14cf26d00267fa2149371801653a5a5b3f0b6"
+    },
+    "white-lion-node3": {
+      "archive": "feec3ce8d5ef6655532ea94e953130bbd552b73ad67601406dc8e97be18ea44e"
+    },
+    "white-lion-node4": {
+      "archive": "10f27d05d74b6779a56e1466de00c5c7b5725322649a3372d4961a46daac27c1"
+    }
+  }
+}

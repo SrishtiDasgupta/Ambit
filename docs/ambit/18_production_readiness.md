@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Campaign worker closure and baseline replay — 12 December 2026
+
+The operator checks the scheduled partition limit at activation and launch. Slurm records the ceiling and assigned time at submission. The supervisor drains trial jobs before closing worker capture. The retained six-trial replay extends the Darshan projection to non-MPI processes and requires whole-job evidence for a negative input-open claim. [Qualification and replay](../../review/isc27_v4/stage_campaign/round3/README.md)
+
 ## Round 1 operation attribution, 12 December 2026
 
 The offline operator reader was replayed on all three original Round 1 slots. The 25 historical controls retain 130 correct, zero wrong and 30 unknown. The tree gate also preserves the three F2.4 in-job submission bindings. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)

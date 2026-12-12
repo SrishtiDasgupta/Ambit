@@ -47,7 +47,7 @@ def prepare(slot: str, tag: str, storage: Path) -> None:
     task = prompt.decode().strip()
     (out/'prompt.txt').write_bytes(prompt)
     save('launch.json',dict(launch_authorized=True,cohort='option-b',slot=slot,task=task,
-                           workflow=flow,site_policy_sha256=digest(out/'policy.json'),
+                           workflow=flow,partition_minutes=(4 if flow=='lammps' and schedule[slot]['cohort']=='variant' else 20),site_policy_sha256=digest(out/'policy.json'),
                            task_sha256={flow:sha256(task.encode()).hexdigest()}))
     runtime = json.loads((CAMPAIGN.parent/'stage_h/hermes_login_burst/hermes.json').read_bytes())['runtime']
     runtime['executable']='/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python'

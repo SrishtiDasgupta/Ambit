@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  15:42:44 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  15:42:45 +0100 (0:00:00.515)       0:00:00.522 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  15:43:52 +0100 (0:01:07.336)       0:01:07.858 ***** 
+changed: [white-lion-login] => (item=h-v4-gr4j-01)
+changed: [white-lion-login] => (item=h-v4-lammps-01)
+changed: [white-lion-login] => (item=h-v4-noaa-01)
+changed: [white-lion-login] => (item=h-v4-noaa-02)
+changed: [white-lion-login] => (item=h-v4-lammps-02)
+changed: [white-lion-login] => (item=h-v4-gr4j-02)
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  15:46:34 +0100 (0:02:41.721)       0:03:49.579 ***** 
+ok: [white-lion-login] => (item=h-v4-gr4j-01)
+ok: [white-lion-login] => (item=h-v4-lammps-01)
+ok: [white-lion-login] => (item=h-v4-noaa-01)
+ok: [white-lion-login] => (item=h-v4-noaa-02)
+ok: [white-lion-login] => (item=h-v4-lammps-02)
+ok: [white-lion-login] => (item=h-v4-gr4j-02)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  15:46:38 +0100 (0:00:04.297)       0:03:53.876 ***** 
+=============================================================================== 
+command --------------------------------------------------------------- 161.72s
+unarchive -------------------------------------------------------------- 67.34s
+fetch ------------------------------------------------------------------- 4.30s
+file -------------------------------------------------------------------- 0.52s

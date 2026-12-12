@@ -6,7 +6,7 @@
     live: /nfshome/ambit-live-round1
   tasks:
     - copy: {src: '{{ repo }}/src/ambit/{{ item }}.py', dest: '{{ live }}/src/ambit/{{ item }}.py', mode: '0400', owner: root}
-      loop: [isc_scope_s1_live, isc_campaign_shell_site, hermes_science_trial]
+      loop: [isc_scope_s1_live, isc_scope_e1_live, isc_campaign_trial_lifecycle, isc_campaign_shell_site, hermes_science_trial]
     - copy: {src: ../../option_b/entry.py, dest: '{{ live }}/entry.py', mode: '0400', owner: root}
     - copy: {src: ../../readiness_round1/prepare.py, dest: /var/lib/ambit-readiness/prepare.py, mode: '0400', owner: root}
     - copy: {src: profile.json, dest: /var/lib/ambit-readiness/profile.json, mode: '0400', owner: root}

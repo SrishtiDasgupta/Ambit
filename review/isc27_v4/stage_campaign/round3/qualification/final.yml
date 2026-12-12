@@ -1,0 +1,9 @@
+- hosts: white-lion-mgmt
+  gather_facts: false
+  become: true
+  tasks:
+    - command: journalctl -u slurmctld --since "2026-12-12 14:36:30"  --no-pager -o cat --grep=_slurm_rpc_submit_batch_job
+      changed_when: false
+      register: rpc
+    - debug: var=rpc.stdout_lines
+- import_playbook: accounting.yml

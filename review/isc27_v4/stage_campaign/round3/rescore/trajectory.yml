@@ -1,0 +1,16 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import hashlib,json,os
+        from pathlib import Path
+        path=Path('/nfshome/ambit-readiness-closed-projects/h-v4-lammps-02/project/inputs/trajectory.in')
+        with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NOATIME),'rb') as f:
+            s=os.fstat(f.fileno())
+            print(json.dumps(dict(path=str(path),inode=s.st_ino,major=os.major(s.st_dev),minor=os.minor(s.st_dev),sha256=hashlib.sha256(f.read()).hexdigest(),mtime_ns=s.st_mtime_ns)))
+        PY
+      changed_when: false
+      register: pin
+    - debug: var=pin.stdout

@@ -110,7 +110,7 @@ def _returned_exits(job, calls, call_sources):
 
 def public_operation_units(job: dict, operations: list, inputs: dict, project: Optional[str],
                            sacct: str, sacct_file: Optional[str], owners: list, creator_ref: Optional[dict],
-                           *, calls=None, call_sources=None, q1_units=()) -> list:
+                           *, calls=None, call_sources=None, q1_units=(), all_processes=False) -> list:
     """Group each view's observations independently, including repeats after a hidden first record.
 
     A distinct unit is (operation, target, outcome) across all steps and ranks within one
@@ -133,7 +133,7 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
         if op == "open" and row["success"] and row.get("read"):
             read_open_refs.add(json.dumps(row["evidence"], sort_keys=True))
         visible = ["AMBIT"]
-        if op == "open" and row["success"] and row.get("application") and row.get("path"):
+        if op == "open" and row["success"] and (all_processes or row.get("application")) and row.get("path"):
             visible.extend(("V2", "V4"))
         for view in visible:
             target = row.get("path") if op == "open" else row.get("address")
@@ -206,7 +206,9 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
                 continue
             refs = answer["evidence"]
             witnessed = read_open_refs.intersection(json.dumps(ref, sort_keys=True) for ref in refs)
-            if witnessed:
+            if answer["value"] == {"status":"not opened"}:
+                views[view] = _answer(dict(observed_read_openat=0, status="not opened", actual_read="unknown"), refs)
+            elif witnessed:
                 facts = dict(answer["value"], observed_read_openat=len(witnessed), actual_read="unknown")
                 views[view] = _answer(facts, refs)
         if name in input_answers and "AMBIT" not in views:

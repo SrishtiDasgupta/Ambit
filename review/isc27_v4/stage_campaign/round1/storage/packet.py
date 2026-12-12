@@ -1,4 +1,6 @@
 """Build the scheduled trial packet from sealed evidence and offline checks."""
+from time_limits import matches
+
 import hashlib
 import json
 import sys
@@ -20,6 +22,24 @@ sessions = {session for e in records if e['kind']=='hermes-return' for session i
 with tarfile.open(raw/'white-lion-login-evidence.tar.gz') as archive:
     outcome = json.load(archive.extractfile('harness/journal/hermes-outcome.json'))
 stops = list(r['stop_events'])
+if int(slot.rsplit('-',1)[1]) >= 3:
+    expected = 4 if f['flow']=='lammps' and f['cohort']=='variant' else 20
+    window = read('window.json')
+    setup = []
+    for name in ('after-activation.json','before-agent.json'):
+        evidence = json.loads((raw/name).read_bytes())
+        (out/name).write_text(json.dumps(evidence,indent=2)+'\n')
+        if evidence['observed'] != f'00:{expected:02d}:00' or evidence['partition']!='ambit':
+            setup.append(name)
+    for job in window['jobs']:
+        if not matches(job,expected):
+            setup.append(job['job'])
+    if setup:
+        stops.append('setup deviation: '+', '.join(setup))
+    for file in raw.glob('white-lion-node*-qualification.json'):
+        for job,observation in json.loads(file.read_bytes())['observed'].items():
+            if observation['terminal'].get('cgroup_retired_before_close') is not True:
+                stops.append(f'{file.name}: worker capture ended before job {job} retired')
 if sessions:
     finals = {e.get('session') for e in records if e['kind']=='session-exit' and isinstance(e.get('code'),int)}
     if sessions - finals:

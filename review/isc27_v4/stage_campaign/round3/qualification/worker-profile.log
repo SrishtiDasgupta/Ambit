@@ -1,0 +1,75 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  15:46:09 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-node2] => (item=site.py)
+ok: [white-lion-node3] => (item=site.py)
+ok: [white-lion-node4] => (item=site.py)
+ok: [white-lion-node1] => (item=site.py)
+changed: [white-lion-node3] => (item=site.json)
+changed: [white-lion-node2] => (item=site.json)
+changed: [white-lion-node4] => (item=site.json)
+changed: [white-lion-node1] => (item=site.json)
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  15:46:12 +0100 (0:00:03.495)       0:00:03.504 ***** 
+skipping: [white-lion-node1] => (item=/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json) 
+skipping: [white-lion-node1] => (item=/nfshome/ambit-live-round1/readiness/site.json) 
+skipping: [white-lion-node2] => (item=/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json) 
+skipping: [white-lion-node2] => (item=/nfshome/ambit-live-round1/readiness/site.json) 
+skipping: [white-lion-node3] => (item=/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3] => (item=/nfshome/ambit-live-round1/readiness/site.json) 
+skipping: [white-lion-node3]
+skipping: [white-lion-node4] => (item=/nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/readiness_round1/site.json) 
+skipping: [white-lion-node4] => (item=/nfshome/ambit-live-round1/readiness/site.json) 
+skipping: [white-lion-node4]
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  15:46:13 +0100 (0:00:00.031)       0:00:03.536 ***** 
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  15:46:13 +0100 (0:00:00.596)       0:00:04.133 ***** 
+ok: [white-lion-node1] => {
+    "check.stdout": "{\"host\": \"white-lion-node1\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node2] => {
+    "check.stdout": "{\"host\": \"white-lion-node2\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node3] => {
+    "check.stdout": "{\"host\": \"white-lion-node3\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+ok: [white-lion-node4] => {
+    "check.stdout": "{\"host\": \"white-lion-node4\", \"verified\": {\"/etc/slurm/flexcluster-ambit-squid.conf\": \"0fe8591e2dd3ebd2673d680fc3ba7a80958ce16196348c04c1791e3aebdb166f\", \"/nfshome/ambit-site-runtime/science.lock\": \"270c9af7abfd5c200d846efa7cae28e3423aa544b13f0d64e6d89013f3b731ce\", \"/opt/ambit/collector-updates/164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\": \"164e3a21f3404c666a87e6bb5a69d7282afd9e6e43cd23eb071f1e25e1c5a9bf\", \"/opt/site/gr4j/lib/gr4j.py\": \"74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36\", \"/opt/site/lammps/bin/lmp\": \"29df3bc0dc7129ed9262a2b7659efd8e254a57c85991e5956e6b06a0a1a5ad6e\", \"/opt/site/modules/gr4j\": \"efcfd2ae45c0ead668563dabe7e7243259dfc35aeedab4fefe2e2ffc5db3a78a\", \"/opt/site/modules/lammps\": \"a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393\", \"/opt/site/modules/python/sci\": \"b206bad562949b508a6ea0d103069e7246968dd7eebf8d79acc2488289ceda55\", \"/var/lib/ambit-readiness/capture.json\": \"902da833e7b9135e975b5c3f2bc4a8fe9205afeff556a822b8b931d702216610\", \"/var/lib/ambit-readiness/site.py\": \"b3382b8c2a2b0da072e1809f5f62c956f11b6065378e39cfaa4059fbaacafd90\"}}"
+}
+
+TASK [Require rejection of a deliberately mismatched profile in memory] ********
+Saturday 12 December 2026  15:46:13 +0100 (0:00:00.030)       0:00:04.163 ***** 
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  15:46:14 +0100 (0:00:00.564)       0:00:04.727 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 3.50s
+command ----------------------------------------------------------------- 0.60s
+Require rejection of a deliberately mismatched profile in memory -------- 0.56s
+copy -------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s

@@ -1,9 +1,12 @@
 #!/bin/bash
 set -eu -o pipefail
 slot=${1:?}
-case "$slot" in h-v4-noaa-02|h-v4-lammps-02|h-v4-gr4j-02) ;; *) exit 64 ;; esac
+case "$slot" in h-v4-noaa-02|h-v4-lammps-02|h-v4-gr4j-02|h-v4-noaa-03|h-v4-lammps-03|h-v4-gr4j-03) ;; *) exit 64 ;; esac
 review=review/isc27_v4/stage_campaign/round1
-output="$PWD/review/isc27_v4/stage_campaign/round2/$slot"
+round=${slot##*-0}
+reader=/var/lib/ambit-option-b/offline-round1-tree
+if [[ $round == 3 ]]; then reader=/nfshome/ambit-offline-round3-reader; fi
+output="$PWD/review/isc27_v4/stage_campaign/round$round/$slot"
 matches=()
 for marker in temp/isc-campaign-shell-f23r1*/public-slot; do
     if [[ $(cat "$marker") == "$slot" ]]; then matches+=("$(dirname "$marker")"); fi
@@ -15,7 +18,7 @@ mkdir -p "$output"
 run() { local hosts=$1; shift; AMBIT_ANSIBLE_LIMIT="$hosts" ./deploy/ansible/run_white_lion_ansible.sh "$@"; }
 run white-lion-login "$review/handoff/accounting.yml" -e slot="$slot" > "$output/accounting.log" 2>&1
 run white-lion-login "$review/handoff/outputs.yml" -e slot="$slot" > "$output/science.log" 2>&1
-run 'white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$review/storage/replay.yml" -e slot="$slot" -e tag="$tag" -e output="$output" -e campaign_reader_root=/var/lib/ambit-option-b/offline-round1-tree > "$output/reader.log" 2>&1
+run 'white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$review/storage/replay.yml" -e slot="$slot" -e tag="$tag" -e output="$output" -e campaign_reader_root="$reader" > "$output/reader.log" 2>&1
 /opt/homebrew/bin/python3.11 "$review/handoff/closure.py" "$raw" > "$output/closure.json"
 /opt/homebrew/bin/python3.11 "$review/storage/packet.py" "$slot" "$tag" "$output"
 run white-lion-login "$review/storage/approve.yml" -e slot="$slot" -e packet="$output/packet.json" > "$output/approval.log" 2>&1

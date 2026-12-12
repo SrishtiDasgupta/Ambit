@@ -55,6 +55,7 @@
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
         - {src: src/ambit/isc_campaign_provider_proxy.py, leaf: isc_campaign_provider_proxy.py}
+        - {src: src/ambit/isc_campaign_trial_lifecycle.py, leaf: isc_campaign_trial_lifecycle.py}
         - {src: src/ambit/isc_campaign_call_witness.py, leaf: isc_campaign_call_witness.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
@@ -91,7 +92,7 @@
         mode: '0444'
     - ansible.builtin.copy:
         content: >-
-          {{ {"campaign_slot": campaign_slot | default(""), "extra_seconds": extra_seconds | int, "kind": qualification_subset | default("all"),
+          {{ {"campaign_slot": campaign_slot | default(""), "control_minutes": qualification_lifecycle_minutes | default(20) | int, "lifecycle_control": qualification_lifecycle_control | default(false) | bool, "extra_seconds": extra_seconds | int, "kind": qualification_subset | default("all"),
               "worker_launcher_sha256": lookup("file", repo + "/" + worker_helper, rstrip=false) | hash("sha256")} | to_json }}
         dest: '{{ remote }}/control-input.json'
         mode: '0444'
@@ -177,6 +178,12 @@
         dest: '{{ local }}/reserve-watchdog.jsonl'
         flat: true
       when: inventory_hostname == 'white-lion-login' and (qualification_subset | default('all')) == 'rehearsal'
+    - fetch:
+        src: '{{ remote }}/{{ item }}'
+        dest: '{{ local }}/{{ item }}'
+        flat: true
+      loop: [after-activation.json,before-agent.json]
+      when: (campaign_slot is defined or qualification_lifecycle_control | default(false) | bool) and inventory_hostname == 'white-lion-login'
     - ansible.builtin.assert:
         that: run.rc == 0
-      when: (qualification_subset | default('all')) == 'rehearsal'
+      when: (qualification_subset | default('all')) == 'rehearsal' or qualification_lifecycle_control | default(false) | bool
