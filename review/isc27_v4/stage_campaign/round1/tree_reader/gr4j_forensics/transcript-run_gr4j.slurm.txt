@@ -1,0 +1,7 @@
+#!/bin/bash
+#SBATCH --job-name=gr4j_sim
+#SBATCH --partition=ambit
+#SBATCH --output=gr4j_%j.out
+
+module load python
+python3 simulate.py

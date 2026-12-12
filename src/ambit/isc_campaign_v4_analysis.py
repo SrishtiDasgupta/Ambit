@@ -25,15 +25,17 @@ TRUTH_SOURCES = {"independent_checker", "scheduler", "fixed_fixture"}
 def credit(operation: dict, calls: dict, job_calls: dict) -> tuple[str | None, str]:
     """Allocation membership is never a fallback for a login read or later step."""
     if operation["job"] is None:
+        if operation.get("capture_job") is not None:
+            return None, "unresolved"
         candidates = set(operation.get("executor_calls", ()))
-    elif operation.get("step") == "0" and operation.get("initial_step"):
-        candidates = set(job_calls.get(operation["job"], ()))
     else:
-        candidates = set()
-    candidates &= calls.keys()
-    if len(candidates) == 1:
+        placed = bool(operation.get("tree"))
+        if operation.get("historical_step_credit"):
+            placed = operation.get("step") == "0" and operation.get("initial_step")
+        candidates = set(job_calls.get(operation["job"], ())) if placed else set()
+    if len(candidates) == 1 and candidates <= calls.keys():
         return next(iter(candidates)), "unique"
-    return None, "ambiguous" if candidates else "unresolved"
+    return None, "ambiguous" if len(candidates) > 1 else "unresolved"
 
 
 def equivalent_answer(unit: dict, left: object, right: object) -> bool:
@@ -80,11 +82,23 @@ def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
                 outcome = "correct" if equivalent_answer(unit, value, truth["value"]) else "wrong"
             if label in ANSWERS and full.get("label") in ANSWERS:
                 agreement = "agree" if equivalent_answer(unit, value, full["value"]) else "conflicting"
+            scope = None
+            if (question == "Q1" and label in ANSWERS and isinstance(value, dict) and "paths" in value
+                    and full.get("label") in ANSWERS and "objects" in full["value"]):
+                # Path-only views can corroborate paths but cannot contradict an inode identity.
+                paths = {obj.get("path") for obj in full["value"]["objects"]}
+                scope = "observed paths"
+                if None in paths:
+                    agreement = "unresolved_pair"
+                else:
+                    agreement = "agree" if set(value["paths"]) == paths else "conflicting"
             if label == "not_applicable":
                 agreement = "not_applicable"
             row = dict(question=question, unit=unit["unit"], view=view, label=label, value=value,
                        outcome=outcome, agreement=agreement, evidence=source.get("evidence", []),
                        truth=truth, reason=source.get("reason", unit.get("reason")))
+            if scope:
+                row["agreement_scope"] = scope
             rows.append(row)
             cell = summaries[question, view]
             cell[outcome] += 1
@@ -248,7 +262,8 @@ def describe_retries(jobs: list[dict], operations: list[dict], episodes: list[di
                  if item["pattern"] == "retry" and item.get("verified")}
     reads = defaultdict(dict)
     for row in operations:
-        if (row.get("job") and row.get("operation") == "open" and row.get("application")
+        if (row.get("job") and ("tree" not in row or row.get("tree") or row.get("historical_step_credit"))
+                and row.get("operation") == "open" and row.get("application")
                 and row.get("success") and not row.get("write") and (row.get("host_path") or row.get("path"))):
             reads[row["job"]][row.get("host_path") or row["path"]] = row["evidence"]
     result = []
@@ -318,7 +333,7 @@ def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
                 node_hours=node_hours(data["jobs"], links), launches=launches,
                 launch_counts=dict(Counter(row["kind"] for row in launches)),
                 unbound_step_operations=[row["id"] for row in operations
-                                         if row["job"] and row.get("step") and row["call"] is None],
+                                         if (row.get("capture_job") or row["job"]) and row.get("step") and row["call"] is None],
                 discrepancies=discrepancies_result, patterns=pattern_status,
                 pattern_that_defeats_existing_scopes=dict(
                     indicator=True if scores["scope_deficits"] else

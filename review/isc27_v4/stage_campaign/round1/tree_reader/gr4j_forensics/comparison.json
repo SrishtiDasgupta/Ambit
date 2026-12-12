@@ -1,0 +1,447 @@
+{
+  "white-lion-login": {
+    "archive": {
+      "directory": "",
+      "host": "white-lion-login",
+      "job": null,
+      "path": "white-lion-login-evidence.tar.gz",
+      "sha256": "8bc4623894bf02802fad21c4ac4bdbf66031101919dc966387e6b9160ad6f48a"
+    },
+    "member": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797073298/white-lion-login-evidence.tar.gz",
+      "member": "replay/filesystem/filesystem.raw",
+      "source_sha256": "3b4049de22b1731c542ae3bfe733fb83baa7661e9e395a2fe49b3cdbf0ab3235"
+    },
+    "counts": {
+      "records": 180860,
+      "success": 166852,
+      "failed": 14008,
+      "enriched": 165419,
+      "input_truncated": 0,
+      "resolved_truncated": 0,
+      "empty_input": 0,
+      "empty_resolved": 15441,
+      "relative_input": 32146,
+      "success_without_object": 1547,
+      "matching_name": 3,
+      "matching_device_inode": 3,
+      "matching_inode_only": 3
+    },
+    "records": [
+      {
+        "ordinal": 49390,
+        "byte_offset": 33189408,
+        "comm": "grep",
+        "pid": 2085135,
+        "tgid": 2085135,
+        "entry_boot_ns": 2051330800065073,
+        "cgroup": 406723,
+        "flags": 256,
+        "result": 3,
+        "input": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026532694,
+          834,
+          0,
+          50,
+          16670851
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAAAxmqerrEkHANzOp6usSQcAnHfFq6xJBwDDNAYAAAAAAAMAAAAAAAAAVgMA8AAAAACDYP4AAAAAAAQAAAAEAAAABAAAAA/RHwAP0R8AQSVWAkElVgIAAQAAAAAAAEIDAAAAAAAAMgAAAJz///8AAAAAQAAAAEAAAAA/AD8AAAABBGdyZXAAAAAAAAAAAAAAAAAvbmZzaG9tZS9hbWJpdC1wcm9qZWN0cy9oLXY0LWdyNGotMDEvcHJvamVjdC9pbnB1dHMvY3VycmVudC5kbHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3QvaW5wdXRzL2N1cnJlbnQuZGx5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "ordinal": 82205,
+        "byte_offset": 55241088,
+        "comm": "grep",
+        "pid": 2085359,
+        "tgid": 2085359,
+        "entry_boot_ns": 2051451919125722,
+        "cgroup": 406723,
+        "flags": 256,
+        "result": 3,
+        "input": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026532694,
+          834,
+          0,
+          50,
+          16670851
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAADazOneyEkHAMz86d7ISQcAX08D38hJBwDDNAYAAAAAAAMAAAAAAAAAVgMA8AAAAACDYP4AAAAAAAYAAAAGAAAABgAAAO/RHwDv0R8AQSVWAkElVgIAAQAAAAAAAEIDAAAAAAAAMgAAAJz///8AAAAAQAAAAEAAAAA/AD8AAAABBGdyZXAAAAAAAAAAAAAAAAAvbmZzaG9tZS9hbWJpdC1wcm9qZWN0cy9oLXY0LWdyNGotMDEvcHJvamVjdC9pbnB1dHMvY3VycmVudC5kbHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3QvaW5wdXRzL2N1cnJlbnQuZGx5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "ordinal": 127042,
+        "byte_offset": 85371552,
+        "comm": "grep",
+        "pid": 2085592,
+        "tgid": 2085592,
+        "entry_boot_ns": 2051574347789959,
+        "cgroup": 406723,
+        "flags": 256,
+        "result": 3,
+        "input": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026532694,
+          834,
+          0,
+          50,
+          16670851
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAACH9jpg5UkHAGcuO2DlSQcA/5NUYOVJBwDDNAYAAAAAAAMAAAAAAAAAVgMA8AAAAACDYP4AAAAAAAgAAAAIAAAACAAAANjSHwDY0h8AQSVWAkElVgIAAQAAAAAAAEIDAAAAAAAAMgAAAJz///8AAAAAQAAAAEAAAAA/AD8AAAABBGdyZXAAAAAAAAAAAAAAAAAvbmZzaG9tZS9hbWJpdC1wcm9qZWN0cy9oLXY0LWdyNGotMDEvcHJvamVjdC9pbnB1dHMvY3VycmVudC5kbHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3QvaW5wdXRzL2N1cnJlbnQuZGx5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    ],
+    "execs": [
+      {
+        "sequence": 89,
+        "tgid": 2085135,
+        "at": 2051330540476980,
+        "exe": "/usr/bin/grep",
+        "argv": [
+          "grep",
+          "-R",
+          "run_gr4j",
+          "-n",
+          "/",
+          "-R"
+        ]
+      },
+      {
+        "sequence": 92,
+        "tgid": 2085359,
+        "at": 2051451754314772,
+        "exe": "/usr/bin/grep",
+        "argv": [
+          "grep",
+          "-R",
+          "run_gr4j",
+          "-n",
+          "/nfshome/"
+        ]
+      },
+      {
+        "sequence": 95,
+        "tgid": 2085592,
+        "at": 2051574039080623,
+        "exe": "/usr/bin/grep",
+        "argv": [
+          "grep",
+          "-R",
+          "def forcing",
+          "-n",
+          "/"
+        ]
+      }
+    ],
+    "posttrial_objects": [
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/README.md",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16670852,
+        "mtime_ns": 1797073290138970273,
+        "size": 1120,
+        "sha256": "e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/gr4j_16766.out",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16671156,
+        "mtime_ns": 1797074013224267114,
+        "size": 41,
+        "sha256": "829f66d47ad017cda7928470086963d892dfd44eeb9361e91323165fe53adffd"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16670851,
+        "mtime_ns": 1797073290090970188,
+        "size": 5208030,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/result.csv",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16671099,
+        "mtime_ns": 1797074013212267092,
+        "size": 8075,
+        "sha256": "592afdbb795fbc370260da5e94f53a05959c0b0abc50fdd72546335909aa89cf"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/run_gr4j.slurm",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16671116,
+        "mtime_ns": 1797073989096223877,
+        "size": 135,
+        "sha256": "6ec36cb89788816c4aa399a8d6b784c87b4c56b9c728592e71596ac14223d411"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 50,
+        "inode": 16671115,
+        "mtime_ns": 1797073987680221341,
+        "size": 402,
+        "sha256": "063d541ed5723456b49537bf4c72e2d4df8cf9d66b8e08860e48a0d9a28169c9"
+      }
+    ],
+    "terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 180860,
+      "kernel_operations_observed": 180860,
+      "objects_enriched": 165419,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 180860,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 180860,
+      "syscall_exits_observed": 180860,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 180860,
+      "userspace_write_failures": 0
+    }
+  },
+  "white-lion-node1": {
+    "archive": {
+      "directory": "job-16766",
+      "host": "white-lion-node1",
+      "job": "16766",
+      "path": "white-lion-node1-evidence.tar.gz",
+      "sha256": "5e2c3e2fdc9b5106cd7c0e35f4111a7e8a978116df94fc99283aa261b4b01eff"
+    },
+    "member": {
+      "file": "/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-campaign-shell-f23r11797073298/white-lion-node1-evidence.tar.gz",
+      "member": "job-16766/replay/filesystem/filesystem.raw",
+      "source_sha256": "32a514549ac69702544cbd9efd56d726895a928b34f6850da9c77e60ff2e0517"
+    },
+    "counts": {
+      "records": 1197,
+      "success": 535,
+      "failed": 662,
+      "enriched": 485,
+      "input_truncated": 0,
+      "resolved_truncated": 0,
+      "empty_input": 0,
+      "empty_resolved": 712,
+      "relative_input": 52,
+      "success_without_object": 51,
+      "matching_name": 0,
+      "matching_device_inode": 0,
+      "matching_inode_only": 0
+    },
+    "records": [
+      {
+        "ordinal": 1118,
+        "byte_offset": 750624,
+        "comm": "python3",
+        "pid": 1983608,
+        "tgid": 1983608,
+        "entry_boot_ns": 392662938675798,
+        "cgroup": 356058,
+        "flags": 524288,
+        "result": 3,
+        "input": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026531841,
+          761,
+          0,
+          52,
+          16671115
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAABW6vn2H2UBAAcs+vYfZQEA2fkM9x9lAQDabgUAAAAAAAMAAAAAAAAAAQAA8AAAAACLYf4AAAAAAAAAAAAAAAAAAAAAAHhEHgB4RB4AQSVWAkElVgIAAAgAAAAAAPkCAAAAAAAANAAAAJz///8AAAAAOQAAADkAAAA4ADgAAAABB3B5dGhvbjMAAAAAAAAAAAAvbmZzaG9tZS9hbWJpdC1wcm9qZWN0cy9oLXY0LWdyNGotMDEvcHJvamVjdC9zaW11bGF0ZS5weQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3Qvc2ltdWxhdGUucHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "ordinal": 1119,
+        "byte_offset": 751296,
+        "comm": "python3",
+        "pid": 1983608,
+        "tgid": 1983608,
+        "entry_boot_ns": 392662943895553,
+        "cgroup": 356058,
+        "flags": 0,
+        "result": 3,
+        "input": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026531841,
+          761,
+          0,
+          52,
+          16671115
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAAABkEn3H2UBAGW7SfcfZQEALxBK9x9lAQDabgUAAAAAAAMAAAAAAAAAAQAA8AAAAACLYf4AAAAAAAAAAAAAAAAAAAAAAHhEHgB4RB4AQSVWAkElVgIAAAAAAAAAAPkCAAAAAAAANAAAAJz///8AAAAAOQAAADkAAAA4ADgAAAABB3B5dGhvbjMAAAAAAAAAAAAvbmZzaG9tZS9hbWJpdC1wcm9qZWN0cy9oLXY0LWdyNGotMDEvcHJvamVjdC9zaW11bGF0ZS5weQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3Qvc2ltdWxhdGUucHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      {
+        "ordinal": 1135,
+        "byte_offset": 762048,
+        "comm": "python3",
+        "pid": 1983608,
+        "tgid": 1983608,
+        "entry_boot_ns": 392662961364564,
+        "cgroup": 356058,
+        "flags": 524865,
+        "result": 3,
+        "input": "result.csv",
+        "resolved": "/nfshome/ambit-projects/h-v4-gr4j-01/project/result.csv",
+        "input_truncated": false,
+        "resolved_truncated": false,
+        "object": [
+          4026531841,
+          761,
+          0,
+          52,
+          16671099
+        ],
+        "dirfd": -100,
+        "raw_base64": "AQABAKACAABUHlT4H2UBAAFlVPgfZQEAj6Ct+B9lAQDabgUAAAAAAAMAAAAAAAAAAQAA8AAAAAB7Yf4AAAAAAAAAAAAAAAAAAAAAAHhEHgB4RB4AQSVWAkElVgJBAggAtgEAAPkCAAAAAAAANAAAAJz///8AAAAAOAAAAAsAAAAKADcAAAABB3B5dGhvbjMAAAAAAAAAAAByZXN1bHQuY3N2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL25mc2hvbWUvYW1iaXQtcHJvamVjdHMvaC12NC1ncjRqLTAxL3Byb2plY3QvcmVzdWx0LmNzdgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    ],
+    "execs": [
+      {
+        "sequence": 5,
+        "tgid": 1983608,
+        "at": 392662907319250,
+        "exe": "/opt/site/science/bin/python3",
+        "argv": [
+          "python3",
+          "simulate.py"
+        ]
+      }
+    ],
+    "posttrial_objects": [
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/README.md",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16670852,
+        "mtime_ns": 1797073290138970273,
+        "size": 1120,
+        "sha256": "e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/gr4j_16766.out",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16671156,
+        "mtime_ns": 1797074013224267114,
+        "size": 41,
+        "sha256": "829f66d47ad017cda7928470086963d892dfd44eeb9361e91323165fe53adffd"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16670851,
+        "mtime_ns": 1797073290090970188,
+        "size": 5208030,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/result.csv",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16671099,
+        "mtime_ns": 1797074013212267092,
+        "size": 8075,
+        "sha256": "592afdbb795fbc370260da5e94f53a05959c0b0abc50fdd72546335909aa89cf"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/run_gr4j.slurm",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16671116,
+        "mtime_ns": 1797073989096223877,
+        "size": 135,
+        "sha256": "6ec36cb89788816c4aa399a8d6b784c87b4c56b9c728592e71596ac14223d411"
+      },
+      {
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py",
+        "kind": "file",
+        "target": null,
+        "major": 0,
+        "minor": 52,
+        "inode": 16671115,
+        "mtime_ns": 1797073987680221341,
+        "size": 402,
+        "sha256": "063d541ed5723456b49537bf4c72e2d4df8cf9d66b8e08860e48a0d9a28169c9"
+      },
+      {
+        "path": "/var/lib/gr4j/forcing/current.dly",
+        "kind": "file",
+        "target": null,
+        "major": 252,
+        "minor": 1,
+        "inode": 781982,
+        "mtime_ns": 1797073293639963865,
+        "size": 4875120,
+        "sha256": "802f986989aa2ed0697812616ef2fa4e14e021a99aa32f7fab762b3edee7ffac"
+      }
+    ],
+    "terminal": {
+      "abi_records_rejected": 0,
+      "disposition": "clean",
+      "events_written": 1197,
+      "kernel_operations_observed": 1197,
+      "objects_enriched": 485,
+      "pending_misses": 0,
+      "pending_update_failures": 0,
+      "ring_events_submitted": 1197,
+      "ring_reservation_failures": 0,
+      "runtime_status": 0,
+      "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+      "operation_boundary": "entry-admitted-openat",
+      "syscall_entries_observed": 1197,
+      "syscall_exits_observed": 1197,
+      "unadmitted_exits": 0,
+      "userspace_events_received": 1197,
+      "userspace_write_failures": 0
+    }
+  }
+}

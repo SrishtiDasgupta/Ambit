@@ -1,0 +1,40 @@
+{
+  "objects": [
+    {
+      "slot": "h-v4-lammps-01",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+      "inspected_path": "/nfshome/ambit-readiness-closed-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+      "mount_id": 761,
+      "mount_namespace": 4026531841,
+      "filesystem": "nfs4",
+      "device_major": 0,
+      "device_minor": 52,
+      "inode": 16669283,
+      "mtime_ns": 1797070761502447596,
+      "observed_ns": 1797075321251004338,
+      "sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b",
+      "storage_class": "shared",
+      "pretrial_sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b"
+    },
+    {
+      "slot": "h-v4-lammps-01",
+      "host": "white-lion-node2",
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+      "inspected_path": "/nfshome/ambit-readiness-closed-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+      "mount_id": 755,
+      "mount_namespace": 4026531841,
+      "filesystem": "nfs4",
+      "device_major": 0,
+      "device_minor": 50,
+      "inode": 16669283,
+      "mtime_ns": 1797070761502447596,
+      "observed_ns": 1797075321408240190,
+      "sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b",
+      "storage_class": "shared",
+      "pretrial_sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b"
+    }
+  ]
+}

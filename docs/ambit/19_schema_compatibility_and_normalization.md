@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Round 1 operation attribution, 12 December 2026
+
+In operator mode, capture_job identifies the worker archive. A populated job field requires witnessed job-tree membership. Q1 reports object identity when available. Q5 aggregates job-level resource records. Q7 reports descriptive step exits, failures and input opens. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)
+
 ## Round 1 job-tree input replay, 12 December 2026
 
 Public-input Q1 can identify a step when the opener has no direct rank. Numbered-step attribution requires a live task lineage and a matching task cgroup. The derived row retains an empty rank and includes its placement evidence. The replay uses the existing capture schema. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)

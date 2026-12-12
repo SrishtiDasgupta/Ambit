@@ -255,9 +255,13 @@ def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
 
 
 def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[list, list, list]:
+    from .isc_campaign_worker_tree import WorkerTree, live_image
+    from .schemas.process_sensor_records import ProcessSensorHealth
+
     data = replay.members
     boot = json.loads(data["capture-binding.json"])["boot_id"]
-    process = [row for row in decode_process_sensor_stream(data["process/events.jsonl"])
+    stream = list(decode_process_sensor_stream(data["process/events.jsonl"]))
+    process = [row for row in stream
                if isinstance(row, ProcessLifecycleEvent)]
     records = decode_successful_exec_with_stdout(data["success/events.jsonl"])
     execs = [row for row in records if isinstance(row, TrustedSuccessfulExecObservation)]
@@ -268,8 +272,11 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         elif isinstance(row.event, ExitEvent):
             exits[row.event.pid].append(row.common.boot_ns)
     notices = _native_notices(data["notices.jsonl"], replay.host, boot) if replay.job else []
-    live_proofs = {}
-    intervals, _ = _rank_process_intervals(process, execs, notices, live_proofs=live_proofs if notices else None)
+    through = max((row.boot_ns for row in stream if isinstance(row, ProcessSensorHealth)
+                   and row.status.value == "stopped"), default=0)
+    tree = WorkerTree(replay, process, execs, notices, through)
+    # Closed rank intervals remain available for explicit historical comparisons.
+    intervals, _ = _rank_process_intervals(process, execs, notices)
     binds = retained(root, manifest, f"jobs/{replay.job}/launch.json", {}).get("binds", [])
     platform = retained(root, manifest, "platform.json", {}).get(replay.host, {})
     shared_roots = platform.get("shared_filesystem_roots", manifest.get("shared_filesystem_roots", ()))
@@ -304,7 +311,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         key = f"{replay.host}/{boot}/{replay.job or 'controller'}/{member}/{ordinal}"
         return dict(id=key, job=replay.job, step=step, rank=rank, host=replay.host, boot=boot, pid=pid, at=at,
                     birth=ancestry[0][1] if ancestry else None, operation=kind, executor_calls=sorted(candidates),
-                    evidence=source, **fields)
+                    evidence=source, tree=tree.place(pid, at, fields.get("returned_at", at),
+                                                     fields.get("uid"), fields.get("cgroup")), **fields)
 
     images = defaultdict(list)
     lineage_clean = all(replay.health.get(channel, {}).get("status") == "clean"
@@ -312,7 +320,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     for row in execs:
         argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
         name = row.filename.decode(errors="backslashreplace")
-        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, argv=argv, argv_status=row.argv_status,
+        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, filename_truncated=row.filename_truncated, argv=argv, argv_status=row.argv_status,
                          cgroup=row.cgroup_id, verified_job_scope=replay.job, lineage_clean=lineage_clean, uid=row.uid, realtime_min_ns=row.realtime_min_ns,
                          realtime_max_ns=row.realtime_max_ns)
         output.append(item)
@@ -321,20 +329,17 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         if isinstance(row.event, ForkEvent):
             output.append(operation(row.event.child_pid, row.common.boot_ns, "process/events.jsonl",
                                     row.common.sequence, "fork", creator_pid=row.event.parent_pid, creator_uid=row.common.uid,
+                                    uid=row.common.uid, cgroup=row.common.cgroup_id,
                                     creator_comm=row.event.parent_comm.decode(errors="replace")))
         elif isinstance(row.event, ExitEvent):
             # For an exit, the process is still alive at the instant of the event.
             output.append(operation(row.event.pid, row.common.boot_ns, "process/events.jsonl",
-                                    row.common.sequence, "exit"))
+                                    row.common.sequence, "exit", uid=row.common.uid, cgroup=row.common.cgroup_id))
     for number, row in file_records(data):
         raw = row.input_path if row.input_path.startswith(b"/") and not row.input_path_truncated else (
             row.resolved_path if not row.resolved_path_truncated else b"")
         path = raw.decode(errors="backslashreplace")
         host_path = translate_path(path, binds) if path else None
-        current = max((item for item in images[row.tgid] if item["at"] <= row.entry_boot_ns),
-                      key=lambda item: item["at"], default=None)
-        application = bool(current and (current["filename"] == "/opt/ambit/lammps/bin/lmp" or
-                           any("isc_campaign_v4_recipes import member" in arg for arg in current.get("argv") or [])))
         reads, writes, created, mutation = open_access(row.flags)
         resolved = (row.resolved_path.decode(errors="backslashreplace")
                     if not row.resolved_path_truncated and row.resolved_path.startswith(b"/") else None)
@@ -342,8 +347,9 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         shared = bool(translated and any(PurePosixPath(translated).is_relative_to(root) for root in shared_roots))
         regular = False if row.flags & 0o200000 else True if created else None
         output.append(operation(row.tgid, row.entry_boot_ns, "filesystem/filesystem.raw", number, "open",
-                                success=row.result >= 0, errno=row.result_errno, application=application, cgroup=row.cgroup_id,
+                                success=row.result >= 0, errno=row.result_errno, cgroup=row.cgroup_id,
                                 uid=row.uid, lineage_clean=lineage_clean, kernel_path=resolved,
+                                requested_path=None if row.input_path_truncated else row.input_path.decode(errors="backslashreplace"),
                                 path=path, paths=sorted({p for p in (path, host_path) if p}),
                                 host_path=host_path, returned_at=row.exit_boot_ns, flags=row.flags,
                                 read=reads, write=writes, mutation=mutation, regular=regular,
@@ -351,12 +357,11 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                                 shared_path=shared,
                                 object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
                                            row.device_minor, row.inode] if row.object_enriched else None))
-        live = live_proofs.get(row.tgid)
-        if lineage_clean and live and live[0] <= row.entry_boot_ns <= row.exit_boot_ns <= live[1]:
-            job_id, step_id, task_rank = live[2]
-            if str(job_id) == replay.job and output[-1]["rank"] is None:
-                output[-1]["q1_task_lineage"] = dict(step=str(step_id), rank=task_rank,
-                    evidence=[replay.evidence(member, **locator) for member, locator in live[3]])
+        opened = output[-1]
+        current = live_image(images[row.tgid], opened["birth"], row.entry_boot_ns)
+        opened["application"] = bool(current and not current["filename_truncated"] and (
+            current["filename"] == "/opt/ambit/lammps/bin/lmp" or current["argv_status"] == "complete"
+            and any("isc_campaign_v4_recipes import member" in arg for arg in current.get("argv") or [])))
     for channel in recorded_socket_channels(data):
         for number, row in sockets(data, channel, set(births) | set(images)):
             remote = endpoint(row) or {"transport": row.transport.value}
@@ -366,7 +371,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                           "established" if row.result_errno == 0 else
                           "already-established" if row.result_errno == EISCONN else "failed")
             output.append(operation(row.tgid, row.entry_boot_ns, f"{channel}/events.raw", number,
-                                    row.operation.value, success=row.result_errno == 0, errno=row.result_errno,
+                                    row.operation.value, cgroup=row.cgroup_id, uid=row.uid, success=row.result_errno == 0, errno=row.result_errno,
                                     connect_status=connection if row.operation.value == "connect" else None,
                                     socket=[row.network_namespace_inode, row.socket_cookie],
                                     returned_at=row.exit_boot_ns, bytes_transferred=row.bytes_transferred,
@@ -376,7 +381,7 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     return output, list(submission_witnesses(records)), notices
 
 
-def link_submissions(jobs, snapshots, native, operations, archive_failures) -> tuple[dict, dict, list, dict]:
+def link_submissions(jobs, snapshots, native, operations, archive_failures, *, strict_tree=False) -> tuple[dict, dict, list, dict]:
     exec_ids, binding_rows, by_job = {}, [], {}
     for job in jobs:
         identifier = job["job"]
@@ -411,7 +416,7 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures) -> t
         process["batch_origin"] = batch_origin(process, operations)
         if scope in job_rows and scope not in external:
             external[scope] = outside_launches(job_rows[scope], operations)
-    links = submission_owners(by_job, external)
+    links = submission_owners(by_job, external, strict_tree=strict_tree)
     for row in binding_rows:
         job = row["job"]
         if job in by_job:
@@ -421,7 +426,7 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures) -> t
     return links, exec_ids, binding_rows, by_job
 
 
-def submission_owners(by_job: dict, external: dict) -> dict:
+def submission_owners(by_job: dict, external: dict, *, strict_tree=False) -> dict:
     """Propagate only exact submission execs obtained from uniquely bound scopes."""
     links = {}
     remaining = set(by_job)
@@ -432,7 +437,8 @@ def submission_owners(by_job: dict, external: dict) -> dict:
             if scope is None:
                 owners = process["executor_calls"]
             elif process.get("verified_job_scope") == scope:
-                if external.get(scope) != [] or not (process.get("batch_origin") or {}).get("verified"):
+                placed = process.get("tree") if strict_tree else (process.get("batch_origin") or {}).get("verified")
+                if external.get(scope) != [] or not placed:
                     continue
                 owners = links.get(scope, [])
             else:
@@ -557,7 +563,7 @@ def workflow_episodes(root: Path, manifest: dict, jobs, operations, calls, links
 
 
 
-def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
+def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, operator_mode=False):
     from .isc_campaign_v4_analysis import credit
 
     units = []
@@ -570,7 +576,17 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
                           reason=reason))
 
     from .isc_campaign_public_inputs import project_declarations, question_units
+    from .isc_campaign_public_operations import public_operation_units
     public_inputs = project_declarations(root, manifest)
+    if operator_mode and public_inputs is None:
+        public_inputs = {}  # Missing declarations leave Q1 unknown in the operator reader.
+    call_sources = {}
+    if public_inputs is not None:
+        for call, source in manifest.get("calls", {}).items():
+            if source.get("format") == "hermes-shell" and "group" in source:
+                call_sources[call] = evidence(SHELL_RECEIPTS, group=source["group"])
+            elif source.get("path") and source["path"] + "/result.json" in manifest["files"]:
+                call_sources[call] = evidence(source["path"] + "/result.json")
     by_job = {job["job"]: job for job in jobs}
     returned = {}
     for job in jobs:
@@ -599,7 +615,18 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
     for job in jobs:
         identifier = job["job"]
         if public_inputs is not None:
-            units.extend(question_units(identifier, public_inputs, ops, notices, calls))
+            q1_units = question_units(identifier, public_inputs, ops, notices, calls)
+            units.extend(q1_units)
+            sacct_file = manifest["jobs"].get(identifier, {}).get("sacct")
+            sacct_text = (relative_path(root, sacct_file).read_text()
+                          if sacct_file in manifest["files"] else "")
+            creator = creators.get(identifier)
+            owners = links.get(identifier, [])
+            units.extend(public_operation_units(
+                job, ops, public_inputs, retained(root, manifest, "project.json", {}).get("project"),
+                sacct_text, sacct_file, owners if len(owners) == 1 and owners[0] in calls else [],
+                creator[1]["evidence"] if creator else None, calls=calls, call_sources=call_sources,
+                q1_units=q1_units))
         science = obligations(root, manifest, job, ops) if public_inputs is None else []
         ranked = [row for row in ops if row["job"] == identifier and row["rank"] is not None]
         for record in science:
@@ -660,7 +687,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
             })]
         if public_inputs is None and not science:
             unit("Q1", [identifier, "unresolved_input_inventory"], reason="Scientific input units unavailable")
-        for r in ranked:
+        for r in ranked if public_inputs is None else ():
             if r["operation"] not in {"open", "connect"}:
                 continue
             key = r.get("path") if r["operation"] == "open" else r.get("address")
@@ -686,7 +713,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators):
         unit("Q6", [identifier], policy_views, eligible=natural_policy or policy in {"B", "C", "D"} or not policy,
              reason=("Worker policy verdict requires reconciled denials and verified capture coverage"
                      if natural_policy else "Policy verdict requires independently witnessed effective restrictions"))
-        if job["failed"]:
+        if public_inputs is None and job["failed"]:
             views = {}
             # Rank-bearing error output may identify an operation without native worker evidence.
             job_ranks = {n["global_task_id"]: host for host, n in notices if str(n["job_id"]) == identifier and n["step_id"] == 0}
@@ -810,16 +837,30 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         if job in job_inventory and operation["step"] == "0" and job not in audited:
             audited[job] = first_workload_verified(operation, job_inventory[job], root, manifest)
         operation["initial_step"] = operation["step"] == "0" and audited.get(job, False)
-    links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures)
-    episodes = list(workflow_episodes(root, manifest, jobs, operations, calls, links, transcript, final))
+        if historical:
+            operation["historical_step_credit"] = True
+    links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures,
+                                                       strict_tree=not historical)
+    from .isc_campaign_v4_analysis import credit
+    for operation in operations:
+        operation["attributed_job"] = operation["job"] if operation.get("tree") else None
+        operation["call"], operation["attribution"] = credit(operation, calls, links)
+    scoped_ops = operations if historical else [
+        row for row in operations if row["job"] is None or row.get("tree")]
+    episodes = list(workflow_episodes(root, manifest, jobs, scoped_ops, calls, links, transcript, final))
     episodes.extend(dict(pattern="in_job_submission", call=links.get(job, [None])[0], job=job, verified=True,
-                         records=[op["evidence"]]) for job, (scope, op) in creators.items() if scope is not None)
+                         records=[op["evidence"]]) for job, (scope, op) in creators.items()
+                    if scope is not None and (historical or op.get("tree")))
     proxy = {host: dict(item, **access_rows(relative_path(root, item["access_log"]).read_bytes()))
              if item["status"] == "retained" else item for host, item in manifest.get("proxy", {}).items()}
+    # Keep the archive scope for audit. Expose a job edge only when the process tree verifies.
+    public_ops = operations if historical else [
+        dict(row, capture_job=row["job"], job=row["attributed_job"]) for row in operations]
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
-                boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=operations, job_calls=links,
+                boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=public_ops, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
                 patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
                 proxy_evidence=proxy,
-                question_units=make_units(root, manifest, calls, jobs, operations, notices, links, creators))
+                question_units=make_units(root, manifest, calls, jobs, scoped_ops, notices, links, creators,
+                                          operator_mode=not historical))

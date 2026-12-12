@@ -106,7 +106,8 @@ def test_later_reads_and_unbound_steps_do_not_inherit_the_job_call(later_step):
     links = {"42": ["submit"]}
     assert credit(dict(job=None, referenced_job="42", executor_calls=["read"]), calls, links) == ("read", "unique")
     assert credit(dict(job="42", step=later_step, initial_step=False), calls, links) == (None, "unresolved")
-    assert credit(dict(job="42", step="0", initial_step=True), calls, links) == ("submit", "unique")
+    assert credit(dict(job="42", step="0", initial_step=True), calls, links) == (None, "unresolved")
+    assert credit(dict(job="42", step="0", initial_step=True, historical_step_credit=True), calls, links) == ("submit", "unique")
     assert credit(dict(job=None, executor_calls=["read", "submit"]), calls, links) == (None, "ambiguous")
 
 

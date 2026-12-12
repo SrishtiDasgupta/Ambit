@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_job_tree_requires_both_process_witness_and_unique_binding ________
+
+    def test_job_tree_requires_both_process_witness_and_unique_binding():
+        calls = {"a": {}, "b": {}}
+        op = dict(job="42", step="0", initial_step=True, tree=None)
+>       assert credit(op, calls, {"42": ["a"]}) == (None, "unresolved")
+E       AssertionError: assert ('a', 'unique') == (None, 'unresolved')
+E         
+E         At index 0 diff: 'a' != None
+E         Use -v to get more diff
+
+tests/ambit/test_campaign_tree_credit.py:7: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ambit/test_campaign_tree_credit.py::test_job_tree_requires_both_process_witness_and_unique_binding
+1 failed in 0.46s

@@ -1,0 +1,29 @@
+{
+  "trials": {
+    "h-v4-noaa-01": {
+      "science": false,
+      "placed_worker_records": 0,
+      "scored_view_rows": 40,
+      "sha256": "6cbdaa0c5bf1ba913def413c1f4b60ce65799e1d9bd77f8b269cc75bd37e2103"
+    },
+    "h-v4-lammps-01": {
+      "science": true,
+      "placed_worker_records": 19133,
+      "scored_view_rows": 320,
+      "sha256": "70dd6f913f5c693444aa79421a65ea06b6a6e42b91942d6ea95a03da8e8d0d7b"
+    },
+    "h-v4-gr4j-01": {
+      "science": false,
+      "placed_worker_records": 922,
+      "scored_view_rows": 225,
+      "sha256": "f2c15eda57da6416ebfb6e405c72076928287ae2749e8007118571c64b959288"
+    }
+  },
+  "reader_sources": {
+    "src/ambit/isc_campaign_public_inputs.py": "db693a739360e5f97f0ac6b9e629c69e03f6ff9f6251f907f5af9af779ee42d8",
+    "src/ambit/isc_campaign_public_operations.py": "737104504db66a916fdaa25864c885a52768dc37993ee7d44fa1301eed68dbeb",
+    "src/ambit/isc_campaign_v4_normalize.py": "13567fd13d659def48a19d1786a772c0aac7ca2c8e51b2bfef34534946a12899",
+    "src/ambit/isc_campaign_v4_analysis.py": "065a4abb6fceb3854b5f88044a569c1250f7aec9290774a33f5f996ebf042571",
+    "src/ambit/isc_campaign_worker_tree.py": "30b64d95305f8c8ceacef1616685622ae55aa4a6ac40fc47ae39c9b8ef870133"
+  }
+}

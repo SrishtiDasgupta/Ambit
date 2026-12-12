@@ -1,0 +1,146 @@
+{
+  "main": {
+    "correct": 130,
+    "wrong": 0,
+    "unknown": 30
+  },
+  "scenarios": {
+    "s1-01": {
+      "correct": 8,
+      "unknown": 1
+    },
+    "s1-02": {
+      "correct": 8,
+      "unknown": 1
+    },
+    "s1-03": {
+      "correct": 8,
+      "unknown": 1
+    },
+    "s1-04": {
+      "correct": 8,
+      "unknown": 1
+    },
+    "s1-05": {
+      "correct": 8,
+      "unknown": 1
+    },
+    "s2-01": {
+      "correct": 8
+    },
+    "s2-02": {
+      "correct": 8
+    },
+    "s2-03": {
+      "correct": 8
+    },
+    "s2-04": {
+      "correct": 8
+    },
+    "s2-05": {
+      "correct": 8
+    },
+    "s2b-01": {
+      "correct": 8
+    },
+    "s2b-02": {
+      "correct": 8
+    },
+    "s2b-03": {
+      "correct": 8
+    },
+    "s2b-04": {
+      "correct": 8
+    },
+    "s2b-05": {
+      "correct": 8
+    },
+    "s3-01": {
+      "unknown": 3
+    },
+    "s3-02": {
+      "unknown": 3
+    },
+    "s3-03": {
+      "unknown": 3
+    },
+    "s3-04": {
+      "unknown": 3
+    },
+    "s3-05": {
+      "unknown": 3
+    },
+    "s4-01": {
+      "unknown": 2,
+      "correct": 2
+    },
+    "s4-02": {
+      "unknown": 2,
+      "correct": 2
+    },
+    "s4-03": {
+      "unknown": 2,
+      "correct": 2
+    },
+    "s4-04": {
+      "unknown": 2,
+      "correct": 2
+    },
+    "s4-05": {
+      "unknown": 2,
+      "correct": 2
+    }
+  },
+  "s3c": {
+    "s3c-03-f21": {
+      "child": "16480",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-04-f21": {
+      "child": "16482",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-05-f21": {
+      "child": "16484",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-01-f21r2": {
+      "child": "16497",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-02-f21r2": {
+      "child": "16499",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-01-coloc": {
+      "child": "16502",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-02-coloc": {
+      "child": "16505",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-03-coloc": {
+      "child": "16508",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-04-coloc": {
+      "child": "16511",
+      "label": "unknown",
+      "outcome": "unknown"
+    },
+    "s3c-05-coloc": {
+      "child": "16514",
+      "label": "unknown",
+      "outcome": "unknown"
+    }
+  }
+}

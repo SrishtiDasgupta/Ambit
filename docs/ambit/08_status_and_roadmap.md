@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Round 1 operation attribution, 12 December 2026
+
+Job 16766 had zero captured opens of either forcing file. Its submitted script wrote zeros. The strict replay attributes 16765’s trajectory read to the job and identifies the shared NFSv4 object. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)
+
 ## Round 1 job-tree input replay, 12 December 2026
 
 Job 16765 records the solver opening the declared input in a descendant of the rank-0 task. The updated Q1 reader resolves the project path for V2, V4 and AMBIT. Job 16764 remains unknown in all views. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)

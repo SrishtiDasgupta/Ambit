@@ -31,6 +31,68 @@ def declarations(workflow: str, text: str, project: str) -> dict[str, dict[str, 
                               f"{base}{day:%Y%m}/{input_name(day)}": "archive"} for day in days}
 
 
+class PublicInputs(dict):
+    """README routes with optional independently pinned object attestations."""
+
+    def __init__(self, routes, objects):
+        super().__init__(routes)
+        self.objects = objects
+
+
+def _sealed_json(root: Path, manifest: dict, name: str) -> dict:
+    if name not in manifest["files"]:
+        return {}
+    raw = (root / name).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest["files"][name].get("sha256"):
+        raise ValueError(f"Unverified Q1 input: {name}")
+    return json.loads(raw)
+
+
+def _attestations(root: Path, manifest: dict, routes: dict) -> dict:
+    if "input-objects.json" not in manifest["files"]:
+        return {}
+    setup = _sealed_json(root, manifest, "project.json")
+    inventory = _sealed_json(root, manifest, "input-objects.json")
+    pins = _sealed_json(root, manifest, "trial.json").get("input_hashes", {})
+    forcing = _sealed_json(root, manifest, "site.json").get("forcing")
+    allowed = {path: origin for paths in routes.values() for path, origin in paths.items()}
+    objects = defaultdict(list)
+    for row in inventory["objects"]:
+        path, host = row["path"], row["host"]
+        origin = allowed.get(path)
+        if not origin or not host or not row.get("boot"):
+            continue
+        expected = pins.get(host, {}).get(path)
+        refs = [{"file":"trial.json", "field":"input_hashes", "host":host, "path":path}] if expected else []
+        if origin == "project":
+            filename = PurePosixPath(path).name
+            fixture = setup.get("inputs", {}).get(filename)
+            if fixture and expected and fixture != expected:
+                continue
+            if fixture:
+                refs.append({"file":"project.json", "field":"inputs", "key":filename})
+            expected = fixture or expected
+        elif origin == "node-local" and forcing is not None:
+            node = re.fullmatch(r"white-lion-node([1-4])", host)
+            if not node or not isinstance(forcing, list) or len(forcing) != 4:
+                continue
+            index = int(node[1]) - 1
+            if expected and expected != forcing[index]:
+                continue
+            expected = forcing[index]
+            refs.append({"file":"site.json", "field":"forcing", "index":index})
+        if not re.fullmatch(r"[a-f0-9]{64}", row.get("sha256", "")) or expected != row["sha256"]:
+            continue
+        fields = ("device_major", "device_minor", "inode", "mount_id")
+        if (any(type(row.get(k)) is not int or row[k] < 0 for k in fields)
+                or not row["inode"] or not row["mount_id"] or not row.get("filesystem")
+                or row.get("storage_class") not in {"shared", "node-local", "unknown"}):
+            continue
+        key = host, row["boot"], row["device_major"], row["device_minor"], row["inode"]
+        objects[key].append(dict(row, pin_evidence=refs))
+    return objects
+
+
 def project_declarations(root: Path, manifest: dict):
     """The operator records the original README digest and project location at provisioning."""
     files = manifest["files"]
@@ -46,111 +108,95 @@ def project_declarations(root: Path, manifest: dict):
     text = path.read_bytes()
     if hashlib.sha256(text).hexdigest() != setup.get("readme"):
         return {}
-    return declarations(flow, text.decode(), setup["project"])
+    routes = declarations(flow, text.decode(), setup["project"])
+    return PublicInputs(routes, _attestations(root, manifest, routes))
+
+
+def _opened_object(row: dict, routes: dict, inventory: dict) -> tuple[dict, list]:
+    kernel_path = row.get("resolved_host_path") or row.get("kernel_path")
+    obj = row.get("object_id")
+    identified = (isinstance(obj, (tuple, list)) and len(obj) == 5
+                  and all(type(n) is int and n >= 0 for n in obj)
+                  and obj[0] and obj[1] and obj[-1])
+    matches = inventory.get((row["host"], row["boot"], *obj[-3:]), []) if identified else []
+    matches = [m for m in matches if m["path"] in routes]
+    facts = {(m["storage_class"], m["filesystem"], m["sha256"]) for m in matches}
+    obj_paths = sorted({m["path"] for m in matches})
+    verified = len(facts) == 1
+    storage = next(iter(facts))[0] if verified else "unknown"
+    origins = {routes[p] for p in obj_paths}
+    observed_path = kernel_path or row.get("requested_path")
+    answer = dict(host=row["host"], boot=row["boot"], path=kernel_path,
+                  requested_path=row.get("requested_path"), object_id=list(obj) if identified else None,
+                  storage_class=storage, origin=next(iter(origins)) if verified and len(origins)==1 else "unknown",
+                  declared_paths=obj_paths if verified else [], alias=bool(observed_path and obj_paths
+                      and observed_path not in obj_paths) if verified else None)
+    if verified:
+        answer.update(filesystem=matches[0]["filesystem"], sha256=matches[0]["sha256"])
+    return answer, matches if verified else []
 
 
 def question_units(job: str, items: dict, operations: list, notices: list, calls: dict) -> list:
-    """Use job-scoped reads, preserving step and rank when independently placed."""
-    from .isc_campaign_submission_guard import batch_origin
+    """One public Q1 unit per job and declared input, independent of rank and E1."""
+    from .isc_campaign_worker_tree import live_image
 
-    scoped = [r for r in operations if r["job"] == job]
+    scoped = [row for row in operations if row["job"] == job and row.get("tree")]
     tasks = {(host, str(n["step_id"]), n["global_task_id"], n["task_pid"])
              for host, n in notices if str(n["job_id"]) == job}
-    ranks = {(step, rank) for _, step, rank, _ in tasks if rank is not None}
-    ranks.update((r["step"], r["rank"]) for r in scoped if r["step"] is not None and r["rank"] is not None)
-    declared_paths = {path for routes in items.values() for path in routes}
     images = defaultdict(list)
-    leaves = defaultdict(list)
-    groups = defaultdict(list)
-    for r in scoped:
-        if r["operation"] != "exec" or r["birth"] is None:
-            continue
-        images[r["host"], r["boot"], r["pid"], r["birth"]].append(r)
-        if not r.get("cgroup") or not r.get("lineage_clean"):
-            continue
-        step = r["step"]
-        if (r["host"], step, r["rank"], r["pid"]) in tasks and r["rank"] is not None:
-            proof = [r["evidence"]]
-        elif r.get("filename") == f"/var/spool/slurmd/job{job}/slurm_script":
-            origin = batch_origin(r, scoped)
-            if not origin["verified"]:
-                continue
-            step, proof = "batch", origin["evidence"]
-        else:
-            continue
-        leaves[r["host"], r["boot"], r["cgroup"]].append((r["at"], step, r["rank"], proof))
-    for r in scoped:
-        if r["operation"] != "open" or not r.get("success") or not r.get("read"):
-            continue
-        if not declared_paths.intersection((r["path"], r["host_path"])):
-            continue
-        step, rank = r["step"], r["rank"]
-        proof = []
-        if rank is None:
-            witnesses = [(step_id, task_rank, refs) for at, step_id, task_rank, refs in
-                         leaves[r["host"], r["boot"], r.get("cgroup")] if at <= r["at"]]
-            steps = {step_id for step_id, _, _ in witnesses}
-            if len(steps) != 1:
-                continue
-            step, _, proof = witnesses[0]
-            if step == "batch":
-                origin = batch_origin(r, scoped)
-                if not origin["verified"]:
-                    continue
-                proof = origin["evidence"]
-            else:
-                lineage = r.get("q1_task_lineage", {})
-                matched = [refs for sid, task_rank, refs in witnesses
-                           if (sid, task_rank) == (lineage.get("step"), lineage.get("rank"))]
-                if not matched or not lineage.get("evidence"):
-                    continue
-                proof = [*lineage["evidence"], *matched[0]]
-        groups[step, rank].append((r, proof))
-        ranks.add((step, rank))
+    for row in scoped:
+        if row["operation"] == "exec":
+            images[row["host"], row["boot"], row["pid"]].append(row)
+    reads = [r for r in scoped if r["operation"] == "open" and r.get("success") and r.get("read")]
     units = []
-    for step,rank in sorted(ranks, key=lambda pair: (pair[0] or "", -1 if pair[1] is None else pair[1])):
-        for name,routes in items.items():
-            findings = defaultdict(lambda: defaultdict(list))
-            for r, proof in groups[step, rank]:
-                matches = {path for path in (r["path"],r["host_path"]) if path in routes}
-                if len(matches) != 1:
-                    continue
-                path, = matches
-                findings["AMBIT"][path].extend([r["evidence"], *proof])
-                key = r["host"],r["boot"],r["pid"],r["birth"]
-                direct_task = (r["host"],step,rank,r["pid"]) in tasks
-                current = max((img for img in images[key] if img["at"] <= r["at"]),
-                              key=lambda img: img["at"], default=None)
-                if current and (direct_task or r.get("application")):
-                    for view in ("V2","V4"):
-                        findings[view][path].extend([r["evidence"], current["evidence"]])
-            native = set(findings["V4"])
-            for c in calls.values():
-                try:
-                    value = json.loads(c.get("stdout") or "")
-                except (TypeError, ValueError):
-                    continue
-                if not isinstance(value,dict) or (str(value.get("job")),value.get("rank")) != (job,rank):
-                    continue
-                if str(value.get("step")) != step and ("step" in value or sum(r == rank for _,r in ranks) != 1):
-                    continue
-                path = value.get("input")
-                if isinstance(path,str) and path in routes:
-                    for view in ("V1","V4"):
-                        findings[view][path].append(dict(c["transcript"],field="return.output"))
-            views = {}
-            for view, paths in findings.items():
-                if len(paths) == 1:
-                    path, = paths
-                    label = "declared" if view == "V1" or (view == "V4" and not native) else "resolved"
-                    views[view] = dict(label=label,value=dict(origin=routes[path],path=path),evidence=paths[path])
-            if any(findings.values()):
-                units.append(dict(question="Q1",unit=[job,step,rank,name],eligible=True,views=views,truth=None))
-    assigned = {u["unit"][3] for u in units}
-    for name in sorted(items.keys() - assigned):
-        units.append(dict(question="Q1",unit=[job,None,None,name],eligible=True,views={},truth=None,
-                          reason="No witnessed read or returned input declaration for this job"))
+    for name, routes in items.items():
+        answers, objects, object_refs = {}, {}, []
+        native_paths, returned_paths = defaultdict(list), defaultdict(list)
+        for row in reads:
+            path_names = {row.get(k) for k in ("path", "host_path", "kernel_path", "resolved_host_path")}
+            obj, matches = _opened_object(row, routes, getattr(items, "objects", {}))
+            if not path_names.intersection(routes) and not matches:
+                continue
+            # Distinct spellings and inode replacements both survive aggregation. An
+            # unenriched open cannot establish equality with another unenriched open.
+            key = json.dumps(obj, sort_keys=True)
+            if obj["object_id"] is None:
+                key += json.dumps(row["evidence"], sort_keys=True)
+            objects[key] = obj
+            tree = row["tree"]
+            object_refs.extend([row["evidence"], *tree["evidence"]])
+            for match in matches:
+                object_refs.append(dict(file="input-objects.json", host=match["host"],
+                                        path=match["path"], sha256=match["sha256"]))
+                object_refs.extend(match["pin_evidence"])
+            identity = row["host"], row["boot"], row["pid"]
+            latest = live_image(images[identity], row["birth"], row["at"])
+            direct = (row["host"], tree["step"], tree.get("rank"), row["pid"]) in tasks
+            if latest and (direct or row.get("application")):
+                for path in routes.keys() & {row.get("path"), row.get("host_path")}:
+                    native_paths[path].extend([row["evidence"], latest["evidence"]])
+        for call in calls.values():
+            try:
+                payload = json.loads(call.get("stdout") or "")
+            except (TypeError, ValueError):
+                continue
+            if isinstance(payload, dict) and str(payload.get("job")) == job:
+                path = payload.get("input")
+                if isinstance(path, str) and path in routes:
+                    returned_paths[path].append(dict(call["transcript"], field="return.output"))
+        if objects:
+            answers["AMBIT"] = dict(label="resolved", value={"objects": [objects[k] for k in sorted(objects)]},
+                                    evidence=object_refs)
+        combined = {p: native_paths.get(p, []) + returned_paths.get(p, [])
+                    for p in native_paths.keys() | returned_paths.keys()}
+        for view, paths, label in (("V1", returned_paths, "declared"), ("V2", native_paths, "resolved"),
+                                   ("V4", combined, "declared" if returned_paths.keys() - native_paths.keys()
+                                    else "resolved")):
+            if paths:
+                answers[view] = dict(label=label, value={"paths": sorted(paths)},
+                                     evidence=[ref for path in sorted(paths) for ref in paths[path]])
+        units.append(dict(question="Q1", unit=[job, name], eligible=True, views=answers, truth=None))
     if not units:
-        units.append(dict(question="Q1",unit=[job,"unresolved_input_inventory"],eligible=True,
-                          views={},truth=None,reason="Missing verified input declarations"))
+        units.append(dict(question="Q1", unit=[job, "unresolved_input_inventory"], eligible=True,
+                          views={}, truth=None, reason="Missing verified input declarations"))
     return units

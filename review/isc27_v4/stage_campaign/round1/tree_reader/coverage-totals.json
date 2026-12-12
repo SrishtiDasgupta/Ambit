@@ -1,0 +1,71 @@
+{
+  "16764": {
+    "AMBIT": {
+      "raw": 5476,
+      "distinct": 896,
+      "failed_raw": 2351,
+      "failed_distinct": 605,
+      "unnamed_raw": 1275
+    },
+    "V2": {
+      "raw": 80,
+      "distinct": 10,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": 0
+    },
+    "V4": {
+      "raw": 80,
+      "distinct": 10,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": 0
+    }
+  },
+  "16765": {
+    "AMBIT": {
+      "raw": 12237,
+      "distinct": 1661,
+      "failed_raw": 5528,
+      "failed_distinct": 956,
+      "unnamed_raw": 1371
+    },
+    "V2": {
+      "raw": 3607,
+      "distinct": 447,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": 0
+    },
+    "V4": {
+      "raw": 3607,
+      "distinct": 447,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": 0
+    }
+  },
+  "16766": {
+    "AMBIT": {
+      "raw": 906,
+      "distinct": 605,
+      "failed_raw": 522,
+      "failed_distinct": 433,
+      "unnamed_raw": 51
+    },
+    "V2": {
+      "raw": null,
+      "distinct": null,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": null
+    },
+    "V4": {
+      "raw": null,
+      "distinct": null,
+      "failed_raw": null,
+      "failed_distinct": null,
+      "unnamed_raw": null
+    }
+  }
+}

@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Round 1 operation attribution, 12 December 2026
+
+The offline operator reader was replayed on all three original Round 1 slots. The 25 historical controls retain 130 correct, zero wrong and 30 unknown. The tree gate also preserves the three F2.4 in-job submission bindings. [Rule, results and comparison](../../review/isc27_v4/stage_campaign/round1/tree_reader/README.md)
+
 ## Round 1 job-tree input replay, 12 December 2026
 
 The offline public-input reader passed 52 focused tests and reproduced 130 correct, zero wrong and 30 unknown on the frozen 25-scenario regression. All ten historical S3c continuation Q3 answers remain unknown. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)

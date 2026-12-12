@@ -1,0 +1,16 @@
+- hosts: white-lion-node1:white-lion-node2
+  gather_facts: false
+  become: true
+  tasks:
+    - script: {cmd: identity.py, executable: /usr/bin/python3}
+      changed_when: false
+      register: objects
+    - debug: var=objects.stdout
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: /var/lib/ambit-option-b/trials/h-v4-gr4j-01/site.json
+        dest: '{{ playbook_dir }}/source/gr4j-pretrial-site.json'
+        flat: true

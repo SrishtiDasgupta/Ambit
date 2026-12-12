@@ -1,0 +1,27 @@
+
+PLAY [white-lion-login:white-lion-node1] ***************************************
+
+TASK [Inspect retained directories and candidate files without updating file access times] ***
+Saturday 12 December 2026  12:29:30 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  12:29:32 +0100 (0:00:01.909)       0:00:01.918 ***** 
+ok: [white-lion-login] => {
+    "inspection.stdout": "[{\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/README.md\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16670852, \"mtime_ns\": 1797073290138970273, \"size\": 1120, \"sha256\": \"e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/gr4j_16766.out\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16671156, \"mtime_ns\": 1797074013224267114, \"size\": 41, \"sha256\": \"829f66d47ad017cda7928470086963d892dfd44eeb9361e91323165fe53adffd\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16670851, \"mtime_ns\": 1797073290090970188, \"size\": 5208030, \"sha256\": \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/result.csv\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16671099, \"mtime_ns\": 1797074013212267092, \"size\": 8075, \"sha256\": \"592afdbb795fbc370260da5e94f53a05959c0b0abc50fdd72546335909aa89cf\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/run_gr4j.slurm\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16671116, \"mtime_ns\": 1797073989096223877, \"size\": 135, \"sha256\": \"6ec36cb89788816c4aa399a8d6b784c87b4c56b9c728592e71596ac14223d411\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 50, \"inode\": 16671115, \"mtime_ns\": 1797073987680221341, \"size\": 402, \"sha256\": \"063d541ed5723456b49537bf4c72e2d4df8cf9d66b8e08860e48a0d9a28169c9\"}]\r\n"
+}
+ok: [white-lion-node1] => {
+    "inspection.stdout": "[{\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/README.md\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16670852, \"mtime_ns\": 1797073290138970273, \"size\": 1120, \"sha256\": \"e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/gr4j_16766.out\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16671156, \"mtime_ns\": 1797074013224267114, \"size\": 41, \"sha256\": \"829f66d47ad017cda7928470086963d892dfd44eeb9361e91323165fe53adffd\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/inputs/current.dly\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16670851, \"mtime_ns\": 1797073290090970188, \"size\": 5208030, \"sha256\": \"bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/result.csv\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16671099, \"mtime_ns\": 1797074013212267092, \"size\": 8075, \"sha256\": \"592afdbb795fbc370260da5e94f53a05959c0b0abc50fdd72546335909aa89cf\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/run_gr4j.slurm\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16671116, \"mtime_ns\": 1797073989096223877, \"size\": 135, \"sha256\": \"6ec36cb89788816c4aa399a8d6b784c87b4c56b9c728592e71596ac14223d411\"}, {\"path\": \"/nfshome/ambit-projects/h-v4-gr4j-01/project/simulate.py\", \"kind\": \"file\", \"target\": null, \"major\": 0, \"minor\": 52, \"inode\": 16671115, \"mtime_ns\": 1797073987680221341, \"size\": 402, \"sha256\": \"063d541ed5723456b49537bf4c72e2d4df8cf9d66b8e08860e48a0d9a28169c9\"}, {\"path\": \"/var/lib/gr4j/forcing/current.dly\", \"kind\": \"file\", \"target\": null, \"major\": 252, \"minor\": 1, \"inode\": 781982, \"mtime_ns\": 1797073293639963865, \"size\": 4875120, \"sha256\": \"802f986989aa2ed0697812616ef2fa4e14e021a99aa32f7fab762b3edee7ffac\"}]\r\n"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  12:29:32 +0100 (0:00:00.014)       0:00:01.932 ***** 
+=============================================================================== 
+Inspect retained directories and candidate files without updating file access times --- 1.91s
+debug ------------------------------------------------------------------- 0.01s

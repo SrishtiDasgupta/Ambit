@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/nfshome/ambit-round1-sealed/{{ item }}/manifest.json'
+        dest: '{{ playbook_dir }}/{{ item }}/manifest.json'
+        flat: true
+      loop: [h-v4-noaa-01, h-v4-lammps-01, h-v4-gr4j-01]
+    - fetch:
+        src: '/nfshome/ambit-round1-sealed/{{ item.slot }}/scheduler/{{ item.job }}.psv'
+        dest: '{{ playbook_dir }}/{{ item.slot }}/scheduler/{{ item.job }}.psv'
+        flat: true
+      loop:
+        - {slot: h-v4-lammps-01, job: '16764'}
+        - {slot: h-v4-lammps-01, job: '16765'}
+        - {slot: h-v4-gr4j-01, job: '16766'}

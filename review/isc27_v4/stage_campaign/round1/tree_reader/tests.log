@@ -1,0 +1,5 @@
+....................s................................................... [ 83%]
+..............                                                           [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/ambit/test_campaign_provider_proxy.py:10: Linux kernel credentials
+85 passed, 1 skipped in 1.05s

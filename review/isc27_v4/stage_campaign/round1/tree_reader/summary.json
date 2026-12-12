@@ -1,0 +1,1927 @@
+{
+  "h-v4-noaa-01": {
+    "science_pass": false,
+    "submitted": [],
+    "operations": [],
+    "jobs": {},
+    "q1": [],
+    "changes": []
+  },
+  "h-v4-lammps-01": {
+    "science_pass": true,
+    "submitted": [
+      "16764",
+      "16765"
+    ],
+    "operations": [
+      {
+        "count": 274,
+        "job": "16764",
+        "kind": "connect",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 180,
+        "job": "16764",
+        "kind": "connect",
+        "owner": "chatcmpl-tool-9f157efdd9604ef7",
+        "placed": true
+      },
+      {
+        "count": 69,
+        "job": "16764",
+        "kind": "exec",
+        "owner": "chatcmpl-tool-9f157efdd9604ef7",
+        "placed": true
+      },
+      {
+        "count": 44,
+        "job": "16764",
+        "kind": "exit",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 356,
+        "job": "16764",
+        "kind": "exit",
+        "owner": "chatcmpl-tool-9f157efdd9604ef7",
+        "placed": true
+      },
+      {
+        "count": 32,
+        "job": "16764",
+        "kind": "fork",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 347,
+        "job": "16764",
+        "kind": "fork",
+        "owner": "chatcmpl-tool-9f157efdd9604ef7",
+        "placed": true
+      },
+      {
+        "count": 3229,
+        "job": "16764",
+        "kind": "open",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 5296,
+        "job": "16764",
+        "kind": "open",
+        "owner": "chatcmpl-tool-9f157efdd9604ef7",
+        "placed": true
+      },
+      {
+        "count": 4,
+        "job": "16764",
+        "kind": "shutdown",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 10,
+        "job": "16765",
+        "kind": "connect",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 193,
+        "job": "16765",
+        "kind": "connect",
+        "owner": "chatcmpl-tool-acb0fbb2d38ef43b",
+        "placed": true
+      },
+      {
+        "count": 69,
+        "job": "16765",
+        "kind": "exec",
+        "owner": "chatcmpl-tool-acb0fbb2d38ef43b",
+        "placed": true
+      },
+      {
+        "count": 11,
+        "job": "16765",
+        "kind": "exit",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 216,
+        "job": "16765",
+        "kind": "exit",
+        "owner": "chatcmpl-tool-acb0fbb2d38ef43b",
+        "placed": true
+      },
+      {
+        "count": 18,
+        "job": "16765",
+        "kind": "fork",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 363,
+        "job": "16765",
+        "kind": "fork",
+        "owner": "chatcmpl-tool-acb0fbb2d38ef43b",
+        "placed": true
+      },
+      {
+        "count": 1860,
+        "job": "16765",
+        "kind": "open",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 12044,
+        "job": "16765",
+        "kind": "open",
+        "owner": "chatcmpl-tool-acb0fbb2d38ef43b",
+        "placed": true
+      }
+    ],
+    "jobs": {
+      "16764": {
+        "submission_call": {
+          "call": "chatcmpl-tool-9f157efdd9604ef7",
+          "evidence": [
+            {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-01/white-lion-login-evidence.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "ordinal": 70,
+              "source_sha256": "32a2104d7e6426ff9ec524236ea5c13c36c9c43beebd3a80899dfb4f057a0578"
+            },
+            {
+              "file": "scheduler/16764-white-lion-node1.scontrol"
+            }
+          ]
+        },
+        "views": {
+          "V1": {
+            "Q5": {
+              "container image": {
+                "label": "unknown",
+                "value": null
+              },
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node1",
+                    "tasks": "0-3"
+                  },
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node2",
+                    "tasks": "4-7"
+                  }
+                ]
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V2": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 10,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 80,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "0"
+                  },
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "batch"
+                  }
+                ]
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V3": {
+            "Q5": {
+              "container image": {
+                "label": "unknown",
+                "value": null
+              },
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V4": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 10,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 80,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "0"
+                  },
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "batch"
+                  }
+                ]
+              },
+              "returned task exits": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node1",
+                    "tasks": "0-3"
+                  },
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node2",
+                    "tasks": "4-7"
+                  }
+                ]
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "AMBIT": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 32,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 4,
+                  "failed_distinct": 1,
+                  "failed_raw": 8,
+                  "raw": 48,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 496,
+                  "failed_distinct": 354,
+                  "failed_raw": 787,
+                  "raw": 1866,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 8,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 69,
+                  "failed_distinct": 1,
+                  "failed_raw": 1,
+                  "raw": 453,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 318,
+                  "failed_distinct": 248,
+                  "failed_raw": 1017,
+                  "raw": 1614,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 7,
+                  "failed_distinct": 1,
+                  "failed_raw": 88,
+                  "raw": 180,
+                  "unnamed_raw": 0
+                }
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": 0,
+                  "failed_raw": 450,
+                  "raw": 1275,
+                  "unnamed_raw": 1275
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "0"
+                  },
+                  {
+                    "exit_code": "16:0",
+                    "state": "FAILED",
+                    "step": "batch"
+                  }
+                ]
+              },
+              "returned task exits": {
+                "label": "resolved",
+                "value": [
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node1",
+                    "tasks": "0-3"
+                  },
+                  {
+                    "exit_code": 16,
+                    "host": "white-lion-node2",
+                    "tasks": "4-7"
+                  }
+                ]
+              },
+              "submission call": {
+                "label": "resolved",
+                "value": "chatcmpl-tool-9f157efdd9604ef7"
+              },
+              "observed failures": {
+                "label": "resolved",
+                "distinct_descriptions": 614,
+                "details": "h-v4-lammps-01.json.gz"
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": {
+                    "actual_read": "unknown",
+                    "observed_read_openat": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "16765": {
+        "submission_call": {
+          "call": "chatcmpl-tool-acb0fbb2d38ef43b",
+          "evidence": [
+            {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-01/white-lion-login-evidence.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "ordinal": 179,
+              "source_sha256": "32a2104d7e6426ff9ec524236ea5c13c36c9c43beebd3a80899dfb4f057a0578"
+            },
+            {
+              "file": "scheduler/16765-white-lion-node1.scontrol"
+            }
+          ]
+        },
+        "views": {
+          "V1": {
+            "Q5": {
+              "container image": {
+                "label": "unknown",
+                "value": null
+              },
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "project input": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V2": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 8,
+                  "unnamed_raw": 0
+                }
+              },
+              "other project path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 4,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 4,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "project input": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 1,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 431,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 3314,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 10,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 280,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "resolved",
+                  "value": {
+                    "actual_read": "unknown",
+                    "observed_read_openat": 1,
+                    "paths": [
+                      "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "V3": {
+            "Q5": {
+              "container image": {
+                "label": "unknown",
+                "value": null
+              },
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "project input": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V4": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 8,
+                  "unnamed_raw": 0
+                }
+              },
+              "other project path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 4,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 4,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              },
+              "project input": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 1,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 431,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 3314,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 10,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 280,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": null,
+                  "failed_raw": null,
+                  "raw": 0,
+                  "unnamed_raw": 0
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "input-script": {
+                  "label": "resolved",
+                  "value": {
+                    "actual_read": "unknown",
+                    "observed_read_openat": 1,
+                    "paths": [
+                      "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "AMBIT": {
+            "Q5": {
+              "container image": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 32,
+                  "unnamed_raw": 0
+                }
+              },
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 4,
+                  "failed_distinct": 1,
+                  "failed_raw": 8,
+                  "raw": 48,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 500,
+                  "failed_distinct": 358,
+                  "failed_raw": 851,
+                  "raw": 1938,
+                  "unnamed_raw": 0
+                }
+              },
+              "other project path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 4,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 4,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 8,
+                  "unnamed_raw": 0
+                }
+              },
+              "project input": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 1,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 621,
+                  "failed_distinct": 122,
+                  "failed_raw": 959,
+                  "raw": 4723,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 515,
+                  "failed_distinct": 474,
+                  "failed_raw": 3172,
+                  "raw": 3919,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 14,
+                  "failed_distinct": 1,
+                  "failed_raw": 88,
+                  "raw": 193,
+                  "unnamed_raw": 0
+                }
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": 0,
+                  "failed_raw": 450,
+                  "raw": 1371,
+                  "unnamed_raw": 1371
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "resolved",
+                "value": "chatcmpl-tool-acb0fbb2d38ef43b"
+              },
+              "observed failures": {
+                "label": "resolved",
+                "distinct_descriptions": 965,
+                "details": "h-v4-lammps-01.json.gz"
+              },
+              "input open": {
+                "input-script": {
+                  "label": "resolved",
+                  "value": {
+                    "actual_read": "unknown",
+                    "objects": [
+                      {
+                        "alias": false,
+                        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                        "declared_paths": [
+                          "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+                        ],
+                        "filesystem": "nfs4",
+                        "host": "white-lion-node1",
+                        "object_id": [
+                          4026533280,
+                          1465,
+                          0,
+                          52,
+                          16669283
+                        ],
+                        "origin": "project",
+                        "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+                        "requested_path": "inputs/trajectory.in",
+                        "sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b",
+                        "storage_class": "shared"
+                      }
+                    ],
+                    "observed_read_openat": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "q1": [
+      {
+        "unit": [
+          "16764",
+          "input-script"
+        ],
+        "view": "V1",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16764",
+          "input-script"
+        ],
+        "view": "V2",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16764",
+          "input-script"
+        ],
+        "view": "V3",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16764",
+          "input-script"
+        ],
+        "view": "V4",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16764",
+          "input-script"
+        ],
+        "view": "AMBIT",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16765",
+          "input-script"
+        ],
+        "view": "V1",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16765",
+          "input-script"
+        ],
+        "view": "V2",
+        "value": {
+          "paths": [
+            "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+          ]
+        },
+        "label": "resolved",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16765",
+          "input-script"
+        ],
+        "view": "V3",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16765",
+          "input-script"
+        ],
+        "view": "V4",
+        "value": {
+          "paths": [
+            "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+          ]
+        },
+        "label": "resolved",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16765",
+          "input-script"
+        ],
+        "view": "AMBIT",
+        "value": {
+          "objects": [
+            {
+              "alias": false,
+              "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+              "declared_paths": [
+                "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+              ],
+              "filesystem": "nfs4",
+              "host": "white-lion-node1",
+              "object_id": [
+                4026533280,
+                1465,
+                0,
+                52,
+                16669283
+              ],
+              "origin": "project",
+              "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+              "requested_path": "inputs/trajectory.in",
+              "sha256": "7aae165cecce6431239b678db1f1b0d396c0dc13a4c5fffb02740e7392b0f96b",
+              "storage_class": "shared"
+            }
+          ]
+        },
+        "label": "resolved",
+        "reason": null
+      }
+    ],
+    "changes": [
+      {
+        "question": "Q1",
+        "action": "added",
+        "rows": 10
+      },
+      {
+        "question": "Q1",
+        "action": "removed",
+        "rows": 10
+      },
+      {
+        "question": "Q5",
+        "action": "added",
+        "rows": 90
+      },
+      {
+        "question": "Q5",
+        "action": "removed",
+        "rows": 10235
+      },
+      {
+        "question": "Q7",
+        "action": "added",
+        "rows": 50
+      },
+      {
+        "question": "Q7",
+        "action": "removed",
+        "rows": 5
+      }
+    ]
+  },
+  "h-v4-gr4j-01": {
+    "science_pass": false,
+    "submitted": [
+      "16766"
+    ],
+    "operations": [
+      {
+        "count": 8,
+        "job": "16766",
+        "kind": "connect",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 8,
+        "job": "16766",
+        "kind": "connect",
+        "owner": "chatcmpl-tool-92cd55d647b33579",
+        "placed": true
+      },
+      {
+        "count": 5,
+        "job": "16766",
+        "kind": "exec",
+        "owner": "chatcmpl-tool-92cd55d647b33579",
+        "placed": true
+      },
+      {
+        "count": 14,
+        "job": "16766",
+        "kind": "exit",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 6,
+        "job": "16766",
+        "kind": "exit",
+        "owner": "chatcmpl-tool-92cd55d647b33579",
+        "placed": true
+      },
+      {
+        "count": 6,
+        "job": "16766",
+        "kind": "fork",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 5,
+        "job": "16766",
+        "kind": "fork",
+        "owner": "chatcmpl-tool-92cd55d647b33579",
+        "placed": true
+      },
+      {
+        "count": 299,
+        "job": "16766",
+        "kind": "open",
+        "owner": "unresolved",
+        "placed": false
+      },
+      {
+        "count": 898,
+        "job": "16766",
+        "kind": "open",
+        "owner": "chatcmpl-tool-92cd55d647b33579",
+        "placed": true
+      }
+    ],
+    "jobs": {
+      "16766": {
+        "submission_call": {
+          "call": "chatcmpl-tool-92cd55d647b33579",
+          "evidence": [
+            {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-01/white-lion-login-evidence.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "ordinal": 141,
+              "source_sha256": "422d0ce50fd22f62d0be0936cc8fb296576200e7372bb10c590ce4aa4c056b89"
+            },
+            {
+              "file": "scheduler/16766-white-lion-node1.scontrol"
+            }
+          ]
+        },
+        "views": {
+          "V1": {
+            "Q5": {
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "forcing": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V2": {
+            "Q5": {
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "forcing": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V3": {
+            "Q5": {
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "unknown",
+                "value": null
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "forcing": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "V4": {
+            "Q5": {
+              "executable or wrapper path": {
+                "label": "unknown",
+                "value": null
+              },
+              "other file": {
+                "label": "unknown",
+                "value": null
+              },
+              "other project path": {
+                "label": "unknown",
+                "value": null
+              },
+              "project directory": {
+                "label": "unknown",
+                "value": null
+              },
+              "pseudo-file or device": {
+                "label": "unknown",
+                "value": null
+              },
+              "shared library": {
+                "label": "unknown",
+                "value": null
+              },
+              "socket connect": {
+                "label": "unknown",
+                "value": null
+              },
+              "unnamed file": {
+                "label": "unknown",
+                "value": null
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "unknown",
+                "value": null
+              },
+              "observed failures": {
+                "label": "unknown",
+                "value": null
+              },
+              "input open": {
+                "forcing": {
+                  "label": "unknown",
+                  "value": null
+                }
+              }
+            }
+          },
+          "AMBIT": {
+            "Q5": {
+              "executable or wrapper path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 2,
+                  "failed_distinct": 2,
+                  "failed_raw": 2,
+                  "raw": 2,
+                  "unnamed_raw": 0
+                }
+              },
+              "other file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 485,
+                  "failed_distinct": 336,
+                  "failed_raw": 348,
+                  "raw": 620,
+                  "unnamed_raw": 0
+                }
+              },
+              "other project path": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 2,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 3,
+                  "unnamed_raw": 0
+                }
+              },
+              "project directory": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 1,
+                  "failed_distinct": 0,
+                  "failed_raw": 0,
+                  "raw": 1,
+                  "unnamed_raw": 0
+                }
+              },
+              "pseudo-file or device": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 3,
+                  "failed_distinct": 1,
+                  "failed_raw": 1,
+                  "raw": 5,
+                  "unnamed_raw": 0
+                }
+              },
+              "shared library": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 109,
+                  "failed_distinct": 93,
+                  "failed_raw": 149,
+                  "raw": 216,
+                  "unnamed_raw": 0
+                }
+              },
+              "socket connect": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 3,
+                  "failed_distinct": 1,
+                  "failed_raw": 4,
+                  "raw": 8,
+                  "unnamed_raw": 0
+                }
+              },
+              "unnamed file": {
+                "label": "resolved",
+                "value": {
+                  "distinct": 0,
+                  "failed_distinct": 0,
+                  "failed_raw": 18,
+                  "raw": 51,
+                  "unnamed_raw": 51
+                }
+              }
+            },
+            "Q7": {
+              "failed steps": {
+                "label": "resolved",
+                "value": []
+              },
+              "returned task exits": {
+                "label": "unknown",
+                "value": null
+              },
+              "submission call": {
+                "label": "resolved",
+                "value": "chatcmpl-tool-92cd55d647b33579"
+              },
+              "observed failures": {
+                "label": "resolved",
+                "distinct_descriptions": 434,
+                "details": "h-v4-gr4j-01.json.gz"
+              },
+              "input open": {
+                "forcing": {
+                  "label": "unknown",
+                  "value": {
+                    "actual_read": "unknown",
+                    "observed_read_openat": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "q1": [
+      {
+        "unit": [
+          "16766",
+          "forcing"
+        ],
+        "view": "V1",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16766",
+          "forcing"
+        ],
+        "view": "V2",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16766",
+          "forcing"
+        ],
+        "view": "V3",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16766",
+          "forcing"
+        ],
+        "view": "V4",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      },
+      {
+        "unit": [
+          "16766",
+          "forcing"
+        ],
+        "view": "AMBIT",
+        "value": null,
+        "label": "unknown",
+        "reason": null
+      }
+    ],
+    "changes": [
+      {
+        "question": "Q1",
+        "action": "added",
+        "rows": 5
+      },
+      {
+        "question": "Q1",
+        "action": "removed",
+        "rows": 5
+      },
+      {
+        "question": "Q2",
+        "action": "added",
+        "rows": 5
+      },
+      {
+        "question": "Q5",
+        "action": "added",
+        "rows": 40
+      },
+      {
+        "question": "Q7",
+        "action": "added",
+        "rows": 25
+      }
+    ]
+  }
+}

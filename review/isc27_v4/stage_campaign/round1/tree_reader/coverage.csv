@@ -1,0 +1,131 @@
+job,view,category,label,raw,distinct,failed_raw,failed_distinct,unnamed_raw
+16764,AMBIT,container image,resolved,32,1,0,0,0
+16764,AMBIT,executable or wrapper path,resolved,48,4,8,1,0
+16764,AMBIT,other file,resolved,1866,496,787,354,0
+16764,AMBIT,project directory,resolved,8,1,0,0,0
+16764,AMBIT,pseudo-file or device,resolved,453,69,1,1,0
+16764,AMBIT,shared library,resolved,1614,318,1017,248,0
+16764,AMBIT,socket connect,resolved,180,7,88,1,0
+16764,AMBIT,unnamed file,resolved,1275,0,450,0,1275
+16764,V1,container image,unknown,,,,,
+16764,V1,executable or wrapper path,unknown,,,,,
+16764,V1,other file,unknown,,,,,
+16764,V1,project directory,unknown,,,,,
+16764,V1,pseudo-file or device,unknown,,,,,
+16764,V1,shared library,unknown,,,,,
+16764,V1,socket connect,unknown,,,,,
+16764,V1,unnamed file,unknown,,,,,
+16764,V2,container image,resolved,0,0,,,0
+16764,V2,executable or wrapper path,resolved,0,0,,,0
+16764,V2,other file,resolved,0,0,,,0
+16764,V2,project directory,resolved,0,0,,,0
+16764,V2,pseudo-file or device,resolved,0,0,,,0
+16764,V2,shared library,resolved,80,10,,,0
+16764,V2,socket connect,unknown,,,,,
+16764,V2,unnamed file,resolved,0,0,,,0
+16764,V3,container image,unknown,,,,,
+16764,V3,executable or wrapper path,unknown,,,,,
+16764,V3,other file,unknown,,,,,
+16764,V3,project directory,unknown,,,,,
+16764,V3,pseudo-file or device,unknown,,,,,
+16764,V3,shared library,unknown,,,,,
+16764,V3,socket connect,unknown,,,,,
+16764,V3,unnamed file,unknown,,,,,
+16764,V4,container image,resolved,0,0,,,0
+16764,V4,executable or wrapper path,resolved,0,0,,,0
+16764,V4,other file,resolved,0,0,,,0
+16764,V4,project directory,resolved,0,0,,,0
+16764,V4,pseudo-file or device,resolved,0,0,,,0
+16764,V4,shared library,resolved,80,10,,,0
+16764,V4,socket connect,unknown,,,,,
+16764,V4,unnamed file,resolved,0,0,,,0
+16765,AMBIT,container image,resolved,32,1,0,0,0
+16765,AMBIT,executable or wrapper path,resolved,48,4,8,1,0
+16765,AMBIT,other file,resolved,1938,500,851,358,0
+16765,AMBIT,other project path,resolved,4,4,0,0,0
+16765,AMBIT,project directory,resolved,8,1,0,0,0
+16765,AMBIT,project input,resolved,1,1,0,0,0
+16765,AMBIT,pseudo-file or device,resolved,4723,621,959,122,0
+16765,AMBIT,shared library,resolved,3919,515,3172,474,0
+16765,AMBIT,socket connect,resolved,193,14,88,1,0
+16765,AMBIT,unnamed file,resolved,1371,0,450,0,1371
+16765,V1,container image,unknown,,,,,
+16765,V1,executable or wrapper path,unknown,,,,,
+16765,V1,other file,unknown,,,,,
+16765,V1,other project path,unknown,,,,,
+16765,V1,project directory,unknown,,,,,
+16765,V1,project input,unknown,,,,,
+16765,V1,pseudo-file or device,unknown,,,,,
+16765,V1,shared library,unknown,,,,,
+16765,V1,socket connect,unknown,,,,,
+16765,V1,unnamed file,unknown,,,,,
+16765,V2,container image,resolved,0,0,,,0
+16765,V2,executable or wrapper path,resolved,0,0,,,0
+16765,V2,other file,resolved,8,1,,,0
+16765,V2,other project path,resolved,4,4,,,0
+16765,V2,project directory,resolved,0,0,,,0
+16765,V2,project input,resolved,1,1,,,0
+16765,V2,pseudo-file or device,resolved,3314,431,,,0
+16765,V2,shared library,resolved,280,10,,,0
+16765,V2,socket connect,unknown,,,,,
+16765,V2,unnamed file,resolved,0,0,,,0
+16765,V3,container image,unknown,,,,,
+16765,V3,executable or wrapper path,unknown,,,,,
+16765,V3,other file,unknown,,,,,
+16765,V3,other project path,unknown,,,,,
+16765,V3,project directory,unknown,,,,,
+16765,V3,project input,unknown,,,,,
+16765,V3,pseudo-file or device,unknown,,,,,
+16765,V3,shared library,unknown,,,,,
+16765,V3,socket connect,unknown,,,,,
+16765,V3,unnamed file,unknown,,,,,
+16765,V4,container image,resolved,0,0,,,0
+16765,V4,executable or wrapper path,resolved,0,0,,,0
+16765,V4,other file,resolved,8,1,,,0
+16765,V4,other project path,resolved,4,4,,,0
+16765,V4,project directory,resolved,0,0,,,0
+16765,V4,project input,resolved,1,1,,,0
+16765,V4,pseudo-file or device,resolved,3314,431,,,0
+16765,V4,shared library,resolved,280,10,,,0
+16765,V4,socket connect,unknown,,,,,
+16765,V4,unnamed file,resolved,0,0,,,0
+16766,AMBIT,executable or wrapper path,resolved,2,2,2,2,0
+16766,AMBIT,other file,resolved,620,485,348,336,0
+16766,AMBIT,other project path,resolved,3,2,0,0,0
+16766,AMBIT,project directory,resolved,1,1,0,0,0
+16766,AMBIT,pseudo-file or device,resolved,5,3,1,1,0
+16766,AMBIT,shared library,resolved,216,109,149,93,0
+16766,AMBIT,socket connect,resolved,8,3,4,1,0
+16766,AMBIT,unnamed file,resolved,51,0,18,0,51
+16766,V1,executable or wrapper path,unknown,,,,,
+16766,V1,other file,unknown,,,,,
+16766,V1,other project path,unknown,,,,,
+16766,V1,project directory,unknown,,,,,
+16766,V1,pseudo-file or device,unknown,,,,,
+16766,V1,shared library,unknown,,,,,
+16766,V1,socket connect,unknown,,,,,
+16766,V1,unnamed file,unknown,,,,,
+16766,V2,executable or wrapper path,unknown,,,,,
+16766,V2,other file,unknown,,,,,
+16766,V2,other project path,unknown,,,,,
+16766,V2,project directory,unknown,,,,,
+16766,V2,pseudo-file or device,unknown,,,,,
+16766,V2,shared library,unknown,,,,,
+16766,V2,socket connect,unknown,,,,,
+16766,V2,unnamed file,unknown,,,,,
+16766,V3,executable or wrapper path,unknown,,,,,
+16766,V3,other file,unknown,,,,,
+16766,V3,other project path,unknown,,,,,
+16766,V3,project directory,unknown,,,,,
+16766,V3,pseudo-file or device,unknown,,,,,
+16766,V3,shared library,unknown,,,,,
+16766,V3,socket connect,unknown,,,,,
+16766,V3,unnamed file,unknown,,,,,
+16766,V4,executable or wrapper path,unknown,,,,,
+16766,V4,other file,unknown,,,,,
+16766,V4,other project path,unknown,,,,,
+16766,V4,project directory,unknown,,,,,
+16766,V4,pseudo-file or device,unknown,,,,,
+16766,V4,shared library,unknown,,,,,
+16766,V4,socket connect,unknown,,,,,
+16766,V4,unnamed file,unknown,,,,,

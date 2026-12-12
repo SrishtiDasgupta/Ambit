@@ -1,0 +1,12 @@
+import csv, datetime, os
+# Placeholder simulation: zeros
+start = datetime.date(2020,1,1)
+end = datetime.date(2020,12,31)
+with open('result.csv','w',newline='') as f:
+    w=csv.writer(f)
+    w.writerow(['date','m1','m2','m3','m4','mean'])
+    d=start
+    while d<=end:
+        w.writerow([d.isoformat(),0,0,0,0,0])
+        d+=datetime.timedelta(days=1)
+print('Simulation completed, result.csv written')
