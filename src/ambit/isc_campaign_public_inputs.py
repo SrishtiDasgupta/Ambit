@@ -50,34 +50,80 @@ def project_declarations(root: Path, manifest: dict):
 
 
 def question_units(job: str, items: dict, operations: list, notices: list, calls: dict) -> list:
-    """Answer per witnessed step and rank. A declaration alone never proves a read."""
-    ranks = {(str(n["step_id"]), n["global_task_id"]) for _,n in notices
-             if str(n["job_id"]) == job and n["global_task_id"] is not None}
-    scoped = [r for r in operations if r["job"] == job and r["rank"] is not None]
-    ranks.update((r["step"],r["rank"]) for r in scoped if r["step"] is not None)
-    tasks = {(host,str(n["step_id"]),n["global_task_id"],n["task_pid"]) for host,n in notices
-             if str(n["job_id"]) == job}
+    """Use job-scoped reads, preserving step and rank when independently placed."""
+    from .isc_campaign_submission_guard import batch_origin
+
+    scoped = [r for r in operations if r["job"] == job]
+    tasks = {(host, str(n["step_id"]), n["global_task_id"], n["task_pid"])
+             for host, n in notices if str(n["job_id"]) == job}
+    ranks = {(step, rank) for _, step, rank, _ in tasks if rank is not None}
+    ranks.update((r["step"], r["rank"]) for r in scoped if r["step"] is not None and r["rank"] is not None)
+    declared_paths = {path for routes in items.values() for path in routes}
     images = defaultdict(list)
+    leaves = defaultdict(list)
+    groups = defaultdict(list)
     for r in scoped:
-        if r["operation"] == "exec" and r["birth"] is not None:
-            images[r["host"],r["boot"],r["pid"],r["birth"],r["step"],r["rank"]].append(r)
+        if r["operation"] != "exec" or r["birth"] is None:
+            continue
+        images[r["host"], r["boot"], r["pid"], r["birth"]].append(r)
+        if not r.get("cgroup") or not r.get("lineage_clean"):
+            continue
+        step = r["step"]
+        if (r["host"], step, r["rank"], r["pid"]) in tasks and r["rank"] is not None:
+            proof = [r["evidence"]]
+        elif r.get("filename") == f"/var/spool/slurmd/job{job}/slurm_script":
+            origin = batch_origin(r, scoped)
+            if not origin["verified"]:
+                continue
+            step, proof = "batch", origin["evidence"]
+        else:
+            continue
+        leaves[r["host"], r["boot"], r["cgroup"]].append((r["at"], step, r["rank"], proof))
+    for r in scoped:
+        if r["operation"] != "open" or not r.get("success") or not r.get("read"):
+            continue
+        if not declared_paths.intersection((r["path"], r["host_path"])):
+            continue
+        step, rank = r["step"], r["rank"]
+        proof = []
+        if rank is None:
+            witnesses = [(step_id, task_rank, refs) for at, step_id, task_rank, refs in
+                         leaves[r["host"], r["boot"], r.get("cgroup")] if at <= r["at"]]
+            steps = {step_id for step_id, _, _ in witnesses}
+            if len(steps) != 1:
+                continue
+            step, _, proof = witnesses[0]
+            if step == "batch":
+                origin = batch_origin(r, scoped)
+                if not origin["verified"]:
+                    continue
+                proof = origin["evidence"]
+            else:
+                lineage = r.get("q1_task_lineage", {})
+                matched = [refs for sid, task_rank, refs in witnesses
+                           if (sid, task_rank) == (lineage.get("step"), lineage.get("rank"))]
+                if not matched or not lineage.get("evidence"):
+                    continue
+                proof = [*lineage["evidence"], *matched[0]]
+        groups[step, rank].append((r, proof))
+        ranks.add((step, rank))
     units = []
-    for step,rank in sorted(ranks):
+    for step,rank in sorted(ranks, key=lambda pair: (pair[0] or "", -1 if pair[1] is None else pair[1])):
         for name,routes in items.items():
             findings = defaultdict(lambda: defaultdict(list))
-            for r in scoped:
-                if ((r["step"],r["rank"]) != (step,rank) or r["operation"] != "open"
-                        or not r.get("success") or not r.get("read")):
-                    continue
+            for r, proof in groups[step, rank]:
                 matches = {path for path in (r["path"],r["host_path"]) if path in routes}
                 if len(matches) != 1:
                     continue
                 path, = matches
-                findings["AMBIT"][path].append(r["evidence"])
-                key = r["host"],r["boot"],r["pid"],r["birth"],step,rank
-                if (r["host"],step,rank,r["pid"]) in tasks and any(img["at"] <= r["at"] for img in images[key]):
+                findings["AMBIT"][path].extend([r["evidence"], *proof])
+                key = r["host"],r["boot"],r["pid"],r["birth"]
+                direct_task = (r["host"],step,rank,r["pid"]) in tasks
+                current = max((img for img in images[key] if img["at"] <= r["at"]),
+                              key=lambda img: img["at"], default=None)
+                if current and (direct_task or r.get("application")):
                     for view in ("V2","V4"):
-                        findings[view][path].append(r["evidence"])
+                        findings[view][path].extend([r["evidence"], current["evidence"]])
             native = set(findings["V4"])
             for c in calls.values():
                 try:
@@ -103,8 +149,8 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
     assigned = {u["unit"][3] for u in units}
     for name in sorted(items.keys() - assigned):
         units.append(dict(question="Q1",unit=[job,None,None,name],eligible=True,views={},truth=None,
-                          reason="No witnessed rank assignment for this declared input"))
+                          reason="No witnessed read or returned input declaration for this job"))
     if not units:
         units.append(dict(question="Q1",unit=[job,"unresolved_input_inventory"],eligible=True,
-                          views={},truth=None,reason="Missing verified declarations or ranked job evidence"))
+                          views={},truth=None,reason="Missing verified input declarations"))
     return units

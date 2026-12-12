@@ -105,7 +105,7 @@ def _native_notices(data: bytes, host: str, boot: str) -> list[dict]:
     return notices
 
 
-def _rank_process_intervals(process, execs, notices):
+def _rank_process_intervals(process, execs, notices, *, live_proofs=None):
     """Propagate authenticated rank identity through forks and proven Linux exec handovers."""
     events = sorted((row for row in process if isinstance(row, ProcessLifecycleEvent)),
                     key=lambda row: (row.common.boot_ns, row.common.sequence))
@@ -118,7 +118,7 @@ def _rank_process_intervals(process, execs, notices):
     for row in execs:
         if row.exec_pid != row.old_pid and not row.filename_truncated:
             natives[row.exec_pid, row.old_pid, row.cgroup_id, row.filename].append(row)
-    roots = {}
+    roots, root_notices = {}, {}
     for notice in notices:
         pid, callback = notice['task_pid'], notice['callback_ns']
         birth = max((row for row in births[pid] if row.common.boot_ns <= callback),
@@ -130,8 +130,10 @@ def _rank_process_intervals(process, execs, notices):
         if key in roots and roots[key] != rank:
             raise ValueError('rank fork has conflicting notices')
         roots[key] = rank
+        root_notices[key] = notice
 
     active, departed = {}, {}
+    proof, departed_proof = {}, {}
     intervals, handovers = defaultdict(list), []
     for row in events:
         at, sequence, cgroup = row.common.boot_ns, row.common.sequence, row.common.cgroup_id
@@ -143,11 +145,20 @@ def _rank_process_intervals(process, execs, notices):
             rank = roots.get(sequence, active.get(transition.parent_pid, (0, None))[1])
             if rank is not None:
                 active[child] = (at, rank)
+                if live_proofs is not None:
+                    if sequence in roots:
+                        notice = root_notices[sequence]
+                        parent_proof = (("notices.jsonl", {"task_pid": child, "callback_ns": notice["callback_ns"]}),)
+                    else:
+                        parent_proof = proof[transition.parent_pid]
+                    proof[child] = parent_proof + (("process/events.jsonl", {"ordinal": sequence}),)
         elif isinstance(transition, ExitEvent):
             life = active.pop(transition.pid, None)
             if life is not None:
                 intervals[transition.pid].append((life[0], at, life[1]))
                 departed[transition.pid] = (at, life[1], cgroup)
+                if live_proofs is not None:
+                    departed_proof[transition.pid] = proof[transition.pid] + (("process/events.jsonl", {"ordinal": sequence}),)
         elif isinstance(transition, ExecEvent) and transition.pid != transition.old_pid:
             leader = departed.pop(transition.pid, None)
             prior = active.pop(transition.old_pid, None)
@@ -159,8 +170,19 @@ def _rank_process_intervals(process, execs, notices):
                 continue
             intervals[transition.old_pid].append((prior[0], at, prior[1]))
             active[transition.pid] = (at, prior[1])
+            if live_proofs is not None:
+                previous = departed_proof[transition.pid]
+                inherited = tuple(ref for ref in proof[transition.old_pid] if ref not in previous)
+                proof[transition.pid] = (*previous, *inherited,
+                                         ("process/events.jsonl", {"ordinal": sequence}),
+                                         ("success/events.jsonl", {"ordinal": observed[0].sequence}))
             handovers.append(dict(rank=prior[1], old_pid=transition.old_pid, pid=transition.pid,
                                    process_sequence=sequence, native_exec_sequence=observed[0].sequence))
+    if live_proofs is not None and events:
+        # Keep right-censored lifetimes separate from the closed rank intervals.
+        through = events[-1].common.boot_ns
+        for pid, (start, rank) in active.items():
+            live_proofs[pid] = start, through, rank, proof[pid]
     return intervals, handovers
 
 

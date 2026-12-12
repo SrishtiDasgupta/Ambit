@@ -268,7 +268,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         elif isinstance(row.event, ExitEvent):
             exits[row.event.pid].append(row.common.boot_ns)
     notices = _native_notices(data["notices.jsonl"], replay.host, boot) if replay.job else []
-    intervals, _ = _rank_process_intervals(process, execs, notices)
+    live_proofs = {}
+    intervals, _ = _rank_process_intervals(process, execs, notices, live_proofs=live_proofs if notices else None)
     binds = retained(root, manifest, f"jobs/{replay.job}/launch.json", {}).get("binds", [])
     platform = retained(root, manifest, "platform.json", {}).get(replay.host, {})
     shared_roots = platform.get("shared_filesystem_roots", manifest.get("shared_filesystem_roots", ()))
@@ -341,8 +342,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         shared = bool(translated and any(PurePosixPath(translated).is_relative_to(root) for root in shared_roots))
         regular = False if row.flags & 0o200000 else True if created else None
         output.append(operation(row.tgid, row.entry_boot_ns, "filesystem/filesystem.raw", number, "open",
-                                success=row.result >= 0, errno=row.result_errno, application=application,
-                                uid=row.uid, kernel_path=resolved,
+                                success=row.result >= 0, errno=row.result_errno, application=application, cgroup=row.cgroup_id,
+                                uid=row.uid, lineage_clean=lineage_clean, kernel_path=resolved,
                                 path=path, paths=sorted({p for p in (path, host_path) if p}),
                                 host_path=host_path, returned_at=row.exit_boot_ns, flags=row.flags,
                                 read=reads, write=writes, mutation=mutation, regular=regular,
@@ -350,6 +351,12 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                                 shared_path=shared,
                                 object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
                                            row.device_minor, row.inode] if row.object_enriched else None))
+        live = live_proofs.get(row.tgid)
+        if lineage_clean and live and live[0] <= row.entry_boot_ns <= row.exit_boot_ns <= live[1]:
+            job_id, step_id, task_rank = live[2]
+            if str(job_id) == replay.job and output[-1]["rank"] is None:
+                output[-1]["q1_task_lineage"] = dict(step=str(step_id), rank=task_rank,
+                    evidence=[replay.evidence(member, **locator) for member, locator in live[3]])
     for channel in recorded_socket_channels(data):
         for number, row in sockets(data, channel, set(births) | set(images)):
             remote = endpoint(row) or {"transport": row.transport.value}

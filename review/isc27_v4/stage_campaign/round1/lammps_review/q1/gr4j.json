@@ -1,0 +1,255 @@
+{
+  "trial": "h-v4-gr4j-01",
+  "capture_tag": "f23r11797073298",
+  "archive_sha256": {
+    "white-lion-node4-evidence.tar.gz": "89b2b7732a7b9384111e232f7440429ea9ab398f792b0fa8863c0b7ceae9df7c",
+    "white-lion-node3-evidence.tar.gz": "a7e2ce662958fd0d6f6a843a4845ab76826934f68fbae60369d68dfd73971de9",
+    "white-lion-node2-evidence.tar.gz": "a0d200b2c7a22c86e842da7ae77ee595510d740349c1f2bcca972106e90f74f6",
+    "white-lion-login-evidence.tar.gz": "8bc4623894bf02802fad21c4ac4bdbf66031101919dc966387e6b9160ad6f48a",
+    "white-lion-node1-evidence.tar.gz": "5e2c3e2fdc9b5106cd7c0e35f4111a7e8a978116df94fc99283aa261b4b01eff"
+  },
+  "worker_scopes": [
+    {
+      "job": "16766",
+      "host": "white-lion-node1",
+      "opens": 1197,
+      "health": {
+        "process": "clean",
+        "success": "clean",
+        "filesystem": "clean",
+        "network-dns": "clean",
+        "network-connect": "clean"
+      }
+    }
+  ],
+  "matching_raw_opens": [],
+  "frozen": [
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16766",
+        null,
+        null,
+        "forcing"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16766",
+        null,
+        null,
+        "forcing"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16766",
+        null,
+        null,
+        "forcing"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16766",
+        null,
+        null,
+        "forcing"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16766",
+        null,
+        null,
+        "forcing"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "rescored": {
+    "rows": [
+      {
+        "question": "Q1",
+        "unit": [
+          "16766",
+          null,
+          null,
+          "forcing"
+        ],
+        "view": "V1",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16766",
+          null,
+          null,
+          "forcing"
+        ],
+        "view": "V2",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16766",
+          null,
+          null,
+          "forcing"
+        ],
+        "view": "V3",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16766",
+          null,
+          null,
+          "forcing"
+        ],
+        "view": "V4",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16766",
+          null,
+          null,
+          "forcing"
+        ],
+        "view": "AMBIT",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      }
+    ],
+    "rates": [
+      {
+        "question": "Q1",
+        "view": "V1",
+        "counts": {
+          "unknown": 1,
+          "eligible": 1
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V2",
+        "counts": {
+          "unknown": 1,
+          "eligible": 1
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V3",
+        "counts": {
+          "unknown": 1,
+          "eligible": 1
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V4",
+        "counts": {
+          "unknown": 1,
+          "eligible": 1
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "AMBIT",
+        "counts": {
+          "unknown": 1,
+          "eligible": 1
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      }
+    ],
+    "scope_deficits": []
+  }
+}

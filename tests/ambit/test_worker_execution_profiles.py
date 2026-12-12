@@ -168,6 +168,19 @@ def test_rank_membership_survives_a_corroborated_exec_leader_handover():
     spans, _ = _rank_process_intervals(rows, (), [notice])
     assert 48 not in spans
 
+    # Without a closing exit, the later fork still needs a continuous chain.
+    unrelated = event(6, 70, 61, ProcessEventKind.FORK, ForkEvent(61, 62, b'other', b'child'))
+    live = {}
+    _rank_process_intervals([*rows[:5], unrelated], (native,), [notice], live_proofs=live)
+    assert live[48][:3] == (60, 70, (3, 0, 1))
+    proof = live[48][3]
+    assert ("process/events.jsonl", {"ordinal": 5}) in proof
+    assert ("success/events.jsonl", {"ordinal": native.sequence}) in proof
+    assert 62 not in live
+    live = {}
+    _rank_process_intervals([*rows[:5], unrelated], (), [notice], live_proofs=live)
+    assert 48 not in live and 62 not in live
+
 
 def test_probe_transfer_selection_preserves_original_record_ordinal():
     from src.ambit.network_socket_operation_v03 import encode_network_socket_operation_record_v03

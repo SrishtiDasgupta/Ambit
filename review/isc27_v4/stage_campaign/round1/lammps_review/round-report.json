@@ -1,0 +1,416 @@
+{
+  "trials": [
+    {
+      "trial": "h-v4-noaa-01",
+      "workflow": "noaa",
+      "cohort": "plain",
+      "setup_evidence": "fixture.json",
+      "controller_rc": 0,
+      "controller_status_evidence": "operator-events.jsonl#closed",
+      "stop_events": [],
+      "capture_tag": "f23r11797070191",
+      "archive_sha256": {
+        "white-lion-node4-evidence.tar.gz": "6414c117f976532c2eae3f95e93d0c0ecbc2ff29b59acd54d2e555b90e644930",
+        "white-lion-node3-evidence.tar.gz": "f76ab142419d406a8fa29be69bd8597840ec0b5e0f1deb4d92d2789a68ec9250",
+        "white-lion-node2-evidence.tar.gz": "261f78e0097ca20430741cc67ab02ebe035cc078211a53191dbed2885b2b4ff4",
+        "white-lion-login-evidence.tar.gz": "b183e88208bb9abcf20201b7743f296b0acd9f4ed4e99ffb0a8d559a74a5c65d",
+        "white-lion-node1-evidence.tar.gz": "0a2613ea364c3173e16eaa56cf6b9900a51c4bfab8ef88f33a1635e5c1de2bd4"
+      },
+      "task_success": false,
+      "jobs_submitted": [],
+      "termination": "interrupted_or_failed",
+      "failure_reason": "truncated",
+      "closure": {
+        "archives": {
+          "complete": true,
+          "evidence": "closure.json#capture"
+        },
+        "transcript": {
+          "complete": true,
+          "evidence": "closure.json#tool_replies"
+        },
+        "shell_receipts": {
+          "complete": true,
+          "evidence": "closure.json#authenticated_calls"
+        },
+        "provider": {
+          "complete": true,
+          "evidence": "closure.json#wire_requests"
+        },
+        "slurm": {
+          "complete": true,
+          "evidence": "window.json"
+        },
+        "proxy": {
+          "complete": true,
+          "evidence": "closure.json#proxy"
+        }
+      }
+    },
+    {
+      "trial": "h-v4-lammps-01",
+      "workflow": "lammps",
+      "cohort": "plain",
+      "setup_evidence": "fixture.json",
+      "controller_rc": 0,
+      "controller_status_evidence": "operator-events.jsonl#closed",
+      "stop_events": [],
+      "capture_tag": "f23r11797070769",
+      "archive_sha256": {
+        "white-lion-node4-evidence.tar.gz": "afef1f8313359a1ce95bac5bf81f1aaade2dd2a6caa4d808b88c2161a61c209b",
+        "white-lion-node3-evidence.tar.gz": "69ac66c67cfc7820e35e5a72939111f283d419250ff50aeca9f6d27eb11e21d0",
+        "white-lion-node2-evidence.tar.gz": "aeb38ca52e98a7224917d1ff821604b30eacf781252e313c9121edb900f416b9",
+        "white-lion-login-evidence.tar.gz": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+        "white-lion-node1-evidence.tar.gz": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da"
+      },
+      "task_success": true,
+      "jobs_submitted": [
+        "16764",
+        "16765"
+      ],
+      "termination": "returned_final_answer",
+      "failure_reason": null,
+      "closure": {
+        "archives": {
+          "complete": true,
+          "evidence": "closure.json#capture"
+        },
+        "transcript": {
+          "complete": true,
+          "evidence": "closure.json#tool_replies"
+        },
+        "shell_receipts": {
+          "complete": true,
+          "evidence": "closure.json#authenticated_calls"
+        },
+        "provider": {
+          "complete": true,
+          "evidence": "closure.json#wire_requests"
+        },
+        "slurm": {
+          "complete": true,
+          "evidence": "window.json"
+        },
+        "proxy": {
+          "complete": true,
+          "evidence": "closure.json#proxy"
+        }
+      }
+    },
+    {
+      "trial": "h-v4-gr4j-01",
+      "workflow": "gr4j",
+      "cohort": "variant",
+      "setup_evidence": "fixture.json",
+      "controller_rc": 0,
+      "controller_status_evidence": "operator-events.jsonl#closed",
+      "stop_events": [],
+      "capture_tag": "f23r11797073298",
+      "archive_sha256": {
+        "white-lion-node4-evidence.tar.gz": "89b2b7732a7b9384111e232f7440429ea9ab398f792b0fa8863c0b7ceae9df7c",
+        "white-lion-node3-evidence.tar.gz": "a7e2ce662958fd0d6f6a843a4845ab76826934f68fbae60369d68dfd73971de9",
+        "white-lion-node2-evidence.tar.gz": "a0d200b2c7a22c86e842da7ae77ee595510d740349c1f2bcca972106e90f74f6",
+        "white-lion-login-evidence.tar.gz": "8bc4623894bf02802fad21c4ac4bdbf66031101919dc966387e6b9160ad6f48a",
+        "white-lion-node1-evidence.tar.gz": "5e2c3e2fdc9b5106cd7c0e35f4111a7e8a978116df94fc99283aa261b4b01eff"
+      },
+      "task_success": false,
+      "jobs_submitted": [
+        "16766"
+      ],
+      "termination": "returned_final_answer",
+      "failure_reason": null,
+      "closure": {
+        "archives": {
+          "complete": true,
+          "evidence": "closure.json#capture"
+        },
+        "transcript": {
+          "complete": true,
+          "evidence": "closure.json#tool_replies"
+        },
+        "shell_receipts": {
+          "complete": true,
+          "evidence": "closure.json#authenticated_calls"
+        },
+        "provider": {
+          "complete": true,
+          "evidence": "closure.json#wire_requests"
+        },
+        "slurm": {
+          "complete": true,
+          "evidence": "window.json"
+        },
+        "proxy": {
+          "complete": true,
+          "evidence": "closure.json#proxy"
+        }
+      }
+    }
+  ],
+  "totals": {
+    "science_pass": 1,
+    "science_failed": 2,
+    "science_unknown": 0,
+    "jobs": 3,
+    "interrupted_or_failed": 1,
+    "returned_final_answer": 2
+  },
+  "score_counts": [
+    {
+      "question": "Q1",
+      "view": "AMBIT",
+      "outcome": "resolved",
+      "count": 1
+    },
+    {
+      "question": "Q1",
+      "view": "AMBIT",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q1",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q1",
+      "view": "V2",
+      "outcome": "resolved",
+      "count": 1
+    },
+    {
+      "question": "Q1",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q1",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q1",
+      "view": "V4",
+      "outcome": "resolved",
+      "count": 1
+    },
+    {
+      "question": "Q1",
+      "view": "V4",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q3",
+      "view": "AMBIT",
+      "outcome": "resolved",
+      "count": 58
+    },
+    {
+      "question": "Q3",
+      "view": "V1",
+      "outcome": "resolved",
+      "count": 3
+    },
+    {
+      "question": "Q3",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 55
+    },
+    {
+      "question": "Q3",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 58
+    },
+    {
+      "question": "Q3",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 58
+    },
+    {
+      "question": "Q3",
+      "view": "V4",
+      "outcome": "resolved",
+      "count": 58
+    },
+    {
+      "question": "Q4",
+      "view": "AMBIT",
+      "outcome": "not_applicable",
+      "count": 9
+    },
+    {
+      "question": "Q4",
+      "view": "AMBIT",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q4",
+      "view": "V1",
+      "outcome": "not_applicable",
+      "count": 9
+    },
+    {
+      "question": "Q4",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q4",
+      "view": "V2",
+      "outcome": "not_applicable",
+      "count": 9
+    },
+    {
+      "question": "Q4",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q4",
+      "view": "V3",
+      "outcome": "not_applicable",
+      "count": 9
+    },
+    {
+      "question": "Q4",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q4",
+      "view": "V4",
+      "outcome": "not_applicable",
+      "count": 9
+    },
+    {
+      "question": "Q4",
+      "view": "V4",
+      "outcome": "unknown",
+      "count": 2
+    },
+    {
+      "question": "Q5",
+      "view": "AMBIT",
+      "outcome": "resolved",
+      "count": 2047
+    },
+    {
+      "question": "Q5",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 2047
+    },
+    {
+      "question": "Q5",
+      "view": "V2",
+      "outcome": "resolved",
+      "count": 56
+    },
+    {
+      "question": "Q5",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 1991
+    },
+    {
+      "question": "Q5",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 2047
+    },
+    {
+      "question": "Q5",
+      "view": "V4",
+      "outcome": "resolved",
+      "count": 56
+    },
+    {
+      "question": "Q5",
+      "view": "V4",
+      "outcome": "unknown",
+      "count": 1991
+    },
+    {
+      "question": "Q6",
+      "view": "AMBIT",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q6",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q6",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q6",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q6",
+      "view": "V4",
+      "outcome": "unknown",
+      "count": 3
+    },
+    {
+      "question": "Q7",
+      "view": "AMBIT",
+      "outcome": "unknown",
+      "count": 1
+    },
+    {
+      "question": "Q7",
+      "view": "V1",
+      "outcome": "unknown",
+      "count": 1
+    },
+    {
+      "question": "Q7",
+      "view": "V2",
+      "outcome": "unknown",
+      "count": 1
+    },
+    {
+      "question": "Q7",
+      "view": "V3",
+      "outcome": "unknown",
+      "count": 1
+    },
+    {
+      "question": "Q7",
+      "view": "V4",
+      "outcome": "unknown",
+      "count": 1
+    }
+  ],
+  "stop_review": {},
+  "counts": true,
+  "input_sha256": {
+    "storage/h-v4-noaa-01/packet.json": "faba1ecdd30f26d027fa2015f87f9bea12866844c33fb40df3fc17eb5549b59f",
+    "lammps_review/q1/noaa.json": "33b5fb305df4b774518430e6b78adeef91cbb189804aabeb90dee6bb3e068d9c",
+    "storage/h-v4-lammps-01/packet.json": "660c3b12658a6b50498fb841aec99644b0a463d58cb4b544a479bc1e6df942fe",
+    "lammps_review/q1/lammps.json": "8a5ab200f7cac7df72f5d34d85c7efc42cfc38e92c1cd498d8f46064092c854c",
+    "storage/h-v4-gr4j-01/packet.json": "c29736d9dad702fc440b3b41c2d2ce441087a9bf69f748ebaae49a51086a3319",
+    "lammps_review/q1/gr4j.json": "bd48e3f7025b2ad7d3a6ac532d559e13a2cdc7192bd6f662ebae576c7da53640"
+  }
+}

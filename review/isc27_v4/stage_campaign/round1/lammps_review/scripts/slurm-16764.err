@@ -1,0 +1,42 @@
+Abort(605701136): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7fff9355ccec, argv=0x7fff9355cce0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(739918864): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffe107d67bc, argv=0x7ffe107d67b0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(739918864): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffc03d7564c, argv=0x7ffc03d75640) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(739918864): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffc23e4c8dc, argv=0x7ffc23e4c8d0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(1008354320): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffff184bafc, argv=0x7ffff184baf0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(203047952): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffc787646cc, argv=0x7ffc787646c0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(471483408): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffd0a865bdc, argv=0x7ffd0a865bd0) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+Abort(68830224): Fatal error in internal_Init: Internal MPI error!, error stack:
+internal_Init(70)...............: MPI_Init(argc=0x7ffd68db676c, argv=0x7ffd68db6760) failed
+MPII_Init_thread(232)...........: 
+MPIR_pmi_init(225)..............: 
+check_MPIR_CVAR_PMI_VERSION(167):  Runtime environment uses unsupported PMI version PMIx. Aborting.
+srun: error: white-lion-node1: tasks 0-3: Exited with exit code 16
+srun: error: white-lion-node2: tasks 4-7: Exited with exit code 16

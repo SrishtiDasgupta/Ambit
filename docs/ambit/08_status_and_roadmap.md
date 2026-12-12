@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Round 1 job-tree input replay, 12 December 2026
+
+Job 16765 records the solver opening the declared input in a descendant of the rank-0 task. The updated Q1 reader resolves the project path for V2, V4 and AMBIT. Job 16764 remains unknown in all views. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)
+
 ## Background outcome reader and capture replay, 11 December 2026
 
 The reader joins the background launch acknowledgment to every witnessed session terminal. The saved smoke returns failure with exit 17. The main regression remains 130 correct, zero wrong and 30 unknown. Independent semantic replay passed all ten enabled streams across login and job 16762. [Reader freeze, semantic audit and post-campaign plan](../../review/isc27_v4/stage_campaign/outcome_freeze/REVIEW.md).

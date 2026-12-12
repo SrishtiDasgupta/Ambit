@@ -1,0 +1,7 @@
+{
+  "provider_requests": 32,
+  "wire_requests": 32,
+  "unique_payloads": 32,
+  "repeated_payload_counts": [],
+  "all_payloads_matched": true
+}

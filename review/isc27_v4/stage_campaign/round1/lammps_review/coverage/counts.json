@@ -1,0 +1,109 @@
+{
+  "additional_units_with_later_v4_visible_record": 24,
+  "archive_sha256": {
+    "white-lion-node1-evidence.tar.gz": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da",
+    "white-lion-node2-evidence.tar.gz": "aeb38ca52e98a7224917d1ff821604b30eacf781252e313c9121edb900f416b9",
+    "white-lion-node3-evidence.tar.gz": "69ac66c67cfc7820e35e5a72939111f283d419250ff50aeca9f6d27eb11e21d0",
+    "white-lion-node4-evidence.tar.gz": "afef1f8313359a1ce95bac5bf81f1aaade2dd2a6caa4d808b88c2161a61c209b"
+  },
+  "categories": {
+    "Container image": {
+      "ambit_raw": 64,
+      "ambit_units": 16,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    },
+    "Executable or launcher wrapper": {
+      "ambit_raw": 80,
+      "ambit_units": 56,
+      "failed_ambit_raw": 8,
+      "failed_ambit_units": 8,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    },
+    "Other system or runtime path": {
+      "ambit_raw": 2368,
+      "ambit_units": 680,
+      "failed_ambit_raw": 872,
+      "failed_ambit_units": 392,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    },
+    "Project directory": {
+      "ambit_raw": 8,
+      "ambit_units": 8,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    },
+    "Pseudo-file or device": {
+      "ambit_raw": 663,
+      "ambit_units": 256,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    },
+    "Shared library": {
+      "ambit_raw": 1584,
+      "ambit_units": 992,
+      "failed_ambit_raw": 808,
+      "failed_ambit_units": 760,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 56,
+      "v4_visible_raw": 80
+    },
+    "Socket connection": {
+      "ambit_raw": 279,
+      "ambit_units": 39,
+      "failed_ambit_raw": 128,
+      "failed_ambit_units": 16,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    }
+  },
+  "excluded_job_records": {
+    "no key open": 2448,
+    "other operation: exec": 138,
+    "other operation: exit": 627,
+    "other operation: fork": 760,
+    "other operation: shutdown": 4,
+    "unranked connect": 378,
+    "unranked open": 15214
+  },
+  "jobs": {
+    "16764": {
+      "ambit_raw": 3260,
+      "ambit_units": 1533,
+      "failed_ambit_raw": 1336,
+      "failed_ambit_units": 976,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 56,
+      "v4_visible_raw": 80
+    },
+    "16765": {
+      "ambit_raw": 1786,
+      "ambit_units": 514,
+      "failed_ambit_raw": 480,
+      "failed_ambit_units": 200,
+      "failed_v4_units": 0,
+      "failed_v4_visible_raw": 0,
+      "v4_units": 0,
+      "v4_visible_raw": 0
+    }
+  },
+  "reader_sha256": "a1312d009133344097c86390765d3cedfea1f401ceadea98a4ac2ff072eb092f",
+  "total": {
+    "ambit_raw": 5046,
+    "ambit_units": 2047,
+    "failed_ambit_raw": 1816,
+    "failed_ambit_units": 1176,
+    "v4_units": 56,
+    "v4_visible_raw": 80
+  }
+}

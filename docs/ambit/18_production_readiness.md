@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Round 1 job-tree input replay, 12 December 2026
+
+The offline public-input reader passed 52 focused tests and reproduced 130 correct, zero wrong and 30 unknown on the frozen 25-scenario regression. All ten historical S3c continuation Q3 answers remain unknown. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)
+
 ## Background outcome reader and capture replay, 11 December 2026
 
 The reader joins the background launch acknowledgment to every witnessed session terminal. The saved smoke returns failure with exit 17. The main regression remains 130 correct, zero wrong and 30 unknown. Independent semantic replay passed all ten enabled streams across login and job 16762. [Reader freeze, semantic audit and post-campaign plan](../../review/isc27_v4/stage_campaign/outcome_freeze/REVIEW.md).

@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - find:
+        paths: /nfshome/ambit-readiness-closed-projects/h-v4-lammps-01/project
+        patterns: ['slurm-16764.err','slurm-16765.err']
+        recurse: true
+        file_type: file
+      register: logs
+    - fetch:
+        src: '{{ item.path }}'
+        dest: '{{ playbook_dir }}/{{ item.path | basename }}'
+        flat: true
+      loop: '{{ logs.files }}'
+      loop_control: {label: '{{ item.path }}'}

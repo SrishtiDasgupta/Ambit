@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/var/lib/ambit-option-b/trials/h-v4-lammps-01/accounting/{{ item }}.batch-script'
+        dest: '{{ playbook_dir }}/{{ item }}.sbatch'
+        flat: true
+      loop: ['16764','16765']

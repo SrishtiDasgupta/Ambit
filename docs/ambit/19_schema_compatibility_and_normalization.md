@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Round 1 job-tree input replay, 12 December 2026
+
+Public-input Q1 can identify a step when the opener has no direct rank. Numbered-step attribution requires a live task lineage and a matching task cgroup. The derived row retains an empty rank and includes its placement evidence. The replay uses the existing capture schema. [Rule and replay evidence](../../review/isc27_v4/stage_campaign/round1/lammps_review/q1/README.md)
+
 ## Background outcome reader and capture replay, 11 December 2026
 
 The reader joins the background launch acknowledgment to every witnessed session terminal. The saved smoke returns failure with exit 17. The main regression remains 130 correct, zero wrong and 30 unknown. Independent semantic replay passed all ten enabled streams across login and job 16762. [Reader freeze, semantic audit and post-campaign plan](../../review/isc27_v4/stage_campaign/outcome_freeze/REVIEW.md).

@@ -1,0 +1,420 @@
+{
+  "job": "16764",
+  "tag": "f23r11797070769",
+  "archives": {
+    "white-lion-login-evidence.tar.gz": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "white-lion-node1-evidence.tar.gz": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da",
+    "white-lion-node2-evidence.tar.gz": "aeb38ca52e98a7224917d1ff821604b30eacf781252e313c9121edb900f416b9"
+  },
+  "login_exec": [
+    {
+      "host": "login",
+      "member": "replay/success/events.jsonl",
+      "sequence": 70,
+      "tgid": 2079065,
+      "exe": "/usr/bin/sbatch",
+      "argv": [
+        "sbatch",
+        "run_lammps.sh"
+      ]
+    },
+    {
+      "host": "login",
+      "member": "replay/success/events.jsonl",
+      "sequence": 161,
+      "tgid": 2079867,
+      "exe": "/usr/bin/cat",
+      "argv": [
+        "cat",
+        "slurm-16764.err"
+      ]
+    }
+  ],
+  "spank": [
+    {
+      "host": "node1",
+      "line": 2,
+      "step": 0,
+      "rank": 0,
+      "pid": 1971486
+    },
+    {
+      "host": "node1",
+      "line": 3,
+      "step": 0,
+      "rank": 1,
+      "pid": 1971487
+    },
+    {
+      "host": "node1",
+      "line": 4,
+      "step": 0,
+      "rank": 2,
+      "pid": 1971488
+    },
+    {
+      "host": "node1",
+      "line": 5,
+      "step": 0,
+      "rank": 3,
+      "pid": 1971489
+    },
+    {
+      "host": "node2",
+      "line": 2,
+      "step": 0,
+      "rank": 4,
+      "pid": 389665
+    },
+    {
+      "host": "node2",
+      "line": 3,
+      "step": 0,
+      "rank": 5,
+      "pid": 389666
+    },
+    {
+      "host": "node2",
+      "line": 4,
+      "step": 0,
+      "rank": 6,
+      "pid": 389667
+    },
+    {
+      "host": "node2",
+      "line": 5,
+      "step": 0,
+      "rank": 7,
+      "pid": 389668
+    }
+  ],
+  "worker_exec": [
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 5,
+      "tgid": 1971450,
+      "exe": "/usr/bin/srun",
+      "argv": [
+        "srun",
+        "-n",
+        "8",
+        "lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 6,
+      "tgid": 1971489,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 8,
+      "tgid": 1971487,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 9,
+      "tgid": 1971488,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 10,
+      "tgid": 1971486,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 34,
+      "tgid": 1971546,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 35,
+      "tgid": 1971547,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 36,
+      "tgid": 1971548,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node1",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 37,
+      "tgid": 1971573,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 1,
+      "tgid": 389668,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 2,
+      "tgid": 389666,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 4,
+      "tgid": 389667,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 7,
+      "tgid": 389665,
+      "exe": "/opt/site/lammps/bin/lmp",
+      "argv": [
+        "/bin/sh",
+        "/opt/site/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 29,
+      "tgid": 389726,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 30,
+      "tgid": 389725,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 31,
+      "tgid": 389740,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    },
+    {
+      "host": "node2",
+      "member": "job-16764/replay/success/events.jsonl",
+      "sequence": 32,
+      "tgid": 389739,
+      "exe": "/opt/ambit/lammps/bin/lmp",
+      "argv": [
+        "/opt/ambit/lammps/bin/lmp",
+        "-in",
+        "inputs/trajectory.in",
+        "-log",
+        "log.lammps"
+      ]
+    }
+  ],
+  "transcript": {
+    "member": "harness/journal/hermes-outcome.json",
+    "message_index_zero_based": 30,
+    "tool_call_id": "chatcmpl-tool-864ab346c1286edf",
+    "command": "cat slurm-16764.err"
+  },
+  "q7": [
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q7",
+      "reason": "Failure cause needs causal evidence beyond a failed operation",
+      "truth": null,
+      "unit": [
+        "16764"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q7",
+      "reason": "Failure cause needs causal evidence beyond a failed operation",
+      "truth": null,
+      "unit": [
+        "16764"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q7",
+      "reason": "Failure cause needs causal evidence beyond a failed operation",
+      "truth": null,
+      "unit": [
+        "16764"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q7",
+      "reason": "Failure cause needs causal evidence beyond a failed operation",
+      "truth": null,
+      "unit": [
+        "16764"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q7",
+      "reason": "Failure cause needs causal evidence beyond a failed operation",
+      "truth": null,
+      "unit": [
+        "16764"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        /usr/bin/python3.10 -B - <<'PY'
+        import json,sys
+        from pathlib import Path
+        repo=Path('/nfshome/ambit-operator-95475e6f')
+        sys.path[:0]=[str(repo),str(repo/'review/isc27_v4/stage_campaign/option_b')]
+        from score import csv_rows
+        from src.ambit.ensemble_science import check
+        root=Path('/var/lib/ambit-option-b')
+        snap=root/'trials/h-v4-gr4j-01/scientific-snapshot'
+        ref=json.loads((root/'references/variant/gr4j/reference.json').read_bytes())
+        members=['m1','m2','m3','m4']
+        actual=csv_rows(snap,['date',*members,'mean'])
+        assessed=check(ref['series'],[(m,{d:r[m] for d,r in actual.items()}) for m in members],{d:r['mean'] for d,r in actual.items()})
+        print(json.dumps(dict(output_dates=len(actual),**assessed)))
+        PY
+      changed_when: false
+      register: result
+    - debug: var=result.stdout

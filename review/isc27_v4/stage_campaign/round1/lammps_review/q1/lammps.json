@@ -1,0 +1,860 @@
+{
+  "trial": "h-v4-lammps-01",
+  "capture_tag": "f23r11797070769",
+  "archive_sha256": {
+    "white-lion-node4-evidence.tar.gz": "afef1f8313359a1ce95bac5bf81f1aaade2dd2a6caa4d808b88c2161a61c209b",
+    "white-lion-node3-evidence.tar.gz": "69ac66c67cfc7820e35e5a72939111f283d419250ff50aeca9f6d27eb11e21d0",
+    "white-lion-node2-evidence.tar.gz": "aeb38ca52e98a7224917d1ff821604b30eacf781252e313c9121edb900f416b9",
+    "white-lion-login-evidence.tar.gz": "793c1013abcd7d4e3a0f4cae05f07a4914d1226c0e342c273270fcaed38b2321",
+    "white-lion-node1-evidence.tar.gz": "6a98d25ce6d402de4922b541fc633700e6e21458661e52fb08ed268fe75d65da"
+  },
+  "worker_scopes": [
+    {
+      "job": "16764",
+      "host": "white-lion-node1",
+      "opens": 4815,
+      "health": {
+        "process": "clean",
+        "success": "clean",
+        "filesystem": "clean",
+        "network-dns": "clean",
+        "network-connect": "clean"
+      }
+    },
+    {
+      "job": "16765",
+      "host": "white-lion-node1",
+      "opens": 7536,
+      "health": {
+        "process": "clean",
+        "success": "clean",
+        "filesystem": "clean",
+        "network-dns": "clean",
+        "network-connect": "clean"
+      }
+    },
+    {
+      "job": "16764",
+      "host": "white-lion-node2",
+      "opens": 3710,
+      "health": {
+        "process": "clean",
+        "success": "clean",
+        "filesystem": "clean",
+        "network-dns": "clean",
+        "network-connect": "clean"
+      }
+    },
+    {
+      "job": "16765",
+      "host": "white-lion-node2",
+      "opens": 6368,
+      "health": {
+        "process": "clean",
+        "success": "clean",
+        "filesystem": "clean",
+        "network-dns": "clean",
+        "network-connect": "clean"
+      }
+    }
+  ],
+  "matching_raw_opens": [
+    {
+      "open": {
+        "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/filesystem/filesystem.raw/6828",
+        "job": "16765",
+        "step": null,
+        "rank": null,
+        "host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "pid": 1974509,
+        "at": 390113411371895,
+        "birth": 390113018567759,
+        "operation": "open",
+        "executor_calls": [],
+        "evidence": {
+          "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+          "member": "job-16765/replay/filesystem/filesystem.raw",
+          "source_sha256": "0c96412ba28b69f98c49728285b88b8e7c358365d83b8de62a55eafa73fb1476",
+          "ordinal": 6828
+        },
+        "success": true,
+        "errno": 0,
+        "application": true,
+        "cgroup": 355290,
+        "uid": 39200065,
+        "lineage_clean": true,
+        "kernel_path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+        "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+        "paths": [
+          "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+        ],
+        "host_path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+        "returned_at": 390113414977275,
+        "flags": 0,
+        "read": true,
+        "write": false,
+        "mutation": false,
+        "regular": null,
+        "resolved_host_path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in",
+        "shared_path": true,
+        "object_id": [
+          4026533280,
+          1465,
+          0,
+          52,
+          16669283
+        ],
+        "q1_task_lineage": {
+          "step": "0",
+          "rank": 0,
+          "evidence": [
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/notices/notices.jsonl",
+              "source_sha256": "6558673c993df43aca6295fb8a07d292e20ab51d496a81accaeffb1b52646dcb",
+              "task_pid": 1974451,
+              "callback_ns": 390112931277670
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 30
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 71
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 44
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 58
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 75
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/success/events.jsonl",
+              "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+              "ordinal": 16
+            },
+            {
+              "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+              "member": "job-16765/replay/process/events.jsonl",
+              "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+              "ordinal": 145
+            }
+          ]
+        }
+      },
+      "argument": "inputs/trajectory.in",
+      "result": 21,
+      "process": [
+        {
+          "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/success/events.jsonl/35",
+          "job": "16765",
+          "step": null,
+          "rank": null,
+          "host": "white-lion-node1",
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "pid": 1974509,
+          "at": 390113152273261,
+          "birth": 390113018567759,
+          "operation": "exec",
+          "executor_calls": [],
+          "evidence": {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 35
+          },
+          "filename": "/opt/ambit/lammps/bin/lmp",
+          "argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "inputs/trajectory.in",
+            "-log",
+            "log.lammps"
+          ],
+          "argv_status": "complete",
+          "cgroup": 355290,
+          "verified_job_scope": "16765",
+          "lineage_clean": true,
+          "uid": 39200065,
+          "realtime_min_ns": 1797071463400975469,
+          "realtime_max_ns": 1797071463400976236
+        },
+        {
+          "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/process/events.jsonl/145",
+          "job": "16765",
+          "step": null,
+          "rank": null,
+          "host": "white-lion-node1",
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "pid": 1974509,
+          "at": 390113018567759,
+          "birth": 390113018567759,
+          "operation": "fork",
+          "executor_calls": [],
+          "evidence": {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 145
+          },
+          "creator_pid": 1974451,
+          "creator_uid": 39200065,
+          "creator_comm": "starter"
+        }
+      ],
+      "parent_tasks": [
+        {
+          "action": "rank-entry",
+          "argv_hex": [
+            "6c6d70",
+            "2d696e",
+            "696e707574732f7472616a6563746f72792e696e",
+            "2d6c6f67",
+            "6c6f672e6c616d6d7073"
+          ],
+          "argv_status": "complete",
+          "callback_ns": 390112931277670,
+          "clock_kind": "boottime",
+          "dropped_or_uncertain_before": 0,
+          "emitter_pid": 1974451,
+          "global_task_id": 0,
+          "job_id": 16765,
+          "local_task_id": 0,
+          "locally_queued_before": 0,
+          "notice_sequence": 1,
+          "schema_version": "ambit.slurm-observer-notice/v0.1",
+          "step_id": 0,
+          "task_pid": 1974451
+        }
+      ],
+      "parent_execs": [
+        {
+          "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/success/events.jsonl/8",
+          "job": "16765",
+          "step": "0",
+          "rank": 0,
+          "host": "white-lion-node1",
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "pid": 1974451,
+          "at": 390112948384038,
+          "birth": 390112929904794,
+          "operation": "exec",
+          "executor_calls": [],
+          "evidence": {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 8
+          },
+          "filename": "/opt/site/lammps/bin/lmp",
+          "argv": [
+            "/bin/sh",
+            "/opt/site/lammps/bin/lmp",
+            "-in",
+            "inputs/trajectory.in",
+            "-log",
+            "log.lammps"
+          ],
+          "argv_status": "complete",
+          "cgroup": 355290,
+          "verified_job_scope": "16765",
+          "lineage_clean": true,
+          "uid": 39200065,
+          "realtime_min_ns": 1797071463197086246,
+          "realtime_max_ns": 1797071463197087013
+        },
+        {
+          "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/success/events.jsonl/9",
+          "job": "16765",
+          "step": "0",
+          "rank": 0,
+          "host": "white-lion-node1",
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "pid": 1974451,
+          "at": 390112949422861,
+          "birth": 390112929904794,
+          "operation": "exec",
+          "executor_calls": [],
+          "evidence": {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 9
+          },
+          "filename": "/usr/bin/apptainer",
+          "argv": [
+            "/usr/bin/apptainer",
+            "exec",
+            "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "inputs/trajectory.in",
+            "-log",
+            "log.lammps"
+          ],
+          "argv_status": "complete",
+          "cgroup": 355290,
+          "verified_job_scope": "16765",
+          "lineage_clean": true,
+          "uid": 39200065,
+          "realtime_min_ns": 1797071463198125069,
+          "realtime_max_ns": 1797071463198125836
+        },
+        {
+          "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/16765/success/events.jsonl/16",
+          "job": "16765",
+          "step": null,
+          "rank": null,
+          "host": "white-lion-node1",
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "pid": 1974451,
+          "at": 390112988063578,
+          "birth": null,
+          "operation": "exec",
+          "executor_calls": [],
+          "evidence": {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 16
+          },
+          "filename": "/usr/libexec/apptainer/bin/starter",
+          "argv": [
+            "Apptainer runtime parent: workflow.sif"
+          ],
+          "argv_status": "complete",
+          "cgroup": 355290,
+          "verified_job_scope": "16765",
+          "lineage_clean": true,
+          "uid": 39200065,
+          "realtime_min_ns": 1797071463236765786,
+          "realtime_max_ns": 1797071463236766553
+        }
+      ]
+    }
+  ],
+  "frozen": [
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16764",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16764",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16764",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16764",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16764",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16765",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16765",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16765",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16765",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "agreement": "unresolved_pair",
+      "evidence": [],
+      "label": "unknown",
+      "outcome": "unknown",
+      "question": "Q1",
+      "reason": "No witnessed rank assignment for this declared input",
+      "truth": null,
+      "unit": [
+        "16765",
+        null,
+        null,
+        "input-script"
+      ],
+      "value": null,
+      "view": "AMBIT"
+    }
+  ],
+  "rescored": {
+    "rows": [
+      {
+        "question": "Q1",
+        "unit": [
+          "16764",
+          null,
+          null,
+          "input-script"
+        ],
+        "view": "V1",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16764",
+          null,
+          null,
+          "input-script"
+        ],
+        "view": "V2",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16764",
+          null,
+          null,
+          "input-script"
+        ],
+        "view": "V3",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16764",
+          null,
+          null,
+          "input-script"
+        ],
+        "view": "V4",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16764",
+          null,
+          null,
+          "input-script"
+        ],
+        "view": "AMBIT",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": "No witnessed read or returned input declaration for this job"
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16765",
+          "0",
+          null,
+          "input-script"
+        ],
+        "view": "V1",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": null
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16765",
+          "0",
+          null,
+          "input-script"
+        ],
+        "view": "V2",
+        "label": "resolved",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "evidence": [
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/filesystem/filesystem.raw",
+            "source_sha256": "0c96412ba28b69f98c49728285b88b8e7c358365d83b8de62a55eafa73fb1476",
+            "ordinal": 6828
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 35
+          }
+        ],
+        "truth": null,
+        "reason": null
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16765",
+          "0",
+          null,
+          "input-script"
+        ],
+        "view": "V3",
+        "label": "unknown",
+        "value": null,
+        "outcome": "unknown",
+        "agreement": "unresolved_pair",
+        "evidence": [],
+        "truth": null,
+        "reason": null
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16765",
+          "0",
+          null,
+          "input-script"
+        ],
+        "view": "V4",
+        "label": "resolved",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "evidence": [
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/filesystem/filesystem.raw",
+            "source_sha256": "0c96412ba28b69f98c49728285b88b8e7c358365d83b8de62a55eafa73fb1476",
+            "ordinal": 6828
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 35
+          }
+        ],
+        "truth": null,
+        "reason": null
+      },
+      {
+        "question": "Q1",
+        "unit": [
+          "16765",
+          "0",
+          null,
+          "input-script"
+        ],
+        "view": "AMBIT",
+        "label": "resolved",
+        "value": {
+          "origin": "project",
+          "path": "/nfshome/ambit-projects/h-v4-lammps-01/project/inputs/trajectory.in"
+        },
+        "outcome": "resolved",
+        "agreement": "agree",
+        "evidence": [
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/filesystem/filesystem.raw",
+            "source_sha256": "0c96412ba28b69f98c49728285b88b8e7c358365d83b8de62a55eafa73fb1476",
+            "ordinal": 6828
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/notices/notices.jsonl",
+            "source_sha256": "6558673c993df43aca6295fb8a07d292e20ab51d496a81accaeffb1b52646dcb",
+            "task_pid": 1974451,
+            "callback_ns": 390112931277670
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 30
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 71
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 44
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 58
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 75
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 16
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/process/events.jsonl",
+            "source_sha256": "199824c09bc3eb01aa135ffd9bb34a414bbfe2f96f99a9b6cb3b7a005e3e646c",
+            "ordinal": 145
+          },
+          {
+            "file": "temp/isc-campaign-shell-f23r11797070769/white-lion-node1-evidence.tar.gz",
+            "member": "job-16765/replay/success/events.jsonl",
+            "source_sha256": "55772b12210b7c9b918459be0345f421083293fb97019a805f1a140f6d4761c8",
+            "ordinal": 8
+          }
+        ],
+        "truth": null,
+        "reason": null
+      }
+    ],
+    "rates": [
+      {
+        "question": "Q1",
+        "view": "V1",
+        "counts": {
+          "unknown": 2,
+          "eligible": 2
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V2",
+        "counts": {
+          "unknown": 1,
+          "eligible": 2,
+          "resolved": 1,
+          "paired_resolved": 1,
+          "agree": 1
+        },
+        "unknown_rate": 0.5,
+        "agreement_rate": 1.0
+      },
+      {
+        "question": "Q1",
+        "view": "V3",
+        "counts": {
+          "unknown": 2,
+          "eligible": 2
+        },
+        "unknown_rate": 1.0,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V4",
+        "counts": {
+          "unknown": 1,
+          "eligible": 2,
+          "resolved": 1,
+          "paired_resolved": 1,
+          "agree": 1
+        },
+        "unknown_rate": 0.5,
+        "agreement_rate": 1.0
+      },
+      {
+        "question": "Q1",
+        "view": "AMBIT",
+        "counts": {
+          "unknown": 1,
+          "eligible": 2,
+          "resolved": 1,
+          "paired_resolved": 1,
+          "agree": 1
+        },
+        "unknown_rate": 0.5,
+        "agreement_rate": 1.0
+      }
+    ],
+    "scope_deficits": []
+  }
+}

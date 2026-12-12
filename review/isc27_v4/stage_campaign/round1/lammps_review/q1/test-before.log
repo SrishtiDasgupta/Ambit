@@ -1,0 +1,30 @@
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_unranked_job_reads_respect_view_visibility_and_job_scope _________
+
+    def test_unranked_job_reads_respect_view_visibility_and_job_scope():
+        from src.ambit.isc_campaign_public_inputs import question_units
+        base = dict(job="17", step=None, rank=None, host="n", boot="b", pid=42, birth=10)
+        image = dict(base, operation="exec", at=11, evidence={"ordinal": 1})
+        opened = dict(base, operation="open", at=12, success=True, read=True, path="/x",
+                      host_path="/x", application=True, evidence={"ordinal": 2})
+        items = {"forcing": {"/x": "project"}}
+    
+        def answers(rows):
+            unit, = question_units("17", items, rows, [], {})
+            assert unit["unit"] == ["17", None, None, "forcing"]
+            return set(unit["views"])
+    
+>       assert answers([image, opened]) == {"AMBIT", "V2", "V4"}
+E       AssertionError: assert set() == {'AMBIT', 'V2', 'V4'}
+E         
+E         Extra items in the right set:
+E         'AMBIT'
+E         'V4'
+E         'V2'
+E         Use -v to get more diff
+
+tests/ambit/test_campaign_public_inputs.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ambit/test_campaign_public_inputs.py::test_unranked_job_reads_respect_view_visibility_and_job_scope
+1 failed, 3 passed in 0.44s

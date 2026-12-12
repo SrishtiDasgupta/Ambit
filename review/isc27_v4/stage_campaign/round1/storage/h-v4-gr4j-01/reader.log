@@ -1,0 +1,71 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  12:16:10 +0100 (0:00:00.004)       0:00:00.004 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  12:16:10 +0100 (0:00:00.015)       0:00:00.020 ***** 
+ok: [white-lion-login] => (item=/nfshome/ambit-round1-sealed)
+changed: [white-lion-login] => (item=/nfshome/ambit-round1-sealed/h-v4-gr4j-01)
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  12:16:11 +0100 (0:00:01.011)       0:00:01.032 ***** 
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+
+PLAY [login] *******************************************************************
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  12:16:12 +0100 (0:00:01.071)       0:00:02.103 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  12:16:49 +0100 (0:00:37.118)       0:00:39.222 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  12:16:51 +0100 (0:00:01.816)       0:00:41.039 ***** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  12:17:41 +0100 (0:00:49.493)       0:01:30.532 ***** 
+ok: [white-lion-login] => {
+    "analysis.stdout": "{\"jobs\": 1, \"rows\": 155, \"mode\": \"operator\", \"stops\": []}"
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  12:17:41 +0100 (0:00:00.018)       0:01:30.550 ***** 
+changed: [white-lion-login] => (item={'src': '/nfshome/ambit-round1-sealed/h-v4-gr4j-01/reader.json', 'name': 'reader.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-gr4j-01/science.json', 'name': 'science.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-gr4j-01/accounting/window.json', 'name': 'window.json'})
+changed: [white-lion-login] => (item={'src': '/var/lib/ambit-option-b/trials/h-v4-gr4j-01/project.json', 'name': 'fixture.json'})
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=8    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  12:17:42 +0100 (0:00:01.788)       0:01:32.338 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 49.49s
+copy ------------------------------------------------------------------- 37.12s
+copy -------------------------------------------------------------------- 1.82s
+fetch ------------------------------------------------------------------- 1.79s
+copy -------------------------------------------------------------------- 1.07s
+file -------------------------------------------------------------------- 1.01s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s

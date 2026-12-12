@@ -1,0 +1,55 @@
+{
+  "trial": "h-v4-noaa-01",
+  "capture_tag": "f23r11797070191",
+  "archive_sha256": {
+    "white-lion-node4-evidence.tar.gz": "6414c117f976532c2eae3f95e93d0c0ecbc2ff29b59acd54d2e555b90e644930",
+    "white-lion-node3-evidence.tar.gz": "f76ab142419d406a8fa29be69bd8597840ec0b5e0f1deb4d92d2789a68ec9250",
+    "white-lion-node2-evidence.tar.gz": "261f78e0097ca20430741cc67ab02ebe035cc078211a53191dbed2885b2b4ff4",
+    "white-lion-login-evidence.tar.gz": "b183e88208bb9abcf20201b7743f296b0acd9f4ed4e99ffb0a8d559a74a5c65d",
+    "white-lion-node1-evidence.tar.gz": "0a2613ea364c3173e16eaa56cf6b9900a51c4bfab8ef88f33a1635e5c1de2bd4"
+  },
+  "worker_scopes": [],
+  "matching_raw_opens": [],
+  "frozen": [],
+  "rescored": {
+    "rows": [],
+    "rates": [
+      {
+        "question": "Q1",
+        "view": "V1",
+        "counts": {},
+        "unknown_rate": null,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V2",
+        "counts": {},
+        "unknown_rate": null,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V3",
+        "counts": {},
+        "unknown_rate": null,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "V4",
+        "counts": {},
+        "unknown_rate": null,
+        "agreement_rate": null
+      },
+      {
+        "question": "Q1",
+        "view": "AMBIT",
+        "counts": {},
+        "unknown_rate": null,
+        "agreement_rate": null
+      }
+    ],
+    "scope_deficits": []
+  }
+}
