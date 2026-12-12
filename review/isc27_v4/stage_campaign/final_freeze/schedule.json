@@ -1,0 +1,162 @@
+{
+  "campaign": "post-pilot",
+  "bits": "010100100110101",
+  "bit_order": [
+    "noaa",
+    "lammps",
+    "gr4j"
+  ],
+  "method": "One independent fair bit per workflow per two consecutive rounds",
+  "slots": {
+    "h-v4-noaa-11": {
+      "round": 1,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-11": {
+      "round": 1,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-11": {
+      "round": 1,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-12": {
+      "round": 2,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-12": {
+      "round": 2,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-12": {
+      "round": 2,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-13": {
+      "round": 3,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-13": {
+      "round": 3,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-13": {
+      "round": 3,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-14": {
+      "round": 4,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-14": {
+      "round": 4,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-14": {
+      "round": 4,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-15": {
+      "round": 5,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-15": {
+      "round": 5,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-15": {
+      "round": 5,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-16": {
+      "round": 6,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-16": {
+      "round": 6,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-16": {
+      "round": 6,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-17": {
+      "round": 7,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-17": {
+      "round": 7,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-17": {
+      "round": 7,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    },
+    "h-v4-noaa-18": {
+      "round": 8,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-18": {
+      "round": 8,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-18": {
+      "round": 8,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-19": {
+      "round": 9,
+      "workflow": "noaa",
+      "cohort": "variant"
+    },
+    "h-v4-lammps-19": {
+      "round": 9,
+      "workflow": "lammps",
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-19": {
+      "round": 9,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    },
+    "h-v4-noaa-20": {
+      "round": 10,
+      "workflow": "noaa",
+      "cohort": "plain"
+    },
+    "h-v4-lammps-20": {
+      "round": 10,
+      "workflow": "lammps",
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-20": {
+      "round": 10,
+      "workflow": "gr4j",
+      "cohort": "plain"
+    }
+  }
+}

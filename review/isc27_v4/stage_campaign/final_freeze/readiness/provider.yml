@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Verify the production provider path with one separately enrolled process
+      script:
+        cmd: >-
+          provider.py "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025"
+        executable: /usr/bin/python3.10
+      register: result
+    - debug: var=result.stdout_lines

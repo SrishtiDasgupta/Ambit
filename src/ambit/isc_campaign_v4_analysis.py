@@ -325,6 +325,7 @@ def analyze(data: dict, rules: dict, *, complete: bool) -> dict:
                       "absent" if pattern in data["patterns_closed"] and complete else "unknown" for pattern in PATTERNS}
     return dict(trial=data["trial"], workflow=data["workflow"], cohort=data["cohort"], complete=complete,
                 operations=operations, calls=calls, questions=scores,
+                q2_synchronised_clock_v4=data.get("q2_synchronised_clock_v4"),
                 q8_descriptive=describe_retries(data["jobs"], operations, data["episodes"]),
                 proxy_evidence=data.get("proxy_evidence", {}),
                 telemetry={"V1": "not emulated", "V2": "not emulated"},

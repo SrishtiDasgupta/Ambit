@@ -2,6 +2,8 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Attribution campaign population, 12 December 2026.** Rounds 1–4 of the three-workflow attribution campaign are pilot observations. The final attribution tables use the 30 new assignments, with five plain and five variant trials per workflow. Only documented setup deviations qualify for a repeat. Trial 1 requires operator review of the final freeze. [Population and repeat rule](review/isc27_v4/stage_campaign/final_freeze/population.md)
+
 **Prospective GR4J adapter qualification, 3 December 2026.** Offer the worker project path, staged path and named archive URL under every A–D assignment. The new NOAA station snapshot changes rows outside the analysis period. Its 731 converted daily forcing inputs match the qualified reference. Use the same raw snapshot digest on every route. E912 qualified native archive attribution and the normal paper reader reproduced the sealed control and pilot results. The separate E331–E350 agent cohort is frozen and unstarted. [Controls and qualification](docs/ambit/87_shared_input_ensemble_qualification.md#prospective-three-source-adapter-3-december-2026) · [Frozen cohort and first-block command](docs/ambit/87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)
 
 E912 completed this off-paper qualification. The eleven fixed controls, one model pilot and native forcing-access replay passed. The model chose the project route, and the fixed controls qualified worker archive acquisition and refusal. Paper-campaign admission is a separate release decision. [Qualified jobs and evidence](docs/ambit/87_shared_input_ensemble_qualification.md#e912-qualification-results-3-december-2026)

@@ -837,10 +837,19 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
 
 def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None) -> dict:
     for name, metadata in manifest["files"].items():
+        # These private exports are verified individually before reading. A gap
+        # vetoes the affected job, including cross-job exclusion evidence.
+        if re.fullmatch(r"operator/job-environment/[0-9]+\.env-vars", name):
+            continue
         if digest(relative_path(root, name)) != metadata["sha256"]:
             raise ValueError(f"Sealed trial file changed: {name}")
     trial = retained(root, manifest, "trial.json", {})
-    guarded = trial.get("launcher_binding_policy") == "observed-uid-v1"
+    from .isc_launcher_guard import POLICY, apply_job_environment, sealed_environment, merge_inventories
+    policy = trial.get("launcher_binding_policy")
+    if policy not in (None, "observed-uid-v1", POLICY):
+        raise ValueError("Unsupported launcher binding policy")
+    prospective = policy == POLICY
+    guarded = policy is not None
     if guarded and historical:
         raise ValueError("Guarded launcher binding requires the operator call journal")
     failures = []
@@ -915,26 +924,61 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     if guarded:
         from .isc_launcher_binding import resolve_launchers
         # The operator packages these sidecars under the sealed trial directory.
-        catalogs = {(c["host"], c["boot"]): c for c in client.get("inventories", [])}
-        allocation_edges, step_edges, launcher_decisions, guards = resolve_launchers(
-            launches, client.get("receipts", []), catalogs, calls, sessions, uid=39200065, all_images=all_images)
-        if failures:
-            allocation_edges, step_edges = {}, {}
-            for decision in launcher_decisions:
-                decision.update(status="incomplete-source", calls=[])
+        inventories = client.get("inventories", [])
+        catalogs = merge_inventories(inventories) if prospective else {(c["host"], c["boot"]): c for c in inventories}
+        environments = {job: sealed_environment(root, manifest["files"], job) for job in job_inventory} if prospective else {}
+        from .isc_launcher_guard import generation_guard
+        image_guards = {row["id"]: generation_guard(row, catalogs)["status"] for row in launches
+                        if row["filename"] == "/usr/bin/sbatch"}
+        printed_jobs = defaultdict(set)
+        e1_decisions = []
         # Keep *all* E1 candidates until after uniqueness is determined. A failed
         # guard must never disambiguate the remaining candidates.
         for job, proofs in list(native.items()):
             protected = []
             for scope, (ctx, event, _) in proofs:
                 key = f"{ctx.source_host}/{ctx.boot_id}/{event.producer_instance_id}/{event.sequence}"
-                protected.append(guards.get(key, "missing-guard"))
+                if prospective:
+                    printed_jobs[key].add(job)
+                verdict = image_guards.get(key, "missing-guard")
+                protected.append(apply_job_environment(job, environments, verdict) if prospective else verdict)
             if any(reason != "pass" for reason in protected):
-                launcher_decisions.append(dict(job=job, edge="E1", status="unresolved", guards=protected))
+                e1_decisions.append(dict(job=job, edge="E1", status="unresolved", guards=protected))
                 native[job] = []
+            if prospective:
+                e1_decisions.append(dict(job=job, edge="E1-guard", status="pass" if all(v == "pass" for v in protected) else "unresolved", guards=protected,
+                                               environment=environments.get(job, {"status": "missing-job-environment"})))
     links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures,
                                                        strict_tree=not historical)
     if guarded:
+        # Only a single, independently bound print can exclude an exec from another allocation.
+        verified_e1 = {}
+        for key, candidates in printed_jobs.items():
+            if len(candidates) == 1:
+                job, = candidates
+                if job in creators and len(native[job]) == 1:
+                    verified_e1[key] = job
+        allocation_edges, step_edges, launcher_decisions, _ = resolve_launchers(
+            launches, client.get("receipts", []), catalogs, calls, sessions,
+            uid=39200065, all_images=all_images, prospective=prospective, job_environments=environments,
+            verified_e1=verified_e1)
+        if prospective:
+            for decision in launcher_decisions:
+                job = decision["job"]
+                decision["environment"] = environments.get(job, {"status": "missing-job-environment"})
+                veto = apply_job_environment(job, environments, "pass")
+                if veto != "pass":
+                    if decision["edge"] == "step":
+                        step_edges.pop((job, decision["step"]), None)
+                    else:
+                        allocation_edges.pop(job, None)
+                    if decision["status"] == "unique":
+                        decision.update(status=veto, calls=[])
+        if failures:
+            allocation_edges, step_edges = {}, {}
+            for decision in launcher_decisions:
+                decision.update(status="incomplete-source", calls=[])
+        launcher_decisions.extend(e1_decisions)
         for operation in operations:
             step = (operation.get("tree") or {}).get("step")
             if step is not None and str(step).isdecimal():
@@ -973,7 +1017,10 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     for row in launcher_decisions:
         if row.get("edge") == "allocation" and row.get("calls") == links.get(row["job"]) and len(row.get("calls", [])) == 1:
             submitted[row["job"]] = dict(call=row["calls"][0], evidence=[dict(file="operator/launcher-evidence.json", exec=row["exec"])])
+    from .isc_campaign_q2_clock import synchronized_projection
+    clock_projection = synchronized_projection(calls, operations, set(job_inventory)) if guarded else None
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
+                q2_synchronised_clock_v4=clock_projection,
                 boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=public_ops, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,
                 patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
