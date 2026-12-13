@@ -33,7 +33,7 @@
     "review/isc27_v4/stage_campaign/final_freeze/deployment/prepare.py": "233d1fd72ae9ad7a4fbf035b2bd35f273b8172d52a778fae557a650f6c2461ed",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/prepare_project.py": "1b68d31dd7f7846bb904553c4af758af2d0176cca2188c1f2492c9509e59f7c1",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/pretrial.yml": "bcb82e8a23e01a31156d1f3ad4336d7b4a5f06e0980e890319432953bc4ed99f",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader-package.json": "e5dbf63ecad56f98ece9f5143a588963d7c840a980a5bf3ecbff0aa90ded23bc",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader-package.json": "584deaaef3ca6a441ed756df01199e727e11a17ed9ae7c7434ca1913aabdb243",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/receiver.yml": "4f8313787cd9c1a8e4eb347ab1e4976770ee4c7c96184ac8eb60895c1cba9b04",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/receiver_window.py": "085085162bd2d0b4895ad94b55937c7035ab5cebd938b5f5cdca9ac8385aa43f",
@@ -90,7 +90,7 @@
     "review/isc27_v4/stage_campaign/round1/handoff/profile.json": "808e81f9d80d94dc62a99fe8ec89b210f13eafe3ea7c8548da2e5a2c4c0c0e70",
     "review/isc27_v4/stage_campaign/round1/storage/packet.py": "c73525bf294cf313fa427a52659b76e9e8b2dfe907d0374eb9512a7a88fd67e5",
     "review/isc27_v4/stage_campaign/round1/storage/time_limits.py": "37f03fd60931cebcd289e04dbd68df6d2bbef06904cee24fd0a9d1d81798ca73",
-    "review/isc27_v4/stage_campaign/round4/controls.pyz": "0b3c9697e6b0f2a75edbf2f6998ca7875cfc11a977d7991e33bc45be409e9a98",
+    "review/isc27_v4/stage_campaign/round4/controls.pyz": "c505cfe17a950b8e8c57d83a6289b1bcbe9c4bb077e62fb609c34df0c46be4c9",
     "review/isc27_v4/stage_campaign/stable_launcher/install.yml": "e0f2f8ddc2ecc6775570a1739f9a463c9817cdadfaf2b5c56fe20c1e7e48bfe4",
     "review/isc27_v4/stage_campaign/stable_launcher/profile.yml": "dd7d97288d08276d0200aad9a639e9211820f2fea943af5e0fe7b90314afec1f",
     "review/isc27_v4/stage_f24/release_bundle/runtime.pyz": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
@@ -104,7 +104,7 @@
     "src/ambit/isc_campaign_q3_submissions.py": "f5518b0f328ea0c7b574d08ba7bb578fa0c7c94bac16e236c9fb1daf07c7db73",
     "src/ambit/isc_campaign_shell_site.py": "85a7cae8549b088ee17bd506f9664aeb83cb2e81228afaa284563440ece5778c",
     "src/ambit/isc_campaign_v4_analysis.py": "b5409fa496146f5ab9be505300aabdcea2105030aaa169b468ad584d03a58ccf",
-    "src/ambit/isc_campaign_v4_normalize.py": "828151c9da6024c636cd459fac3940a07641cae97e77a9c1c39b8b416b3ffafe",
+    "src/ambit/isc_campaign_v4_normalize.py": "52dab4e63cdc0b92940a37f2051ffffd054f7eaf33e48d21307559a9fff2146b",
     "src/ambit/isc_campaign_witnesses.py": "a92b73616ad623570abf53c31571a47eca45c68041f6f4c3bc290b933d9e7d81",
     "src/ambit/isc_campaign_worker_tree.py": "855ffbc1714c5ae20023691a7b72c947dd5a2ed4c53a26907ceb9629d422ae06",
     "src/ambit/isc_f23_prolog.py": "e4f3cee099e1049439903475e1f6e6386649ea3d3f450990d7a2ccb6a9d70035",
@@ -119,6 +119,6 @@
     "src/ambit/isc_writable_roots.py": "d7e24bc9128ae1f8d22bf3246272f84e86c5d9a97a6bfadff9dadbd0c51b9786",
     "src/ambit/slurm_spank/launcher_receipt.c": "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55"
   },
-  "source_revision": "c8895c846cdfdcda5bb49e346060634700f77532",
-  "source_tree": "dce37c81fe4d42cd2d56902e80170fef3058b3b0"
+  "source_revision": "b1366392c95bf78e580d81e7f0f8a59e23d1871b",
+  "source_tree": "d32622dd556fe209c7eeff5029266291074134f4"
 }
