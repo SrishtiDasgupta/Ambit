@@ -1,0 +1,44 @@
+{
+  "harness/journal/direct-one-transcript.json": {
+    "returned": {
+      "output": "srun: Prolog hung on node white-lion-node1\n64513 788480 root 444",
+      "exit_code": 0,
+      "error": null
+    }
+  },
+  "harness/journal/direct-two-transcript.json": {
+    "returned": {
+      "output": "srun: Prolog hung on node white-lion-node1\n64513 788480 root 444",
+      "exit_code": 0,
+      "error": null
+    }
+  },
+  "job-16881/qualification.json": {
+    "coverage": {
+      "binding_ready_boottime_ns": 483906742165638,
+      "capture_started_boottime_ns": 483887139791638,
+      "cgroup_first_seen_boottime_ns": 483887139791638,
+      "first_unbound_event_boottime_ns": null,
+      "flags": [
+        "binding-after-cgroup-seen"
+      ],
+      "unbound_event_status": "no-event-witness-in-gap"
+    },
+    "status": "retained",
+    "stack_restored": true
+  },
+  "job-16882/qualification.json": {
+    "coverage": {
+      "binding_ready_boottime_ns": 483930758700444,
+      "capture_started_boottime_ns": 483912595694069,
+      "cgroup_first_seen_boottime_ns": 483912595694069,
+      "first_unbound_event_boottime_ns": null,
+      "flags": [
+        "binding-after-cgroup-seen"
+      ],
+      "unbound_event_status": "no-event-witness-in-gap"
+    },
+    "status": "retained",
+    "stack_restored": true
+  }
+}

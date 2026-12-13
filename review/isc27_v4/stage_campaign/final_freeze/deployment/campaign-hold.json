@@ -1,0 +1,5 @@
+{
+  "paused": true,
+  "reason": "Direct srun controls 16881 and 16882 have no credited step under the root-owned-only guard.",
+  "release_requires_review": true
+}

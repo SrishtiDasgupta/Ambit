@@ -1,0 +1,36 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3.10 -B - <<'PY'
+        import json
+        from pathlib import Path
+        from src.ambit.isc_scope_replay_source import read_transport
+        from src.ambit.isc_launcher_replay import generations
+        from src.ambit.isc_launcher_guard import generation_guard, merge_inventories
+        root=Path('/nfshome/ambit-round1-sealed/isc-campaign-shell-{{ tag }}')
+        read=lambda p: json.loads(p.read_bytes())
+        cat=merge_inventories(read(root/'operator/launcher-evidence.json')['inventories'])
+        data=read(root/'manifest.json')
+        res=[]
+        for ar in data['archives']:
+            if ar['host']!='white-lion-login':continue
+            rp=read_transport(root/ar['path'],expected_host=ar['host'],expected_job=ar['job'],expected_transport_sha256=ar['sha256'],directory=ar.get('directory',''))
+            for g in generations(rp):
+                if g['filename']!='/usr/bin/srun':continue
+                guard=generation_guard(g,cat,require_site_prefix=True,strict_inputs=True)
+                opens=[o for o in g['opens'] if o['ordinal'] in guard['unknown_ordinals']]
+                hook=[o for o in g['opens'] if o.get('path','') and o['path'].endswith('/observer.so')]
+                res.append(dict(pid=g['pid'],session=g['sid'],complete=g['complete'],status=guard['status'],unknown=opens,observer=hook))
+        result=dict(launchers=res,prefixes={})
+        for p in (root/'operator').glob('*.prefix.json'):
+            pre=read(p);result['prefixes'][pre['host']]=pre.get('observer')
+        print(json.dumps(result))
+        PY
+      args: {chdir: '/nfshome/ambit-final-releases/{{ source_rev }}'}
+      register: analysis
+      changed_when: false
+    - copy: {content: '{{ analysis.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false

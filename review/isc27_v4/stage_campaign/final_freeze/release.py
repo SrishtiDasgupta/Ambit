@@ -54,6 +54,11 @@ def release(ref: str) -> dict:
     prefix_source = Path("src/ambit/isc_site_prefix.py")
     if files(prefix_source):
         sources.append(prefix_source)
+    # Include the fixed launcher input policy and site evidence in its release.
+    stable = CAMPAIGN / "stable_launcher"
+    if files(stable / "install.yml"):
+        sources.extend([Path("src/ambit/isc_scope_e1_live.py"), Path("src/ambit/isc_campaign_witnesses.py"),
+                        CAMPAIGN / "readiness_round1/site.py", stable / "install.yml", stable / "profile.yml"])
     packages = [Path("deploy/ansible")/s for s in ("isc_campaign_shell_control.yml",
         "isc_campaign_shell_export.yml", "isc_f23_prolog_config.yml", "isc_campaign_srun_ports.yml",
         "files/isc_campaign_egress/worker.nft")]

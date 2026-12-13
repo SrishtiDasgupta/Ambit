@@ -1,0 +1,73 @@
+
+PLAY [all] *********************************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  13:19:10 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  13:19:11 +0100 (0:00:00.523)       0:00:00.530 ******* 
+ok: [white-lion-login] => {
+    "info.stdout_lines": [
+        "f: /etc/resolv.conf",
+        "drwxr-xr-x root            root            /",
+        "drwxr-xr-x root            root            etc",
+        "lrwxrwxrwx root            root            resolv.conf -> ../run/systemd/resolve/stub-resolv.conf",
+        "drwxr-xr-x root            root              ..",
+        "drwxr-xr-x root            root              run",
+        "drwxr-xr-x root            root              systemd",
+        "drwxr-xr-x systemd-resolve systemd-resolve   resolve",
+        "-rw-r--r-- systemd-resolve systemd-resolve   stub-resolv.conf",
+        "f: /etc/localtime",
+        "drwxr-xr-x root root /",
+        "drwxr-xr-x root root etc",
+        "lrwxrwxrwx root root localtime -> /usr/share/zoneinfo/Etc/UTC",
+        "drwxr-xr-x root root   /",
+        "drwxr-xr-x root root   usr",
+        "drwxr-xr-x root root   share",
+        "drwxr-xr-x root root   zoneinfo",
+        "drwxr-xr-x root root   Etc",
+        "-rw-r--r-- root root   UTC",
+        "0 666 5 /dev/null",
+        "0 666 10 /dev/urandom",
+        "0 444 555693 /etc/slurm/plugstack.conf"
+    ]
+}
+ok: [white-lion-node1] => {
+    "info.stdout_lines": [
+        "f: /etc/resolv.conf",
+        "drwxr-xr-x root            root            /",
+        "drwxr-xr-x root            root            etc",
+        "lrwxrwxrwx root            root            resolv.conf -> ../run/systemd/resolve/stub-resolv.conf",
+        "drwxr-xr-x root            root              ..",
+        "drwxr-xr-x root            root              run",
+        "drwxr-xr-x root            root              systemd",
+        "drwxr-xr-x systemd-resolve systemd-resolve   resolve",
+        "-rw-r--r-- systemd-resolve systemd-resolve   stub-resolv.conf",
+        "f: /etc/localtime",
+        "drwxr-xr-x root root /",
+        "drwxr-xr-x root root etc",
+        "lrwxrwxrwx root root localtime -> /usr/share/zoneinfo/Etc/UTC",
+        "drwxr-xr-x root root   /",
+        "drwxr-xr-x root root   usr",
+        "drwxr-xr-x root root   share",
+        "drwxr-xr-x root root   zoneinfo",
+        "drwxr-xr-x root root   Etc",
+        "-rw-r--r-- root root   UTC",
+        "0 666 5 /dev/null",
+        "0 666 10 /dev/urandom",
+        "0 444 789385 /etc/slurm/plugstack.conf"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  13:19:11 +0100 (0:00:00.024)       0:00:00.554 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.52s
+debug ------------------------------------------------------------------- 0.02s

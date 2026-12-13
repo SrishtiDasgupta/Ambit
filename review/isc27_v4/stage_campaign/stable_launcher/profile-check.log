@@ -1,0 +1,55 @@
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [Install campaign helpers in the private orchestrator] ********************
+Sunday 13 December 2026  13:18:49 +0100 (0:00:00.007)       0:00:00.007 ******* 
+skipping: [white-lion-node1] => (item=isc_scope_e1_live) 
+skipping: [white-lion-node1] => (item=isc_campaign_shell_site) 
+skipping: [white-lion-node2] => (item=isc_scope_e1_live) 
+skipping: [white-lion-node2] => (item=isc_campaign_shell_site) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3] => (item=isc_scope_e1_live) 
+skipping: [white-lion-node3] => (item=isc_campaign_shell_site) 
+skipping: [white-lion-node3]
+skipping: [white-lion-node4] => (item=isc_scope_e1_live) 
+skipping: [white-lion-node4] => (item=isc_campaign_shell_site) 
+skipping: [white-lion-node4]
+changed: [white-lion-login] => (item=isc_scope_e1_live)
+changed: [white-lion-login] => (item=isc_campaign_shell_site)
+
+TASK [copy] ********************************************************************
+Sunday 13 December 2026  13:18:53 +0100 (0:00:03.775)       0:00:03.783 ******* 
+changed: [white-lion-login] => (item=site.py)
+changed: [white-lion-node3] => (item=site.py)
+changed: [white-lion-node4] => (item=site.py)
+changed: [white-lion-node2] => (item=site.py)
+changed: [white-lion-node1] => (item=site.py)
+changed: [white-lion-login] => (item=site.json)
+changed: [white-lion-node3] => (item=site.json)
+changed: [white-lion-node2] => (item=site.json)
+changed: [white-lion-node4] => (item=site.json)
+changed: [white-lion-node1] => (item=site.json)
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  13:18:57 +0100 (0:00:04.824)       0:00:08.608 ******* 
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  13:18:59 +0100 (0:00:01.115)       0:00:09.724 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 4.82s
+Install campaign helpers in the private orchestrator -------------------- 3.78s
+command ----------------------------------------------------------------- 1.12s

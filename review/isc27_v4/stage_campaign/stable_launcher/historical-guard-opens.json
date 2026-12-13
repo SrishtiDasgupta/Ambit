@@ -1,0 +1,1501 @@
+[
+  {
+    "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/a731ae8b-1b57-48a0-96df-5c1b1201bcae/113",
+    "filename": "/usr/bin/sbatch",
+    "pid": 2246246,
+    "sid": 2246245,
+    "host": "white-lion-login",
+    "complete": true,
+    "exit_sequence": 921,
+    "job": null,
+    "prints": [
+      "16877"
+    ],
+    "receipts": [],
+    "opens": [
+      {
+        "ordinal": 74418,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          86606
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796996375323151321
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74423,
+        "flags": 0,
+        "requested": "/opt/ambit/launcher-receipt-q1/slurm.conf",
+        "path": "/opt/ambit/launcher-receipt-q1/slurm.conf",
+        "object": [
+          252,
+          1,
+          86826
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797158711646873748
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74424,
+        "flags": 524288,
+        "requested": "/etc/nsswitch.conf",
+        "path": "/etc/nsswitch.conf",
+        "object": [
+          252,
+          1,
+          77113
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1775823646455571702
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74425,
+        "flags": 524288,
+        "requested": "/etc/passwd",
+        "path": "/etc/passwd",
+        "object": [
+          252,
+          1,
+          49370
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796646424015155024
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74446,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          86606
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796996375323151321
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74454,
+        "flags": 524288,
+        "requested": "/opt/ambit/launcher-receipt-q1/plugstack.conf",
+        "path": "/opt/ambit/launcher-receipt-q1/plugstack.conf",
+        "object": [
+          252,
+          1,
+          86827
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797158711646873748
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74457,
+        "flags": 524288,
+        "requested": "/etc/host.conf",
+        "path": "/etc/host.conf",
+        "object": [
+          252,
+          1,
+          81
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1650679797167923714
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74458,
+        "flags": 524288,
+        "requested": "/etc/resolv.conf",
+        "path": "/run/systemd/resolve/stub-resolv.conf",
+        "object": [
+          0,
+          26,
+          1085
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1795022268524000000
+          }
+        ],
+        "earliest": 1797159084910771342
+      },
+      {
+        "ordinal": 74459,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          530030
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1781187459949873871
+          }
+        ],
+        "earliest": 1797159084910771342
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/6c8c2df9-1635-4bdd-b59e-e4fd375331a7/5",
+    "filename": "/usr/bin/srun",
+    "pid": 2122283,
+    "sid": 2122256,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 793,
+    "job": "16874",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16874,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2122283,
+        "sid": 2122256
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 1099,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1106,
+        "flags": 0,
+        "requested": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "path": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "object": [
+          252,
+          1,
+          787831
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1107,
+        "flags": 0,
+        "requested": "/etc/slurm/slurm.conf",
+        "path": "/etc/slurm/slurm.conf",
+        "object": [
+          252,
+          1,
+          787925
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1108,
+        "flags": 524288,
+        "requested": "/etc/nsswitch.conf",
+        "path": "/etc/nsswitch.conf",
+        "object": [
+          252,
+          1,
+          77117
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1775823646200089758
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1109,
+        "flags": 524288,
+        "requested": "/etc/passwd",
+        "path": "/etc/passwd",
+        "object": [
+          252,
+          1,
+          2404
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1790866201801252164
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1130,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1138,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "path": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "object": [
+          252,
+          1,
+          787830
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1139,
+        "flags": 524288,
+        "requested": "/etc/slurm/plugstack.conf",
+        "path": "/etc/slurm/plugstack.conf",
+        "object": [
+          252,
+          1,
+          789368
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157440848371961
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157812891809769
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797158006433274765
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1140,
+        "flags": 524288,
+        "requested": "/opt/ambit/slurm-observer/212198491b403174fcac1dddb7358fad7126bf19781487447b4b8aa3d71ad56c/observer.so",
+        "path": "/opt/ambit/slurm-observer/212198491b403174fcac1dddb7358fad7126bf19781487447b4b8aa3d71ad56c/observer.so",
+        "object": [
+          252,
+          1,
+          588812
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797157438296458127
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1141,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "path": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "object": [
+          252,
+          1,
+          1034310
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1143,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1169,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1174,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1204,
+        "flags": 524288,
+        "requested": "/etc/host.conf",
+        "path": "/etc/host.conf",
+        "object": [
+          252,
+          1,
+          81
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1650679797167923714
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1205,
+        "flags": 524288,
+        "requested": "/etc/resolv.conf",
+        "path": "/run/systemd/resolve/stub-resolv.conf",
+        "object": [
+          0,
+          26,
+          1058
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796681362000000000
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1206,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1207,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157458312748845
+      },
+      {
+        "ordinal": 1208,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157458312748845
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4d1939ad-56d2-4ba0-ad43-10c0669d7c44/2",
+    "filename": "/usr/bin/srun",
+    "pid": 2125491,
+    "sid": 2125468,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 746,
+    "job": "16875",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16875,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2125491,
+        "sid": 2125468
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 299,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 306,
+        "flags": 0,
+        "requested": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "path": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "object": [
+          252,
+          1,
+          787831
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 307,
+        "flags": 0,
+        "requested": "/etc/slurm/slurm.conf",
+        "path": "/etc/slurm/slurm.conf",
+        "object": [
+          252,
+          1,
+          787925
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 308,
+        "flags": 524288,
+        "requested": "/etc/nsswitch.conf",
+        "path": "/etc/nsswitch.conf",
+        "object": [
+          252,
+          1,
+          77117
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1775823646200089758
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 309,
+        "flags": 524288,
+        "requested": "/etc/passwd",
+        "path": "/etc/passwd",
+        "object": [
+          252,
+          1,
+          2404
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1790866201801252164
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 330,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 338,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "path": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "object": [
+          252,
+          1,
+          787830
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 339,
+        "flags": 524288,
+        "requested": "/etc/slurm/plugstack.conf",
+        "path": "/etc/slurm/plugstack.conf",
+        "object": [
+          252,
+          1,
+          789368
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157440848371961
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157812891809769
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797158006433274765
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 340,
+        "flags": 524288,
+        "requested": "/opt/ambit/slurm-observer/7885690607291b8e83af1823fb7f72468e99ac2883147cffc06c3e97166bea8e/observer.so",
+        "path": "/opt/ambit/slurm-observer/7885690607291b8e83af1823fb7f72468e99ac2883147cffc06c3e97166bea8e/observer.so",
+        "object": [
+          252,
+          1,
+          589007
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797157810331896205
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 341,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "path": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "object": [
+          252,
+          1,
+          1034310
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 343,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 349,
+        "flags": 524288,
+        "requested": "/etc/host.conf",
+        "path": "/etc/host.conf",
+        "object": [
+          252,
+          1,
+          81
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1650679797167923714
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 350,
+        "flags": 524288,
+        "requested": "/etc/resolv.conf",
+        "path": "/run/systemd/resolve/stub-resolv.conf",
+        "object": [
+          0,
+          26,
+          1058
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796681362000000000
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 351,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 352,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157830223213823
+      },
+      {
+        "ordinal": 353,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797157830223213823
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/cd49bcdd-0608-48c3-bf91-d6f3007ac3bf/2",
+    "filename": "/usr/bin/srun",
+    "pid": 2126277,
+    "sid": 2126254,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 810,
+    "job": "16876",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16876,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2126277,
+        "sid": 2126254
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 298,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 305,
+        "flags": 0,
+        "requested": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "path": "/etc/slurm/flexcluster-ambit-slurm.conf",
+        "object": [
+          252,
+          1,
+          787831
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122982464362
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 306,
+        "flags": 0,
+        "requested": "/etc/slurm/slurm.conf",
+        "path": "/etc/slurm/slurm.conf",
+        "object": [
+          252,
+          1,
+          787925
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157177785254390
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 307,
+        "flags": 524288,
+        "requested": "/etc/nsswitch.conf",
+        "path": "/etc/nsswitch.conf",
+        "object": [
+          252,
+          1,
+          77117
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1775823646200089758
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 308,
+        "flags": 524288,
+        "requested": "/etc/passwd",
+        "path": "/etc/passwd",
+        "object": [
+          252,
+          1,
+          2404
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1790866201801252164
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 329,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 337,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "path": "/etc/slurm/flexcluster-ambit.plugstack.conf",
+        "object": [
+          252,
+          1,
+          787830
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797112122978464497
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 338,
+        "flags": 524288,
+        "requested": "/etc/slurm/plugstack.conf",
+        "path": "/etc/slurm/plugstack.conf",
+        "object": [
+          252,
+          1,
+          789368
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157440848371961
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797157812891809769
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1797158006433274765
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 339,
+        "flags": 524288,
+        "requested": "/opt/ambit/slurm-observer/9814e87636d9b03ad9cf3489a2005044367acee2fd57f81a3c5ff4c8d32e2691/observer.so",
+        "path": "/opt/ambit/slurm-observer/9814e87636d9b03ad9cf3489a2005044367acee2fd57f81a3c5ff4c8d32e2691/observer.so",
+        "object": [
+          252,
+          1,
+          589213
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797158003853361877
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 340,
+        "flags": 524288,
+        "requested": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "path": "/etc/slurm/flexcluster-ambit-egress.conf",
+        "object": [
+          252,
+          1,
+          1034310
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          },
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796429621682353871
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 342,
+        "flags": 524288,
+        "requested": "/etc/ld.so.cache",
+        "path": "/etc/ld.so.cache",
+        "object": [
+          252,
+          1,
+          3099
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796710870232331009
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 348,
+        "flags": 524288,
+        "requested": "/etc/host.conf",
+        "path": "/etc/host.conf",
+        "object": [
+          252,
+          1,
+          81
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1650679797167923714
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 349,
+        "flags": 524288,
+        "requested": "/etc/resolv.conf",
+        "path": "/run/systemd/resolve/stub-resolv.conf",
+        "object": [
+          0,
+          26,
+          1058
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1796681362000000000
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 350,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 351,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797158023918487025
+      },
+      {
+        "ordinal": 352,
+        "flags": 524288,
+        "requested": "/etc/hosts",
+        "path": "/etc/hosts",
+        "object": [
+          252,
+          1,
+          1045893
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "verified-nonlibrary",
+            "path": null,
+            "ctime_ns": 1785591856355585622
+          }
+        ],
+        "earliest": 1797158023918487025
+      }
+    ]
+  }
+]

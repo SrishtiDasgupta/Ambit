@@ -1,0 +1,41 @@
+
+PLAY [all] *********************************************************************
+
+TASK [Verify and preserve the closed control f23e2e1797164514] *****************
+Sunday 13 December 2026  13:39:44 +0100 (0:00:00.006)       0:00:00.006 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [Verify and preserve the closed control f23e2e1797164940] *****************
+Sunday 13 December 2026  13:39:46 +0100 (0:00:01.857)       0:00:01.864 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+
+TASK [Verify and preserve the closed control f23e2e1797164514] *****************
+Sunday 13 December 2026  13:39:48 +0100 (0:00:01.911)       0:00:03.775 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  13:39:50 +0100 (0:00:01.861)       0:00:05.637 ******* 
+=============================================================================== 
+Verify and preserve the closed control f23e2e1797164940 ----------------- 1.91s
+Verify and preserve the closed control f23e2e1797164514 ----------------- 1.86s
+Verify and preserve the closed control f23e2e1797164514 ----------------- 1.86s
