@@ -43,7 +43,8 @@
     "review/isc27_v4/stage_campaign/final_freeze/deployment/replay.yml": "518c75b4c95d2f2ea631943d8dd8145457e1290976e22ab7d2862547b6e9994b",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/reset_control.sh": "8c44c67bbbbc7363828e6d2ffba88bda0de0ead8fa402b799b65ea967b98eb42",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/reset_restore.yml": "e3dd223d8754a914c1775de016fca71c011368d663beabdc4378a8120f4a4777",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/run.sh": "6836ca836373ea0fa636627d6f96f3a7de03853a29870af06cc1d1989b61ea20",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/resume-pre-agent.yml": "f0c2dd5911e60855de5c7e5299bf00ad095f4a6b91cb56d26678e8939ad41d9e",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/run.sh": "b5711fd2d8410a22ba27e7d543626b13106b39d22d0c4cd7bf127d12b17e108b",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/runtime_acl.py": "d7e2e804db91347fca825c8d05ca890f6b3cc1f692bf36b46c21bb5dcaee0b86",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/site_state.yml": "7a688c28e8930fe73f34af1dc763df1109010910e6c098fdd623cd264b76af74",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/slurm_client_paths.yml": "59e5747c351be577b045e7aae2f8e3092515ece8b384ac108f24e27f85afa5db",
@@ -125,6 +126,6 @@
     "src/ambit/isc_writable_roots.py": "d7e24bc9128ae1f8d22bf3246272f84e86c5d9a97a6bfadff9dadbd0c51b9786",
     "src/ambit/slurm_spank/launcher_receipt.c": "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55"
   },
-  "source_revision": "4669594a9b1d213574c22237445461b020b617e4",
+  "source_revision": "dc899a7c72dc992afb0225b472fef1e69d7a9496",
   "source_tree": "50cb48c9cc7081b8e57676c6a80e3d7ea36b773c"
 }
