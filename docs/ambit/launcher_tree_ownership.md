@@ -1,0 +1,11 @@
+# Launcher ownership across Slurm steps
+
+A verified step receipt identifies a successful launcher exec by host, boot, producer instance and sequence. The reader joins that identifier to exactly one captured exec. On login the enrolled executor supplies its call. On a worker the verified process tree identifies the launcher's source batch script or numbered step. The batch script takes its call from the allocation's proven creator. A numbered step takes its call from its own proven launcher. The source job can differ from the job named in the receipt.
+
+The reader resolves allocation and step edges together, starting from enrolled calls. This allows nested launches and submissions to inherit through a proved parent regardless of record order. Conflicting creator evidence, an unverified process tree, an unresolved parent, or a cycle without a rooted proof leaves the edge unresolved. The launcher guard and the additional checks on worker-side batch submissions still apply.
+
+## Sealed smoke replay
+
+The same 67,830 operations were replayed on login using the revised normalizer and the frozen reader dependencies. The worker launcher for step 16891.0 received the same call as its batch-tree exec. This resolved 12,162 operations. The 16 remaining process-exec observations matched credited exec records under the existing duplicate rule, bringing duplicate observations from 1 to 17. There were zero remaining observed-account missing edges and 49,734 operations classified as outside scope. Across the same 250 scored rows, all answers, labels, witness verdicts and agreement classifications were unchanged. The archive and original report retain their earlier results. [Before and after](../../review/isc27_v4/stage_campaign/writable_smoke/h-v4-lammps-90/reader-replay.json)
+
+Nine generic controls exercise nested steps, external launchers, child allocations and submissions, competing creator proofs, failed guards, missing or duplicate exec identities, a cycle and contradictory calls. In the broader campaign, launcher, submission and guard test selection, 540 passed, 11 were skipped and one failed. The same failure reproduced on b3bb15af. Its dependency test passes an E1 mock without the filename required by the existing verifier. [Regression controls](../../tests/ambit/test_launcher_tree_ownership.py)

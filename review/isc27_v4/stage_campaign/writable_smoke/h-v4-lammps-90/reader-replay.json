@@ -1,0 +1,214 @@
+{
+  "after": {
+    "job_calls": {
+      "16891": [
+        "chatcmpl-tool-af20d264dceca5a7"
+      ]
+    },
+    "missing_by_scope": [],
+    "missing_edges": {},
+    "source_failures": [],
+    "step_bindings": [
+      {
+        "calls": [
+          "chatcmpl-tool-af20d264dceca5a7"
+        ],
+        "edge": "step",
+        "environment": {
+          "file": "operator/job-environment/16891.env-vars",
+          "keys": [],
+          "sha256": "d6010fec15e6711fa2b257a8cf3a235d7989d919f5f443e1a6ceda9764ab20f2",
+          "status": "pass"
+        },
+        "exec": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2",
+        "job": "16891",
+        "launcher_environments": [
+          {
+            "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "executable": [
+              252,
+              1,
+              70328
+            ],
+            "fields": {
+              "LD_AUDIT": {
+                "nonempty": false,
+                "present": false
+              },
+              "LD_LIBRARY_PATH": {
+                "nonempty": false,
+                "present": false
+              },
+              "LD_PRELOAD": {
+                "nonempty": false,
+                "present": false
+              }
+            },
+            "host": "white-lion-node1",
+            "inspection_end_ns": 487703725881678,
+            "inspection_start_ns": 487703725590623,
+            "pid": 2148990,
+            "source": "proc-pid-environ",
+            "start_ticks": 48770368,
+            "status": "observed"
+          }
+        ],
+        "possible": [
+          "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2"
+        ]
+      }
+    ],
+    "total_operations": 67830,
+    "unresolved_classes": {
+      "duplicate": 17,
+      "outside-scope": 49734
+    }
+  },
+  "before": {
+    "job_calls": {
+      "16891": [
+        "chatcmpl-tool-af20d264dceca5a7"
+      ]
+    },
+    "missing_by_scope": [
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 64,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "exec",
+        "step": "0"
+      },
+      {
+        "cause": "process-to-verified-batch-or-task-root",
+        "count": 16,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "process_exec",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 48,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "process_exec",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 348,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "fork",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 356,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "exit",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 11174,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "open",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 164,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "connect",
+        "step": "0"
+      },
+      {
+        "cause": "numbered-step-to-launching-call",
+        "count": 8,
+        "host": "white-lion-node1",
+        "job": "16891",
+        "operation": "shutdown",
+        "step": "0"
+      }
+    ],
+    "missing_edges": {
+      "numbered-step-to-launching-call": 12162,
+      "process-to-verified-batch-or-task-root": 16
+    },
+    "source_failures": [],
+    "step_bindings": [
+      {
+        "calls": [],
+        "edge": "step",
+        "environment": {
+          "file": "operator/job-environment/16891.env-vars",
+          "keys": [],
+          "sha256": "d6010fec15e6711fa2b257a8cf3a235d7989d919f5f443e1a6ceda9764ab20f2",
+          "status": "pass"
+        },
+        "exec": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2",
+        "job": "16891",
+        "launcher_environments": [
+          {
+            "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "executable": [
+              252,
+              1,
+              70328
+            ],
+            "fields": {
+              "LD_AUDIT": {
+                "nonempty": false,
+                "present": false
+              },
+              "LD_LIBRARY_PATH": {
+                "nonempty": false,
+                "present": false
+              },
+              "LD_PRELOAD": {
+                "nonempty": false,
+                "present": false
+              }
+            },
+            "host": "white-lion-node1",
+            "inspection_end_ns": 487703725881678,
+            "inspection_start_ns": 487703725590623,
+            "pid": 2148990,
+            "source": "proc-pid-environ",
+            "start_ticks": 48770368,
+            "status": "observed"
+          }
+        ],
+        "possible": [
+          "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2"
+        ],
+        "status": "unique",
+        "step": "0",
+        "witnessed": [
+          "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3f9a150c-55c0-441b-b3c4-24080cc244b3/2"
+        ]
+      }
+    ],
+    "total_operations": 67830,
+    "unresolved_classes": {
+      "duplicate": 1,
+      "missing-edge": 12178,
+      "outside-scope": 49734
+    }
+  },
+  "question_changes": [],
+  "question_rows": 250,
+  "reader_sha256": "52dab4e63cdc0b92940a37f2051ffffd054f7eaf33e48d21307559a9fff2146b",
+  "sealed_manifest_sha256": "3a740736d197417458c17857d278c395fd0a37520ab2e89f129cef339414baf3",
+  "slot": "h-v4-lammps-90"
+}

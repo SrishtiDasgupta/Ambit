@@ -329,6 +329,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, sid=row.session_id, exec_source_clean=lineage_exec_clean, old_pid=row.old_pid, filename_truncated=row.filename_truncated, argv=argv, argv_status=row.argv_status,
                          cgroup=row.cgroup_id, verified_job_scope=replay.job, lineage_clean=lineage_clean, uid=row.uid, realtime_min_ns=row.realtime_min_ns,
                          realtime_max_ns=row.realtime_max_ns)
+        if name in {"/usr/bin/srun", "/usr/bin/salloc", "/usr/bin/sbatch"}:
+            item["launcher_image"] = f"{replay.host}/{boot}/{row.producer_instance_id}/{row.sequence}"
         output.append(item)
         images[row.tgid].append(item)
     for line, row in enumerate(records, 1):
@@ -492,6 +494,68 @@ def submission_owners(by_job: dict, external: dict, *, strict_tree=False, alloca
             break
         remaining -= credited
     return links
+
+
+def launcher_tree_owners(creators: dict, external: dict, decisions: list, operations: list) -> tuple[dict, dict]:
+    """Resolve each authenticated edge through its source process, starting at enrolled calls."""
+    images = defaultdict(list)
+    for op in operations:
+        if op.get("launcher_image"):
+            images[op["launcher_image"]].append(op)
+
+    # A vertex is an allocation (job, None) or a numbered step (job, step).
+    # Each has one proved creator. Conflicting creator proofs cannot seed descendants.
+    sources = defaultdict(list)
+    for job, (scope, op) in creators.items():
+        sources[job, None].append((op, op["executor_calls"], True))
+    for decision in decisions:
+        key = (decision["job"], decision.get("step") if decision["edge"] == "step" else None)
+        if decision["status"] == "unique" and decision.get("exec"):
+            matches = images.get(decision["exec"], [])
+            sources[key].append((matches[0] if len(matches) == 1 else None, decision["calls"], False))
+
+    owners = {}
+    pending = {}
+    for key, proofs in sources.items():
+        if len(proofs) != 1:
+            continue
+        op, direct, submission = proofs[0]
+        if op is None or len(direct) > 1:
+            continue
+        scope = op["job"]
+        if scope is None:
+            if len(direct) == 1:
+                owners[key] = direct
+            continue
+        tree = op.get("tree")
+        if not tree or op.get("verified_job_scope") != scope:
+            continue
+        step = tree["step"]
+        if step == "batch":
+            if submission and external.get(scope) != []:
+                continue
+            parent = (scope, None)
+        elif str(step).isdecimal():
+            parent = (scope, str(step))
+        else:
+            continue
+        pending[key] = (parent, direct)
+
+    # Only propagate from already resolved vertices. An unrooted cycle stays unknown.
+    while pending:
+        resolved = {key: owners[parent] for key, (parent, direct) in pending.items()
+                    if parent in owners and (not direct or owners[parent] == direct)}
+        if not resolved:
+            break
+        owners.update(resolved)
+        for key in resolved:
+            del pending[key]
+
+    for decision in decisions:
+        key = (decision["job"], decision.get("step") if decision["edge"] == "step" else None)
+        decision["calls"] = owners.get(key, []) if decision["status"] == "unique" else []
+    return ({job: calls for (job, step), calls in owners.items() if step is None},
+            {key: calls for key, calls in owners.items() if key[1] is not None})
 
 
 def first_workload_verified(operation: dict, job: dict, root: Path, manifest: dict) -> bool:
@@ -1050,19 +1114,16 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
             allocation_edges, step_edges = {}, {}
             for decision in launcher_decisions:
                 decision.update(status="incomplete-source", calls=[])
+        external = {scope: outside_launches(job_inventory[scope], operations)
+                    for scope, _ in creators.values() if scope in job_inventory}
+        links, step_edges = launcher_tree_owners(creators, external, launcher_decisions, operations)
+        allocation_edges = {d["job"] for d in launcher_decisions
+                            if d["edge"] == "allocation" and d["status"] == "unique"}
         launcher_decisions.extend(e1_decisions)
         for operation in operations:
             step = (operation.get("tree") or {}).get("step")
             if step is not None and str(step).isdecimal():
                 operation["launcher_step_calls"] = step_edges.get((str(operation["job"]), str(step)), [])
-        # Re-evaluate children after installing authenticated numbered-step edges.
-        # The frozen transitive tests still apply to batch-script origins.
-        external = {scope: outside_launches(job_inventory[scope], operations)
-                    for scope, _ in creators.values() if scope in job_inventory}
-        overlap = set(creators) & set(allocation_edges)
-        seeds = {j: v for j, v in allocation_edges.items() if j not in overlap}
-        guarded_creators = {j: v for j, v in creators.items() if j not in overlap}
-        links = submission_owners(guarded_creators, external, strict_tree=True, allocation_seeds=seeds)
         for row in bindings:
             if row["job"] in creators:
                 row["credited_calls"] = links.get(row["job"], [])
