@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["slot == 'h-v4-noaa-51'", "original_tag == 'f23r11797192386'"]}
+    - shell: |
+        set -eu
+        test -d /var/lib/ambit-option-b/trials/{{ slot }}/dispatch-claimed
+        test ! -e /var/lib/ambit-call-boundaries/{{ slot }}
+        test ! -e /run/ambit-launches/isc-campaign-shell-{{ original_tag }}
+        test ! -e /var/tmp/isc-campaign-shell-{{ original_tag }}
+        test ! -e /nfshome/ambit-round1-sealed/{{ slot }}
+        test -z "$(squeue -h -p ambit)"
+        python3 - <<'PY'
+        import datetime,json,subprocess
+        from pathlib import Path
+        root=Path('/var/lib/ambit-option-b/trials/{{ slot }}')
+        fixture=json.loads((root/'project.json').read_bytes())
+        assert (fixture['flow'],fixture['cohort'])==('noaa','plain')
+        start=datetime.datetime.fromtimestamp((root/'dispatch-claimed').stat().st_mtime).strftime('%Y-%m-%dT%H:%M:%S')
+        assert not subprocess.check_output(['sacct','-XnP','-u','user_srishti','-S',start,'-o','JobIDRaw']).strip()
+        PY
+      changed_when: false

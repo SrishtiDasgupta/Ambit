@@ -15,9 +15,9 @@ run "$all" deploy/ansible/campaign_storage_preflight.yml -e campaign_require_sto
 python3 "$review/final_freeze/deployment/final_control.py" "$out/final-control.yml"
 python3 "$review/final_freeze/deployment/prepare.py" "$slot" "$tag" "$out/storage.log"
 minutes=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["partition_minutes"])' "$out/launch.json")
-cohort_args=()
-if [[ "$minutes" != UNLIMITED ]]; then cohort_args=(-e "f23_campaign_minutes=$minutes"); fi
-run "$all" deploy/ansible/isc_f23_prolog_config.yml "${cohort_args[@]}" -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
+cohort_args=(-e f23_mode=gate)
+if [[ "$minutes" != UNLIMITED ]]; then cohort_args+=(-e "f23_campaign_minutes=$minutes"); fi
+run "$all" deploy/ansible/isc_f23_prolog_config.yml "${cohort_args[@]}" -e f23_action=enable -e f23_tag="$tag" -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true > "$out/enable.log" 2>&1
 restore() { run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_action=restore -e f23_tag="$tag" > "$out/restore.log" 2>&1; }
 trap restore EXIT
 rc=0
