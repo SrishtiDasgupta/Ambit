@@ -1,5 +1,5 @@
 {
-  "paused": false,
-  "reason": "Pilot round 1 only. Stop after the three scheduled workflows for review.",
-  "release_requires_review": false
+  "paused": true,
+  "reason": "Pilot round one stopped at LAMMPS job 16914. Its recorded 120-minute request exceeded the 4-minute variant ceiling and Slurm cancelled it before allocation. GR4J requires operator review.",
+  "release_requires_review": true
 }
