@@ -121,9 +121,11 @@ def scoped_release(root: Path, scope: dict) -> dict:
         if str(plugin) != stage["fixed_observer"] or digest(plugin) != pin:
             raise ValueError("Fixed observer differs from the verified release")
         profile = dict(precedent["capture_profile"], observed_cgroup=scope, capture_cgroup=scope_path(scope))
-        decode_capture_profile(json.dumps(profile).encode())
+        from src.ambit.slurm_observer_service import _canonical
+        encoded = _canonical(profile)
+        decode_capture_profile(encoded)
         return dict(precedent, capture_profile=profile, scope_source_release=precedent["release_id"],
-                    scoped_profile_sha256=hashlib.sha256(json.dumps(profile,sort_keys=True).encode()).hexdigest(),
+                    scoped_profile_sha256=hashlib.sha256(encoded).hexdigest(),
                     plugstack=optional_stack(plugin, observed_job_id=int(scope["subject"])).decode())
     inputs = root / "incoming"
     inputs.mkdir(mode=0o700)

@@ -37,3 +37,34 @@ def test_srun_only_its_own_input_option_counts():
         return launcher_input(dict(filename="/usr/bin/srun",argv=argv,opens=[op]))
     assert result(["srun","-n","1","--input=/project/data","app"]) == 5
     assert result(["srun","app","--input=/project/data"]) is None
+
+
+def test_scoped_profile_uses_pinned_paths_and_canonical_encoding(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    from src.ambit import isc_scope_e1_live as live, slurm_observer_release as releases
+    from src.ambit import slurm_observer_capture as capture
+    pin = hashlib.sha256(b"observer").hexdigest()
+    directory = tmp_path / pin
+    directory.mkdir()
+    plugin = directory / "observer.so"
+    plugin.write_bytes(b"observer")
+    pins = {"observer.so": pin}
+    profile = {"cluster_name":"test"}
+    raw = {"artifacts": pins, "capture_profile": profile, "release_id": "trial"}
+    monkeypatch.setattr(live,"BASE",tmp_path)
+    monkeypatch.setattr(releases,"verify_release",lambda path:raw)
+    monkeypatch.setattr(capture,"decode_capture_profile",lambda b: verify(b))
+    from src.ambit import slurm_observer_deployment as deployment
+    monkeypatch.setattr(deployment,"optional_stack",lambda path, observed_job_id: str(path).encode())
+    (tmp_path/"staged.json").write_text(json.dumps({"releases":{"128-shared-default":"trial"},
+                                        "artifacts":pins,"fixed_observer":str(plugin)}))
+    def verify(b):
+        from src.ambit.slurm_observer_service import _canonical
+        assert _canonical(json.loads(b)) == b
+    for job in ("5","6"):
+        scope=dict(kind="slurm-job",subject=job,host="node1",boot_id="01234567-89ab-cdef-0123-456789abcdef",cgroup_id=20)
+        scoped=live.scoped_release(tmp_path,scope)
+        assert scoped["plugstack"]==str(plugin)
+        assert scoped["capture_profile"]["observed_cgroup"]==scope
+    assert not (tmp_path/"incoming").exists()
