@@ -126,6 +126,9 @@ def writable_location_guard(row: dict, inventory: dict) -> dict:
     key = row["host"], row["boot"]
     unknown, writable = [], []
     scans = inventory.get("writable_inventories", [])
+    namespaces = {op.get("mount_ns") for op in row["opens"]}
+    if len(scans) > 1:
+        scans = [scan for scan in scans if scan.get("mount_ns") in namespaces]
     scan = scans[0] if len(scans) == 1 else {}
     if row.get("complete") is not True:
         status = "incomplete-opens"

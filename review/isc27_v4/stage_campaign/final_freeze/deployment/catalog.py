@@ -48,6 +48,14 @@ else:
     current = result["inventories"][-1]
     result["inventories"].append(project_catalog(pre, current["objects"], prefix_roots(),
                                                 tag, host, result["boot"]))
+    if "writable_inventory" in pre and host == "white-lion-login":
+        scan_path = journal.with_suffix(".namespace.scan")
+        if scan_path.exists():
+            private_path(scan_path)
+            scan = json.loads(scan_path.read_bytes())
+            if (scan["tag"], scan["slot"], scan["host"], scan["boot"]) != (tag, slot, host, result["boot"]):
+                raise ValueError("Supervisor inventory scope mismatch")
+            result["inventories"].append(dict(host=host,boot=result["boot"],objects={},writable_inventory=scan))
 if result["receipt_sha256"] is None:
     raise ValueError("Missing receiver journal")
 with tarfile.open(archive) as transport:

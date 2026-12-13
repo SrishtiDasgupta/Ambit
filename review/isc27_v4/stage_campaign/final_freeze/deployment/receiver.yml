@@ -26,6 +26,14 @@
         - copy: {src: receiver_window.py, dest: '{{ private }}/receiver_window.py', owner: root, mode: '0400'}
         - command: /usr/bin/python3 -I -B {{ private }}/receiver_window.py configure {{ tag }}
       when: phase in ['install','begin']
+    - name: Request a second inventory in the login supervisor mount namespace
+      copy:
+        dest: '{{ private }}/journals/{{ tag }}.namespace.json'
+        content: "{{ {'tag':tag,'slot':slot,'package':campaign_reader_root} | to_json }}"
+        owner: root
+        mode: '0400'
+        force: false
+      when: phase == 'begin' and inventory_hostname == 'white-lion-login' and writable_inventory | default(false) | bool
     - name: Seal site library identities before opening the receiver
       command:
         argv: "{{ ['/usr/bin/python3.10','-B','-m','src.ambit.isc_site_prefix',private + '/journals',tag] + ([slot] if writable_inventory | default(false) | bool else []) }}"

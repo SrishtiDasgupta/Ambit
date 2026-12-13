@@ -65,6 +65,8 @@ def verified_scan(slot: str, profile: dict) -> dict:
     public = Path("/nfshome/ambit-projects")
     work = public / slot / "project"
     scan = inventory(work)
+    if scan["mount_ns"] != os.stat("/proc/self/ns/mnt").st_ino:
+        raise ValueError("Access scanner changed mount namespace")
     expected = profile["writable_locations"][scan["host"]]
     if scan["uid"] != expected["uid"] or not work.is_dir():
         raise ValueError("UID or project differs from profile")
@@ -77,6 +79,22 @@ def verified_scan(slot: str, profile: dict) -> dict:
             raise ValueError(f"{field} changed outside project export: "
                              f"{sorted(fixed(scan[field]) ^ fixed(expected[field]))}")
     return scan
+
+
+def seal_supervisor_scope(request: Path) -> None:
+    from .isc_campaign_call_witness import private_path
+    private_path(request)
+    spec = json.loads(request.read_bytes())
+    profile = Path("/var/lib/ambit-readiness/site.json")
+    private_path(profile)
+    scan = verified_scan(spec["slot"], json.loads(profile.read_bytes()))
+    scan.update(tag=spec["tag"], slot=spec["slot"])
+    target = request.with_suffix(".scan")
+    with target.open("x") as stream:
+        os.fchmod(stream.fileno(), 0o400)
+        json.dump(scan, stream, sort_keys=True)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 if __name__ == "__main__":

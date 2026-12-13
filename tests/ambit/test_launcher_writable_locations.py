@@ -26,6 +26,7 @@ def test_unknown_paths_and_incomplete_guard():
     for path in [None, "", "/opaque/conf", "/tmp/../etc/conf", "relative"]:
         assert check(path) == "unresolved-open-location"
     assert check("/usr/lib/x", complete=False) == "incomplete-opens"
+    assert check("", opens=[dict(ordinal=4, path="/etc/conf", object=[0,1,1], mount_ns=2)]) == "unresolved-open-location"
     assert check("/etc/conf", uid=99) == "missing-writable-inventory"
 
 
