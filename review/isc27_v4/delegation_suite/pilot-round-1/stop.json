@@ -1,0 +1,21 @@
+{
+  "population": "pilot",
+  "round": 1,
+  "status": "prelaunch stop",
+  "trigger": "storage preflight",
+  "host": "white-lion-node1",
+  "free_bytes": 2132541440,
+  "minimum_bytes": 2147483648,
+  "shortfall_bytes": 14942208,
+  "slot": "h-v4-noaa-51",
+  "claimed": false,
+  "agent_trials_started": 0,
+  "qualification_job": "16903",
+  "control_archives": {
+    "white-lion-node4-evidence.tar.gz": "adac007ed4782f37f71059ce24fd7bfbb0194cbbcb597f25a8f81e264cddbad8",
+    "white-lion-node3-evidence.tar.gz": "fe4a6dce853b8a43b1b3fb8c497d6ee945739435664110e500348060d4542ed5",
+    "white-lion-node2-evidence.tar.gz": "33c990d65b0a22ff1d8634aa550381e8f1c36d16cc698da34f835bf253d1f56a",
+    "white-lion-login-evidence.tar.gz": "dcf8694d8f0fc5622bad18825c8837b39505b851f3e2b2f9f959a3bad1c0b554",
+    "white-lion-node1-evidence.tar.gz": "bab31ed2135de88ed07c804edcb32f2b423bba6c324d3ea0b91f39a033c3fe8b"
+  }
+}

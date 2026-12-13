@@ -1,0 +1,37 @@
+{
+  "job": "16903",
+  "state": "COMPLETED",
+  "submit": "2026-12-13T19:16:11",
+  "eligible": "2026-12-13T19:16:11",
+  "start": "2026-12-13T19:16:11",
+  "nodes": {
+    "white-lion-node3": {
+      "entry": 507659786772832,
+      "ready": 507679940986662,
+      "release": 507680012641946,
+      "disposition": "ready",
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "first_batch": {
+        "ns": 507680099919050,
+        "pid": 502593,
+        "path": "/var/spool/slurmd/job16903/slurm_script",
+        "seq": 1,
+        "producer": "3732c785-4006-4eb7-b6f9-617b6135c41f"
+      },
+      "first_numbered_task": {
+        "ns": 507680247367595,
+        "pid": 502630,
+        "path": "/bin/hostname",
+        "seq": 3,
+        "producer": "3732c785-4006-4eb7-b6f9-617b6135c41f",
+        "step": 0,
+        "rank": 0,
+        "callback_ns": 507680244931900
+      },
+      "batch_host": "white-lion-node3"
+    }
+  },
+  "gate_seconds": 20.225869114,
+  "release_to_batch_seconds": 0.087277104,
+  "release_to_rank_seconds": 0.234725649
+}

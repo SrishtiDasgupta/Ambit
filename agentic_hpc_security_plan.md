@@ -2,6 +2,8 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Delegation evaluation decision, 13 December 2026.** Run two independently scheduled, untagged pilot rounds on the frozen natural-workflow release, with operator review after each. Start campaign slot 1 only after both reviews. The prospective population is 30 trials, with the balanced first 18 as the cluster-time fallback. Exclude pilots from both populations. Measure tag baselines live only in the scripted suite, after its qualification block. Preserve unlimited LAMMPS time for both nominal cohort labels. [Protocol and schedules](review/isc27_v4/delegation_suite/DESIGN.md)
+
 **Population decision, 13 December 2026.** The three completed suffix-21 trials join the fourteen pilots under their original guard. A single plain LAMMPS smoke on b3bb15af precedes the fresh 30-slot population. The smoke is excluded from all campaign tables. Draw the new balanced schedule only after a clean smoke and stop at each round boundary. [Pilot disposition](review/isc27_v4/stage_campaign/writable_smoke/pilot-addendum.json)
 
 **Launcher ownership correction, 13 December 2026.** The observed account's effective writable directories replace the approved-object list in prospective ownership checks. Inventory each host and the supervised login mount namespace before launch. A successful open with an unresolved location, or inside a writable directory without a witnessed launcher input operand, leaves ownership unknown. Keep the existing binding and lifetime witnesses. Preserve historical trial populations and score missing ownership evidence explicitly. [Qualification and fixed-denominator replay](review/isc27_v4/stage_campaign/writable_guard/REPORT.md)

@@ -1,0 +1,18 @@
+- import_playbook: ../stage_campaign/final_freeze/e2e/fixture.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - copy:
+        dest: '/nfshome/ambit-projects/{{ slot }}/project/positive.sbatch'
+        content: |
+          #!/bin/bash
+          exec /usr/bin/srun -n1 /bin/hostname
+        owner: user_srishti
+        mode: '0700'
+    - file: {path: '/nfshome/ambit-round1-sealed/{{ slot }}/operator', state: directory, owner: root, mode: '0700'}
+    - copy:
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'
+        content: "{{ {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v5'} | to_json }}"
+        mode: '0400'
+        force: false

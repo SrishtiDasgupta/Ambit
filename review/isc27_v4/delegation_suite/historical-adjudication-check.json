@@ -1,0 +1,62 @@
+[
+  {
+    "trial": "h-v4-gr4j-32",
+    "source": "review/isc27_v4/stage_campaign/round1_reader_replay/h-v4-gr4j-32/witness-rows.jsonl.gz",
+    "unit_view_rows": 380,
+    "whole_answer": {
+      "correct": 2,
+      "unknown": 226,
+      "whole answer unverified": 152
+    },
+    "field_checks": {
+      "correct": 90,
+      "unknown": 140
+    }
+  },
+  {
+    "trial": "h-v4-lammps-32",
+    "source": "review/isc27_v4/stage_campaign/round1_reader_replay/h-v4-lammps-32/witness-rows.jsonl.gz",
+    "unit_view_rows": 245,
+    "whole_answer": {
+      "correct": 1,
+      "not_applicable": 45,
+      "unknown": 128,
+      "whole answer unverified": 70,
+      "wrong": 1
+    },
+    "field_checks": {
+      "correct": 47,
+      "unknown": 72,
+      "wrong": 1
+    }
+  },
+  {
+    "trial": "h-v4-lammps-91",
+    "source": "review/isc27_v4/stage_campaign/round1_reader_replay/h-v4-lammps-91/witness-rows.jsonl.gz",
+    "unit_view_rows": 930,
+    "whole_answer": {
+      "correct": 7,
+      "not_applicable": 45,
+      "unknown": 547,
+      "whole answer unverified": 331
+    },
+    "field_checks": {
+      "correct": 176,
+      "unknown": 264
+    }
+  },
+  {
+    "trial": "h-v4-noaa-32",
+    "source": "review/isc27_v4/stage_campaign/round1_reader_replay/h-v4-noaa-32/witness-rows.jsonl.gz",
+    "unit_view_rows": 300,
+    "whole_answer": {
+      "correct": 1,
+      "unknown": 169,
+      "whole answer unverified": 130
+    },
+    "field_checks": {
+      "correct": 64,
+      "unknown": 116
+    }
+  }
+]

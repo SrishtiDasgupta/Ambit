@@ -1,0 +1,7 @@
+{
+  "deployment_commit": "ad4b38de",
+  "lock_sha256": "7ad6c02b6a0d9cae6d46ca7bbc72f3b8d7a5a39f7db6cb89fc5a0e5816e284b3",
+  "reader": "c87ba958c5f4f56e55df5eda3a036c5e0bbb2b53",
+  "provider_policy": "eight attempts",
+  "natural_tags": false
+}

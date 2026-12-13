@@ -1,0 +1,40 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:18:10 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [stat] ********************************************************************
+Sunday 13 December 2026  20:18:10 +0100 (0:00:00.012)       0:00:00.020 ******* 
+ok: [white-lion-login]
+
+TASK [Include submissions that never became eligible in the accounting time window] ***
+Sunday 13 December 2026  20:18:11 +0100 (0:00:00.505)       0:00:00.526 ******* 
+ok: [white-lion-login -> white-lion-mgmt(10.0.1.155)]
+
+TASK [Export all allocations for the dedicated account in the claimed interval] ***
+Sunday 13 December 2026  20:18:11 +0100 (0:00:00.647)       0:00:01.174 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:18:12 +0100 (0:00:00.636)       0:00:01.810 ******* 
+ok: [white-lion-login] => {
+    "result.stdout": "{\"start\": \"2026-12-13T19:13:22\", \"end\": \"2026-12-13T19:18:12\", \"jobs\": [{\"job\": \"16903\", \"submit\": \"2026-12-13T19:16:11\", \"eligible\": \"2026-12-13T19:16:11\", \"partition\": \"ambit\", \"state\": \"COMPLETED\", \"exit_code\": \"0:0\", \"nodes\": \"white-lion-node3\", \"time_limit_raw\": \"4\", \"slurm_start\": \"2026-12-13T19:16:11\", \"elapsed_raw\": \"21\", \"submission_time_limit\": [\"4.0\", \"4.0\", \"4294967295.0\"]}]}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  20:18:12 +0100 (0:00:00.022)       0:00:01.832 ******* 
+=============================================================================== 
+Include submissions that never became eligible in the accounting time window --- 0.65s
+Export all allocations for the dedicated account in the claimed interval --- 0.64s
+stat -------------------------------------------------------------------- 0.51s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

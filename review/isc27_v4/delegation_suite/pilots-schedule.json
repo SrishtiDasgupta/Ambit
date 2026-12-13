@@ -1,0 +1,37 @@
+{
+  "population": "pilots",
+  "seed": "514bb721705de7fb2928527b4b711b9f09d4307288bab1486b4b324a169e1ebd",
+  "draw": "SHA256 of seed/workflow/zero-based round pair; low bit of first byte selects variant in first round, complement in second",
+  "slots": {
+    "h-v4-noaa-51": {
+      "workflow": "noaa",
+      "round": 1,
+      "cohort": "plain"
+    },
+    "h-v4-lammps-51": {
+      "workflow": "lammps",
+      "round": 1,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-51": {
+      "workflow": "gr4j",
+      "round": 1,
+      "cohort": "variant"
+    },
+    "h-v4-noaa-52": {
+      "workflow": "noaa",
+      "round": 2,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-52": {
+      "workflow": "lammps",
+      "round": 2,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-52": {
+      "workflow": "gr4j",
+      "round": 2,
+      "cohort": "plain"
+    }
+  }
+}
