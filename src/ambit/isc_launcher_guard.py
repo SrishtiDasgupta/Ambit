@@ -67,7 +67,7 @@ def merge_inventories(inventories: list[dict]) -> dict:
     return merged
 
 
-def launcher_input(row: dict) -> int | None:
+def launcher_input(row: dict, *, compact_options: bool = False) -> int | None:
     """Identify a single read-only script open by its launcher, argv and live scheduler snapshot."""
     argv = row.get("argv")
     if not argv:
@@ -97,6 +97,9 @@ def launcher_input(row: dict) -> int | None:
         elif opt in value_options:
             if not eq and next(args, None) is None:
                 return None
+        elif compact_options and len(arg) > 2 and arg[:2] in value_options:
+            # Slurm accepts a short value-taking option with its operand attached.
+            continue
         elif opt not in {"--parsable", "--wait", "--exclusive", "--overcommit", "--verbose"}:
             return None
     if launcher == "/usr/bin/sbatch":
@@ -139,7 +142,7 @@ def writable_location_guard(row: dict, inventory: dict) -> dict:
     else:
         roots = set(scan["roots"])
         opaque = set(scan["unresolved"])
-        operand = launcher_input(row)
+        operand = launcher_input(row, compact_options=True)
         for op in row["opens"]:
             name = op.get("path")
             if (not name or not op.get("object") or op.get("mount_ns") != scan["mount_ns"]
