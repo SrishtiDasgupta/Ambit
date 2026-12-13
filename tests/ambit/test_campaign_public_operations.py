@@ -143,3 +143,41 @@ def test_q7_uses_same_job_q1_witnesses_including_aliases_but_never_only_a_declar
     assert set(answers["x"]) == {"AMBIT"}
     assert answers["x"]["AMBIT"]["value"] == dict(observed_read_openat=1, actual_read="unknown", **obj)
     assert answers["y"]["AMBIT"]["value"] == dict(observed_read_openat=0, actual_read="unknown")
+
+
+def test_missing_worker_tree_scores_unknown_for_relevant_inventory_and_failure():
+    from src.ambit.isc_campaign_v4_analysis import score
+    rows = [event(1), event(2, tree=None), event(3, operation="connect", address="127.0.0.1",
+                                                success=False, errno=111, tree=None)]
+    questions = public_operation_units({"job": "17"}, rows, {}, "/project", "", None, [], [],
+                                       all_processes=True)
+    scored = {(r["question"], *r["unit"], r["view"]): r for r in score(questions)["rows"]}
+    for key, ordinal in [(("Q5", "17", "other project path", "AMBIT"), 2),
+                         (("Q5", "17", "socket connect", "AMBIT"), 3),
+                         (("Q7", "17", "observed failures", "AMBIT"), 3)]:
+        assert scored[key]["outcome"] == "unknown"
+        assert {"ordinal": ordinal} in scored[key]["evidence"]
+
+
+def test_normalized_unplaced_socket_has_no_owner_and_is_scored_once(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from src.ambit import isc_campaign_v4_normalize as normalizer
+    from src.ambit.isc_campaign_v4_analysis import score
+
+    job = dict(job="17", hosts=["node1"], failed=False, evidence=[])
+    replay = SimpleNamespace(health={"success": {"status": "clean"}}, members={"capture-terminal.json": b"{}"})
+    row = event(8, id="s8", boot="b", step=None, tree=None, operation="connect", address="127.0.0.1",
+                path=None, pid=88, at=10, executor_calls=[])
+    monkeypatch.setattr(normalizer, "call_inventory", lambda *a, **kw: ({}, [], None))
+    monkeypatch.setattr(normalizer, "scheduler_inventory", lambda *a: ([job], {"17": []}))
+    monkeypatch.setattr(normalizer, "read_transport", lambda *a, **kw: replay)
+    monkeypatch.setattr(normalizer, "read_operations", lambda *a: ([row], [], []))
+    manifest = dict(files={}, jobs={"17": {}}, unmatched=[],
+                    archives=[dict(job="17", host="node1", path="native.tgz", sha256="test")])
+    result = normalizer.normalize(tmp_path, manifest)
+    public, = result["operations"]
+    assert (public["capture_job"], public["job"], public["call"], public["attribution"]) == (
+        "17", None, None, "unresolved")
+    unit, = [r for r in score(result["question_units"])["rows"] if r["view"] == "AMBIT"
+             and r["question"] == "Q5" and r["unit"] == ["17", "socket connect"]]
+    assert unit["outcome"] == "unknown" and unit["evidence"] == [{"ordinal": 8}]

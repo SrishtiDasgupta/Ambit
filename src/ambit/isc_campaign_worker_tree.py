@@ -167,6 +167,22 @@ class WorkerTree:
                     prior = (*old.evidence, leader[2], ref)
                     transfers[pid] = (matches[0].sequence, replace(old, evidence=prior), event.old_pid)
 
+    def missing_edge(self, pid: int, begin: int, end: int, uid: int, leaf: int) -> str:
+        """First unproved membership predicate, called only after place returned None."""
+        if not uid or not leaf:
+            return "operation-to-actor-UID-and-leaf-cgroup"
+        if not begin <= end <= self.through:
+            return "operation-interval-to-closed-process-stream"
+        history = self.history.get(pid, ())
+        i = bisect_right(history, begin, key=lambda item: item[0]) - 1
+        if i < 0 or history[i][1] is None:
+            return "process-to-verified-batch-or-task-root"
+        if i + 1 < len(history) and history[i + 1][0] <= end:
+            return "single-process-branch-through-operation"
+        if history[i][1].uid != uid:
+            return "actor-UID-to-branch-UID"
+        return "event-leaf-to-branch-cgroup"
+
     def place(self, pid: int, begin: int, end: int, uid: int, leaf: int) -> dict | None:
         if not uid or not leaf or not begin <= end <= self.through:
             return None

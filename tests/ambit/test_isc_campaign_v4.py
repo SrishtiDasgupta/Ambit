@@ -218,3 +218,53 @@ def test_q8_keeps_same_second_candidates_and_observed_changes_out_of_scores():
     assert row['candidates'][0]['earlier_only_reads'][0]['path'] == '/stale.dly'
     assert row['candidates'][0]['retry_witness'] is None
     assert 'Q8' not in repr(score([], questions=SCORED_QUESTIONS))
+
+
+def test_decoded_records_with_no_birth_survive_campaign_normalization(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from src.ambit import isc_campaign_v4_normalize as normalizer
+    from src.ambit.isc_campaign_v4_analysis import credit
+    from src.ambit.network_socket_operation_v03 import encode_network_socket_operation_record_v03
+    from src.ambit.schemas.process_sensor_records import ExecEvent, ProcessEventKind, ProcessLifecycleEvent
+    from src.ambit.schemas.trusted_successful_exec import TrustedSbatchStdout
+    from src.ambit.storage.jsonl_network_sensor_records import encode_network_sensor_record
+    from tests.ambit.test_network_dns_dynamic_capture import raw_pair
+    from tests.ambit.test_network_sensor_records import context
+    from tests.ambit.test_network_socket_operation_v03 import record
+    from tests.ambit.test_process_sensor_records import common
+
+    lifecycle = ProcessLifecycleEvent(common(), ProcessEventKind.EXEC, ExecEvent(20, 20, b"/tool", False))
+    stdout = TrustedSbatchStdout("sensor", 20, 10, 11, 3, b"17\n")
+    monkeypatch.setattr(normalizer, "decode_process_sensor_stream", lambda _: [lifecycle])
+    monkeypatch.setattr(normalizer, "decode_successful_exec_with_stdout", lambda _: [stdout])
+    monkeypatch.setattr(normalizer, "submission_witnesses", lambda _: [])
+    members = {"capture-binding.json": b'{"boot_id":"b"}', "success/events.jsonl": b"",
+               "process/events.jsonl": b"", "filesystem/filesystem.raw": b"",
+               "network-dns/events.raw": raw_pair(), "network-transfer/events.raw": b"",
+               "network-connect/events.raw": encode_network_socket_operation_record_v03(record())}
+    for channel in ("network-transfer", "network-connect"):
+        members[channel + "/context.jsonl"] = encode_network_sensor_record(context())
+    replay = SimpleNamespace(host="login", job=None, health={}, members=members,
+                             evidence=lambda member, **kw: dict(member=member, **kw))
+    rows, _, _ = normalizer.read_operations(replay, {}, tmp_path, {"files": {}})
+    assert sorted(row["operation"] for row in rows) == ["connect", "dns", "dns", "process_exec", "sbatch_stdout"]
+    assert len({row["id"] for row in rows}) == len(rows)
+    assert all(credit(row, {}, {}) == (None, "unresolved") for row in rows)
+    sock, = [row for row in rows if row["operation"] == "connect"]
+    assert sock["evidence"] == {"member": "network-connect/events.raw", "ordinal": 1}
+    assert credit(dict(sock, historical_step_credit=True, initial_step=True, job="17", step="0"),
+                  {"A": {}}, {"17": ["A"]}) == (None, "unresolved")
+
+
+def test_unresolved_login_socket_cannot_resolve_endpoint_question(tmp_path):
+    from src.ambit.isc_campaign_v4_normalize import ROOT, make_units
+
+    (tmp_path / "trial.json").write_text('{"workflow":"noaa"}')
+    manifest = {"files": {"trial.json": {}}, "jobs": {}}
+    row = dict(operation="connect", host=ROOT, rank=None, job=None, service_role="external", success=True,
+               address="192.0.2.1", port=443, missing_process=True, evidence={"ordinal": 7})
+    units = make_units(tmp_path, manifest, {}, [], [row], [], {}, {}, operator_mode=True)
+    by_view = {r["view"]: r for r in score(units)["rows"] if r["question"] == "Q4"}
+    for view in ("AMBIT", "V3", "V4"):
+        assert by_view[view]["outcome"] == "unknown"
+        assert by_view[view]["evidence"] == [{"ordinal": 7}]

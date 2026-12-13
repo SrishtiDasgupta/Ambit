@@ -24,6 +24,8 @@ TRUTH_SOURCES = {"independent_checker", "scheduler", "fixed_fixture"}
 
 def credit(operation: dict, calls: dict, job_calls: dict, *, launcher_evidence: bool = True) -> tuple[str | None, str]:
     """Allocation membership is never a fallback for a login read or later step."""
+    if operation.get("missing_process"):
+        return None, "unresolved"
     if operation["job"] is None:
         if operation.get("capture_job") is not None:
             return None, "unresolved"
@@ -83,6 +85,11 @@ def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
             outcome, agreement = label, "unresolved_pair"
             if label in ANSWERS and truth:
                 outcome = "correct" if equivalent_answer(unit, value, truth["value"]) else "wrong"
+            checks = source.get("witness_checks", [])
+            if checks and label in ANSWERS:
+                if not all(c["evidence"] and c["outcome"] in {"correct","wrong"} for c in checks):
+                    raise ValueError("Invalid independent witness")
+                outcome = "wrong" if outcome=="wrong" or any(c["outcome"]=="wrong" for c in checks) else "correct"
             if label in ANSWERS and full.get("label") in ANSWERS:
                 agreement = "agree" if equivalent_answer(unit, value, full["value"]) else "conflicting"
             scope = None
@@ -100,6 +107,8 @@ def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
             row = dict(question=question, unit=unit["unit"], view=view, label=label, value=value,
                        outcome=outcome, agreement=agreement, evidence=source.get("evidence", []),
                        truth=truth, reason=source.get("reason", unit.get("reason")))
+            if checks:
+                row["witness_checks"] = checks
             if scope:
                 row["agreement_scope"] = scope
             rows.append(row)

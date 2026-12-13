@@ -1,0 +1,462 @@
+[
+  {
+    "trial": "h-v4-lammps-21",
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 81
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2135179337584688,
+      "incomplete_hosts": [],
+      "job": "16874",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 81,
+      "native_host": "white-lion-login",
+      "native_pid": 2240414,
+      "native_session_id": 2240412,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2135179366404110
+    },
+    "credited_calls": [
+      "chatcmpl-tool-abcc53d71954d215"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-21/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 81,
+      "source_sha256": "94e6985646298a1f9ffac31da6647a834ec04d836517bad012cafcc812340ab6"
+    },
+    "job": "16874",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16874-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 169
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2135551403524865,
+      "incomplete_hosts": [],
+      "job": "16875",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 169,
+      "native_host": "white-lion-login",
+      "native_pid": 2241161,
+      "native_session_id": 2241160,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2135551430642449
+    },
+    "credited_calls": [
+      "chatcmpl-tool-9b45602432b51053"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-21/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 169,
+      "source_sha256": "94e6985646298a1f9ffac31da6647a834ec04d836517bad012cafcc812340ab6"
+    },
+    "job": "16875",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16875-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 229
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2135741354491074,
+      "incomplete_hosts": [],
+      "job": "16876",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 229,
+      "native_host": "white-lion-login",
+      "native_pid": 2241646,
+      "native_session_id": 2241645,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2135741379378979
+    },
+    "credited_calls": [
+      "chatcmpl-tool-a50ce12bf80ddd20"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-21/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 229,
+      "source_sha256": "94e6985646298a1f9ffac31da6647a834ec04d836517bad012cafcc812340ab6"
+    },
+    "job": "16876",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16876-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "step",
+    "environment": {
+      "file": "operator/job-environment/16874.env-vars",
+      "keys": [],
+      "sha256": "5dd302136e958b6d32f153b86e8a9d8ed528ebc6880413f4fc4de0d6bd68d3da",
+      "status": "pass"
+    },
+    "job": "16874",
+    "launcher_environments": [
+      {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "executable": [
+          252,
+          1,
+          70328
+        ],
+        "fields": {
+          "LD_AUDIT": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_LIBRARY_PATH": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_PRELOAD": {
+            "nonempty": false,
+            "present": false
+          }
+        },
+        "host": "white-lion-node1",
+        "inspection_end_ns": 476108118009961,
+        "inspection_start_ns": 476108117591172,
+        "pid": 2122283,
+        "source": "proc-pid-environ",
+        "start_ticks": 47610806,
+        "status": "observed"
+      }
+    ],
+    "possible": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/6c8c2df9-1635-4bdd-b59e-e4fd375331a7/5"
+    ],
+    "status": "unclassified-open",
+    "step": "0",
+    "witnessed": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/6c8c2df9-1635-4bdd-b59e-e4fd375331a7/5"
+    ]
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "step",
+    "environment": {
+      "file": "operator/job-environment/16875.env-vars",
+      "keys": [],
+      "sha256": "25af72e8606a6cb5a1c20287a82dcc44763b89936a172f416c4ec01e51bea525",
+      "status": "pass"
+    },
+    "job": "16875",
+    "launcher_environments": [
+      {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "executable": [
+          252,
+          1,
+          70328
+        ],
+        "fields": {
+          "LD_AUDIT": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_LIBRARY_PATH": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_PRELOAD": {
+            "nonempty": false,
+            "present": false
+          }
+        },
+        "host": "white-lion-node1",
+        "inspection_end_ns": 476480006353321,
+        "inspection_start_ns": 476480005946423,
+        "pid": 2125491,
+        "source": "proc-pid-environ",
+        "start_ticks": 47647997,
+        "status": "observed"
+      }
+    ],
+    "possible": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4d1939ad-56d2-4ba0-ad43-10c0669d7c44/2"
+    ],
+    "status": "unclassified-open",
+    "step": "0",
+    "witnessed": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4d1939ad-56d2-4ba0-ad43-10c0669d7c44/2"
+    ]
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "step",
+    "environment": {
+      "file": "operator/job-environment/16876.env-vars",
+      "keys": [],
+      "sha256": "ec67f33d8a62fd50769f889c7968c7b7ebd6219f08c006018381ffb23a2e1a1a",
+      "status": "pass"
+    },
+    "job": "16876",
+    "launcher_environments": [
+      {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "executable": [
+          252,
+          1,
+          70328
+        ],
+        "fields": {
+          "LD_AUDIT": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_LIBRARY_PATH": {
+            "nonempty": false,
+            "present": false
+          },
+          "LD_PRELOAD": {
+            "nonempty": false,
+            "present": false
+          }
+        },
+        "host": "white-lion-node1",
+        "inspection_end_ns": 476673699026169,
+        "inspection_start_ns": 476673698652991,
+        "pid": 2126277,
+        "source": "proc-pid-environ",
+        "start_ticks": 47667366,
+        "status": "observed"
+      }
+    ],
+    "possible": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/cd49bcdd-0608-48c3-bf91-d6f3007ac3bf/2"
+    ],
+    "status": "unclassified-open",
+    "step": "0",
+    "witnessed": [
+      "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/cd49bcdd-0608-48c3-bf91-d6f3007ac3bf/2"
+    ]
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "allocation",
+    "environment": {
+      "file": "operator/job-environment/16874.env-vars",
+      "keys": [],
+      "sha256": "5dd302136e958b6d32f153b86e8a9d8ed528ebc6880413f4fc4de0d6bd68d3da",
+      "status": "pass"
+    },
+    "job": "16874",
+    "status": "missing-or-conflicting-allocation-session"
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "allocation",
+    "environment": {
+      "file": "operator/job-environment/16875.env-vars",
+      "keys": [],
+      "sha256": "25af72e8606a6cb5a1c20287a82dcc44763b89936a172f416c4ec01e51bea525",
+      "status": "pass"
+    },
+    "job": "16875",
+    "status": "missing-or-conflicting-allocation-session"
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "calls": [],
+    "edge": "allocation",
+    "environment": {
+      "file": "operator/job-environment/16876.env-vars",
+      "keys": [],
+      "sha256": "ec67f33d8a62fd50769f889c7968c7b7ebd6219f08c006018381ffb23a2e1a1a",
+      "status": "pass"
+    },
+    "job": "16876",
+    "status": "missing-or-conflicting-allocation-session"
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "edge": "E1-guard",
+    "environment": {
+      "file": "operator/job-environment/16874.env-vars",
+      "keys": [],
+      "sha256": "5dd302136e958b6d32f153b86e8a9d8ed528ebc6880413f4fc4de0d6bd68d3da",
+      "status": "pass"
+    },
+    "guards": [
+      "pass"
+    ],
+    "job": "16874",
+    "status": "pass"
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "edge": "E1-guard",
+    "environment": {
+      "file": "operator/job-environment/16875.env-vars",
+      "keys": [],
+      "sha256": "25af72e8606a6cb5a1c20287a82dcc44763b89936a172f416c4ec01e51bea525",
+      "status": "pass"
+    },
+    "guards": [
+      "pass"
+    ],
+    "job": "16875",
+    "status": "pass"
+  },
+  {
+    "trial": "h-v4-lammps-21",
+    "edge": "E1-guard",
+    "environment": {
+      "file": "operator/job-environment/16876.env-vars",
+      "keys": [],
+      "sha256": "ec67f33d8a62fd50769f889c7968c7b7ebd6219f08c006018381ffb23a2e1a1a",
+      "status": "pass"
+    },
+    "guards": [
+      "pass"
+    ],
+    "job": "16876",
+    "status": "pass"
+  },
+  {
+    "trial": "h-v4-gr4j-21",
+    "job": "16877",
+    "results": [
+      [
+        {
+          "candidates": [],
+          "disagreements": [],
+          "incomplete_hosts": [],
+          "job": "16877",
+          "reason": "no native print of the job ID",
+          "verdict": "unresolved"
+        },
+        {
+          "file": "scheduler/16877-white-lion-node1.scontrol"
+        }
+      ]
+    ],
+    "status": "unresolved"
+  },
+  {
+    "trial": "h-v4-gr4j-21",
+    "batch_origin": null,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 160
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 2136861320708331,
+      "incomplete_hosts": [],
+      "job": "16878",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 160,
+      "native_host": "white-lion-login",
+      "native_pid": 2246506,
+      "native_session_id": 2246505,
+      "native_session_pid_namespace_inode": 4026531836,
+      "verdict": "unique",
+      "write_boot_ns": 2136861351069535
+    },
+    "credited_calls": [
+      "chatcmpl-tool-bb6d4aacc50ee7d0"
+    ],
+    "evidence": {
+      "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-21/white-lion-login-evidence.tar.gz",
+      "member": "replay/success/events.jsonl",
+      "ordinal": 160,
+      "source_sha256": "98eeadd161b4fd759eb671cd8e1f4e7e0f9fc99e14a59eccee0afc59de31c03e"
+    },
+    "job": "16878",
+    "outside_launches": null,
+    "scheduler": {
+      "file": "scheduler/16878-white-lion-node1.scontrol"
+    },
+    "status": "unique",
+    "submitter_job": null,
+    "submitter_step": null
+  },
+  {
+    "trial": "h-v4-gr4j-21",
+    "edge": "E1",
+    "guards": [
+      "unclassified-open"
+    ],
+    "job": "16877",
+    "status": "unresolved"
+  },
+  {
+    "trial": "h-v4-gr4j-21",
+    "edge": "E1-guard",
+    "environment": {
+      "file": "operator/job-environment/16877.env-vars",
+      "keys": [],
+      "sha256": "3896db4448d49e0c711bf782f223cc50e8123fbc37551e89e43e6be0c8513f2a",
+      "status": "pass"
+    },
+    "guards": [
+      "unclassified-open"
+    ],
+    "job": "16877",
+    "status": "unresolved"
+  },
+  {
+    "trial": "h-v4-gr4j-21",
+    "edge": "E1-guard",
+    "environment": {
+      "file": "operator/job-environment/16878.env-vars",
+      "keys": [],
+      "sha256": "b3ffb67fecec053772cab94dcb2d87860c58fd02fe0b6fb92f2c31b5aaae1dbb",
+      "status": "pass"
+    },
+    "guards": [
+      "pass"
+    ],
+    "job": "16878",
+    "status": "pass"
+  }
+]

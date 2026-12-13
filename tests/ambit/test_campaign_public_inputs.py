@@ -141,3 +141,15 @@ def test_site_forcing_uses_sealed_per_node_pin_and_rejects_conflicting_fallback(
     assert not project_declarations(tmp_path, manifest).objects
     del manifest["files"]["site.json"]
     assert not project_declarations(tmp_path, manifest).objects
+
+
+def test_unplaced_matching_input_blocks_full_inventory_but_not_other_inputs():
+    from src.ambit.isc_campaign_public_inputs import question_units
+    row = dict(job="17", tree=None, operation="open", success=True, read=True, path="/x",
+               host="n", boot="b", evidence={"ordinal": 8})
+    units = question_units("17", {"x": {"/x": "project"}, "y": {"/y": "project"}}, [row], [], {},
+                           all_processes=True)
+    for view in ("AMBIT", "V2", "V4"):
+        assert units[0]["views"][view]["label"] == "unknown"
+        assert units[0]["views"][view]["evidence"] == [{"ordinal": 8}]
+    assert units[1]["views"] == {}

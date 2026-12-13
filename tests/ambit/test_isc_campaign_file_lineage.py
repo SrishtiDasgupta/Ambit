@@ -35,7 +35,7 @@ def test_cross_host_path_requires_same_shared_path_and_witnessed_order():
     calls = {"A": call(1, 3), "B": call(4, 9)}
     jobs = {"40": {"end": "2026-12-11T12:00:00", "evidence": [{"file": "parent"}]},
             "41": {"submit": "2026-12-11T12:00:01", "evidence": [{"file": "child"}]}}
-    assert file_lineage([writer, reader], calls, jobs)[0]["reason"] is None
+    assert file_lineage([writer, reader], calls, jobs, require_identity=False)[0]["reason"] is None
     assert file_lineage([writer, reader], calls, {})[0]["reason"] == "Producer-to-consumer order unavailable"
     assert file_lineage([writer, dict(reader, shared_path=False)], calls, jobs) == []
     assert file_lineage([writer, dict(reader, regular=None)], calls, jobs)[0]["reason"] == "Regular-file type unavailable"
@@ -75,6 +75,14 @@ def test_exit_order_requires_same_writer_lifetime_and_precedes_bound_sbatch():
                       dict(exited, boot="previous-boot"), dict(exited, host="node2")):
         unresolved, = file_lineage([writer, reader, candidate], calls, {}, exit_submissions={"41": submission})
         assert unresolved["reason"] == "Producer-to-consumer order unavailable"
-    resolved, = file_lineage([writer, reader, exited], calls, {}, exit_submissions={"41": submission})
+    resolved, = file_lineage([writer, reader, exited], calls, {}, exit_submissions={"41": submission}, require_identity=False)
     assert resolved["reason"] is None
     assert resolved["evidence"][-2:] == [exited["evidence"], submission["evidence"]]
+
+
+def test_unplaced_reader_keeps_unknown_file_dependency_without_guessing_call():
+    writer = opened(call="A", job="40", at=11, returned_at=12, write=True, mutation=True)
+    reader = opened(call=None, job="41", at=14, read=True, evidence={"ordinal": 2})
+    result, = file_lineage([writer, reader], {"A": call(1, 3)}, {}, include_unplaced=True)
+    assert result["unit"][:3] == ["A", None, "41"]
+    assert result["reason"] and result["evidence"] == [writer["evidence"], reader["evidence"]]

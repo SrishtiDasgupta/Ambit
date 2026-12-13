@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
-from .isc_campaign_q3_submissions import printed_submissions, returned_submissions, submission_status, visible_states
+from .isc_campaign_q3_submissions import incomplete_submissions, printed_submissions, returned_submissions, submission_status, visible_states
 from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
@@ -20,8 +20,8 @@ from .isc_e1_native import binding_for, submission_witnesses
 from .isc_e1a_binding import parse_snapshot
 from .isc_scope_replay_source import read_transport
 from .isc_view_first_test import endpoint, rank_labelled_lines, recorded_socket_channels, sockets, translate_path
-from .schemas.process_sensor_records import ExitEvent, ForkEvent, ProcessLifecycleEvent
-from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
+from .schemas.process_sensor_records import ExecEvent, ExitEvent, ForkEvent, ProcessLifecycleEvent
+from .schemas.trusted_successful_exec import TrustedSbatchStdout, TrustedSuccessfulExecObservation
 from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .study_history_noaa import file_records
@@ -310,24 +310,45 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
         _, step, rank = next(iter(placement)) if len(placement) == 1 else (None, None, None)
         source = replay.evidence(member, ordinal=ordinal)
         key = f"{replay.host}/{boot}/{replay.job or 'controller'}/{member}/{ordinal}"
-        return dict(id=key, job=replay.job, step=step, rank=rank, host=replay.host, boot=boot, pid=pid, at=at,
+        result = dict(id=key, job=replay.job, step=step, rank=rank, host=replay.host, boot=boot, pid=pid, at=at,
                     birth=ancestry[0][1] if ancestry else None, operation=kind, executor_calls=sorted(candidates),
                     evidence=source, tree=tree.place(pid, at, fields.get("returned_at", at),
                                                      fields.get("uid"), fields.get("cgroup")), **fields)
+        if replay.job and fields.get("uid") == 39200065 and not result["tree"]:
+            result["unplaced_edge"] = tree.missing_edge(pid, at, fields.get("returned_at",at),
+                                                       fields.get("uid"), fields.get("cgroup"))
+        return result
 
     images = defaultdict(list)
     lineage_clean = all(replay.health.get(channel, {}).get("status") == "clean"
                         for channel in ("process", "success", "filesystem"))
+    lineage_exec_clean = all(replay.health.get(k, {}).get("status") == "clean" for k in ("process","success"))
     for row in execs:
         argv = [arg.decode(errors="backslashreplace") for arg in row.observed_argv] if row.observed_argv else None
         name = row.filename.decode(errors="backslashreplace")
-        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, filename_truncated=row.filename_truncated, argv=argv, argv_status=row.argv_status,
+        item = operation(row.tgid, row.boot_ns, "success/events.jsonl", row.sequence, "exec", filename=name, sid=row.session_id, exec_source_clean=lineage_exec_clean, old_pid=row.old_pid, filename_truncated=row.filename_truncated, argv=argv, argv_status=row.argv_status,
                          cgroup=row.cgroup_id, verified_job_scope=replay.job, lineage_clean=lineage_clean, uid=row.uid, realtime_min_ns=row.realtime_min_ns,
                          realtime_max_ns=row.realtime_max_ns)
         output.append(item)
         images[row.tgid].append(item)
+    for line, row in enumerate(records, 1):
+        if isinstance(row, TrustedSbatchStdout):
+            # Stdout writes have a physical line but no successful-exec sequence.
+            item = operation(row.tgid, row.boot_ns, "success/events.jsonl", line, "sbatch_stdout",
+                             bytes_written=row.bytes_written, exec_boot_ns=row.exec_boot_ns)
+            item["id"] += "/stdout"
+            item["evidence"] = replay.evidence("success/events.jsonl", line=line)
+            output.append(item)
     for row in process:
-        if isinstance(row.event, ForkEvent):
+        if isinstance(row.event, ExecEvent):
+            # A sched_process_exec observation is distinct from the argv-bearing
+            # success witness; only the latter feeds launcher/submission rules.
+            output.append(operation(row.event.pid, row.common.boot_ns, "process/events.jsonl",
+                                    row.common.sequence, "process_exec", exec_source_clean=lineage_exec_clean, old_pid=row.event.old_pid,
+                                    filename=row.event.filename.decode(errors="backslashreplace"),
+                                    filename_truncated=row.event.filename_truncated,
+                                    uid=row.common.uid, cgroup=row.common.cgroup_id))
+        elif isinstance(row.event, ForkEvent):
             output.append(operation(row.event.child_pid, row.common.boot_ns, "process/events.jsonl",
                                     row.common.sequence, "fork", creator_pid=row.event.parent_pid, creator_uid=row.common.uid,
                                     uid=row.common.uid, cgroup=row.common.cgroup_id,
@@ -336,7 +357,10 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
             # For an exit, the process is still alive at the instant of the event.
             output.append(operation(row.event.pid, row.common.boot_ns, "process/events.jsonl",
                                     row.common.sequence, "exit", uid=row.common.uid, cgroup=row.common.cgroup_id))
-    for number, row in file_records(data):
+    from .nfs_open_identity import open_identities
+    filesystem_rows = file_records(data)
+    nfs = open_identities(replay, filesystem_rows)
+    for number, row in filesystem_rows:
         raw = row.input_path if row.input_path.startswith(b"/") and not row.input_path_truncated else (
             row.resolved_path if not row.resolved_path_truncated else b"")
         path = raw.decode(errors="backslashreplace")
@@ -359,13 +383,23 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                                 object_id=[row.mount_namespace_inode, row.mount_id, row.device_major,
                                            row.device_minor, row.inode] if row.object_enriched else None))
         opened = output[-1]
+        if number in nfs:
+            opened["nfs_identity"], opened["nfs_evidence"] = nfs[number]
         opened["path_truncated"] = row.input_path_truncated or row.resolved_path_truncated
         current = live_image(images[row.tgid], opened["birth"], row.entry_boot_ns)
         opened["application"] = bool(current and not current["filename_truncated"] and (
             current["filename"] == "/opt/ambit/lammps/bin/lmp" or current["argv_status"] == "complete"
             and any("isc_campaign_v4_recipes import member" in arg for arg in current.get("argv") or [])))
+    from .network_dns_dynamic_capture import decode_dynamic_dns_records
+    dns_member = "network-dns/events.raw"
+    for number, row in enumerate(decode_dynamic_dns_records(data.get(dns_member, b"")), 1):
+        output.append(operation(row.tgid, row.query_boot_ns, dns_member, number, "dns",
+                                uid=row.uid, cgroup=row.cgroup_id, errno=row.result_errno,
+                                dns_event={1: "response", 2: "failed-send", 3: "wire-query"}[row.record_type],
+                                transaction=row.transaction_id, returned_at=row.response_boot_ns))
+    known_pids = {r.tgid for r in execs} | {pid for pid, rows in births.items() if rows}
     for channel in recorded_socket_channels(data):
-        for number, row in sockets(data, channel, set(births) | set(images)):
+        for number, row in sockets(data, channel):
             remote = endpoint(row) or {"transport": row.transport.value}
             role = platform.get("endpoint_roles", {})
             destination = role.get(remote.get("address"), {})
@@ -373,7 +407,8 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
                           "established" if row.result_errno == 0 else
                           "already-established" if row.result_errno == EISCONN else "failed")
             output.append(operation(row.tgid, row.entry_boot_ns, f"{channel}/events.raw", number,
-                                    row.operation.value, cgroup=row.cgroup_id, uid=row.uid, success=row.result_errno == 0, errno=row.result_errno,
+                                    row.operation.value, missing_process=row.tgid not in known_pids,
+                                    cgroup=row.cgroup_id, uid=row.uid, success=row.result_errno == 0, errno=row.result_errno,
                                     connect_status=connection if row.operation.value == "connect" else None,
                                     socket=[row.network_namespace_inode, row.socket_cookie],
                                     returned_at=row.exit_boot_ns, bytes_transferred=row.bytes_transferred,
@@ -584,6 +619,9 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
 
     from .isc_campaign_public_inputs import project_declarations, question_units
     from .isc_campaign_public_operations import public_operation_units
+    captured_ops = ops
+    if operator_mode:
+        ops = [r for r in captured_ops if r["job"] is None or r.get("tree")]
     public_inputs = project_declarations(root, manifest)
     if operator_mode and public_inputs is None:
         public_inputs = {}  # Missing declarations leave Q1 unknown in the operator reader.
@@ -649,7 +687,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     for job in jobs:
         identifier = job["job"]
         if public_inputs is not None:
-            q1_units = question_units(identifier, public_inputs, ops, notices, calls, all_processes=operator_mode,
+            q1_units = question_units(identifier, public_inputs, captured_ops, notices, calls, all_processes=operator_mode,
                                       coverage=(coverage or {}).get(identifier))
             units.extend(q1_units)
             sacct_file = manifest["jobs"].get(identifier, {}).get("sacct")
@@ -658,7 +696,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
             creator = creators.get(identifier)
             owners = links.get(identifier, [])
             units.extend(public_operation_units(
-                job, ops, public_inputs, retained(root, manifest, "project.json", {}).get("project"),
+                job, captured_ops, public_inputs, retained(root, manifest, "project.json", {}).get("project"),
                 sacct_text, sacct_file, owners if len(owners) == 1 and owners[0] in calls else [],
                 creator[1]["evidence"] if creator else None, calls=calls, call_sources=call_sources,
                 q1_units=q1_units, all_processes=operator_mode))
@@ -773,6 +811,17 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
         workflow = retained(root, manifest, "fixture.json", {}).get("workflow")
     traffic_eligible = workflow in {"noaa", "gr4j"}
     locations = {(ROOT, None)} | {(host, n["global_task_id"]) for host, n in notices if n["step_id"] == 0}
+    uncertain_connections = defaultdict(lambda: defaultdict(list))
+    if operator_mode:
+        for row in captured_ops:
+            if (row["operation"] == "connect" and row.get("success")
+                    and row.get("service_role") in {"external", "service"}
+                    and (row["job"] and not row.get("tree") or row.get("missing_process"))):
+                location = row["host"], row["rank"]
+                for view in VIEWS:
+                    if source_view(row, view, calls):
+                        uncertain_connections[location][view].append(row["evidence"])
+        locations.update(uncertain_connections)
     for host, rank in sorted(locations, key=repr):
         rows = [r for r in ops if (r["host"], r["rank"]) == (host, rank) and r["operation"] == "connect"
                 and r.get("service_role") in {"external", "service"} and r.get("success")]
@@ -781,6 +830,8 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
             visible = [r for r in rows if source_view(r, view, calls)]
             if visible:
                 views[view] = value(sorted({(r["address"], r["port"]) for r in visible}), connection_refs(visible))
+        for view, refs in uncertain_connections.get((host, rank), {}).items():
+            views[view] = dict(label="unknown", evidence=refs, reason="Unverified connecting process")
         unit("Q4", [host, rank], views, eligible=traffic_eligible,
              reason=None if traffic_eligible else "Q4 covers the NOAA and GR4J workflows")
 
@@ -803,7 +854,10 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
                     job["submission"] = matches[0]
         owners = links if view == "AMBIT" else {job: [call] for job, call in returned.items()
                                                  if "submission" in view_jobs[job]}
-        for row in ops:
+        for row in captured_ops:
+            missing_tree = operator_mode and row["job"] is not None and not row.get("tree")
+            if missing_tree and view != "AMBIT":
+                continue
             if not source_view(row, view, calls):
                 continue
             if row["operation"] == "exit":
@@ -811,10 +865,12 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
             if row["operation"] != "open":
                 continue
             call, _ = credit(row, calls, owners, launcher_evidence=view == "AMBIT")
-            if call is None:
+            if call is None and not missing_tree:
                 continue
             operation = dict(row, call=call)
             if view != "AMBIT":
+                operation.pop("nfs_identity", None)
+                operation.pop("nfs_evidence", None)
                 operation["object_id"] = None
                 if row["job"] is not None:
                     # V2 provides successful read opens. It does not expose write mode or entry clocks.
@@ -823,7 +879,8 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
             if isinstance(kind, dict) and kind.get("record") == row.get("evidence") and kind.get("regular") is True:
                 operation["regular"] = True
             scoped.append(operation)
-        for row in file_lineage(scoped, calls, view_jobs):
+        for row in file_lineage(scoped, calls, view_jobs, require_identity=(view == "AMBIT"),
+                                include_unplaced=operator_mode and view == "AMBIT"):
             key = json.dumps(row["unit"], sort_keys=True)
             item = lineages.setdefault(key, (row["unit"], {}))
             if row["reason"] is None:
@@ -835,7 +892,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     return units
 
 
-def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None) -> dict:
+def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None) -> dict:
     for name, metadata in manifest["files"].items():
         # These private exports are verified individually before reading. A gap
         # vetoes the affected job, including cross-job exclusion evidence.
@@ -868,12 +925,21 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
     complete_hosts = defaultdict(dict)
+    login_sources = []
     for row in manifest["archives"]:
         job, host = row["job"], row["host"]
         try:
             replay = read_transport(relative_path(root, row["path"]), expected_host=host, expected_job=job,
                                     expected_transport_sha256=row["sha256"], directory=row.get("directory", ""))
             obs, witnesses, ranks = read_operations(replay, calls, root, manifest)
+            if job is None and host == ROOT:
+                binding = json.loads(replay.members["capture-binding.json"])
+                if binding.get("capture_scope") == "target_and_descendants":
+                    for op in obs:
+                        op["controller_scope"] = True
+                if replay.health.get("process", {}).get("status") == "clean":
+                    login_sources.append(replay.evidence("process/events.jsonl"))
+            operations.extend(obs)
             if guarded:
                 from .isc_launcher_replay import generations, session_images, session_population
                 launches.extend(generations(replay))
@@ -892,10 +958,8 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                     and isinstance(coverage.get("binding_ready_boottime_ns"), int)
                     and isinstance(coverage.get("cgroup_creation_lower_bound_boottime_ns"), int)
                     and coverage["binding_ready_boottime_ns"] <= coverage["cgroup_creation_lower_bound_boottime_ns"]
-                    and all(replay.health.get(k, {}).get("status") == "clean" for k in ("filesystem","process","success"))
-                    and all(o.get("tree") for o in obs if o["operation"]=="open" and o["success"])):
+                    and all(replay.health.get(k, {}).get("status") == "clean" for k in ("filesystem","process","success"))):
                 complete_hosts[job][host] = replay.evidence("capture-terminal.json")
-            operations.extend(obs)
             notices.extend((host, rank) for rank in ranks)
             for identity, witness in witnesses:
                 native[identity].append((job, witness))
@@ -997,6 +1061,13 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     for operation in operations:
         operation["attributed_job"] = operation["job"] if operation.get("tree") else None
         operation["call"], operation["attribution"] = credit(operation, calls, links)
+    from .isc_campaign_witnesses import classify, login_execs, attach_witnesses, submission_witnesses as independent_submissions, checker_pins, checker_outputs, receipt_owners
+    if not historical:
+        classify(operations, 39200065)
+    scoring_ops = [r for r in operations if r.get("unresolved_class") not in {"duplicate","outside-scope"}]
+    for r in scoring_ops:
+        if r["job"] and not r.get("tree") and r["operation"]=="open" and r["success"]:
+            complete_hosts[r["job"]].pop(r["host"],None)
     scoped_ops = operations if historical else [
         row for row in operations if row["job"] is None or row.get("tree")]
     episodes = list(workflow_episodes(root, manifest, jobs, scoped_ops, calls, links, transcript, final))
@@ -1017,6 +1088,24 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
             submitted[row["job"]] = dict(call=row["calls"][0], evidence=[dict(file="operator/launcher-evidence.json", exec=row["exec"])])
     from .isc_campaign_q2_clock import synchronized_projection
     clock_projection = synchronized_projection(calls, operations, set(job_inventory)) if guarded else None
+    units = make_units(root, manifest, calls, jobs, scoring_ops, notices, links, creators,
+                       operator_mode=not historical, submitted=submitted, coverage={
+                           j: {"AMBIT":list(refs.values())} for j,refs in complete_hosts.items()
+                           if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])})
+    scheduler_owners = {}
+    if not historical:
+        incomplete_submissions(units, jobs, snapshots, submitted, operations)
+        independent = login_execs(operations,calls) if len(login_sources)==1 else {}
+        owners = independent_submissions(jobs,calls,independent)
+        scheduler_owners = receipt_owners(client.get("receipts", []), launches, independent, jobs, sessions)
+        for job, (call, refs) in scheduler_owners.items():
+            if "." not in job:
+                if job in owners and owners[job][0]!=call:
+                    owners.pop(job)
+                else:
+                    owners[job] = call, refs
+        attach_witnesses(units, independent, owners, checker_pins(root,manifest,checker_root), proxy,
+                         login_sources[0] if len(login_sources)==1 else {})
     return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
                 q2_synchronised_clock_v4=clock_projection,
                 boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=public_ops, job_calls=links,
@@ -1024,7 +1113,5 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 patterns_closed=[], data_roots=[str(root/name) for name in ("project", "stage", "jobs")] +
                 trial.get("scientific_data_roots", []), artifacts=trial.get("scientific_artifacts", []),
                 proxy_evidence=proxy,
-                question_units=make_units(root, manifest, calls, jobs, scoped_ops, notices, links, creators,
-                                          operator_mode=not historical, submitted=submitted, coverage={
-                                              j: {"AMBIT": list(refs.values())} for j,refs in complete_hosts.items()
-                                              if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])}))
+                question_units=units, scheduler_ownership_witnesses=scheduler_owners,
+                checker_output_witnesses=checker_outputs(checker_root,trial))

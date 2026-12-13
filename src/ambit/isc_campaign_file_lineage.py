@@ -83,19 +83,24 @@ def exit_before_submission(writer: dict, exited: dict | None, submission: dict |
 
 
 def file_lineage(operations: list[dict], calls: dict, jobs: dict, *,
-                 exit_submissions: dict | None = None) -> list[dict]:
+                 exit_submissions: dict | None = None, require_identity: bool = True,
+                 include_unplaced: bool = False) -> list[dict]:
     """Return co-observed candidates and the evidence missing from each answer."""
     writes_by_identity, writes_by_path = defaultdict(list), defaultdict(list)
+    writes_by_handle = defaultdict(list)
     exits = defaultdict(list)
     reads = []
     for row in operations:
         if row.get("operation") == "exit" and (lifetime := process_lifetime(row)):
             exits[lifetime].append(row)
-        if (row.get("operation") != "open" or not row.get("success") or row.get("call") not in calls
+        unplaced = include_unplaced and row.get("job") is not None and not row.get("tree") and row.get("call") is None
+        if (row.get("operation") != "open" or not row.get("success") or (row.get("call") not in calls and not unplaced)
                 or not data_path(row.get("path")) or
                 (row.get("host_path") and not data_path(row["host_path"])) or row.get("regular") is False):
             continue
         if row.get("write"):
+            if handle := row.get("nfs_identity"):
+                writes_by_handle[handle].append(row)
             if identity := _identity(row):
                 writes_by_identity[identity].append(row)
             if path := row.get("resolved_host_path"):
@@ -107,13 +112,23 @@ def file_lineage(operations: list[dict], calls: dict, jobs: dict, *,
     for reader in reads:
         identity, path = _identity(reader), reader.get("resolved_host_path")
         indexed = list(writes_by_identity.get(identity, [])) + writes_by_path.get(path, [])
+        handle = reader.get("nfs_identity")
+        indexed.extend(writes_by_handle.get(handle, ()))
         for writer in indexed:
-            if writer["call"] == reader["call"] or not _earlier(writer, reader, calls):
+            unknown_call = writer["call"] is None or reader["call"] is None
+            if unknown_call:
+                if writer is reader or (_node(writer) == _node(reader) and writer["returned_at"] >= reader["at"]):
+                    continue
+            elif writer["call"] == reader["call"] or not _earlier(writer, reader, calls):
                 continue
             writer_id = _identity(writer)
-            if identity and writer_id and _node(writer) == _node(reader) and identity != writer_id:
+            writer_handle = writer.get("nfs_identity")
+            same_handle = bool(handle and handle == writer_handle)
+            if not same_handle and identity and writer_id and _node(writer) == _node(reader) and identity != writer_id:
                 continue
-            same_object = identity is not None and writer_id == identity
+            if handle and writer_handle and handle[:-2] == writer_handle[:-2] and not same_handle:
+                continue
+            same_object = same_handle or (identity is not None and writer_id == identity)
             same_path = bool(path) and writer.get("resolved_host_path") == path
             if same_path and _node(writer) != _node(reader):
                 same_path = bool(writer.get("shared_path") and reader.get("shared_path"))
@@ -123,6 +138,8 @@ def file_lineage(operations: list[dict], calls: dict, jobs: dict, *,
                        or same_object and (writer.get("regular") is True or reader.get("regular") is True))
             refs = [writer["evidence"], reader["evidence"]]
             for operation in (writer, reader):
+                if same_handle:
+                    refs.extend(operation["nfs_evidence"])
                 if (witness := operation.get("regular_evidence")) and witness not in refs:
                     refs.append(witness)
             if _node(writer) == _node(reader):
@@ -146,13 +163,19 @@ def file_lineage(operations: list[dict], calls: dict, jobs: dict, *,
                     order = True
                     refs.extend([finished[0]["evidence"], submission["evidence"]])
             reason = None
-            if not regular:
+            if unknown_call:
+                reason = "Unverified process tree for a potential cross-call file dependency"
+            elif not regular:
                 reason = "Regular-file type unavailable"
             elif not writer.get("mutation"):
                 reason = "Writable open without a witnessed creation, truncation or write"
             elif not order:
                 reason = "Producer-to-consumer order unavailable"
+            elif require_identity and not same_object:
+                reason = "Shared path without verified object identity" if _node(writer) != _node(reader) else "Path without verified object identity"
             object_key = path if same_path else identity
+            if same_handle and not same_path:
+                object_key = ("nfs", *handle)
             key = writer["call"], reader["call"], reader["job"], object_key
             row = dict(unit=[*key[:3], object_key], evidence=refs, reason=reason)
             if key not in pairs or (pairs[key]["reason"] is not None and reason is None):

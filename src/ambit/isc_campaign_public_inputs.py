@@ -141,6 +141,9 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
     from .isc_campaign_worker_tree import live_image
 
     scoped = [row for row in operations if row["job"] == job and row.get("tree")]
+    unplaced_reads = [row for row in operations if all_processes and row["job"] == job
+                      and not row.get("tree") and row["operation"] == "open"
+                      and row.get("success") and row.get("read")]
     tasks = {(host, str(n["step_id"]), n["global_task_id"], n["task_pid"])
              for host, n in notices if str(n["job_id"]) == job}
     images = defaultdict(list)
@@ -215,6 +218,23 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
                 for view, refs in coverage.items():
                     if refs and view not in answers:
                         answers[view] = dict(label="resolved", value={"status":"not opened"}, evidence=refs)
+        unknown_refs = defaultdict(list)
+        for row in unplaced_reads:
+            paths = {row.get(k) for k in ("path", "host_path", "kernel_path", "resolved_host_path")}
+            _, matches = _opened_object(row, routes, getattr(items, "objects", {}))
+            if matches or paths.intersection(routes) or row.get("path_truncated") or not any(paths):
+                unknown_refs["AMBIT"].append(row["evidence"])
+            if routes.keys() & {row.get("path"), row.get("host_path")}:
+                for view in ("V2", "V4"):
+                    unknown_refs[view].append(row["evidence"])
+        for view, refs in unknown_refs.items():
+            previous = answers.get(view, {})
+            partial = dict(previous.get("value", {}))
+            partial.pop("status", None)
+            partial.setdefault("objects" if view == "AMBIT" else "paths", [])
+            answers[view] = dict(label="unknown", value=dict(partial, completeness="unknown"),
+                                 evidence=previous.get("evidence", []) + refs,
+                                 reason="Input open has unverified job membership")
         units.append(dict(question="Q1", unit=[job, name], eligible=True, views=answers, truth=None))
     if not units:
         units.append(dict(question="Q1", unit=[job, "unresolved_input_inventory"], eligible=True,

@@ -1,0 +1,34 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3.10 -B - <<'PY'
+        import json
+        from pathlib import Path
+        from src.ambit.isc_scope_replay_source import read_transport
+        from src.ambit.isc_launcher_replay import generations
+        from src.ambit.isc_launcher_guard import generation_guard, merge_inventories
+        for flow in ('gr4j','lammps'):
+            root=Path('/nfshome/ambit-round1-sealed/h-v4-'+flow+'-21')
+            side=json.loads((root/'operator/launcher-evidence.json').read_bytes())
+            cats=merge_inventories(side['inventories'])
+            for ar in json.loads((root/'manifest.json').read_bytes())['archives']:
+                if ar['host'] not in ('white-lion-login','white-lion-node1'):continue
+                rp=read_transport(root/ar['path'],expected_host=ar['host'],expected_job=ar['job'],expected_transport_sha256=ar['sha256'],directory=ar.get('directory',''))
+                for g in generations(rp):
+                    if '16877' not in g['prints'] and g['pid'] not in (2122283,2125491,2126277):continue
+                    guard=generation_guard(g,cats,require_site_prefix=True)
+                    info={k:g[k] for k in ('id','filename','pid','sid','host','complete','exit_sequence','job','prints')}
+                    info['receipts']=[{k:r.get(k) for k in ('job','step','status','launcher','pid','sid')} for r in side['receipts'] if r['pid']==g['pid'] and r['host']==g['host']]
+                    info['opens']=[]
+                    for op in g['opens']:
+                        if op['ordinal'] in guard['unknown_ordinals']:
+                            entries=[{k:e.get(k) for k in ('status','kind','path','ctime_ns')} for e in cats[g['host'],g['boot']]['objects'].values() if op['object'] and e.get('object')==op['object']]
+                            info['opens'].append(dict(op,entries=entries,earliest=g['earliest']))
+                    print(json.dumps(info))
+        PY
+      args: {chdir: /nfshome/ambit-offline-witness-20261213/refined}
+      changed_when: false
+      register: diagnosis
+    - debug: var=diagnosis.stdout_lines

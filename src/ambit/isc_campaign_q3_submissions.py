@@ -112,3 +112,42 @@ def visible_states(calls: dict) -> dict:
         if len(states)==1 and (state := _SHORT_STATES.get(states[0],states[0])) in _STATES:
             observed[job] = state,call
     return observed
+
+
+def incomplete_submissions(units: list, jobs: list, snapshots: dict, submitted: dict,
+                           operations: list) -> None:
+    """A compatible launcher is a reason to withhold completeness, never proof of ownership."""
+    possible = defaultdict(dict)
+    launchers = [op for op in operations if op["operation"] == "exec"
+                 and op.get("uid") == 39200065
+                 and op.get("filename") in {"/usr/bin/sbatch", "/usr/bin/salloc", "/usr/bin/srun"}]
+    for job in jobs:
+        number = job["job"]
+        if number in submitted:
+            continue
+        records = snapshots.get(number, [])
+        if records and all(s["uid"] != 39200065 for s, _ in records):
+            continue
+        sessions = {(s["host"], s["alloc_sid"]) for s, _ in records if s["uid"] == 39200065}
+        for op in launchers:
+            if sessions and not any(op["host"] == host and op.get("sid") in (None, 0, sid)
+                                    for host, sid in sessions):
+                continue
+            candidates = set(op.get("executor_calls", []))
+            if op.get("call"):
+                candidates.add(op["call"])
+            for call in candidates:
+                refs = possible[call].setdefault(number, list(job["evidence"]))
+                refs.append(op["evidence"])
+    for unit in units:
+        if unit["question"] != "Q3":
+            continue
+        gaps = possible.get(unit["unit"][0])
+        if gaps:
+            answer = unit["views"].get("AMBIT", {})
+            value = dict(answer.get("value") or {"submissions": [], "allocations": []})
+            value.update(completeness="unknown", possible_jobs=sorted(gaps))
+            unit["views"]["AMBIT"] = dict(label="unknown", value=value,
+                                          reason="Possible submission without a proven submitter",
+                                          evidence=answer.get("evidence", []) + [
+                                              ref for refs in gaps.values() for ref in refs])

@@ -62,7 +62,7 @@ def _fixed_records(raw: bytes, width: int, decoder):
         yield offset // width + 1, decoder(raw[offset:offset + width])
 
 
-def _socket_records_for_pids(raw: bytes, width: int, pids: set[int]):
+def _socket_records_for_pids(raw: bytes, width: int, pids: set[int] | None):
     versions = {NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03: 3, NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04: 4}
     if width not in versions or len(raw) % width:
         raise ValueError('invalid selected socket source width')
@@ -70,7 +70,7 @@ def _socket_records_for_pids(raw: bytes, width: int, pids: set[int]):
         version, _, actual_width, *identity = _SOCKET_HEADER.unpack_from(raw, offset)
         if version != versions[width] or actual_width != width:
             raise ValueError('native socket header disagrees with selected source')
-        if identity[-1] in pids:
+        if pids is None or identity[-1] in pids:
             yield ordinal, decode_network_socket_record(raw[offset:offset + width])
 
 

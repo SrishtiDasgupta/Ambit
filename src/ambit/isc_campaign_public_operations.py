@@ -124,13 +124,17 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
     read_open_refs = set()
     failures = defaultdict(list)
     channels = defaultdict(list)
+    uncertain = defaultdict(list)
+    uncertain_failures = []
     for row in operations:
         tree = row.get("tree")
         op = row["operation"]
-        if (row["job"] != identifier or not tree or not tree.get("evidence") or tree.get("step") is None
-                or op not in RESOURCE_OPERATIONS or type(row.get("success")) is not bool):
+        if (row["job"] != identifier or op not in RESOURCE_OPERATIONS or type(row.get("success")) is not bool):
             continue
-        if op == "open" and row["success"] and row.get("read"):
+        placed = tree and tree.get("evidence") and tree.get("step") is not None
+        if not placed and not all_processes:
+            continue
+        if placed and op == "open" and row["success"] and row.get("read"):
             read_open_refs.add(json.dumps(row["evidence"], sort_keys=True))
         visible = ["AMBIT"]
         if op == "open" and row["success"] and (all_processes or row.get("application")) and row.get("path"):
@@ -141,14 +145,19 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
                 target = row["host_path"]
             category = _category(row, target, declared, project)
             refs = [row["evidence"]]
+            failed = (not row["success"] and
+                      (op != "connect" or row.get("connect_status", "failed") == "failed"))
+            if not placed:
+                uncertain[category, view].extend(refs)
+                if view == "AMBIT" and failed:
+                    uncertain_failures.extend(refs)
+                continue
             if view == "AMBIT":
                 refs.extend(tree["evidence"])
                 if row.get("completion_evidence"):
                     refs.append(row["completion_evidence"])
             step = tree["step"]
             outcome = "success" if row["success"] else row.get("errno")
-            failed = (not row["success"] and
-                      (op != "connect" or row.get("connect_status", "failed") == "failed"))
             key = (op, target, row.get("transport"), row.get("port"), outcome)
             counters[category, view].append((key if target else None, failed, refs))
             channels[view, op].extend(refs)
@@ -156,13 +165,14 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
                 failures[(step, *key)].extend(refs)
 
     units = []
-    for category in sorted({category for category, _ in counters}):
+    for category in sorted({category for category, _ in counters.keys() | uncertain.keys()}):
         views = {}
         for view in ("AMBIT", "V2", "V4"):
+            missing = uncertain.get((category, view), [])
             group = counters[category, view]
             channel = category.removeprefix("socket ") if category.startswith("socket ") else "open"
             channel_refs = channels.get((view, channel), [])
-            if not channel_refs:
+            if not channel_refs and not missing:
                 continue
             distinct = {key for key, _, _ in group if key is not None}
             failed_keys = {key for key, failed, _ in group if failed and key is not None}
@@ -172,7 +182,11 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
                 # The application-open projection only exports successful opens.
                 counts.update(failed_raw=None, failed_distinct=None)
             refs = [ref for _, _, proof in group for ref in proof]
-            views[view] = _answer(counts, refs or channel_refs)
+            if missing:
+                views[view] = dict(label="unknown", value=dict(counts, completeness="unknown"),
+                                   evidence=refs + missing, reason="Job membership unverified")
+            else:
+                views[view] = _answer(counts, refs or channel_refs)
         units.append(_unit("Q5", [identifier, category], views, "No witnessed records for this category"))
     if not units:
         units.append(_unit("Q5", [identifier, "inventory"], {}, "No witnessed resource operation"))
@@ -191,6 +205,8 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
              for step, op, target, transport, port, errno in sorted(failures, key=repr)]
     failure_refs = [ref for refs in failures.values() for ref in refs]
     views = {"AMBIT": _answer(facts, failure_refs or observed)} if observed else {}
+    if uncertain_failures:
+        views["AMBIT"] = dict(label="unknown", evidence=uncertain_failures, reason="Job membership unverified")
     units.append(_unit("Q7", [identifier, "observed failures"], views, "No supported observation of operation outcomes"))
     input_answers = {name: unit["views"] for unit in q1_units if unit["question"] == "Q1"
                      for job_id, name in [unit["unit"]] if job_id == identifier}
@@ -199,6 +215,9 @@ def public_operation_units(job: dict, operations: list, inputs: dict, project: O
         answers = input_answers.get(name, {})
         for view in ("AMBIT", "V2", "V4"):
             answer = answers.get(view, {})
+            if answer.get("label") == "unknown" and answer.get("evidence"):
+                views[view] = answer
+                continue
             if view == "V4" and answer.get("label") != "resolved":
                 # V4 can retain a witnessed V2 open alongside an additional declared path.
                 answer = answers.get("V2", {})

@@ -241,3 +241,13 @@ def test_fixed_case_gate_keeps_science_and_access_failures_visible():
     receipt['verdict']['disposition'] = 'failed'
     receipt['effective_worker_views'].pop()
     assert failures(receipt) == ['independent scientific check failed', 'incomplete rank access checks']
+
+
+def test_campaign_replay_keeps_socket_with_no_observed_process():
+    from src.ambit.network_socket_operation_v03 import encode_network_socket_operation_record_v03
+    from src.ambit.worker_profile_replay import _socket_records_for_pids
+    from tests.ambit.test_network_socket_operation_v03 import record
+
+    events = [record(pid=i, tgid=i) for i in (21, 99)]
+    frames = [encode_network_socket_operation_record_v03(event) for event in events]
+    assert list(_socket_records_for_pids(b"".join(frames), len(frames[0]), None)) == list(enumerate(events, 1))

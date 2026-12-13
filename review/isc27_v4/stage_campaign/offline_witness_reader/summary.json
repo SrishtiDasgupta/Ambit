@@ -1,0 +1,159 @@
+{
+  "current": {
+    "operations": 241139,
+    "class_counts": {
+      "outside-scope": 151670,
+      "duplicate": 6,
+      "missing-edge": 32404
+    },
+    "V1": [
+      {
+        "unknown": 223,
+        "resolved": 7,
+        "not_applicable": 9
+      },
+      {
+        "unknown": 221,
+        "correct": 7,
+        "not_applicable": 9
+      }
+    ],
+    "V2": [
+      {
+        "unknown": 177,
+        "resolved": 53,
+        "not_applicable": 9
+      },
+      {
+        "unknown": 148,
+        "resolved": 80,
+        "not_applicable": 9
+      }
+    ],
+    "V3": [
+      {
+        "unknown": 230,
+        "not_applicable": 9
+      },
+      {
+        "unknown": 228,
+        "not_applicable": 9
+      }
+    ],
+    "V4": [
+      {
+        "unknown": 101,
+        "resolved": 129,
+        "not_applicable": 9
+      },
+      {
+        "unknown": 72,
+        "resolved": 80,
+        "correct": 74,
+        "wrong": 2,
+        "not_applicable": 9
+      }
+    ],
+    "AMBIT": [
+      {
+        "unknown": 96,
+        "resolved": 134,
+        "not_applicable": 9
+      },
+      {
+        "unknown": 51,
+        "correct": 91,
+        "wrong": 1,
+        "not_applicable": 9,
+        "resolved": 85
+      }
+    ]
+  },
+  "pilot": {
+    "operations": 2467250,
+    "class_counts": {
+      "outside-scope": 698131,
+      "duplicate": 164,
+      "missing-edge": 0
+    },
+    "V1": [
+      {
+        "unknown": 935,
+        "resolved": 28,
+        "not_applicable": 37
+      },
+      {
+        "unknown": 915,
+        "correct": 26,
+        "not_applicable": 37,
+        "resolved": 2
+      }
+    ],
+    "V2": [
+      {
+        "resolved": 200,
+        "unknown": 763,
+        "not_applicable": 37
+      },
+      {
+        "resolved": 277,
+        "unknown": 666,
+        "not_applicable": 37
+      }
+    ],
+    "V3": [
+      {
+        "unknown": 963,
+        "not_applicable": 37
+      },
+      {
+        "unknown": 943,
+        "not_applicable": 37
+      }
+    ],
+    "V4": [
+      {
+        "resolved": 572,
+        "unknown": 391,
+        "not_applicable": 37
+      },
+      {
+        "resolved": 279,
+        "unknown": 294,
+        "correct": 356,
+        "wrong": 14,
+        "not_applicable": 37
+      }
+    ],
+    "AMBIT": [
+      {
+        "resolved": 586,
+        "unknown": 377,
+        "not_applicable": 37
+      },
+      {
+        "correct": 397,
+        "unknown": 231,
+        "resolved": 312,
+        "wrong": 3,
+        "not_applicable": 37
+      }
+    ]
+  },
+  "conflict_ledger": {
+    "matched": 12,
+    "not_reproduced": []
+  },
+  "witness_fields": {
+    "login": 892,
+    "submitted": 99,
+    "job": 26,
+    "input": 37
+  },
+  "source_gaps": {
+    "h-v4-lammps-04": [
+      "16796 white-lion-node1",
+      "16798 white-lion-node1"
+    ]
+  }
+}

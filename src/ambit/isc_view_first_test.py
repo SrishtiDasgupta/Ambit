@@ -209,7 +209,7 @@ def capture_refs(root: Path, run: str, host: str, member: str, **locator: object
     return pointer(root/run/"sealed-inputs"/f"{host}.tar.gz", directory+label+subdir+member, **locator)
 
 
-def sockets(data: dict[str, bytes], channel: str, pids: set[int]):
+def sockets(data: dict[str, bytes], channel: str, pids: set[int] | None = None):
     context = decode_network_sensor_record(data[f"{channel}/context.jsonl"])
     return _socket_records_for_pids(data[f"{channel}/events.raw"], socket_record_bytes(context), pids)
 

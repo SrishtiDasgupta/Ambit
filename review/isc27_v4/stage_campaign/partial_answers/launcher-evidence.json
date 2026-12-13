@@ -1,0 +1,152 @@
+[
+  {
+    "id": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/a731ae8b-1b57-48a0-96df-5c1b1201bcae/113",
+    "filename": "/usr/bin/sbatch",
+    "pid": 2246246,
+    "sid": 2246245,
+    "host": "white-lion-login",
+    "complete": true,
+    "exit_sequence": 921,
+    "job": null,
+    "prints": [
+      "16877"
+    ],
+    "receipts": [],
+    "opens": [
+      {
+        "ordinal": 74456,
+        "path": "/nfshome/ambit-projects/h-v4-gr4j-21/project/run_gr4j.sbatch",
+        "object": [
+          0,
+          50,
+          16807320
+        ],
+        "entries": [],
+        "earliest": 1797159084910771342
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/6c8c2df9-1635-4bdd-b59e-e4fd375331a7/5",
+    "filename": "/usr/bin/srun",
+    "pid": 2122283,
+    "sid": 2122256,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 793,
+    "job": "16874",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16874,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2122283,
+        "sid": 2122256
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 1140,
+        "path": "/opt/ambit/slurm-observer/212198491b403174fcac1dddb7358fad7126bf19781487447b4b8aa3d71ad56c/observer.so",
+        "object": [
+          252,
+          1,
+          588812
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797157438296458127
+          }
+        ],
+        "earliest": 1797157458312748845
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/4d1939ad-56d2-4ba0-ad43-10c0669d7c44/2",
+    "filename": "/usr/bin/srun",
+    "pid": 2125491,
+    "sid": 2125468,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 746,
+    "job": "16875",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16875,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2125491,
+        "sid": 2125468
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 340,
+        "path": "/opt/ambit/slurm-observer/7885690607291b8e83af1823fb7f72468e99ac2883147cffc06c3e97166bea8e/observer.so",
+        "object": [
+          252,
+          1,
+          589007
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797157810331896205
+          }
+        ],
+        "earliest": 1797157830223213823
+      }
+    ]
+  },
+  {
+    "id": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/cd49bcdd-0608-48c3-bf91-d6f3007ac3bf/2",
+    "filename": "/usr/bin/srun",
+    "pid": 2126277,
+    "sid": 2126254,
+    "host": "white-lion-node1",
+    "complete": true,
+    "exit_sequence": 810,
+    "job": "16876",
+    "prints": [],
+    "receipts": [
+      {
+        "job": 16876,
+        "step": 0,
+        "status": "received",
+        "launcher": "srun",
+        "pid": 2126277,
+        "sid": 2126254
+      }
+    ],
+    "opens": [
+      {
+        "ordinal": 339,
+        "path": "/opt/ambit/slurm-observer/9814e87636d9b03ad9cf3489a2005044367acee2fd57f81a3c5ff4c8d32e2691/observer.so",
+        "object": [
+          252,
+          1,
+          589213
+        ],
+        "entries": [
+          {
+            "status": "verified",
+            "kind": "site-library",
+            "path": null,
+            "ctime_ns": 1797158003853361877
+          }
+        ],
+        "earliest": 1797158023918487025
+      }
+    ]
+  }
+]

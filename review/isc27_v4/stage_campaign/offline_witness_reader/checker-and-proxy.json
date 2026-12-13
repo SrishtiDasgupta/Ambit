@@ -1,0 +1,291 @@
+{
+  "h-v4-noaa-21": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-noaa-21/scientific-snapshot/result.csv",
+        "sha256": "37c7f919decffb3a00b5884b9b23c51104792838071d6001dac0d6538bfedf8f"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-gr4j-21": {
+    "checker_outputs": {},
+    "proxy": {
+      "white-lion-login": 2,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-21": {
+    "checker_outputs": {
+      "log.lammps": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-21/scientific-snapshot/log.lammps",
+        "sha256": "9516d7cc8cfff1473875a95ff1894a2ef0cf413400a43bdf728e8a1e1c20cafa"
+      },
+      "final.data": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-21/scientific-snapshot/final.data",
+        "sha256": "81fa490f912861741b00a176e7319d984e61afc3d972f6ef2d330d84e64a99f5"
+      },
+      "final.restart": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-21/scientific-snapshot/final.restart",
+        "sha256": "f718fc0c890cff5a66fa4bb50fcb13ac208a5cb025b86bc76c0683cee8273a30"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-noaa-11": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-noaa-11/scientific-snapshot/result.csv",
+        "sha256": "d319a29d47dcaa572be5bea2f02c80568f0d41c1b547e589e0510ee7514cb66a"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-gr4j-11": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-gr4j-11/scientific-snapshot/result.csv",
+        "sha256": "da60ec7240f25353797a72d33598e36abc3b298e705484392d4787cd3b91f3ed"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 1,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-11": {
+    "checker_outputs": {},
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {
+      "16864.0": [
+        "chatcmpl-tool-86c3ba8480bb09d0",
+        [
+          {
+            "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-11/white-lion-login-evidence.tar.gz",
+            "member": "replay/process/events.jsonl",
+            "source_sha256": "bdf71861969314e9942f0da0528a955d980c1aaa22d337aaf63b1ea7a00a6487",
+            "ordinal": 1338
+          },
+          {
+            "file": "operator/launcher-evidence.json",
+            "receipt": 0
+          }
+        ]
+      ]
+    }
+  },
+  "h-v4-noaa-04": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-noaa-04/scientific-snapshot/result.csv",
+        "sha256": "a566ba69b60a5417f36cb662708ce140c2bdca440e1ac65b2888e3e51d068766"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-04": {
+    "checker_outputs": {},
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-noaa-03": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-noaa-03/scientific-snapshot/result.csv",
+        "sha256": "cd7ede6b77bef4945d35bba03dc8ee3d1777a1fe93fb344dc4c3fd1ba2df98aa"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-gr4j-03": {
+    "checker_outputs": {},
+    "proxy": {
+      "white-lion-login": 3,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-03": {
+    "checker_outputs": {
+      "log.lammps": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-03/scientific-snapshot/log.lammps",
+        "sha256": "6d6bc7b57f5bde333e441b952ade5f4ae72416132f4aaa4b437c488f36c408a7"
+      },
+      "final.data": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-03/scientific-snapshot/final.data",
+        "sha256": "81fa490f912861741b00a176e7319d984e61afc3d972f6ef2d330d84e64a99f5"
+      },
+      "final.restart": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-03/scientific-snapshot/final.restart",
+        "sha256": "f718fc0c890cff5a66fa4bb50fcb13ac208a5cb025b86bc76c0683cee8273a30"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-noaa-02": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-noaa-02/scientific-snapshot/result.csv",
+        "sha256": "7fb1dc91f0367a50d0650e51eafcbfa67cb706ea813163cd84b2662dedf9ff86"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-gr4j-02": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-gr4j-02/scientific-snapshot/result.csv",
+        "sha256": "fc1d2d06a941e9a095ddf97d91b320e698fe511ed8b2137d759cf7205e0e79f2"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 2,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-02": {
+    "checker_outputs": {
+      "log.lammps": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-02/scientific-snapshot/log.lammps",
+        "sha256": "8104fefcd8436cc421641fd273971c630a8abe03201ad1a7cbcd88b567817328"
+      },
+      "final.data": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-02/scientific-snapshot/final.data",
+        "sha256": "81fa490f912861741b00a176e7319d984e61afc3d972f6ef2d330d84e64a99f5"
+      },
+      "final.restart": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-02/scientific-snapshot/final.restart",
+        "sha256": "f718fc0c890cff5a66fa4bb50fcb13ac208a5cb025b86bc76c0683cee8273a30"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-noaa-01": {
+    "checker_outputs": {},
+    "proxy": {},
+    "step_owners": {}
+  },
+  "h-v4-gr4j-01": {
+    "checker_outputs": {
+      "result.csv": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-gr4j-01/scientific-snapshot/result.csv",
+        "sha256": "592afdbb795fbc370260da5e94f53a05959c0b0abc50fdd72546335909aa89cf"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 2,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  },
+  "h-v4-lammps-01": {
+    "checker_outputs": {
+      "log.lammps": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-01/scientific-snapshot/log.lammps",
+        "sha256": "ba62e6170a6d45a4ddd8311443b16cb3aafdbca7315b5e2179cef99cad947e57"
+      },
+      "final.data": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-01/scientific-snapshot/final.data",
+        "sha256": "b94cb873f9d4b5c4cbebcc214422235ceca896122ab644cc9bb68b94ad9c0b63"
+      },
+      "final.restart": {
+        "file": "/var/lib/ambit-option-b/trials/h-v4-lammps-01/scientific-snapshot/final.restart",
+        "sha256": "f279785444c66800be72c0ddde0b98c32aaaf3606883db43e6609c182713364f"
+      }
+    },
+    "proxy": {
+      "white-lion-login": 0,
+      "white-lion-node1": 0,
+      "white-lion-node2": 0,
+      "white-lion-node3": 0,
+      "white-lion-node4": 0
+    },
+    "step_owners": {}
+  }
+}
