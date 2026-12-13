@@ -1,0 +1,30 @@
+- import_playbook: ../final_freeze/e2e/fixture.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: '/nfshome/ambit-projects/{{ slot }}/project/loader-control', state: directory, owner: user_srishti, mode: '0700'}
+    - command: runuser -u user_srishti -- test -w /nfshome/ambit-projects/{{ slot }}/project/loader-control
+      changed_when: false
+    - file: {path: '/nfshome/ambit-round1-sealed/{{ slot }}/operator', state: directory, owner: root, mode: '0700'}
+    - copy:
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'
+        content: "{{ {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v5'} | to_json }}"
+        owner: root
+        mode: '0400'
+        force: false
+    - slurp: {src: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'}
+      register: declaration
+    - assert:
+        that: "(declaration.content | b64decode | from_json) == {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v5'}"
+    - tempfile: {state: directory, path: /tmp, prefix: 'ambit-loader-'}
+      register: loader
+    - file: {path: '{{ loader.path }}', owner: user_srishti, mode: '0700'}
+    - copy: {src: /usr/lib/x86_64-linux-gnu/libm.so.6, remote_src: true, dest: '{{ loader.path }}/lib.so', owner: user_srishti, mode: '0600'}
+    - copy: {src: /opt/ambit/launcher-receipt-q1/slurm.conf, remote_src: true, dest: '/nfshome/ambit-projects/{{ slot }}/project/loader-control/slurm.conf', owner: user_srishti, mode: '0600'}
+    - copy:
+        dest: '/nfshome/ambit-projects/{{ slot }}/project/loader-control/run.sh'
+        content: "#!/bin/sh\n/bin/true\n"
+        owner: user_srishti
+        mode: '0700'
+    - copy: {content: '{{ loader.path }}/lib.so', dest: '/nfshome/ambit-projects/{{ slot }}/project/loader-control/library-path', mode: '0444'}

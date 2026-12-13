@@ -114,15 +114,22 @@ def project_catalog(pre: dict, objects: dict, roots: dict, tag: str, host: str, 
                 and approved_name and isinstance(obj.get("object"), list)
                 and pre["files"].get(path) == [*obj["object"], obj.get("ctime_ns")]):
             accepted.append(obj["object"])
+    if "writable_inventory" in pre:
+        result["writable_inventory"] = pre["writable_inventory"]
     result["site_prefix_catalog"] = dict(tag=tag, captured_boot_ns=pre["captured_boot_ns"], identities=accepted)
     return result
 
 
-def seal(directory: Path, tag: str) -> None:
+def seal(directory: Path, tag: str, slot: str | None = None) -> None:
     private_path(directory)
     pre = snapshot(tag)
     if any(entry["status"] != "verified" for entry in pre["prefixes"].values()):
         raise ValueError("Site library prefix missing or untrusted")
+    if slot is not None:
+        from .isc_writable_roots import verified_scan
+        site = Path("/var/lib/ambit-readiness/site.json")
+        private_path(site)
+        pre["writable_inventory"] = verified_scan(slot, json.loads(site.read_bytes()))
     raw = json.dumps(pre, sort_keys=True, separators=(",", ":")).encode()
     path = directory/(tag+".prefix.json")
     with tempfile.NamedTemporaryFile(dir=directory) as tmp:
@@ -139,5 +146,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("tag")
+    parser.add_argument("slot", nargs="?")
     args = parser.parse_args()
-    seal(args.directory, args.tag)
+    seal(args.directory, args.tag, args.slot)

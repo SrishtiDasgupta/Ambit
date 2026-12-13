@@ -19,7 +19,7 @@ restore() { run "$all" deploy/ansible/isc_f23_prolog_config.yml -e f23_action=re
 trap restore EXIT
 rc=0
 receiver="$review/final_freeze/deployment/receiver.yml"
-run "$hosts" "$receiver" -e tag="$tag" -e phase=begin -e campaign_reader_root="$AMBIT_FINAL_READER_ROOT" > "$out/receiver-begin.log" 2>&1
+run "$hosts" "$receiver" -e tag="$tag" -e phase=begin -e slot="$slot" -e writable_inventory=true -e campaign_reader_root="$AMBIT_FINAL_READER_ROOT" > "$out/receiver-begin.log" 2>&1
 finish() {
   local receiver_rc=0 restore_rc=0
   run "$hosts" "$receiver" -e tag="$tag" -e phase=end > "$out/receiver-end.log" 2>&1 || receiver_rc=$?

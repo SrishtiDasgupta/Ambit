@@ -57,7 +57,7 @@ def generations(replay: ScopedReplay) -> list[dict]:
                    for t in members):
                 last = max(members, key=lambda t: t.end)
                 exit_sequence = exits[image.tgid, last.tid, end]
-        opens = [dict(ordinal=i, flags=r.flags,
+        opens = [dict(ordinal=i, flags=r.flags, mount_ns=r.mount_namespace_inode,
                       requested=None if r.input_path_truncated else r.input_path.decode(errors="surrogateescape"),
                       path=None if r.resolved_path_truncated else r.resolved_path.decode(errors="surrogateescape"),
                       object=[r.device_major,r.device_minor,r.inode] if r.object_enriched else None)

@@ -7,6 +7,7 @@ import stat
 from pathlib import Path
 
 POLICY = "observed-uid-v2"
+WRITABLE_POLICY = "observed-uid-v5"
 V3_POLICY = "observed-uid-v3"
 LOADER_KEYS = {b"LD_PRELOAD", b"LD_AUDIT", b"LD_LIBRARY_PATH"}
 
@@ -15,7 +16,7 @@ def reader_policy(trial: dict) -> str | None:
     """Explicit reader selection is independent of the capture startup flag."""
     if "reader_policy" in trial:
         policy = trial["reader_policy"]
-        if policy not in (POLICY, V3_POLICY, "observed-uid-v4") or trial.get("launcher_binding_policy") != POLICY:
+        if policy not in (POLICY, V3_POLICY, "observed-uid-v4", WRITABLE_POLICY) or trial.get("launcher_binding_policy") != POLICY:
             raise ValueError("Unsupported reader policy or capture configuration")
         return policy
     policy = trial.get("launcher_binding_policy")
@@ -55,6 +56,8 @@ def merge_inventories(inventories: list[dict]) -> dict:
     for number, item in enumerate(inventories):
         key = item["host"], item["boot"]
         catalog = merged.setdefault(key, dict(host=key[0], boot=key[1], objects={}))
+        if "writable_inventory" in item:
+            catalog.setdefault("writable_inventories", []).append(item["writable_inventory"])
         if "approved_job_config" in item:
             catalog.setdefault("approved_job_configs", []).append(item["approved_job_config"])
         if "site_prefix_catalog" in item:
@@ -118,11 +121,50 @@ def launcher_input(row: dict) -> int | None:
     return op["ordinal"]
 
 
+def writable_location_guard(row: dict, inventory: dict) -> dict:
+    """Compare native d_path observations with the pre-launch account access scan."""
+    key = row["host"], row["boot"]
+    unknown, writable = [], []
+    scans = inventory.get("writable_inventories", [])
+    scan = scans[0] if len(scans) == 1 else {}
+    if row.get("complete") is not True:
+        status = "incomplete-opens"
+    elif (tuple(scan.get(k) for k in ("host", "boot", "uid")) != (*key, row["uid"])
+          or not 0 < scan.get("captured_boot_ns", 0) < row["start"]
+          or not scan.get("mount_ns") or not scan.get("roots")):
+        status = "missing-writable-inventory"
+    else:
+        roots = set(scan["roots"])
+        opaque = set(scan["unresolved"])
+        operand = launcher_input(row)
+        for op in row["opens"]:
+            name = op.get("path")
+            if (not name or not op.get("object") or op.get("mount_ns") != scan["mount_ns"]
+                    or not name.startswith("/") or str(Path(name)) != name or name.startswith("//")
+                    or ".." in Path(name).parts or name.endswith(" (deleted)")):
+                unknown.append(op["ordinal"])
+                continue
+            ancestors = {name, *(str(p) for p in Path(name).parents)}
+            if ancestors & opaque:
+                unknown.append(op["ordinal"])
+            elif ancestors & roots and operand != op["ordinal"]:
+                writable.append(op["ordinal"])
+        status = "pass"
+        if writable:
+            status = "user-writable-location"
+        elif unknown or not row["opens"]:
+            status = "unresolved-open-location"
+    return dict(status=status, opens=len(row["opens"]), host=key[0], boot=key[1],
+                unknown_ordinals=unknown, outside_ordinals=writable, source=row.get("filesystem_evidence"))
+
+
 def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool = False,
-                     strict_inputs: bool = False) -> dict:
+                     strict_inputs: bool = False, writable_guard: bool = False) -> dict:
     """Resolved device/inode must classify every successful open in this image."""
     key = row["host"], row["boot"]
     inventory = inventories.get(key, {})
+    if writable_guard:
+        return writable_location_guard(row, inventory)
     sampled = inventory.get("objects", {})
     earliest = row.get("earliest")
     prefix_catalogs = inventory.get("site_prefix_catalogs", [])

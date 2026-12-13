@@ -14,7 +14,7 @@ if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../ownership/live/fixture ]]; then
     root=/nfshome/ambit-final-releases/$closure_revision
     prefix_catalog=true
 fi
-if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../../stable_launcher/fixture ]]; then
+if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../../stable_launcher/fixture || ${AMBIT_E2E_FIXTURE:-fixture} == ../../writable_guard/fixture ]]; then
     closure_revision=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_revision"])' "$base/reader-package.json")
     root=/nfshome/ambit-final-releases/$closure_revision
     prefix_catalog=true
@@ -36,7 +36,9 @@ capture)
  restore() { run restore head:login:compute deploy/ansible/isc_f23_prolog_config.yml -e f23_action=restore -e f23_tag="$tag"; }
  run enable head:login:compute deploy/ansible/isc_f23_prolog_config.yml -e f23_action=enable -e f23_tag="$tag" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120 -e f23_name_independent=true
  trap restore EXIT
- run receiver-begin "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=begin -e "final_prefix_catalog=$prefix_catalog"
+ writable_inventory=false
+ if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../../writable_guard/fixture ]]; then writable_inventory=true; fi
+ run receiver-begin "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=begin -e "final_prefix_catalog=$prefix_catalog" -e "writable_inventory=$writable_inventory"
  finish() { run receiver-end "$hosts" "$base/receiver.yml" "${args[@]}" -e phase=end; restore; }
  trap finish EXIT
  run proxy-begin "$hosts" deploy/ansible/isc_campaign_proxy_evidence.yml -e proxy_trial="$tag" -e proxy_phase=begin -e proxy_evidence_output="$out"

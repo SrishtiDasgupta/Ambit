@@ -28,7 +28,7 @@
       when: phase in ['install','begin']
     - name: Seal site library identities before opening the receiver
       command:
-        argv: [/usr/bin/python3.10, -B, -m, src.ambit.isc_site_prefix, '{{ private }}/journals', '{{ tag }}']
+        argv: "{{ ['/usr/bin/python3.10','-B','-m','src.ambit.isc_site_prefix',private + '/journals',tag] + ([slot] if writable_inventory | default(false) | bool else []) }}"
       register: sealed_prefix
       args:
         chdir: '{{ campaign_reader_root }}'
