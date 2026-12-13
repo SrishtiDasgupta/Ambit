@@ -8,6 +8,9 @@
         argv: "{{ ['/usr/bin/python3','-IB','-','prepare'] + tags_to_archive }}"
         stdin: "{{ lookup('file',playbook_dir+'/custody.py') }}"
       register: copies
+    - assert:
+        that: "copies.stdout | from_json | length > 0"
+      when: require_closed_copy | default(false) | bool
     - name: Hash the transferred archive independently on login
       command:
         argv: [/usr/bin/python3, -IB, '-', '{{ item.path }}', '{{ item.sha256 }}']

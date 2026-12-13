@@ -27,4 +27,4 @@ python3 "$d/gates.py" "$d/../schedule.json" "$slot" "$output/packet.json"
 run white-lion-login "$d/approve.yml" -e slot="$slot" -e packet="$output/packet.json" > "$output/approval.log" 2>&1
 
 # Approval follows archive closure and verification. Retire only this trial's local copies.
-run 'white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/custody.yml" -e "{\"tags_to_archive\":[\"isc-campaign-shell-$tag\"]}" > "$output/custody.log" 2>&1
+run 'white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/custody.yml" -e require_closed_copy=true -e "{\"tags_to_archive\":[\"isc-campaign-shell-$tag\"]}" > "$output/custody.log" 2>&1
