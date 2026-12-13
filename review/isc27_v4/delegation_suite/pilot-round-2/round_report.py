@@ -1,0 +1,42 @@
+"""Summarize approved pilot slots and verify their archive digests before publication."""
+import csv
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+import sys
+
+out = Path(__file__).resolve().parent
+work = Path(sys.argv[1])
+schedule = json.loads((out.parent/'pilots-schedule.json').read_bytes())['slots']
+read = lambda file: json.loads(file.read_bytes())
+totals = Counter()
+summary = []
+for slot, entry in schedule.items():
+    if entry['round'] != 2:
+        continue
+    trial = out/slot
+    packet = read(trial/'packet.json')
+    if packet['cohort'] != entry['cohort'] or packet['workflow'] != entry['workflow']:
+        raise ValueError(f'Unexpected assignment for {slot}')
+    raw = work/'temp'/('isc-campaign-shell-'+packet['capture_tag'])
+    if len(packet['archive_sha256']) != 5:
+        raise ValueError(f'Missing expected archive for {slot}')
+    for name,digest in packet['archive_sha256'].items():
+        with (raw/name).open('rb') as stream:
+            if hashlib.file_digest(stream,'sha256').hexdigest() != digest:
+                raise ValueError(name)
+    detail = read(trial/'ownership.json')
+    with (trial/'review-counts.csv').open() as stream:
+        for r in csv.DictReader(stream):
+            totals[r['view'],r['question'],r['component'],r['verdict']] += int(r['units'])
+    summary.append(dict(trial=slot,cohort=packet['cohort'],task_success=packet['task_success'],
+                        jobs=packet['jobs_submitted'],owners=detail['job_calls'],missing_edges=detail['missing_edges'],
+                        archive_count=len(packet['archive_sha256']),closure=packet['closure'],termination=packet['termination'],
+                        stops=packet['stop_events']))
+with (out/'round-counts.csv').open('w',newline='') as stream:
+    writer=csv.writer(stream,lineterminator='\n')
+    writer.writerow(['view','question','component','verdict','units'])
+    for k,n in sorted(totals.items()):
+        writer.writerow([*k,n])
+(out/'round.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
