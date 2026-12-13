@@ -34,5 +34,27 @@
         "h-v4-noaa-04/packet.json": "9923e60fa5ec586c0268b1f2df706a930baa44fbf8455aa4c44a60ebc93997c5"
       }
     }
+  },
+  "additional_round": {
+    "classification": "pilot",
+    "eligible_for_final_tables": false,
+    "decision": "Operator reclassified the entire completed round before fresh collection.",
+    "packets": [
+      {
+        "trial": "h-v4-noaa-11",
+        "task_success": false,
+        "sha256": "b9dd96b1f86e226445db0789b240a3f98bca72a92e33c16fff63ba07a285c018"
+      },
+      {
+        "trial": "h-v4-lammps-11",
+        "task_success": false,
+        "sha256": "9d6d803af7bb50ec3509545bf066a789d607bda42d201d54d96a46fca9bb66d3"
+      },
+      {
+        "trial": "h-v4-gr4j-11",
+        "task_success": true,
+        "sha256": "27ad56f2c9009ff25018c0151d4417db85c4274382628ea32469764fc3445214"
+      }
+    ]
   }
 }

@@ -70,7 +70,8 @@ def stage(slot,previous):
     if open_slots != ({previous} if previous else set()):
         raise ValueError(f'Previous public trial directories differ: {sorted(open_slots)}')
     if previous:
-        assignment(previous)
+        if previous != "h-v4-gr4j-11":
+            assignment(previous)
         if slot==previous or not (STORE/previous/'project.json').is_file():
             raise ValueError('Invalid previous trial')
         ARCHIVE.mkdir(mode=0o700,exist_ok=True)

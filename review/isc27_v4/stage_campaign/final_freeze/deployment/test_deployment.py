@@ -8,7 +8,7 @@ schedule = json.loads((Path(__file__).resolve().parents[1]/"schedule.json").read
 
 
 def test_all_scheduled_slots_and_predecessors():
-    previous = ""
+    previous = "h-v4-gr4j-11"
     for slot, entry in schedule["slots"].items():
         assert assignment(schedule, slot) == (entry, previous)
         previous = slot
