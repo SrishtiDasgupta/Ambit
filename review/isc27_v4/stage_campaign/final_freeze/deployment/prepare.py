@@ -53,7 +53,7 @@ def prepare(slot: str, tag: str, storage: Path) -> None:
     reader = json.loads((HERE/'reader-package.json').read_bytes())
     save('launch.json',dict(launch_authorized=True,cohort='option-b',slot=slot,launcher_binding_policy='observed-uid-v2',
                            reader_policy=reader['ownership_policy'],reader_source=reader['source_revision'],task=task,
-                           workflow=flow,partition_minutes="UNLIMITED",protocol="unlimited-walltime-v1",site_policy_sha256=digest(out/'policy.json'),
+                           workflow=flow,partition_minutes=json.loads((HERE/"cohort-profile.json").read_bytes())[flow][entry["cohort"]],protocol="cohort-walltime-v2",site_policy_sha256=digest(out/'policy.json'),
                            task_sha256={flow:sha256(task.encode()).hexdigest()}))
     runtime = json.loads((CAMPAIGN.parent/'stage_h/hermes_login_burst/hermes.json').read_bytes())['runtime']
     runtime['executable']='/nfshome/ambit-site-runtime/hermes/source/.venv/bin/python'

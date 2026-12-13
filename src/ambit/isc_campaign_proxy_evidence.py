@@ -98,6 +98,14 @@ def export(root: Path, phase: str) -> dict:
         root.mkdir(mode=0o700)
     row = dict(host=host, boot=boot, phase=phase, captured_realtime_ns=time.time_ns(),
                service=observed_service(service_name), issues=[])
+    if not login:
+        try:
+            rules = subprocess.check_output(['/usr/sbin/nft','-s','list','table','inet','ambit_campaign_egress'],timeout=5)
+            counted = subprocess.check_output(['/usr/sbin/nft','-a','list','table','inet','ambit_campaign_egress'],text=True,timeout=5)
+            match, = re.findall(r'counter packets (\d+) bytes \d+ reject with icmpx (?:type )?admin-prohibited[^\n]*# handle (\d+)',counted)
+            row['firewall'] = dict(policy=hashlib.sha256(rules).hexdigest(), packets=int(match[0]),handle=int(match[1]))
+        except (OSError,ValueError,subprocess.SubprocessError) as error:
+            row['firewall'] = dict(error=str(error))
     try:
         with os.fdopen(descriptor(config), 'rb') as source:
             path = root / (phase + '-squid.conf')

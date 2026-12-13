@@ -46,7 +46,7 @@ def release(ref: str) -> dict:
                     option/"verification/previous.dly", *files(option/"projects")])
     sources = [Path("src/ambit")/s for s in (
         "isc_campaign_process_groups.py", "isc_campaign_worker_tree.py", "isc_campaign_q3_submissions.py",
-        "isc_campaign_q2_clock.py", "isc_campaign_file_lineage.py", "isc_campaign_v4_normalize.py",
+        "isc_campaign_policy_q6.py", "isc_campaign_proxy_evidence.py", "isc_campaign_q2_clock.py", "isc_campaign_file_lineage.py", "isc_campaign_v4_normalize.py",
         "isc_campaign_v4_analysis.py", "isc_campaign_public_inputs.py", "isc_campaign_public_operations.py",
         "isc_launcher_binding.py", "isc_launcher_replay.py", "isc_launcher_object_catalog.py",
         "isc_launcher_guard.py", "isc_launcher_evidence.py", "isc_launcher_receiver.py", "slurm_spank/launcher_receipt.c",

@@ -93,10 +93,12 @@ def scan_pairs(calls: dict, ops: list[dict], owners: dict) -> dict:
                 if after and before: newer.append(other['id'])
                 elif not prior: uncertain.append(other['id'])
             key=(call,reader,job,path)
+            regular = writer.get('regular') is True and read.get('regular') is True
             item=dict(unit=key,producer_job=writer['job'],writer=writer['evidence'],consumer=read['evidence'],
                       writer_range_ns=w,consumer_range_ns=r,writer_flags=writer['flags'],reader_flags=read['flags'],
                       ordered=ordered,subsequent_mutations=newer,unordered_competitors=uncertain,
-                      latest_observed_producer=ordered and not newer and not uncertain,
+                      latest_observed_producer=regular and ordered and not newer and not uncertain,
+                      regular_file_evidence=regular,ordered_path_match=ordered and not newer and not uncertain,
                       byte_consumption='unknown',strict_object_lineage='unknown')
             if key not in pairs or (item['latest_observed_producer'],ordered) > (
                     pairs[key]['latest_observed_producer'],pairs[key]['ordered']):

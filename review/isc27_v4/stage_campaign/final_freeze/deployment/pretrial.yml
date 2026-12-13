@@ -10,7 +10,7 @@
     - set_fact: {fixture: '{{ project.stdout | from_json }}'}
     - debug: var=fixture
     - set_fact:
-        wall: UNLIMITED
+        wall: "{{ 'UNLIMITED' if fixture.flow != 'lammps' else '00:%02d:00' | format((lookup('file',playbook_dir+'/cohort-profile.json') | from_json)[fixture.flow][fixture.cohort]) }}"
         forcing: "{{ 'variant' if fixture.cohort == 'variant' and (fixture.flow == 'gr4j' or slot.startswith('rdcontrol-')) else 'plain' }}"
     - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
     - command: scontrol show partition ambit -o
@@ -38,6 +38,6 @@
         owner: root
         mode: '0400'
         content: |
-          {"partition":{{ partition.stdout | to_json }},"forcing":[{% for i in range(1,5) %}{{ hostvars['white-lion-node' ~ i].forcing.stat.checksum | to_json }}{{ ',' if not loop.last else '' }}{% endfor %}]}
+          {"cohort_walltime_profile":{{ lookup('file',playbook_dir+'/cohort-profile.json') | from_json | to_json }},"effective_cohort":{{ fixture.cohort | to_json }},"partition":{{ partition.stdout | to_json }},"forcing":[{% for i in range(1,5) %}{{ hostvars['white-lion-node' ~ i].forcing.stat.checksum | to_json }}{{ ',' if not loop.last else '' }}{% endfor %}]}
     - file: {path: '{{ fixture.project }}', state: directory, owner: user_srishti, mode: '0700'}
       when: not slot.startswith('rdcontrol-')

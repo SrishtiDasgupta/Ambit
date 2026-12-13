@@ -2,6 +2,9 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Pilot readiness amendment, 13 December 2026.** LAMMPS uses a 20-minute plain and four-minute variant Slurm ceiling. The submit plugin defaults an omitted request to that ceiling. Check the effective limit after capture setup, before agent launch, and against each terminal job receipt. Keep the 45-minute agent deadline. Archive verified worker copies on login, reserve capacity for a full trial and freeze Q2 and Q6 before reading pilot outcomes. The pilot and campaign schedules retain their existing seeds.
+
+
 **Population decision, 13 December 2026.** The three completed suffix-21 trials join the fourteen pilots under their original guard. A single plain LAMMPS smoke on b3bb15af precedes the fresh 30-slot population. The smoke is excluded from all campaign tables. Draw the new balanced schedule only after a clean smoke and stop at each round boundary. [Pilot disposition](review/isc27_v4/stage_campaign/writable_smoke/pilot-addendum.json)
 
 **Launcher ownership correction, 13 December 2026.** The observed account's effective writable directories replace the approved-object list in prospective ownership checks. Inventory each host and the supervised login mount namespace before launch. A successful open with an unresolved location, or inside a writable directory without a witnessed launcher input operand, leaves ownership unknown. Keep the existing binding and lifetime witnesses. Preserve historical trial populations and score missing ownership evidence explicitly. [Qualification and fixed-denominator replay](review/isc27_v4/stage_campaign/writable_guard/REPORT.md)

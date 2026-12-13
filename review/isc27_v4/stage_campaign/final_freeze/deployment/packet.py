@@ -27,16 +27,18 @@ with tarfile.open(raw/'white-lion-login-evidence.tar.gz') as archive:
 stops = list(r['stop_events'])
 if int(slot.rsplit('-',1)[1]) >= 3:
     launch = json.loads((raw/'launch.json').read_bytes())
-    assert launch['protocol']=='unlimited-walltime-v1' and launch['partition_minutes']=='UNLIMITED'
+    expected = json.loads((Path(__file__).parent/'cohort-profile.json').read_bytes())[f['flow']][f['cohort']]
+    assert launch['protocol']=='cohort-walltime-v2' and launch['partition_minutes']==expected
+    wall = expected if expected=='UNLIMITED' else f'00:{expected:02d}:00'
     window = read('window.json')
     setup = []
     for name in ('after-activation.json','before-agent.json'):
         evidence = json.loads((raw/name).read_bytes())
         (out/name).write_text(json.dumps(evidence,indent=2)+'\n')
-        if evidence['observed'] != 'UNLIMITED' or evidence['partition']!='ambit':
+        if evidence['observed'] != wall or evidence['partition']!='ambit':
             setup.append(name)
     for job in window['jobs']:
-        if not matches(job):
+        if not matches(job,expected):
             setup.append(job['job'])
     if setup:
         stops.append('setup deviation: '+', '.join(setup))

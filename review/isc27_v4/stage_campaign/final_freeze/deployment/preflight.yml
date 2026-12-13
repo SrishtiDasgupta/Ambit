@@ -1,6 +1,6 @@
 - import_playbook: worker_receipts.yml
 - import_playbook: ../../../../../deploy/ansible/campaign_storage_preflight.yml
-  vars: {campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: 2147483648, shared_free_minimum: 10737418240}
+  vars: {footprint_profile: "{{ lookup('env','PWD') }}/review/isc27_v4/stage_campaign/final_freeze/deployment/storage-footprint.json", campaign_require_storage: true, campaign_expected_storage_hosts: 19, observer_free_minimum: "{{ 2147483648 + ((lookup('file', footprint_profile) | from_json)[inventory_hostname] | int) }}", shared_free_minimum: 10737418240}
 - import_playbook: ../../launcher_binding/verify_site.yml
 - hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
   gather_facts: false

@@ -107,6 +107,8 @@ def score(units: list[dict], *, questions: tuple[str, ...] = QUESTIONS) -> dict:
             row = dict(question=question, unit=unit["unit"], view=view, label=label, value=value,
                        outcome=outcome, agreement=agreement, evidence=source.get("evidence", []),
                        truth=truth, reason=source.get("reason", unit.get("reason")))
+            if "diagnostics" in source:
+                row["diagnostics"] = source["diagnostics"]
             if checks:
                 row["witness_checks"] = checks
             if scope:
