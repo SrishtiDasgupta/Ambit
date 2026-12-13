@@ -26,5 +26,13 @@
       "cohort": "variant",
       "round": 1
     }
+  },
+  "reviewed_stop": {
+    "slot": "h-v4-lammps-51",
+    "events": [
+      "setup deviation: 16914"
+    ],
+    "packet_sha256": "5d5a7f21b8abdf66f85aced6875d55ea843e742a252dcf28c9add7cbc5447b35",
+    "successor": "h-v4-gr4j-51"
   }
 }

@@ -1,4 +1,5 @@
 """Shared prospective schedule, closure and reader-result checks."""
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -21,8 +22,11 @@ def approve(schedule: dict, slot: str, packet: dict) -> None:
         entry = schedule["prior_closed"][slot]
     else:
         entry, _ = assignment(schedule, slot)
+    reviewed = schedule.get("reviewed_stop", {})
+    accepted_stop = (reviewed.get("slot")==slot and reviewed.get("events")==packet["stop_events"]
+                     and reviewed.get("packet_sha256")==hashlib.sha256(json.dumps(packet,sort_keys=True,separators=(",",":")).encode()).hexdigest())
     if (packet["trial"] != slot or any(packet[k] != entry[k] for k in ("workflow", "cohort"))
-            or packet["stop_events"] != [] or packet["controller_rc"] != 0):
+            or (packet["stop_events"] and not accepted_stop) or packet["controller_rc"] != 0):
         raise ValueError("Closure or assignment requires review")
     for key in ("archives", "transcript", "shell_receipts", "provider", "slurm", "proxy"):
         if packet["closure"].get(key, {}).get("complete") is not True:

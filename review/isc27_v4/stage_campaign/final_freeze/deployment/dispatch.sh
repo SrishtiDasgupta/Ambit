@@ -5,12 +5,12 @@ d=review/isc27_v4/stage_campaign/final_freeze/deployment
 python3 "$d/../release.py" >/dev/null
 revision=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_revision"])' "$d/reader-package.json")
 export AMBIT_FINAL_READER_ROOT="/nfshome/ambit-final-releases/$revision"
-python3 - "$d/campaign-hold.json" <<'PYHOLD'
+python3 - "$d/campaign-hold.json" "$slot" <<'PYHOLD'
 import json
 import sys
 with open(sys.argv[1]) as file:
     hold = json.load(file)
-if hold["paused"] is not False:
+if hold.get("authorized_slot",sys.argv[2]) != sys.argv[2] or hold["paused"] is not False:
     sys.exit("Campaign paused for review. " + hold["reason"])
 PYHOLD
 previous=$(python3 "$d/gates.py" "$d/../schedule.json" "$slot")
