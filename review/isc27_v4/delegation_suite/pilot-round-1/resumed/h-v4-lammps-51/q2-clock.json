@@ -1,0 +1,48 @@
+{
+  "admitted_jobs": {
+    "16914": "chatcmpl-tool-8ca3a4d9d2da2639",
+    "16915": "chatcmpl-tool-8bdc800d9a4e2eda"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 341,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361531430,
+      "min_offset_ns": 1795022258361496831
+    },
+    {
+      "anchors": 117,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248713920,
+      "min_offset_ns": 1796681350248702146
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "16914": 0,
+    "16915": 31,
+    "login": 762
+  },
+  "worker_inputs": {
+    "16915": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-51/project/inputs/trajectory.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16915/slurm_script"
+    ]
+  },
+  "worker_read_opens": 110
+}

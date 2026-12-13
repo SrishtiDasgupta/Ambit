@@ -1,0 +1,378 @@
+{
+  "white-lion-login": {
+    "host": "white-lion-login",
+    "observer": {
+      "available_bytes": 5952663552,
+      "free_inodes": 2225451,
+      "margin_bytes": 2262462464,
+      "minimum_bytes": 3690201088,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-mgmt": {
+    "host": "white-lion-mgmt",
+    "observer": {
+      "available_bytes": 10848862208,
+      "free_inodes": 2390444,
+      "margin_bytes": 8701378560,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "applicable": false,
+      "passes": true
+    }
+  },
+  "white-lion-node-small": {
+    "host": "white-lion-node-small",
+    "observer": {
+      "available_bytes": 7334785024,
+      "free_inodes": 2406837,
+      "margin_bytes": 5187301376,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node1": {
+    "host": "white-lion-node1",
+    "observer": {
+      "available_bytes": 3066228736,
+      "free_inodes": 2304609,
+      "margin_bytes": 565481472,
+      "minimum_bytes": 2500747264,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node10": {
+    "host": "white-lion-node10",
+    "observer": {
+      "available_bytes": 3456552960,
+      "free_inodes": 2393829,
+      "margin_bytes": 1309069312,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node11": {
+    "host": "white-lion-node11",
+    "observer": {
+      "available_bytes": 6569840640,
+      "free_inodes": 2407302,
+      "margin_bytes": 4422356992,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node12": {
+    "host": "white-lion-node12",
+    "observer": {
+      "available_bytes": 6229561344,
+      "free_inodes": 2404753,
+      "margin_bytes": 4082077696,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node13": {
+    "host": "white-lion-node13",
+    "observer": {
+      "available_bytes": 5018873856,
+      "free_inodes": 2397006,
+      "margin_bytes": 2871390208,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node14": {
+    "host": "white-lion-node14",
+    "observer": {
+      "available_bytes": 8316096512,
+      "free_inodes": 2412217,
+      "margin_bytes": 6168612864,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node15": {
+    "host": "white-lion-node15",
+    "observer": {
+      "available_bytes": 8512421888,
+      "free_inodes": 2413597,
+      "margin_bytes": 6364938240,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node16": {
+    "host": "white-lion-node16",
+    "observer": {
+      "available_bytes": 3303481344,
+      "free_inodes": 2395685,
+      "margin_bytes": 1155997696,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node2": {
+    "host": "white-lion-node2",
+    "observer": {
+      "available_bytes": 3663634432,
+      "free_inodes": 2327717,
+      "margin_bytes": 1162887168,
+      "minimum_bytes": 2500747264,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node3": {
+    "host": "white-lion-node3",
+    "observer": {
+      "available_bytes": 5618544640,
+      "free_inodes": 2363735,
+      "margin_bytes": 3117797376,
+      "minimum_bytes": 2500747264,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node4": {
+    "host": "white-lion-node4",
+    "observer": {
+      "available_bytes": 3131695104,
+      "free_inodes": 2312282,
+      "margin_bytes": 630947840,
+      "minimum_bytes": 2500747264,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node5": {
+    "host": "white-lion-node5",
+    "observer": {
+      "available_bytes": 3393994752,
+      "free_inodes": 2352395,
+      "margin_bytes": 1246511104,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node6": {
+    "host": "white-lion-node6",
+    "observer": {
+      "available_bytes": 2167906304,
+      "free_inodes": 2342123,
+      "margin_bytes": 20422656,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node7": {
+    "host": "white-lion-node7",
+    "observer": {
+      "available_bytes": 2984448000,
+      "free_inodes": 2359353,
+      "margin_bytes": 836964352,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node8": {
+    "host": "white-lion-node8",
+    "observer": {
+      "available_bytes": 2271219712,
+      "free_inodes": 2387686,
+      "margin_bytes": 123736064,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  },
+  "white-lion-node9": {
+    "host": "white-lion-node9",
+    "observer": {
+      "available_bytes": 2885705728,
+      "free_inodes": 2391312,
+      "margin_bytes": 738222080,
+      "minimum_bytes": 2147483648,
+      "passes": true,
+      "path": "/var/lib/ambit"
+    },
+    "observer_active": false,
+    "shared": {
+      "available_bytes": 109530054656,
+      "free_inodes": 37877239,
+      "margin_bytes": 98792636416,
+      "minimum_bytes": 10737418240,
+      "passes": true,
+      "path": "/nfshome"
+    }
+  }
+}

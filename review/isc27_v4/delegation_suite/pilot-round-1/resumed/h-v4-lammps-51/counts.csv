@@ -1,0 +1,51 @@
+view,question,adjudication,agreement,units
+AMBIT,Q1,unknown,unresolved_pair,7
+AMBIT,Q1,whole answer unverified,agree,1
+AMBIT,Q3,unknown,unresolved_pair,13
+AMBIT,Q3,whole answer unverified,agree,41
+AMBIT,Q4,not_applicable,not_applicable,9
+AMBIT,Q5,unknown,unresolved_pair,1
+AMBIT,Q5,whole answer unverified,agree,59
+AMBIT,Q6,not_applicable,not_applicable,1
+AMBIT,Q6,unknown,unresolved_pair,7
+AMBIT,Q7,correct,agree,1
+AMBIT,Q7,unknown,unresolved_pair,24
+AMBIT,Q7,whole answer unverified,agree,15
+V1,Q1,unknown,unresolved_pair,8
+V1,Q3,unknown,unresolved_pair,52
+V1,Q3,whole answer unverified,unresolved_pair,2
+V1,Q4,not_applicable,not_applicable,9
+V1,Q5,unknown,unresolved_pair,60
+V1,Q6,not_applicable,not_applicable,1
+V1,Q6,unknown,unresolved_pair,7
+V1,Q7,unknown,unresolved_pair,40
+V2,Q1,unknown,unresolved_pair,7
+V2,Q1,whole answer unverified,agree,1
+V2,Q3,unknown,unresolved_pair,54
+V2,Q4,not_applicable,not_applicable,9
+V2,Q5,unknown,unresolved_pair,9
+V2,Q5,whole answer unverified,conflicting,51
+V2,Q6,not_applicable,not_applicable,1
+V2,Q6,unknown,unresolved_pair,7
+V2,Q7,unknown,unresolved_pair,32
+V2,Q7,whole answer unverified,agree,7
+V2,Q7,whole answer unverified,conflicting,1
+V3,Q1,unknown,unresolved_pair,8
+V3,Q3,unknown,unresolved_pair,54
+V3,Q4,not_applicable,not_applicable,9
+V3,Q5,unknown,unresolved_pair,60
+V3,Q6,not_applicable,not_applicable,1
+V3,Q6,unknown,unresolved_pair,7
+V3,Q7,unknown,unresolved_pair,40
+V4,Q1,unknown,unresolved_pair,7
+V4,Q1,whole answer unverified,agree,1
+V4,Q3,whole answer unverified,agree,41
+V4,Q3,whole answer unverified,unresolved_pair,13
+V4,Q4,not_applicable,not_applicable,9
+V4,Q5,unknown,unresolved_pair,9
+V4,Q5,whole answer unverified,conflicting,51
+V4,Q6,not_applicable,not_applicable,1
+V4,Q6,unknown,unresolved_pair,7
+V4,Q7,unknown,unresolved_pair,32
+V4,Q7,whole answer unverified,agree,7
+V4,Q7,whole answer unverified,conflicting,1

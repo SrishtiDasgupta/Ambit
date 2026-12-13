@@ -1,0 +1,82 @@
+[
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16908",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16909",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16910",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16911",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16912",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 0,
+    "export_none_or_nil": false,
+    "job": "16913",
+    "launcher": "srun",
+    "measured": false,
+    "stored_batch_environment": false
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 1,
+    "export_none_or_nil": false,
+    "job": "16914",
+    "launcher": "sbatch",
+    "measured": false,
+    "stored_batch_environment": true
+  },
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 1,
+    "export_none_or_nil": false,
+    "job": "16915",
+    "launcher": "sbatch",
+    "measured": false,
+    "stored_batch_environment": true
+  }
+]

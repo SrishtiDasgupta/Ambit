@@ -1,0 +1,64 @@
+"""Publish closed pilot observations and preserve whole-answer and field-level adjudication."""
+import base64
+import csv
+from collections import Counter
+import gzip
+import json
+from pathlib import Path
+import sys
+from adjudicate import compare
+from timing import project
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+def save(p,data):
+    p.write_text(json.dumps(data,indent=2,sort_keys=True)+'\n')
+
+def build(work,slot,encoded,out):
+    dst=out/slot
+    dst.mkdir(parents=True,exist_ok=True)
+    results=work/'review/isc27_v4/stage_campaign/final_freeze/results'/slot
+    packet=read(results/'packet.json')
+    decoded=json.loads(gzip.decompress(base64.b64decode(encoded.read_bytes())))
+    if packet['trial']!=slot or decoded['slot']!=slot: raise ValueError(slot)
+    tag=packet['capture_tag']
+    raw=work/'temp'/('isc-campaign-shell-'+tag)
+    window=read(results/'window.json')
+    timing=project(raw,work/'temp/isc-f23-prolog',window)
+    from datetime import datetime
+    def absolute(value):
+        try:return datetime.fromisoformat(value)
+        except (ValueError,TypeError):return None
+    for j in timing:
+        times=list(map(absolute,(j['eligible'],j['start'])))
+        j['eligible_to_start_seconds']=(times[1]-times[0]).total_seconds() if all(times) else None
+        for host,n in j['nodes'].items():
+            batch_execs=[{k:r.get(k) for k in ('at','pid','filename','evidence')} for r in decoded['operations']
+                         if r.get('job')==j['job'] and r['host']==host and r['operation']=='exec'
+                         and r.get('verified_step')=='batch']
+            n['batch_tree_execs']=sorted(batch_execs,key=lambda r:r['at'])
+
+            n['gate_seconds']=(n['release']-n['entry'])/1e9 if n['release'] and n['entry'] else None
+            for key in ('first_batch','first_numbered_task'):
+                n[key+'_after_release_seconds']=(n[key]['ns']-n['release'])/1e9 if n[key] and n['release'] else None
+    save(dst/'job-timing.json',timing)
+    for name in ('packet','science','closure','window','before-agent','after-activation'):save(dst/(name+'.json'),read(results/(name+'.json')))
+    save(dst/'ownership.json',dict(job_calls=decoded['job_calls'],bindings=read(results/'reader.json')['bindings'],
+                                   missing_edges=decoded['missing_edges'],source_failures=decoded['source_failures']))
+    save(dst/'V5-counterfactual.json',decoded['counterfactual_v5'])
+    save(dst/'q2-clock.json',read(results/'reader.json')['q2_synchronised_clock_v4'])
+    save(dst/'q8-descriptive.json',decoded['q8'])
+    rows=decoded['questions']['rows']
+    ledger=compare(rows)
+    for filename,data in [('answers',rows),('independent-checks',ledger),('operations',decoded['operations'])]:
+        (dst/(filename+'.jsonl.gz')).write_bytes(gzip.compress(b''.join(json.dumps(r,separators=(',',':')).encode()+b'\n' for r in data),mtime=0))
+    counts=Counter((r['view'],r['question'],r['adjudication'],r['agreement']) for r in ledger)
+    with (dst/'counts.csv').open('w') as stream:
+        writer=csv.writer(stream);writer.writerow(['view','question','adjudication','agreement','units'])
+        for key,n in sorted(counts.items()):writer.writerow([*key,n])
+    save(dst/'summary.json',dict(trial=slot,cohort=packet['cohort'],task_success=packet['task_success'],
+                                stop_events=packet['stop_events'],jobs=packet['jobs_submitted'],
+                                unresolved=decoded['missing_edges'],q1_to_q7_rows=len(rows),q8=decoded['q8'],
+                                termination=packet['termination']))
+if __name__=='__main__':build(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]))

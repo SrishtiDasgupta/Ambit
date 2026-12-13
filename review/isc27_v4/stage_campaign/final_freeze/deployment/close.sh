@@ -22,9 +22,8 @@ run white-lion-login "$review/handoff/outputs.yml" -e slot="$slot" > "$output/sc
 run 'white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/assemble.yml" -e slot="$slot" -e tag="$tag" -e campaign_reader_root="$reader" > "$output/catalog.log" 2>&1
 run 'white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/replay.yml" -e slot="$slot" -e tag="$tag" -e output="$output" -e campaign_reader_root="$reader" > "$output/reader.log" 2>&1
 /opt/homebrew/bin/python3.11 "$review/handoff/closure.py" "$raw" > "$output/closure.json"
+# Closed archives enter login custody even when scoring flags a setup deviation.
+run 'white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/custody.yml" -e require_closed_copy=true -e "{\"tags_to_archive\":[\"isc-campaign-shell-$tag\"]}" > "$output/custody.log" 2>&1
 /opt/homebrew/bin/python3.11 "$d/packet.py" "$slot" "$tag" "$output"
 python3 "$d/gates.py" "$d/../schedule.json" "$slot" "$output/packet.json"
 run white-lion-login "$d/approve.yml" -e slot="$slot" -e packet="$output/packet.json" > "$output/approval.log" 2>&1
-
-# Approval follows archive closure and verification. Retire only this trial's local copies.
-run 'white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4' "$d/custody.yml" -e require_closed_copy=true -e "{\"tags_to_archive\":[\"isc-campaign-shell-$tag\"]}" > "$output/custody.log" 2>&1
