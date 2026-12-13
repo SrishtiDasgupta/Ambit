@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10, -B, '-', '{{ slot }}']
+        stdin: "{{ lookup('file',playbook_dir + '/audit.py') }}"
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/91a742d35bd9cae43221ed29100ca620f37b4ddb}
+      register: audit
+      changed_when: false
+    - copy: {content: '{{ audit.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false
