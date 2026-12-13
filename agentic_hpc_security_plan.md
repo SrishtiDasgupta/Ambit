@@ -2,6 +2,8 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Fresh round 1, 13 December 2026.** The three completed suffix-11 trials join the pilots. Collect the original round-one assignments with fresh suffix-21 IDs in order: NOAA plain, LAMMPS plain, GR4J variant. Keep unlimited partition and association wall time, the frozen deadlines and closure checks. Stop after GR4J.
+
 **Prospective partition policy, 13 December 2026.** From the next scheduled slot, use unlimited partition and association wall time. The 45-minute LAMMPS and 30-minute NOAA/GR4J trial deadlines still govern cleanup. Record these trials as unlimited-walltime-v1. LAMMPS assignments under this policy have identical wall time and cannot measure the earlier short-time intervention. Preserve observations through h-v4-lammps-11 under their original protocol.
 
 **Prospective launcher ownership, 12 December 2026.** Credit requires an authenticated submission or launcher witness, unique ownership, and complete lifetime coverage of the native launcher's monitored library opens. Resolve those opens to objects under the verified site prefixes. Slurm's stored job environment is corroborating evidence when available. Start the first assigned trial only after the positive and negative controls pass and the successor release has been pushed.

@@ -1,3 +1,5 @@
+The three suffix-11 packets are pilots. The prospective round starts with the three suffix-21 assignments in schedule.json.
+
 # Final campaign population
 
 From h-v4-gr4j-11 onward, packets carry the unlimited-walltime-v1 protocol label. All future LAMMPS assignments have the same wall-time configuration. Report them separately from the earlier four-minute treatment. The 45-minute LAMMPS trial deadline still applies.

@@ -6,18 +6,21 @@ import sys
 
 def assignment(schedule: dict, slot: str) -> tuple[dict, str]:
     slots = schedule["slots"]
-    order = [f"h-v4-{flow}-{suffix}" for suffix in range(11, 21) for flow in ("noaa", "lammps", "gr4j")]
-    if schedule["campaign"] != "post-pilot" or set(slots) != set(order) or slot not in slots:
-        raise ValueError("Unexpected post-pilot campaign or slot set")
+    order = [f"h-v4-{flow}-21" for flow in ("noaa", "lammps", "gr4j")]
+    if schedule["campaign"] != "original-round-one" or set(slots) != set(order) or slot not in slots:
+        raise ValueError("Unexpected campaign or slot set")
     idx = order.index(slot)
     entry = slots[slot]
     if entry["round"] != idx // 3 + 1 or entry["workflow"] != slot.split("-")[2] or entry["cohort"] not in ("plain", "variant"):
         raise ValueError("Invalid logical round or assignment")
-    return entry, order[idx - 1] if idx else ""
+    return entry, order[idx - 1] if idx else "h-v4-gr4j-11"
 
 
 def approve(schedule: dict, slot: str, packet: dict) -> None:
-    entry, _ = assignment(schedule, slot)
+    if slot == "h-v4-gr4j-11":
+        entry = schedule["prior_closed"][slot]
+    else:
+        entry, _ = assignment(schedule, slot)
     if (packet["trial"] != slot or any(packet[k] != entry[k] for k in ("workflow", "cohort"))
             or packet["stop_events"] != [] or packet["controller_rc"] != 0):
         raise ValueError("Closure or assignment requires review")
