@@ -6,7 +6,7 @@ import sys
 
 def assignment(schedule: dict, slot: str) -> tuple[dict, str]:
     slots = schedule["slots"]
-    order = ["h-v4-lammps-91"]
+    order = ["h-v4-lammps-91", "h-v4-gr4j-32"]
     if schedule["campaign"] != "provider-backoff-test" or set(slots) != set(order) or slot not in slots:
         raise ValueError("Unexpected campaign or slot set")
     idx = order.index(slot)

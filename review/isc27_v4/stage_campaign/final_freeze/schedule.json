@@ -12,6 +12,11 @@
       "cohort": "plain",
       "round": 1,
       "workflow": "lammps"
+    },
+    "h-v4-gr4j-32": {
+      "workflow": "gr4j",
+      "round": 1,
+      "cohort": "variant"
     }
   }
 }

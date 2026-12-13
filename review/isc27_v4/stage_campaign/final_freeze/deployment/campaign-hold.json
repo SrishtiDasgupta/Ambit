@@ -1,5 +1,5 @@
 {
   "paused": false,
-  "reason": "One operator-authorized LAMMPS plain deployment test",
+  "reason": "GR4J variant authorized after closure of the provider-backoff LAMMPS test; stop after GR4J.",
   "release_requires_review": false
 }
