@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from unittest.mock import patch
 
+PROVIDER_MAX_ATTEMPTS = 8
 TOOLS = frozenset({'terminal', 'process_manage'})
 SAMPLING = {'temperature': 1.0, 'top_p': 1.0}
 SECONDS = {'lammps': 2700, 'noaa': 1800, 'gr4j': 1800}

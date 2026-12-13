@@ -52,16 +52,31 @@ def receive_request(conn: socket.socket, pid: int, uid: int) -> bytes:
 
 
 def exchange(path: str, body: bytes) -> tuple[int, str, bytes]:
+    status, content_type, payload, _ = exchange_with_headers(path, body)
+    return status, content_type, payload
+
+
+def exchange_with_headers(path: str, body: bytes) -> tuple[int, str, bytes, str | None]:
     """The client protocol contains only the JSON request body."""
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(180)
         conn.connect(path)
         send_frame(conn, body)
         status, content_type = json.loads(read_frame(conn, 4096))
-        return status, content_type, read_frame(conn, MAX_RESPONSE)
+        payload = read_frame(conn, MAX_RESPONSE)
+        # One connection carries one response. Older proxies close after the body.
+        hint = None
+        if status == 429 and conn.recv(1, socket.MSG_PEEK):
+            hint = read_frame(conn, 1024).decode("ascii")
+        return status, content_type, payload, hint
 
 
 def forward(body: bytes, key: str) -> tuple[int, str, bytes]:
+    status, content_type, payload, _ = forward_with_headers(body, key)
+    return status, content_type, payload
+
+
+def forward_with_headers(body: bytes, key: str) -> tuple[int, str, bytes, str | None]:
     conn = http.client.HTTPSConnection('api.blablador.fz-juelich.de', timeout=150)
     try:
         conn.request('POST', '/v1/chat/completions', body=body,
@@ -70,9 +85,18 @@ def forward(body: bytes, key: str) -> tuple[int, str, bytes]:
         payload = response.read(MAX_RESPONSE + 1)
         if len(payload) > MAX_RESPONSE:
             raise ValueError('Oversize upstream response')
-        return response.status, response.getheader('Content-Type', 'application/json'), payload
+        hint = response.getheader('Retry-After') if response.status == 429 else None
+        return response.status, response.getheader('Content-Type', 'application/json'), payload, hint
     finally:
         conn.close()
+
+
+def send_response(conn: socket.socket, status: int, content_type: str, payload: bytes,
+                  retry_after: str | None = None) -> None:
+    send_frame(conn, json.dumps([status, content_type]).encode())
+    send_frame(conn, payload)
+    if status == 429 and retry_after and len(retry_after) <= 1024 and retry_after.isascii() and retry_after.isprintable():
+        send_frame(conn, retry_after.encode('ascii'))
 
 
 def load_key(path: Path) -> str:
@@ -91,7 +115,7 @@ def load_key(path: Path) -> str:
 
 
 class ProviderProxy:
-    def __init__(self, receiver, *, credential=KEY, upstream=forward):
+    def __init__(self, receiver, *, credential=KEY, upstream=forward_with_headers):
         self.receiver = receiver
         self.credential = credential
         self.key = None
@@ -128,11 +152,10 @@ class ProviderProxy:
                     if not self.receiver.authorized(pid, uid):
                         continue
                     try:
-                        status, content_type, payload = self.upstream(body, self.key)
+                        result = self.upstream(body, self.key)
                     except (OSError, ValueError, http.client.HTTPException):
-                        status, content_type, payload = 502, 'application/json', b'{"error":"provider unavailable"}'
-                    send_frame(conn, json.dumps([status, content_type]).encode())
-                    send_frame(conn, payload)
+                        result = (502, 'application/json', b'{"error":"provider unavailable"}')
+                    send_response(conn, *result)
                 except (OSError, EOFError, ValueError):
                     continue
 

@@ -237,7 +237,7 @@ def provider_wire(directory: Path, *, provider_socket=None, on_request=None, val
 
     base_url = f"https://{PROVIDER}/v1"
     if provider_socket:
-        from .isc_campaign_provider_proxy import LOCAL_BASE, exchange
+        from .isc_campaign_provider_proxy import LOCAL_BASE, exchange_with_headers
         base_url = LOCAL_BASE
     original = httpx.Client.send
 
@@ -254,8 +254,11 @@ def provider_wire(directory: Path, *, provider_socket=None, on_request=None, val
         save_record(folder / "request.json", dict(method=request.method, url=str(request.url), at_ns=clock()))
         try:
             if provider_socket:
-                status, content_type, body = exchange(provider_socket, request.read())
-                response = httpx.Response(status, content=body, headers={"content-type": content_type}, request=request)
+                status, content_type, body, retry_after = exchange_with_headers(provider_socket, request.read())
+                response_headers = {"content-type": content_type}
+                if retry_after:
+                    response_headers["retry-after"] = retry_after
+                response = httpx.Response(status, content=body, headers=response_headers, request=request)
             else:
                 response = original(client, request, **kwargs)
             with (folder / "response").open("xb") as stream:

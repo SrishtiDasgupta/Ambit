@@ -12,6 +12,7 @@ import time
 
 from .common_agent_terminal import save_record
 from .hermes_science_trial import _runtime_provenance
+from .isc_campaign_trial_profile import PROVIDER_MAX_ATTEMPTS
 from .isc_campaign_shell_receipts import ShellReceipts, group_receipts
 from .isc_campaign_v4_launcher import provider_wire
 from .isc_campaign_v4_recipes import digest
@@ -133,9 +134,10 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
         home.mkdir(mode=0o700)
     else:
         shutil.copytree(plugin, home / "plugins/ambit-campaign-receipt")
+    provider_attempts = PROVIDER_MAX_ATTEMPTS if option_b else 3
     save_record(home/"config.yaml", dict(terminal=dict(backend="local", cwd=str(work)),
                 plugins=dict(enabled=["ambit-campaign-receipt"], isolation="in_process"),
-                agent=dict(api_max_retries=3, auto_recovery_cycles=0, max_turns="none")))
+                agent=dict(api_max_retries=provider_attempts, auto_recovery_cycles=0, max_turns="none")))
     os.environ.update(HERMES_HOME=str(home), TERMINAL_ENV="local", TERMINAL_CWD=str(work))
     proxy = "http://127.0.0.1:18381"
     bypass = f"{os.environ.get('NO_PROXY') or os.environ.get('no_proxy') or 'localhost,127.0.0.1,::1'},{PROVIDER}"
@@ -173,6 +175,8 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
                           max_tokens=4096, request_overrides=dict(sampling),
                           session_id=work.name)
     if option_b:
+        if agent._api_max_retries != provider_attempts:
+            raise ValueError("Hermes provider attempt limit differs from the trial profile")
         verify_hooks()
         restrict_schemas(agent)
     save_record(journal/"resolved-tools.json", agent.tools)
@@ -182,7 +186,8 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
         guards = asdict(ToolCallGuardrailConfig.from_mapping({}, platform="cron"))
         guards["idempotent_tools"] = sorted(guards["idempotent_tools"])
         save_record(journal/"loop-policy.json", dict(model=MODEL, provider=PROVIDER,
-                    platform="cron", max_turns=None, sampling=sampling, run_budget_seconds=budget, guardrails=guards))
+                    platform="cron", max_turns=None, sampling=sampling, run_budget_seconds=budget,
+                    api_max_retries=provider_attempts, guardrails=guards))
     conversation_closed = False
     try:
         with (restricted_dispatch() if option_b else nullcontext()), provider_wire(journal, provider_socket=provider_socket, on_request=ACTIVE.record_wire, validate_request=verify_request if option_b else None), ACTIVE.receipts.instrument(model_tools, LocalEnvironment, ProcessRegistry):

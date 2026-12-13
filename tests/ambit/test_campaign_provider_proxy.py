@@ -48,8 +48,8 @@ def test_frozen_wire_uses_local_transport_without_caller_headers(tmp_path, monke
     calls = []
     def local_exchange(path, body):
         calls.append((path, body))
-        return 200, 'application/json', b'{"ok":true}'
-    monkeypatch.setattr(proxy, 'exchange', local_exchange)
+        return 200, 'application/json', b'{"ok":true}', None
+    monkeypatch.setattr(proxy, 'exchange_with_headers', local_exchange)
     with launcher.provider_wire(tmp_path, provider_socket='/local'), httpx.Client() as client:
         response = client.post(proxy.LOCAL_BASE + '/chat/completions', content=b'{}',
                                headers={'Authorization': 'Bearer local-placeholder'})
@@ -74,3 +74,36 @@ def test_only_root_forwarder_adds_bearer_to_fixed_https_route():
         conn.request.assert_called_once_with('POST', '/v1/chat/completions', body=b'{"model":"control"}',
                                              headers={'Authorization': 'Bearer test-only', 'Content-Type': 'application/json'})
         conn.close.assert_called_once()
+
+
+def test_rate_limit_hint_survives_proxy_and_wire_journal(tmp_path, monkeypatch):
+    import json
+    from unittest.mock import patch
+    import httpx
+    from src.ambit import isc_campaign_provider_proxy as proxy
+    from src.ambit.isc_campaign_v4_launcher import provider_wire
+    monkeypatch.setattr('src.ambit.isc_campaign_v4_launcher.clock', lambda: 10)
+    monkeypatch.chdir(tmp_path)
+    with patch.object(proxy.http.client, 'HTTPSConnection') as connect:
+        response = connect.return_value.getresponse.return_value
+        response.status = 429
+        response.getheader.side_effect = {'Retry-After': '37', 'Content-Type': 'application/json'}.get
+        response.read.return_value = b'{"error":"busy"}'
+        upstream = proxy.forward_with_headers(b'{}', 'test-only')
+    with socket.socket(socket.AF_UNIX) as server:
+        server.bind('proxy')
+        server.listen()
+        def serve():
+            conn, _ = server.accept()
+            with conn:
+                proxy.read_frame(conn, MAX_REQUEST)
+                proxy.send_response(conn, *upstream)
+        thread = threading.Thread(target=serve)
+        thread.start()
+        with provider_wire(tmp_path, provider_socket='proxy'), httpx.Client() as client:
+            response = client.post(proxy.LOCAL_BASE + '/chat/completions', json={})
+        thread.join()
+    assert response.status_code == 429
+    assert response.headers['retry-after'] == '37'
+    receipt, = tmp_path.glob('wire-*/response.json')
+    assert json.loads(receipt.read_bytes())['headers']['retry-after'] == '37'

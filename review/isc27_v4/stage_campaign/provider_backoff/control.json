@@ -1,0 +1,13 @@
+{
+  "attempts": 4,
+  "waits": [
+    2.05,
+    2.04,
+    2.05
+  ],
+  "completed": true,
+  "failure_reason": null,
+  "max_attempts": 8,
+  "mechanism": "Pinned Hermes on login, three synthetic HTTP 429 responses with Retry-After: 2, followed by a synthetic success",
+  "live_provider_requests": 0
+}
