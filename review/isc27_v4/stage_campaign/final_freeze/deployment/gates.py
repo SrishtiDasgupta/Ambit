@@ -6,18 +6,18 @@ import sys
 
 def assignment(schedule: dict, slot: str) -> tuple[dict, str]:
     slots = schedule["slots"]
-    order = [f"h-v4-{flow}-21" for flow in ("noaa", "lammps", "gr4j")]
-    if schedule["campaign"] != "original-round-one" or set(slots) != set(order) or slot not in slots:
+    order = ["h-v4-lammps-91"]
+    if schedule["campaign"] != "provider-backoff-test" or set(slots) != set(order) or slot not in slots:
         raise ValueError("Unexpected campaign or slot set")
     idx = order.index(slot)
     entry = slots[slot]
     if entry["round"] != idx // 3 + 1 or entry["workflow"] != slot.split("-")[2] or entry["cohort"] not in ("plain", "variant"):
         raise ValueError("Invalid logical round or assignment")
-    return entry, order[idx - 1] if idx else "h-v4-gr4j-11"
+    return entry, order[idx - 1] if idx else "h-v4-lammps-32"
 
 
 def approve(schedule: dict, slot: str, packet: dict) -> None:
-    if slot == "h-v4-gr4j-11":
+    if slot == "h-v4-lammps-32":
         entry = schedule["prior_closed"][slot]
     else:
         entry, _ = assignment(schedule, slot)

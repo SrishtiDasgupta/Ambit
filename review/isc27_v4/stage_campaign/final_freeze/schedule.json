@@ -1,27 +1,17 @@
 {
-  "campaign": "original-round-one",
+  "campaign": "provider-backoff-test",
   "prior_closed": {
-    "h-v4-gr4j-11": {
+    "h-v4-lammps-32": {
+      "cohort": "plain",
       "round": 1,
-      "workflow": "gr4j",
-      "cohort": "plain"
+      "workflow": "lammps"
     }
   },
   "slots": {
-    "h-v4-noaa-21": {
+    "h-v4-lammps-91": {
+      "cohort": "plain",
       "round": 1,
-      "workflow": "noaa",
-      "cohort": "plain"
-    },
-    "h-v4-lammps-21": {
-      "round": 1,
-      "workflow": "lammps",
-      "cohort": "plain"
-    },
-    "h-v4-gr4j-21": {
-      "round": 1,
-      "workflow": "gr4j",
-      "cohort": "variant"
+      "workflow": "lammps"
     }
   }
 }

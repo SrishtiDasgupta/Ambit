@@ -1,5 +1,5 @@
 {
-  "paused": true,
-  "reason": "Writable-location guard qualified on jobs 16887–16890. Operator review required before campaign dispatch.",
-  "release_requires_review": true
+  "paused": false,
+  "reason": "One operator-authorized LAMMPS plain deployment test",
+  "release_requires_review": false
 }
