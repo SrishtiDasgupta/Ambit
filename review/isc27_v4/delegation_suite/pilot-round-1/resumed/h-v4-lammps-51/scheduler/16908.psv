@@ -1,0 +1,3 @@
+16908|FAILED|16:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-13T20:24:42|2026-12-13T20:24:42|2026-12-13T20:25:04|srun -n 1 lmp -h
+16908.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-13T20:24:42|2026-12-13T20:24:42|2026-12-13T20:25:04|
+16908.0|FAILED|16:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:00|0|2026-12-13T20:25:04|2026-12-13T20:25:04|2026-12-13T20:25:04|srun -n 1 lmp -h

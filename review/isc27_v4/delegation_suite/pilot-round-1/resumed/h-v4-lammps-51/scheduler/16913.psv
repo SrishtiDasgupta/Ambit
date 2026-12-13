@@ -1,0 +1,3 @@
+16913|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-13T20:28:26|2026-12-13T20:28:26|2026-12-13T20:28:48|srun --mpi=pmi2 -n 1 lmp -h
+16913.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-13T20:28:26|2026-12-13T20:28:26|2026-12-13T20:28:48|
+16913.0|COMPLETED|0:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:00|0|2026-12-13T20:28:48|2026-12-13T20:28:48|2026-12-13T20:28:48|srun --mpi=pmi2 -n 1 lmp -h

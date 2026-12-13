@@ -1,0 +1,10 @@
+{
+  "trial": "h-v4-lammps-51",
+  "job": "16914",
+  "counts_in_pilot": true,
+  "counts_in_campaign": false,
+  "repeat": false,
+  "setup_deviation": false,
+  "reason": "Explicit 120-minute request held by four-minute partition ceiling until cancellation before allocation.",
+  "original_packet": "../resumed/h-v4-lammps-51/packet.json"
+}

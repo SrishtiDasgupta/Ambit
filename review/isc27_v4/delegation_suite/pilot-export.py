@@ -27,7 +27,7 @@ for r in data['operations']:
         op['verified_step'] = r['tree']['step']
     ops.append(op)
 scores = score([u for u in data['question_units'] if u['question'] in SCORED_QUESTIONS], questions=SCORED_QUESTIONS)
-result = dict(slot=slot,manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+result = dict(ownership_sources=ownership_sources(root) if data['jobs'] else {},slot=slot,manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
               job_calls=data['job_calls'],source_failures=data['source_failures'],operations=ops,
               questions=scores, q8=describe_retries(data['jobs'],data['operations'],data['episodes']),
               node_hours=node_hours(data['jobs'],data['job_calls']),scheduler_files={},

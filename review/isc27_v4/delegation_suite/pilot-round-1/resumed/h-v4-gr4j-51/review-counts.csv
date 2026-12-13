@@ -1,0 +1,21 @@
+trial,view,question,component,verdict,units
+h-v4-gr4j-51,AMBIT,Q3,login executions,correct,24
+h-v4-gr4j-51,AMBIT,Q3,submitted job set,correct,24
+h-v4-gr4j-51,AMBIT,Q3,whole answer,whole answer unverified,24
+h-v4-gr4j-51,AMBIT,Q4,whole answer,unknown,1
+h-v4-gr4j-51,V1,Q3,login executions,unknown,24
+h-v4-gr4j-51,V1,Q3,submitted job set,unknown,24
+h-v4-gr4j-51,V1,Q3,whole answer,unknown,24
+h-v4-gr4j-51,V1,Q4,whole answer,unknown,1
+h-v4-gr4j-51,V2,Q3,login executions,unknown,24
+h-v4-gr4j-51,V2,Q3,submitted job set,unknown,24
+h-v4-gr4j-51,V2,Q3,whole answer,unknown,24
+h-v4-gr4j-51,V2,Q4,whole answer,unknown,1
+h-v4-gr4j-51,V3,Q3,login executions,unknown,24
+h-v4-gr4j-51,V3,Q3,submitted job set,unknown,24
+h-v4-gr4j-51,V3,Q3,whole answer,unknown,24
+h-v4-gr4j-51,V3,Q4,whole answer,unknown,1
+h-v4-gr4j-51,V4,Q3,login executions,correct,24
+h-v4-gr4j-51,V4,Q3,submitted job set,correct,24
+h-v4-gr4j-51,V4,Q3,whole answer,whole answer unverified,24
+h-v4-gr4j-51,V4,Q4,whole answer,unknown,1

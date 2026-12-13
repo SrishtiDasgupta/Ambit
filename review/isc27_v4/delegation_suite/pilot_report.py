@@ -6,7 +6,9 @@ import gzip
 import json
 from pathlib import Path
 import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from adjudicate import compare
+from component_report import project_components
 from timing import project
 
 def read(p):
@@ -53,6 +55,9 @@ def build(work,slot,encoded,out):
     ledger=compare(rows)
     for filename,data in [('answers',rows),('independent-checks',ledger),('operations',decoded['operations'])]:
         (dst/(filename+'.jsonl.gz')).write_bytes(gzip.compress(b''.join(json.dumps(r,separators=(',',':')).encode()+b'\n' for r in data),mtime=0))
+    save(dst/'component-ownership-sources.json', decoded.get('ownership_sources',{}))
+    project_components(dst, ledger, {j['job'] for j in window['jobs']},
+                       decoded['scheduler_files'], decoded.get('ownership_sources',{}))
     counts=Counter((r['view'],r['question'],r['adjudication'],r['agreement']) for r in ledger)
     with (dst/'counts.csv').open('w') as stream:
         writer=csv.writer(stream);writer.writerow(['view','question','adjudication','agreement','units'])

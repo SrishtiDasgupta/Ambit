@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10, -B, '-']
+        stdin: |
+          {{ lookup('file', playbook_dir+'/../../ownership_sources.py') }}
+          print(json.dumps(ownership_sources(Path('/nfshome/ambit-round1-sealed/h-v4-lammps-51'))))
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/9f2abe3fa246f31142c9666ef0e82a31a1eb20dd}
+      changed_when: false
+      register: analysis
+    - copy:
+        content: "{{ analysis.stdout | from_json | to_nice_json }}"
+        dest: "{{ playbook_dir }}/ownership-source.json"
+      delegate_to: localhost
+      become: false

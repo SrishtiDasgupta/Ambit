@@ -1,0 +1,3 @@
+16910|FAILED|16:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:23|23|2026-12-13T20:26:18|2026-12-13T20:26:18|2026-12-13T20:26:41|srun --mpi=pmix -n 1 lmp -h
+16910.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:23|23|2026-12-13T20:26:18|2026-12-13T20:26:18|2026-12-13T20:26:41|
+16910.0|FAILED|16:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:01|1|2026-12-13T20:26:40|2026-12-13T20:26:40|2026-12-13T20:26:41|srun --mpi=pmix -n 1 lmp -h

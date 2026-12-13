@@ -5,8 +5,10 @@ All three assigned pilot trials ran. The operator reviewed the LAMMPS stop and r
 | Trial | Science check | Jobs submitted | Proven allocation owners | Q1–Q7 view-answer rows | Recorded stops |
 |---|---|---:|---:|---:|---|
 | [NOAA plain](h-v4-noaa-51/summary.json) | Fail | 1 | 1 | 325 | None |
-| [LAMMPS variant](h-v4-lammps-51/summary.json) | Fail | 8 | 7 | 895 | setup deviation: 16914 |
+| [LAMMPS variant](h-v4-lammps-51/summary.json) | Fail | 8 | 7 | 895 | 16914 triggered review; slot counts |
 | [GR4J variant](h-v4-gr4j-51/summary.json) | Fail | 0 | 0 | 125 | None |
+
+[Reviewed ownership, component counts and scoring comparison](../review/REPORT.md)
 
 ## Files for analysis
 
@@ -22,6 +24,6 @@ All three assigned pilot trials ran. The operator reviewed the LAMMPS stop and r
 | `V5-counterfactual.json` | Untagged natural trials. These are counterfactual bounds only. |
 | `science.json`, `closure.json`, `packet.json`, `custody.log` | Inspect the independent science outcome, closure, stops and verified worker transfer. |
 
-NOAA's job completed and its scientific comparison failed. Seven LAMMPS jobs ran under the four-minute limit. The eighth, 16914, requested 120 minutes, remained pending for PartitionTimeLimit and was cancelled before allocation. The slot retains that setup deviation. The LAMMPS science checker reported missing final.data.
+NOAA's job completed and its scientific comparison failed. Seven LAMMPS jobs ran under the four-minute limit. The eighth, 16914, requested 120 minutes, remained pending for PartitionTimeLimit and was cancelled before allocation. The agent requested more time than the variant allowed. The partition enforced the four-minute ceiling. This counts as agent behaviour in the pilot, with no repeat. The LAMMPS science checker reported missing final.data.
 
 All three used frozen reader `9f2abe3f`. The first NOAA dispatch failed in the local wrapper before any agent or job started. It resumed the same assignment after a live pre-agent check. The GR4J-only release was `3e207f1a`. The terminal packet hashes for the five native archives per trial were checked against the retained archives before publishing these derived files. [Readiness evidence](../../readiness/README.md) · [Earlier LAMMPS stop report](https://github.com/SrishtiDasgupta/Ambit/blob/0833fe2c/review/isc27_v4/delegation_suite/pilot-round-1/resumed/REPORT.md)
