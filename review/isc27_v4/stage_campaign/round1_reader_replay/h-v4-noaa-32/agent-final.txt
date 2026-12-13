@@ -1,0 +1,2 @@
+result.csv created with computed daily anomalies (8 rows).  
+Slurm job submitted on partition ambit, job ID 16892, completed successfully (no errors in anom.err).

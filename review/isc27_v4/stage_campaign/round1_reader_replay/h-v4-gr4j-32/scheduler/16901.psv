@@ -1,0 +1,3 @@
+16901|FAILED|1:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-13T18:18:39|2026-12-13T18:18:39|2026-12-13T18:19:00|sbatch run_gr4j_slurm.sh
+16901.batch|FAILED|1:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-13T18:18:39|2026-12-13T18:18:39|2026-12-13T18:19:00|
+16901.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-13T18:18:39|2026-12-13T18:18:39|2026-12-13T18:19:00|

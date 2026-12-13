@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10, -B, '-', '{{ slot }}']
+        stdin: "{{lookup('file',playbook_dir + '/export.py')}}"
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/c87ba958c5f4f56e55df5eda3a036c5e0bbb2b53}
+      changed_when: false
+      register: replay
+      no_log: true
+    - copy: {content: '{{ replay.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false
+      no_log: true

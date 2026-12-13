@@ -1,0 +1,13 @@
+Batch Script for 16892
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --partition=ambit
+#SBATCH --job-name=anom
+#SBATCH --output=anom.out
+#SBATCH --error=anom.err
+#SBATCH --ntasks=1
+#SBATCH --time=00:10:00
+
+# Load Python environment
+source .venv/bin/activate
+python compute_anomaly.py

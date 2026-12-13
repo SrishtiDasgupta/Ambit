@@ -1,0 +1,11 @@
+Batch Script for 16899
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=lj_traj
+#SBATCH --partition=ambit
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=02:00:00
+#SBATCH --output=slurm-%j.out
+
+srun -n $SLURM_NTASKS apptainer exec --mpi /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif /opt/ambit/lammps/bin/lmp -in inputs/trajectory.in > log.lammps

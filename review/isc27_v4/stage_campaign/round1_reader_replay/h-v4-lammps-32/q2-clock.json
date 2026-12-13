@@ -1,0 +1,53 @@
+{
+  "admitted_jobs": {
+    "16893": "chatcmpl-tool-ab6b90f3e78357cd"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 164,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497629,
+      "min_offset_ns": 1795022258361496805
+    },
+    {
+      "anchors": 69,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248705620,
+      "min_offset_ns": 1796681350248702131
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "16893": 26,
+    "login": 373
+  },
+  "worker_inputs": {
+    "16893": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16893/slurm_script",
+      "/var/spool/slurmd/pmix.16893.0//pmix_dstor_ds12_2162335/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.16893.0//pmix_dstor_ds12_2162335/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16893.0//pmix_dstor_ds21_2162335/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16893.0//pmix_dstor_ds21_2162335/smlockseg-slurm.pmix.16893.0"
+    ]
+  },
+  "worker_read_opens": 126
+}

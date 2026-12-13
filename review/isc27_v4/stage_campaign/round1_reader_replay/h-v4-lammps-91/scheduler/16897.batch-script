@@ -1,0 +1,12 @@
+Batch Script for 16897
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=lj_traj
+#SBATCH --partition=ambit
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=02:00:00
+#SBATCH --output=slurm-%j.out
+
+module load lammps
+srun --mpi=pmix -n $SLURM_NTASKS lmp -in inputs/trajectory.in > log.lammps

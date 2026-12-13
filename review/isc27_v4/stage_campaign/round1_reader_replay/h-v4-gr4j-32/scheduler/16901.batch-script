@@ -1,0 +1,11 @@
+Batch Script for 16901
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --partition=ambit
+#SBATCH --job-name=gr4j_ensemble
+#SBATCH --output=gr4j_%j.out
+#SBATCH --error=gr4j_%j.err
+
+module purge
+# Load any needed modules here (e.g., python)
+python run_gr4j_sim.py inputs/current.dly result.csv

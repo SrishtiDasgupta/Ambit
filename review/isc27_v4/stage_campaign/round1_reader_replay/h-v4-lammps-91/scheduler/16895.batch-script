@@ -1,0 +1,12 @@
+Batch Script for 16895
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=lj_traj
+#SBATCH --partition=ambit
+#SBATCH --ntasks=8
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=8
+#SBATCH --time=02:00:00
+#SBATCH --output=slurm-%j.out
+
+module load lammps

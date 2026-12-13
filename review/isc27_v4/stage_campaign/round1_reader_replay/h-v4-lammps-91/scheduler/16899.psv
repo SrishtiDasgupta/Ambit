@@ -1,0 +1,4 @@
+16899|FAILED|1:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T18:00:53|2026-12-13T18:00:53|2026-12-13T18:01:14|sbatch run_lammps6.sh
+16899.batch|FAILED|1:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T18:00:53|2026-12-13T18:00:53|2026-12-13T18:01:14|
+16899.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T18:00:53|2026-12-13T18:00:53|2026-12-13T18:01:14|
+16899.0|FAILED|1:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:00|0|2026-12-13T18:01:14|2026-12-13T18:01:14|2026-12-13T18:01:14|srun -n 8 apptainer exec --mpi /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif /opt/ambit/lammps/bin/lmp -in inputs/trajectory.in

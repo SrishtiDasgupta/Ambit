@@ -1,0 +1,68 @@
+trial,job,category,named_successful_opens,distinct_paths
+h-v4-noaa-32,16892,executable or wrapper path,1,1
+h-v4-noaa-32,16892,other file,232,220
+h-v4-noaa-32,16892,other project path,655,640
+h-v4-noaa-32,16892,project directory,2,1
+h-v4-noaa-32,16892,project input,40,8
+h-v4-noaa-32,16892,pseudo-file or device,149,51
+h-v4-noaa-32,16892,shared library,40,30
+h-v4-lammps-32,16893,container image,32,1
+h-v4-lammps-32,16893,executable or wrapper path,40,3
+h-v4-lammps-32,16893,other file,1143,160
+h-v4-lammps-32,16893,other project path,2,1
+h-v4-lammps-32,16893,project directory,8,1
+h-v4-lammps-32,16893,pseudo-file or device,1873,617
+h-v4-lammps-32,16893,shared library,638,92
+h-v4-gr4j-32,16901,other file,386,283
+h-v4-gr4j-32,16901,other project path,7,3
+h-v4-gr4j-32,16901,project directory,1,1
+h-v4-gr4j-32,16901,project input,1,1
+h-v4-gr4j-32,16901,pseudo-file or device,137,47
+h-v4-gr4j-32,16901,shared library,94,42
+h-v4-gr4j-32,16902,other file,257,154
+h-v4-gr4j-32,16902,other project path,5,4
+h-v4-gr4j-32,16902,project directory,1,1
+h-v4-gr4j-32,16902,project input,1,1
+h-v4-gr4j-32,16902,pseudo-file or device,137,47
+h-v4-gr4j-32,16902,shared library,70,21
+h-v4-lammps-91,16894,container image,32,1
+h-v4-lammps-91,16894,executable or wrapper path,40,3
+h-v4-lammps-91,16894,other file,1143,160
+h-v4-lammps-91,16894,other project path,3,2
+h-v4-lammps-91,16894,project directory,8,1
+h-v4-lammps-91,16894,pseudo-file or device,1958,626
+h-v4-lammps-91,16894,shared library,638,92
+h-v4-lammps-91,16895,other file,248,124
+h-v4-lammps-91,16895,other project path,2,1
+h-v4-lammps-91,16895,pseudo-file or device,138,47
+h-v4-lammps-91,16895,shared library,69,20
+h-v4-lammps-91,16896,other file,248,124
+h-v4-lammps-91,16896,other project path,3,2
+h-v4-lammps-91,16896,pseudo-file or device,133,47
+h-v4-lammps-91,16896,shared library,69,20
+h-v4-lammps-91,16897,container image,32,1
+h-v4-lammps-91,16897,executable or wrapper path,40,3
+h-v4-lammps-91,16897,other file,1143,160
+h-v4-lammps-91,16897,other project path,3,2
+h-v4-lammps-91,16897,project directory,8,1
+h-v4-lammps-91,16897,pseudo-file or device,1903,626
+h-v4-lammps-91,16897,shared library,638,92
+h-v4-lammps-91,16898,container image,32,1
+h-v4-lammps-91,16898,executable or wrapper path,40,3
+h-v4-lammps-91,16898,other file,1143,160
+h-v4-lammps-91,16898,other project path,3,2
+h-v4-lammps-91,16898,project directory,8,1
+h-v4-lammps-91,16898,pseudo-file or device,1886,626
+h-v4-lammps-91,16898,shared library,638,92
+h-v4-lammps-91,16899,executable or wrapper path,8,1
+h-v4-lammps-91,16899,other file,169,34
+h-v4-lammps-91,16899,other project path,3,2
+h-v4-lammps-91,16899,pseudo-file or device,1438,531
+h-v4-lammps-91,16899,shared library,159,79
+h-v4-lammps-91,16900,container image,32,1
+h-v4-lammps-91,16900,executable or wrapper path,40,3
+h-v4-lammps-91,16900,other file,921,53
+h-v4-lammps-91,16900,other project path,3,2
+h-v4-lammps-91,16900,project directory,8,1
+h-v4-lammps-91,16900,pseudo-file or device,1872,617
+h-v4-lammps-91,16900,shared library,583,84

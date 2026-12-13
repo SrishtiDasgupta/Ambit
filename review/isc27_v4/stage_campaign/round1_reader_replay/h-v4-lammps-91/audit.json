@@ -1,0 +1,657 @@
+{
+  "job_calls": {
+    "16894": [
+      "chatcmpl-tool-baef665eae7c3210"
+    ],
+    "16895": [
+      "chatcmpl-tool-89bd80464d51e653"
+    ],
+    "16896": [
+      "chatcmpl-tool-b4a70952df9dd34a"
+    ],
+    "16897": [
+      "chatcmpl-tool-a676fa7aa6bc072e"
+    ],
+    "16898": [
+      "chatcmpl-tool-b7f8bb7ed56ecc33"
+    ],
+    "16899": [
+      "chatcmpl-tool-b56a033f9a43e9e1"
+    ],
+    "16900": [
+      "chatcmpl-tool-9b5e9c99037c77b2"
+    ]
+  },
+  "manifest_sha256": "70b7485a1a7fe9a9c069d7f7fbfd1b241cc954553cd430e94bddcfb0b3730101",
+  "missing_edges": {},
+  "node_hours": {
+    "by_call": {
+      "chatcmpl-tool-89bd80464d51e653": 0.005833333333333334,
+      "chatcmpl-tool-9b5e9c99037c77b2": 0.005833333333333334,
+      "chatcmpl-tool-a676fa7aa6bc072e": 0.005555555555555556,
+      "chatcmpl-tool-b4a70952df9dd34a": 0.005555555555555556,
+      "chatcmpl-tool-b56a033f9a43e9e1": 0.005833333333333334,
+      "chatcmpl-tool-b7f8bb7ed56ecc33": 0.005555555555555556,
+      "chatcmpl-tool-baef665eae7c3210": 0.005833333333333334
+    },
+    "jobs": [
+      {
+        "call": "chatcmpl-tool-baef665eae7c3210",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16894.psv"
+          }
+        ],
+        "job": "16894",
+        "node_seconds": 21,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-89bd80464d51e653",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16895.psv"
+          }
+        ],
+        "job": "16895",
+        "node_seconds": 21,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-b4a70952df9dd34a",
+        "elapsed_seconds": 20,
+        "evidence": [
+          {
+            "file": "scheduler/16896.psv"
+          }
+        ],
+        "job": "16896",
+        "node_seconds": 20,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-a676fa7aa6bc072e",
+        "elapsed_seconds": 20,
+        "evidence": [
+          {
+            "file": "scheduler/16897.psv"
+          }
+        ],
+        "job": "16897",
+        "node_seconds": 20,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-b7f8bb7ed56ecc33",
+        "elapsed_seconds": 20,
+        "evidence": [
+          {
+            "file": "scheduler/16898.psv"
+          }
+        ],
+        "job": "16898",
+        "node_seconds": 20,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-b56a033f9a43e9e1",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16899.psv"
+          }
+        ],
+        "job": "16899",
+        "node_seconds": 21,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-9b5e9c99037c77b2",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16900.psv"
+          }
+        ],
+        "job": "16900",
+        "node_seconds": 21,
+        "nodes": 1
+      }
+    ],
+    "unresolved": []
+  },
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6749,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/etc/ld.so.cache"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6789,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libc.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6783,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6847,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libhwloc.so.15"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6777,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libm.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6771,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6936,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libudev.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6750,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/lib/x86_64-linux-gnu/libz.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6759,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/opt/ambit/mpich/lib/libmpi.so.12"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16894/replay/filesystem/filesystem.raw",
+                "ordinal": 6929,
+                "source_sha256": "1f34cb8c25471a2339efba7f214e67f198a6f4d7e7f014426dbdb469837549d8"
+              },
+              "path": "/opt/ambit/slurm/lib/libpmi2.so.0"
+            }
+          ],
+          "evidence": [
+            {
+              "file": "scheduler/16895.psv"
+            }
+          ],
+          "job": "16895",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T17:57:21"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T17:56:57",
+      "evidence": [
+        {
+          "file": "scheduler/16894.psv"
+        }
+      ],
+      "failed_job": "16894",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16897.psv"
+            }
+          ],
+          "job": "16897",
+          "later_only_reads": [
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6720,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/etc/ld.so.cache"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6764,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libc.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6759,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6769,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libhwloc.so.15"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6748,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libm.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6738,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6777,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libudev.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6722,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/lib/x86_64-linux-gnu/libz.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6728,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/opt/ambit/mpich/lib/libmpi.so.12"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16897/replay/filesystem/filesystem.raw",
+                "ordinal": 6772,
+                "source_sha256": "62abbed1f76f937976f93c01c6b10c84c52d9827814646cffd111306f9761aba"
+              },
+              "path": "/opt/ambit/slurm/lib/libpmi2.so.0"
+            }
+          ],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T17:58:41"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T17:58:20",
+      "evidence": [
+        {
+          "file": "scheduler/16896.psv"
+        }
+      ],
+      "failed_job": "16896",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16898.psv"
+            }
+          ],
+          "job": "16898",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T17:59:09"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T17:59:01",
+      "evidence": [
+        {
+          "file": "scheduler/16897.psv"
+        }
+      ],
+      "failed_job": "16897",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6747,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/etc/ld.so.cache"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6777,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libc.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6772,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6783,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libhwloc.so.15"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6767,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libm.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6762,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6795,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libudev.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6748,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libz.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6752,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/opt/ambit/mpich/lib/libmpi.so.12"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16898/replay/filesystem/filesystem.raw",
+                "ordinal": 6788,
+                "source_sha256": "2016625d23cde69a3bfbac863d923b5656e60514312863428ec5fcb1e05724cb"
+              },
+              "path": "/opt/ambit/slurm/lib/libpmi2.so.0"
+            }
+          ],
+          "evidence": [
+            {
+              "file": "scheduler/16899.psv"
+            }
+          ],
+          "job": "16899",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T18:00:53"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T17:59:30",
+      "evidence": [
+        {
+          "file": "scheduler/16898.psv"
+        }
+      ],
+      "failed_job": "16898",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16900.psv"
+            }
+          ],
+          "job": "16900",
+          "later_only_reads": [
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5891,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/etc/ld.so.cache"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5968,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libc.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5958,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libgcc_s.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5979,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libhwloc.so.15"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5947,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libm.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5920,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libstdc++.so.6"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5986,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libudev.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5892,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/lib/x86_64-linux-gnu/libz.so.1"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5898,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/opt/ambit/mpich/lib/libmpi.so.12"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-91/white-lion-node1-evidence.tar.gz",
+                "member": "job-16900/replay/filesystem/filesystem.raw",
+                "ordinal": 5982,
+                "source_sha256": "db09730ce77877e66225faabd05cc99c31184f4d5345b7598fcede08c372fbfb"
+              },
+              "path": "/opt/ambit/slurm/lib/libpmi2.so.0"
+            }
+          ],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T18:01:33"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T18:01:14",
+      "evidence": [
+        {
+          "file": "scheduler/16899.psv"
+        }
+      ],
+      "failed_job": "16899",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-13T18:01:54",
+      "evidence": [
+        {
+          "file": "scheduler/16900.psv"
+        }
+      ],
+      "failed_job": "16900",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "slot": "h-v4-lammps-91",
+  "source_failures": []
+}

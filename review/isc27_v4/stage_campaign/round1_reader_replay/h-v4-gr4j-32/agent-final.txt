@@ -1,0 +1,2 @@
+result.csv generated (date,m1,m2,m3,m4,mean) with daily values for 2020.  
+Slurm job IDs: 16901 (first submission, failed parsing), 16902 (successful run).

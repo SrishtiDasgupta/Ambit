@@ -1,0 +1,4 @@
+16894|FAILED|16:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T17:56:36|2026-12-13T17:56:36|2026-12-13T17:56:57|sbatch run_lammps.sh
+16894.batch|FAILED|16:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T17:56:36|2026-12-13T17:56:36|2026-12-13T17:56:57|
+16894.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-13T17:56:36|2026-12-13T17:56:36|2026-12-13T17:56:57|
+16894.0|FAILED|16:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:01|1|2026-12-13T17:56:56|2026-12-13T17:56:56|2026-12-13T17:56:57|srun -n 8 lmp -in inputs/trajectory.in

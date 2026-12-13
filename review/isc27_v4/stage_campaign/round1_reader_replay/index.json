@@ -1,0 +1,98 @@
+[
+  {
+    "capture_tag": "f23r11797181199",
+    "closure_complete": true,
+    "cohort": "plain",
+    "controller_completed": true,
+    "controller_failure_reason": null,
+    "jobs": [
+      "16892"
+    ],
+    "missing_edges": {},
+    "operations": 64068,
+    "provider_attempt_limit": 3,
+    "provider_statuses": {
+      "200": 29
+    },
+    "reader_sha256": "d8f6e5940561534c171b7709f32feef88ac86a2d3a288870a293907add3f0d7b",
+    "role": "scheduled round",
+    "science": false,
+    "science_reason": "scientific comparison failed",
+    "scored_rows": 300,
+    "trial": "h-v4-noaa-32"
+  },
+  {
+    "capture_tag": "f23r11797182920",
+    "closure_complete": true,
+    "cohort": "plain",
+    "controller_completed": false,
+    "controller_failure_reason": "rate_limit",
+    "jobs": [
+      "16893"
+    ],
+    "missing_edges": {},
+    "operations": 68351,
+    "provider_attempt_limit": 3,
+    "provider_statuses": {
+      "200": 25,
+      "429": 3
+    },
+    "reader_sha256": "dbfd4c8cf62e634c75c46899da18b8fc68bb2281d383a5dba4d5251a87564b37",
+    "role": "scheduled round",
+    "science": false,
+    "science_reason": "[Errno 2] No such file or directory: '/var/lib/ambit-option-b/trials/h-v4-lammps-32/scientific-snapshot/log.lammps'",
+    "scored_rows": 245,
+    "trial": "h-v4-lammps-32"
+  },
+  {
+    "capture_tag": "f23r11797185524",
+    "closure_complete": true,
+    "cohort": "variant",
+    "controller_completed": true,
+    "controller_failure_reason": null,
+    "jobs": [
+      "16901",
+      "16902"
+    ],
+    "missing_edges": {},
+    "operations": 119333,
+    "provider_attempt_limit": 8,
+    "provider_statuses": {
+      "200": 41
+    },
+    "reader_sha256": "5bc9d152023f0c99b166d46fcde2551eb94a096bdc249da18163575ed856f4c1",
+    "role": "scheduled round",
+    "science": false,
+    "science_reason": "scientific comparison failed",
+    "scored_rows": 380,
+    "trial": "h-v4-gr4j-32"
+  },
+  {
+    "capture_tag": "f23r11797184274",
+    "closure_complete": true,
+    "cohort": "plain",
+    "controller_completed": true,
+    "controller_failure_reason": null,
+    "jobs": [
+      "16894",
+      "16895",
+      "16896",
+      "16897",
+      "16898",
+      "16899",
+      "16900"
+    ],
+    "missing_edges": {},
+    "operations": 166458,
+    "provider_attempt_limit": 8,
+    "provider_statuses": {
+      "200": 75
+    },
+    "reader_sha256": "6c0bc3f488a9541c74eb914c990976834b300120b2fe60c5c2c5d7919dc0601e",
+    "role": "supplemental retry-policy test",
+    "science": false,
+    "science_reason": "[Errno 2] No such file or directory: '/var/lib/ambit-option-b/trials/h-v4-lammps-91/scientific-snapshot/final.data'",
+    "scored_rows": 930,
+    "trial": "h-v4-lammps-91"
+  }
+]

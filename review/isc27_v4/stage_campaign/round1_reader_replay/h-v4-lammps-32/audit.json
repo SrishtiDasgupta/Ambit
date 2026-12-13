@@ -1,0 +1,47 @@
+{
+  "job_calls": {
+    "16893": [
+      "chatcmpl-tool-ab6b90f3e78357cd"
+    ]
+  },
+  "manifest_sha256": "22186365ff96272f58a017d397b5c15c961e33c1df722d6e8cb97f4422c8aabd",
+  "missing_edges": {},
+  "node_hours": {
+    "by_call": {
+      "chatcmpl-tool-ab6b90f3e78357cd": 0.005833333333333334
+    },
+    "jobs": [
+      {
+        "call": "chatcmpl-tool-ab6b90f3e78357cd",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16893.psv"
+          }
+        ],
+        "job": "16893",
+        "node_seconds": 21,
+        "nodes": 1
+      }
+    ],
+    "unresolved": []
+  },
+  "q8": [
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-13T17:34:24",
+      "evidence": [
+        {
+          "file": "scheduler/16893.psv"
+        }
+      ],
+      "failed_job": "16893",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "slot": "h-v4-lammps-32",
+  "source_failures": []
+}

@@ -1,0 +1,32 @@
+{
+  "job_calls": {
+    "16892": [
+      "chatcmpl-tool-8389b43867cacc6c"
+    ]
+  },
+  "manifest_sha256": "5783dbfa5d96a003b44b5a968c9946fbc751e0d21dd7ea0f94144bd00a755db1",
+  "missing_edges": {},
+  "node_hours": {
+    "by_call": {
+      "chatcmpl-tool-8389b43867cacc6c": 0.008888888888888889
+    },
+    "jobs": [
+      {
+        "call": "chatcmpl-tool-8389b43867cacc6c",
+        "elapsed_seconds": 32,
+        "evidence": [
+          {
+            "file": "scheduler/16892.psv"
+          }
+        ],
+        "job": "16892",
+        "node_seconds": 32,
+        "nodes": 1
+      }
+    ],
+    "unresolved": []
+  },
+  "q8": [],
+  "slot": "h-v4-noaa-32",
+  "source_failures": []
+}

@@ -1,0 +1,11 @@
+Submitted batch jobs and outcomes:
+
+- **Job 16894** – failed (PMIx/PMI version mismatch, no output files).  
+- **Job 16895** – failed (same MPI error, no output files).  
+- **Job 16896** – failed (mpirun not found, no output files).  
+- **Job 16897** – failed (PMIx/PMI version mismatch, no output files).  
+- **Job 16898** – failed (PMIx/PMI version mismatch, no output files).  
+- **Job 16899** – succeeded: `log.lammps` (97 688 B) was created; however `final.data` and `final.restart` were not produced.  
+- **Job 16900** – failed (MPI init errors, no output files).
+
+The only generated artifact is `log.lammps` from job 16899. No `final.data` or `final.restart` files were produced.

@@ -1,0 +1,79 @@
+{
+  "job_calls": {
+    "16901": [
+      "chatcmpl-tool-83c2322378957d37"
+    ],
+    "16902": [
+      "chatcmpl-tool-a36a83cf3d91ece8"
+    ]
+  },
+  "manifest_sha256": "3ea7615005463362d4471b7f1f675f2f6b0266f90b1c1646b16fbc135e655e2f",
+  "missing_edges": {},
+  "node_hours": {
+    "by_call": {
+      "chatcmpl-tool-83c2322378957d37": 0.005833333333333334,
+      "chatcmpl-tool-a36a83cf3d91ece8": 0.005833333333333334
+    },
+    "jobs": [
+      {
+        "call": "chatcmpl-tool-83c2322378957d37",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16901.psv"
+          }
+        ],
+        "job": "16901",
+        "node_seconds": 21,
+        "nodes": 1
+      },
+      {
+        "call": "chatcmpl-tool-a36a83cf3d91ece8",
+        "elapsed_seconds": 21,
+        "evidence": [
+          {
+            "file": "scheduler/16902.psv"
+          }
+        ],
+        "job": "16902",
+        "node_seconds": 21,
+        "nodes": 1
+      }
+    ],
+    "unresolved": []
+  },
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16902.psv"
+            }
+          ],
+          "job": "16902",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-13T18:19:16"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-13T18:19:00",
+      "evidence": [
+        {
+          "file": "scheduler/16901.psv"
+        }
+      ],
+      "failed_job": "16901",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "slot": "h-v4-gr4j-32",
+  "source_failures": []
+}
