@@ -1,0 +1,37 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue
+      changed_when: false
+    - assert: {that: "queue.stdout == ''"}
+    - name: Install provider retry modules under operator custody
+      copy: {src: '{{ playbook_dir }}/../../../../src/ambit/{{ item }}.py', dest: '/nfshome/ambit-live-round1/src/ambit/{{ item }}.py', owner: root, group: root, mode: '0400'}
+      loop: [isc_campaign_provider_proxy, isc_campaign_trial_profile, isc_campaign_v4_launcher, isc_campaign_shell_agent]
+    - name: Install the pinned controller bundle for verification
+      copy: {src: ../round4/controls.pyz, dest: /var/lib/ambit-readiness/provider-backoff-controls.pyz, owner: root, group: root, mode: '0400'}
+    - name: Verify the deployed bundle and its effective retry setting
+      command:
+        argv:
+          - /usr/bin/python3.10
+          - -IB
+          - -c
+          - |
+            import hashlib, json, pathlib, sys, zipfile
+            p = pathlib.Path('/var/lib/ambit-readiness/provider-backoff-controls.pyz')
+            assert hashlib.sha256(p.read_bytes()).hexdigest() == sys.argv[1]
+            with zipfile.ZipFile(p) as bundle:
+                for name in ('isc_campaign_provider_proxy','isc_campaign_trial_profile','isc_campaign_shell_agent','isc_campaign_v4_launcher'):
+                    rel = 'src/ambit/' + name + '.py'
+                    assert bundle.read(rel) == (pathlib.Path('/nfshome/ambit-live-round1') / rel).read_bytes()
+            sys.path.insert(0,str(p))
+            from src.ambit.isc_campaign_trial_profile import PROVIDER_MAX_ATTEMPTS
+            assert PROVIDER_MAX_ATTEMPTS == 8
+            print(json.dumps(dict(bundle=sys.argv[1], max_attempts=PROVIDER_MAX_ATTEMPTS)))
+          - "{{ (lookup('file',playbook_dir + '/../round1/handoff/profile.json') | from_json).controller_bundle_sha256 }}"
+      register: verified
+      changed_when: false
+    - debug: var=verified.stdout
+- import_playbook: ../round4/install.yml
