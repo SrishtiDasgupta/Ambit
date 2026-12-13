@@ -14,6 +14,11 @@ if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../ownership/live/fixture ]]; then
     root=/nfshome/ambit-final-releases/$closure_revision
     prefix_catalog=true
 fi
+if [[ ${AMBIT_E2E_FIXTURE:-fixture} == ../../stable_launcher/fixture ]]; then
+    closure_revision=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_revision"])' "$base/reader-package.json")
+    root=/nfshome/ambit-final-releases/$closure_revision
+    prefix_catalog=true
+fi
 workers=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4
 hosts="white-lion-login,$workers"
 mkdir -p "$d/$tag"

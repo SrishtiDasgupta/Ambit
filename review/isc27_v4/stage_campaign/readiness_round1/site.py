@@ -20,6 +20,11 @@ def check(profile):
         p=Path(name)
         if p.stat().st_uid or p.stat().st_mode & 0o022 or digest(p)!=pin:
             raise ValueError(f'Site digest or ownership mismatch: {p}')
+    if fixed := profile.get("fixed_observer"):
+        import os
+        info = Path(fixed["path"]).stat()
+        if [os.major(info.st_dev), os.minor(info.st_dev), info.st_ino] != fixed["objects"][host]:
+            raise ValueError("Fixed observer object differs on " + host)
     if host=='white-lion-login':
         scope = int(Path('/proc/sys/kernel/yama/ptrace_scope').read_text())
         if scope < profile['minimum_login_ptrace_scope']:

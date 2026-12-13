@@ -15,7 +15,7 @@ def reader_policy(trial: dict) -> str | None:
     """Explicit reader selection is independent of the capture startup flag."""
     if "reader_policy" in trial:
         policy = trial["reader_policy"]
-        if policy not in (POLICY, V3_POLICY) or trial.get("launcher_binding_policy") != POLICY:
+        if policy not in (POLICY, V3_POLICY, "observed-uid-v4") or trial.get("launcher_binding_policy") != POLICY:
             raise ValueError("Unsupported reader policy or capture configuration")
         return policy
     policy = trial.get("launcher_binding_policy")
@@ -55,6 +55,8 @@ def merge_inventories(inventories: list[dict]) -> dict:
     for number, item in enumerate(inventories):
         key = item["host"], item["boot"]
         catalog = merged.setdefault(key, dict(host=key[0], boot=key[1], objects={}))
+        if "approved_job_config" in item:
+            catalog.setdefault("approved_job_configs", []).append(item["approved_job_config"])
         if "site_prefix_catalog" in item:
             catalog.setdefault("site_prefix_catalogs", []).append(item["site_prefix_catalog"])
         for path, obj in item["objects"].items():
@@ -62,7 +64,62 @@ def merge_inventories(inventories: list[dict]) -> dict:
     return merged
 
 
-def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool = False) -> dict:
+def launcher_input(row: dict) -> int | None:
+    """Identify a single read-only script open by its launcher, argv and live scheduler snapshot."""
+    argv = row.get("argv")
+    if not argv:
+        return None
+    launcher = row["filename"]
+    if launcher not in ("/usr/bin/sbatch", "/usr/bin/srun", "/usr/bin/salloc"):
+        return None
+    args = iter(argv[1:])
+    data = []
+    positional = None
+    value_options = {"-p", "-N", "-n", "-t", "-w", "-A", "-J", "-c", "-D",
+                     "--partition", "--nodes", "--ntasks", "--time", "--nodelist",
+                     "--account", "--job-name", "--cpus-per-task", "--chdir"}
+    for arg in args:
+        if arg == "--":
+            positional = next(args, None)
+            break
+        if not arg.startswith("-"):
+            positional = arg
+            break
+        opt, eq, attached = arg.partition("=")
+        if opt == "--nodefile" or launcher == "/usr/bin/srun" and opt in ("--input", "-i"):
+            operand = attached if eq else next(args, None)
+            if not operand:
+                return None
+            data.append(operand)
+        elif opt in value_options:
+            if not eq and next(args, None) is None:
+                return None
+        elif opt not in {"--parsable", "--wait", "--exclusive", "--overcommit", "--verbose"}:
+            return None
+    if launcher == "/usr/bin/sbatch":
+        if not row.get("script_snapshot") or positional is None:
+            return None
+        script, workdir = map(Path, row["script_snapshot"])
+        if not script.is_absolute() or not workdir.is_absolute() or workdir / positional != script:
+            return None
+        operand = positional
+    else:
+        if len(data) != 1 or not Path(data[0]).is_absolute():
+            return None
+        operand = data[0]
+        script = Path(operand)
+    matches = [op for op in row["opens"] if op.get("path") == str(script)]
+    if len(matches) != 1:
+        return None
+    op = matches[0]
+    if (op.get("requested") not in (str(script), operand) or not op.get("object")
+            or op.get("flags") not in (0, 0o2000000)):
+        return None
+    return op["ordinal"]
+
+
+def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool = False,
+                     strict_inputs: bool = False) -> dict:
     """Resolved device/inode must classify every successful open in this image."""
     key = row["host"], row["boot"]
     inventory = inventories.get(key, {})
@@ -73,6 +130,9 @@ def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool 
     prefix_before_exec = (type(prefix.get("captured_boot_ns")) is int and type(row.get("start")) is int
                           and 0 < prefix["captured_boot_ns"] < row["start"])
     approved = {tuple(identity) for identity in prefix.get("identities", [])}
+    for cfg in inventory.get("approved_job_configs", []):
+        if row.get("job") == cfg["job"] and type(earliest) is int and cfg["ctime_ns"] < earliest:
+            approved.add(tuple(cfg["object"]))
     classes = {}
     conflicts = set()
     for entry in sampled.values():
@@ -87,6 +147,7 @@ def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool 
         if identity in classes and classes[identity] != kind:
             conflicts.add(identity)
         classes[identity] = kind
+    script = launcher_input(row) if strict_inputs else None
     unknown = []
     outside = []
     for op in row["opens"]:
@@ -94,6 +155,11 @@ def generation_guard(row: dict, inventories: dict, *, require_site_prefix: bool 
         kind = classes.get(identity)
         if kind == "outside-library":
             outside.append(op.get("ordinal"))
+        elif strict_inputs and op.get("ordinal") == script and (kind == "verified-nonlibrary" or
+                row["filename"] == "/usr/bin/sbatch" and kind is None):
+            continue
+        elif strict_inputs and identity not in approved:
+            unknown.append(op.get("ordinal"))
         elif require_site_prefix and kind == "site-library" and identity not in approved:
             unknown.append(op.get("ordinal"))
         elif kind not in ("site-library", "verified-nonlibrary"):

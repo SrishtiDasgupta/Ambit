@@ -1,0 +1,18 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    pin: cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a
+    plugin: '/opt/ambit/slurm-observer/{{ pin }}/observer.so'
+  tasks:
+    - command: squeue -h -p ambit
+      register: jobs
+      changed_when: false
+    - assert: {that: jobs.stdout == ''}
+    - file: {path: '/opt/ambit/slurm-observer/{{ pin }}', state: directory, owner: root, group: root, mode: '0755'}
+    - copy: {src: '{{ playbook_dir }}/../../stage_f2/release_bundle/observer.so', dest: '{{ plugin }}', owner: root, group: root, mode: '0444', force: false}
+    - stat: {path: '{{ plugin }}', checksum_algorithm: sha256}
+      register: hook
+    - assert: {that: ["hook.stat.isreg", "hook.stat.uid == 0", "hook.stat.mode == '0444'", "hook.stat.checksum == pin"]}
+    - debug: {msg: "{{ [inventory_hostname,plugin,hook.stat.dev,hook.stat.inode,hook.stat.checksum] }}"}

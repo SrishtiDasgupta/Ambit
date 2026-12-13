@@ -892,7 +892,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     return units
 
 
-def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None) -> dict:
+def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None, stable_guard=False) -> dict:
     for name, metadata in manifest["files"].items():
         # These private exports are verified individually before reading. A gap
         # vetoes the affected job, including cross-job exclusion evidence.
@@ -902,7 +902,8 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
             raise ValueError(f"Sealed trial file changed: {name}")
     trial = retained(root, manifest, "trial.json", {})
     from .isc_launcher_guard import POLICY, V3_POLICY, ownership_guard, apply_job_environment, sealed_environment, merge_inventories, reader_policy
-    policy = reader_policy(trial)
+    stable_guard = stable_guard or trial.get("reader_policy") == "observed-uid-v4"
+    policy = V3_POLICY if stable_guard else reader_policy(trial)
     prospective = policy in (POLICY, V3_POLICY)
     guarded = policy is not None
     if guarded and historical:
@@ -990,7 +991,15 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         catalogs = merge_inventories(inventories) if prospective else {(c["host"], c["boot"]): c for c in inventories}
         environments = {job: sealed_environment(root, manifest["files"], job) for job in job_inventory} if prospective else {}
         from .isc_launcher_guard import generation_guard
-        image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs, require_site_prefix=policy == V3_POLICY), policy) for row in launches
+        if stable_guard:
+            for image in launches:
+                if len(image["prints"]) == 1:
+                    pairs = {(snap["command"], snap["workdir"]) for snap, _ in snapshots.get(image["prints"][0], [])
+                             if (snap["host"], snap["alloc_sid"], snap["uid"]) ==
+                                (image["host"], image["sid"], image["uid"])}
+                    if len(pairs) == 1:
+                        image["script_snapshot"] = pairs.pop()
+        image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs, require_site_prefix=policy == V3_POLICY, strict_inputs=stable_guard), policy) for row in launches
                         if row["filename"] == "/usr/bin/sbatch"}
         printed_jobs = defaultdict(set)
         e1_decisions = []
@@ -1023,7 +1032,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         allocation_edges, step_edges, launcher_decisions, _ = resolve_launchers(
             launches, client.get("receipts", []), catalogs, calls, sessions,
             uid=39200065, all_images=all_images, prospective=prospective, job_environments=environments,
-            verified_e1=verified_e1, policy=policy)
+            verified_e1=verified_e1, policy=policy, strict_inputs=stable_guard)
         if prospective:
             for decision in launcher_decisions:
                 job = decision["job"]

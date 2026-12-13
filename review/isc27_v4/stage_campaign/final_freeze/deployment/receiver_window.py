@@ -27,7 +27,15 @@ def configure():
     lines = Path("/etc/slurm/slurm.conf").read_text().splitlines()
     lines = [line for line in lines if not re.match(r"^(PluginDir|PlugStackConfig|CliFilterPlugins)\s*=",line,re.I)]
     (SITE/"slurm.conf").write_text("\n".join(lines)+f"\nPluginDir={SITE}:{field('PluginDir')}\nPlugStackConfig={SITE}/plugstack.conf\nCliFilterPlugins=cli_filter/ambit_receipt\n")
-    (SITE/"plugstack.conf").write_text(f"include {field('PlugStackConfig')}\noptional {SITE}/launcher_receipt.so\n")
+    stack = field("PlugStackConfig")
+    if stack == "(null)":
+        hook = Path("/opt/ambit/slurm-observer/cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a/observer.so")
+        if hashlib.sha256(hook.read_bytes()).hexdigest() != hook.parent.name:
+            raise ValueError("Unverified fixed observer")
+        include = f"optional {hook} notice-socket=/run/ambit-slurm-observer/s"
+    else:
+        include = f"include {stack}"
+    (SITE/"plugstack.conf").write_text(f"{include}\noptional {SITE}/launcher_receipt.so\n")
     # Keep prior qualification tooling under operator custody, including during inventory.
     for name in ("src","launcher_cases.py","pins.json"):
         path = SITE/name

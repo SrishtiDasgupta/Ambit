@@ -179,11 +179,11 @@ def salloc_allocation(job: str, session: tuple, uid: int, images: list, proven_j
 def resolve_launchers(rows: list[dict], receipts: list[dict], inventories: dict, calls: dict,
                       session_audits: dict, *, uid: int, all_images: tuple | list = (),
                       prospective: bool = False, verified_e1: Mapping[str, str] | None = None,
-                      job_environments: dict | None = None, policy: str | None = None) -> tuple[dict, dict, list, dict]:
+                      job_environments: dict | None = None, policy: str | None = None, strict_inputs: bool = False) -> tuple[dict, dict, list, dict]:
     """Return allocation and step edges separately. Only an audited session can yield fresh allocation credit."""
     from collections import defaultdict
     from .isc_launcher_guard import generation_guard, environment_verified_exclusions
-    guards = {r["id"]: ownership_guard(r, generation_guard(r, inventories, require_site_prefix=policy == V3_POLICY), policy) for r in rows}
+    guards = {r["id"]: ownership_guard(r, generation_guard(r, inventories, require_site_prefix=policy == V3_POLICY, strict_inputs=strict_inputs), policy) for r in rows}
     by_id = {r["id"]:r for r in rows}
     accepted = [r for r in receipts if r.get("status") == "received" and r["uid"] == uid]
     job_receipts = defaultdict(list)

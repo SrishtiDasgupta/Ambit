@@ -17,6 +17,7 @@
     "source_commit": "26da5eab"
   },
   "delivery_worker_stop_seconds": 15,
+  "fixed_observer": "/opt/ambit/slurm-observer/cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a/observer.so",
   "gate_watchdog_seconds": 120,
   "native_artifacts_by_host": {
     "white-lion-login": {
@@ -105,7 +106,7 @@
       "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
     }
   },
-  "operator_sha256": "298da2d54c9934f89ab2e243c3ec03463ff4ae441dca50b586dbc8abb8593ed3",
+  "operator_sha256": "85a7cae8549b088ee17bd506f9664aeb83cb2e81228afaa284563440ece5778c",
   "predecessor_sha256": "77985c09837f17bb03c5ce3f97bc9574d36c9ba38077771fc5fb4ec3a02dbb5e",
   "reason": "Userspace UDP collector qualification",
   "runtime_sha256": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",

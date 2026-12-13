@@ -110,6 +110,21 @@ def scoped_release(root: Path, scope: dict) -> dict:
     precedent = verify_release(source)
     if precedent["artifacts"] != stage["artifacts"]:
         raise ValueError("the E2 predecessor differs")
+    if scope["kind"] == "slurm-job" and "fixed_observer" in stage:
+        # Only the scope and SPANK job filter vary per allocation. Run the
+        # verified trial release's collectors and receiver from their original paths.
+        from src.ambit.slurm_observer_deployment import optional_stack
+        from src.ambit.observed_cgroup_scope import scope_path
+        from src.ambit.slurm_observer_capture import decode_capture_profile
+        pin = precedent["artifacts"]["observer.so"]
+        plugin = BASE / pin / "observer.so"
+        if str(plugin) != stage["fixed_observer"] or digest(plugin) != pin:
+            raise ValueError("Fixed observer differs from the verified release")
+        profile = dict(precedent["capture_profile"], observed_cgroup=scope, capture_cgroup=scope_path(scope))
+        decode_capture_profile(json.dumps(profile).encode())
+        return dict(precedent, capture_profile=profile, scope_source_release=precedent["release_id"],
+                    scoped_profile_sha256=hashlib.sha256(json.dumps(profile,sort_keys=True).encode()).hexdigest(),
+                    plugstack=optional_stack(plugin, observed_job_id=int(scope["subject"])).decode())
     inputs = root / "incoming"
     inputs.mkdir(mode=0o700)
     pins = dict(precedent["artifacts"])

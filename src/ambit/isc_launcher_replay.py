@@ -57,7 +57,9 @@ def generations(replay: ScopedReplay) -> list[dict]:
                    for t in members):
                 last = max(members, key=lambda t: t.end)
                 exit_sequence = exits[image.tgid, last.tid, end]
-        opens = [dict(ordinal=i, path=None if r.resolved_path_truncated else r.resolved_path.decode(errors="surrogateescape"),
+        opens = [dict(ordinal=i, flags=r.flags,
+                      requested=None if r.input_path_truncated else r.input_path.decode(errors="surrogateescape"),
+                      path=None if r.resolved_path_truncated else r.resolved_path.decode(errors="surrogateescape"),
                       object=[r.device_major,r.device_minor,r.inode] if r.object_enriched else None)
                  for i,r in files[image.tgid] if r.exit_boot_ns >= start and (stop is None or r.entry_boot_ns < stop)]
         result.append(dict(id=f"{replay.host}/{boot}/{image.producer_instance_id}/{image.sequence}", host=replay.host,
@@ -67,6 +69,8 @@ def generations(replay: ScopedReplay) -> list[dict]:
                            filename=image.filename.decode(errors="replace"), truncated=image.filename_truncated,
                            earliest=image.realtime_min_ns,latest=image.realtime_max_ns, complete=bool(clean and ancestry and stop),
                            filesystem_evidence=replay.evidence("filesystem/filesystem.raw"),
+                           argv=[a.decode(errors="surrogateescape") for a in image.observed_argv]
+                           if image.argv_status == "complete" and image.observed_argv else None,
                            opens=opens, prints=outputs[image.sequence]))
     return result
 

@@ -1,0 +1,13 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Install campaign helpers in the private orchestrator
+      copy: {src: '{{ playbook_dir }}/../../../../src/ambit/{{ item }}.py', dest: '/nfshome/ambit-live-round1/src/ambit/{{ item }}.py', owner: root, mode: '0444'}
+      loop: [isc_scope_e1_live, isc_campaign_shell_site]
+      when: inventory_hostname == 'white-lion-login'
+    - copy: {src: '../readiness_round1/{{ item }}', dest: '/var/lib/ambit-readiness/{{ item }}', owner: root, mode: '0444'}
+      loop: [site.py,site.json]
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false

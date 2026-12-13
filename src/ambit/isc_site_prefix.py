@@ -14,6 +14,17 @@ from .isc_campaign_call_witness import private_path
 from .isc_launcher_object_catalog import LIBRARY_ROOTS
 
 
+OBSERVER_PIN = "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a"
+OBSERVER = Path("/opt/ambit/slurm-observer") / OBSERVER_PIN / "observer.so"
+SYSTEM_INPUTS = tuple(Path(p) for p in (
+    "/etc/ld.so.cache", "/etc/passwd", "/etc/group", "/etc/hosts", "/etc/host.conf",
+    "/etc/nsswitch.conf", "/etc/gai.conf", "/etc/resolv.conf", "/etc/localtime",
+    "/etc/services", "/etc/protocols", "/etc/slurm/slurm.conf", "/etc/slurm/plugstack.conf",
+    "/etc/slurm/flexcluster-ambit-slurm.conf", "/etc/slurm/flexcluster-ambit.plugstack.conf",
+    "/etc/slurm/flexcluster-ambit-egress.conf", "/etc/slurm/gres.conf",
+    "/etc/slurm/topology.conf", "/etc/slurm/cgroup.conf"))
+
+
 def identity(st: os.stat_result) -> list[int]:
     return [os.major(st.st_dev), os.minor(st.st_dev), st.st_ino]
 
@@ -22,7 +33,10 @@ def prefix_roots() -> dict:
     roots = {}
     for path in LIBRARY_ROOTS:
         try:
-            private_path(path)
+            try:
+                private_path(path)
+            except PermissionError:
+                continue
             st = path.lstat()
             if not stat.S_ISDIR(st.st_mode):
                 raise PermissionError(path)
@@ -60,11 +74,28 @@ def snapshot(tag: str) -> dict:
                 st = os.stat(name, dir_fd=fd, follow_symlinks=False)
                 if stat.S_ISREG(st.st_mode) and not st.st_uid and not st.st_mode & 0o022 and path not in mounts:
                     files[path] = [*identity(st), st.st_ctime_ns]
+    for candidate in SYSTEM_INPUTS:
+        if candidate.exists():
+            path = candidate.resolve(strict=True)
+            try:
+                private_path(path)
+            except PermissionError:
+                continue
+            st = path.stat()
+            if stat.S_ISREG(st.st_mode):
+                files[str(path)] = [*identity(st), st.st_ctime_ns]
+    private_path(OBSERVER)
+    with OBSERVER.open("rb") as stream:
+        st = os.fstat(stream.fileno())
+        pin = hashlib.sha256(stream.read()).hexdigest()
+    if pin != OBSERVER_PIN or files.get(str(OBSERVER)) != [*identity(st), st.st_ctime_ns]:
+        raise ValueError("Fixed observer differs from pre-trial catalog")
+    observer = dict(path=str(OBSERVER), identity=identity(st), sha256=pin)
     if roots != prefix_roots():
         raise ValueError("Site prefixes changed during collection")
     return dict(schema=1, tag=tag, host=socket.gethostname(),
                 boot=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
-                captured_boot_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME), prefixes=roots, files=files)
+                captured_boot_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME), prefixes=roots, files=files, observer=observer)
 
 
 def project_catalog(pre: dict, objects: dict, roots: dict, tag: str, host: str, boot: str) -> dict:
@@ -76,8 +107,11 @@ def project_catalog(pre: dict, objects: dict, roots: dict, tag: str, host: str, 
     accepted = []
     for obj in objects.values():
         path = obj.get("resolved")
-        if (obj.get("kind") == "site-library" and obj.get("status") == "verified" and path
-                and verified.intersection(Path(path).parents) and isinstance(obj.get("object"), list)
+        kind = obj.get("kind")
+        approved_name = path and (verified.intersection(Path(path).parents) or
+                                  (kind == "verified-nonlibrary" and path in pre["files"]))
+        if (kind in ("site-library", "verified-nonlibrary") and obj.get("status") == "verified"
+                and approved_name and isinstance(obj.get("object"), list)
                 and pre["files"].get(path) == [*obj["object"], obj.get("ctime_ns")]):
             accepted.append(obj["object"])
     result["site_prefix_catalog"] = dict(tag=tag, captured_boot_ns=pre["captured_boot_ns"], identities=accepted)
