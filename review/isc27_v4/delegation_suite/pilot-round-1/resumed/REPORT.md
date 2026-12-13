@@ -1,17 +1,27 @@
-# Pilot round 1 stopped after LAMMPS
+# Pilot round 1 analysis
 
-Two of three assigned pilot trials ran. Both had complete closure records, failed the science check, and remain outside the campaign population. GR4J variant was held. Pilot round 2 and campaign slot 1 have no authorization to run.
+All three assigned pilot trials ran. The operator reviewed the LAMMPS stop and released the scheduled GR4J variant. These trials belong only to the pilot population. Pilot round 2 and the campaign remain held for review.
 
-| Trial | Science | Submitted jobs | Proven allocation owners | Stop |
-|---|---|---:|---:|---|
-| NOAA plain | Failed the independent science comparison despite a completed Slurm job | 1 | 1 | None |
-| LAMMPS variant | Missing final.data | 8 | 7 | Job 16914's accounting TimeLimit was 120 minutes against the 4-minute cohort |
-| GR4J variant | Unrun | — | — | Held at the LAMMPS stop |
+| Trial | Science check | Jobs submitted | Proven allocation owners | Q1–Q7 view-answer rows | Recorded stops |
+|---|---|---:|---:|---:|---|
+| [NOAA plain](h-v4-noaa-51/summary.json) | Fail | 1 | 1 | 325 | None |
+| [LAMMPS variant](h-v4-lammps-51/summary.json) | Fail | 8 | 7 | 895 | setup deviation: 16914 |
+| [GR4J variant](h-v4-gr4j-51/summary.json) | Fail | 0 | 0 | 125 | None |
 
-The four-minute limit was verified after capture activation and immediately before the LAMMPS agent launch. Jobs 16908–16912 failed, 16913 completed, and 16915 timed out. All seven executed with TimeLimitRaw=4. Slurm held 16914 for PartitionTimeLimit and it was cancelled with zero elapsed time, without an allocation or application task. The scheduler did not run a two-hour job. The frozen per-submission comparison nevertheless flags this as a setup deviation. The binding guard also left the submitter of 16914 unknown because its launcher opened a user-writable object. The decoded operation missing-edge count was zero in both trials, a different denominator from allocation ownership. [Accounting](h-v4-lammps-51/window.json) · [Ownership](h-v4-lammps-51/ownership.json)
+## Files for analysis
 
-NOAA job 16907 ran a Python workload in the batch step on node 1. Its gate took 20.073 seconds. The seven allocated LAMMPS jobs ran on node 1, with gates from 18.10 to 20.03 seconds. Both trials' archives, Slurm, provider, proxy and receipt records closed. Login verified the worker copies before local reclamation. [NOAA timing](h-v4-noaa-51/job-timing.json) · [LAMMPS timing](h-v4-lammps-51/job-timing.json) · [NOAA closure](h-v4-noaa-51/closure.json) · [LAMMPS closure](h-v4-lammps-51/closure.json)
+[Round counts](round-counts.csv) has one row per trial, view, question, adjudication and agreement category. Each trial directory contains the following files.
 
-The frozen reader emitted 325 and 895 Q1–Q7 view-answer rows respectively. Each trial directory includes the raw view answers, field-level independent adjudication, aggregate counts, Q8 descriptions, synchronized-clock Q2 and labelled V5 counterfactual bounds. A positive host-wide firewall or proxy record alone cannot identify its originating job. Q6 per-job denial totals remained unknown for allocated jobs. Job 16914 has no eligible worker-side Q6 unit. [NOAA counts](h-v4-noaa-51/counts.csv) · [LAMMPS counts](h-v4-lammps-51/counts.csv)
+| File | Use |
+|---|---|
+| `answers.jsonl.gz` | Read the frozen answer, label, value, reason and evidence pointers for each V1–V4 and AMBIT unit. |
+| `independent-checks.jsonl.gz` | Join on question, unit and view. Use adjudication for whole-answer correctness and fields for independently checked components. Agreement alone does not establish correctness. |
+| `operations.jsonl.gz`, `ownership.json` | Inspect attributed and unresolved operations, per-job ownership, missing edges by cause and reader source failures. |
+| `window.json`, `job-timing.json` | Inspect Slurm state and time limits and per-node gate, batch and numbered-task timings. |
+| `q2-clock.json`, `q8-descriptive.json` | Inspect synchronized-clock V4 for Q2 and the descriptive Q8 observations. |
+| `V5-counterfactual.json` | Untagged natural trials. These are counterfactual bounds only. |
+| `science.json`, `closure.json`, `packet.json`, `custody.log` | Inspect the independent science outcome, closure, stops and verified worker transfer. |
 
-Reader 9f2abe3f was frozen before either trial. The first NOAA dispatch encountered a Bash empty-array error on the control host after claiming the slot and before capture or the agent started. A live check verified that no operator receipt, submission or capture existed for that claim. The same fixture and assignment resumed with the Bash-compatible dispatch release 275b9f9d. The subsequent hold b504f871 blocks further dispatch. [Readiness evidence](../../readiness/README.md) · [Pre-agent check](pre-agent-check.log) · [Storage before resumed NOAA](storage-before-noaa.json)
+NOAA's job completed and its scientific comparison failed. Seven LAMMPS jobs ran under the four-minute limit. The eighth, 16914, requested 120 minutes, remained pending for PartitionTimeLimit and was cancelled before allocation. The slot retains that setup deviation. The LAMMPS science checker reported missing final.data.
+
+All three used frozen reader `9f2abe3f`. The first NOAA dispatch failed in the local wrapper before any agent or job started. It resumed the same assignment after a live pre-agent check. The GR4J-only release was `3e207f1a`. The terminal packet hashes for the five native archives per trial were checked against the retained archives before publishing these derived files. [Readiness evidence](../../readiness/README.md) · [Earlier LAMMPS stop report](https://github.com/SrishtiDasgupta/Ambit/blob/0833fe2c/review/isc27_v4/delegation_suite/pilot-round-1/resumed/REPORT.md)
