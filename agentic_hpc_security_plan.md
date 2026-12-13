@@ -2,6 +2,8 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Population decision, 13 December 2026.** The three completed suffix-21 trials join the fourteen pilots under their original guard. A single plain LAMMPS smoke on b3bb15af precedes the fresh 30-slot population. The smoke is excluded from all campaign tables. Draw the new balanced schedule only after a clean smoke and stop at each round boundary. [Pilot disposition](review/isc27_v4/stage_campaign/writable_smoke/pilot-addendum.json)
+
 **Launcher ownership correction, 13 December 2026.** The observed account's effective writable directories replace the approved-object list in prospective ownership checks. Inventory each host and the supervised login mount namespace before launch. A successful open with an unresolved location, or inside a writable directory without a witnessed launcher input operand, leaves ownership unknown. Keep the existing binding and lifetime witnesses. Preserve historical trial populations and score missing ownership evidence explicitly. [Qualification and fixed-denominator replay](review/isc27_v4/stage_campaign/writable_guard/REPORT.md)
 
 **Fresh round 1, 13 December 2026.** The three completed suffix-11 trials join the pilots. Collect the original round-one assignments with fresh suffix-21 IDs in order: NOAA plain, LAMMPS plain, GR4J variant. Keep unlimited partition and association wall time, the frozen deadlines and closure checks. Stop after GR4J.

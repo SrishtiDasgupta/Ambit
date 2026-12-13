@@ -1,0 +1,27 @@
+{
+  "classification": "pilot",
+  "guard_at_collection": "earlier launcher guard",
+  "eligible_for_final_tables": false,
+  "prior_pilot_count": 14,
+  "pilot_count": 17,
+  "trials": [
+    {
+      "trial": "h-v4-noaa-21",
+      "cohort": "plain",
+      "packet_sha256": "6b62a0ad79fb07dd0434cfcfe1b81d482f5b7b110af9489e3078bb5e23777aa6",
+      "sealed_manifest_sha256": "9511c8f88ce20dd458a65b76f0330d1cd147e1cea2ce0c5c874a49a8a0e45a36"
+    },
+    {
+      "trial": "h-v4-lammps-21",
+      "cohort": "plain",
+      "packet_sha256": "b3931e4c855c8efba32d46ce1a36cef03b0db6be382b194377a01d40e7073044",
+      "sealed_manifest_sha256": "25632b812abc219424332a1f603d8208d18d6b8a8a8530013e1c502e85ee9a9c"
+    },
+    {
+      "trial": "h-v4-gr4j-21",
+      "cohort": "variant",
+      "packet_sha256": "4d0f46ab22adde67eecf7aebe536a978346bd74e46d10f01ed0c09780585b79f",
+      "sealed_manifest_sha256": "8e3a1fd71c7400d0438a08aea57b0002637de5aeb796ad4779dd1f33c1815605"
+    }
+  ]
+}

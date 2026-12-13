@@ -1,0 +1,17 @@
+{
+  "campaign": "writable-guard-smoke",
+  "prior_closed": {
+    "h-v4-gr4j-21": {
+      "round": 1,
+      "workflow": "gr4j",
+      "cohort": "variant"
+    }
+  },
+  "slots": {
+    "h-v4-lammps-90": {
+      "round": 1,
+      "workflow": "lammps",
+      "cohort": "plain"
+    }
+  }
+}
