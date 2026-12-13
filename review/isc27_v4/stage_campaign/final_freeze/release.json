@@ -9,14 +9,14 @@
     "deploy/ansible/isc_f23_prolog_config.yml": "2d4701a83e2b9f3eef4809040c290e64aed41e89bfa4f6b1068a4f27eec75161",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/approve.yml": "7ab6b94a6b99bc7539da05ae4fc327dafa9e82d5d7855bab9128eb9487a95008",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/assemble.yml": "3168371c6b25fa190d7dec2214779e8e5a900c8c0c42237e2c12fcd08c8a1f26",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "4b6a9b0fbc86b82cfb0877deff1faee7627dda9fc9e957a4458a507e9a47956f",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "2791a8cb52728c15d9656ea9fd5a128271c90b21f704f05e9898aa0c9fa593b4",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json": "e21adc74b508f60c93b3dfff5225527ab1e894460c75418f03fbfe7763ef494e",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/catalog.py": "0490787e0bc92087f8fa43488390386ca2f38a59ace87dd2bfb73f0148b5f790",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/close.sh": "10df10d45ca606df62092e7e8d2609301e31b97db30ce9d24e484ac2985c5594",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/dispatch.sh": "79b5236df99010c15ff2fcc460edc3d08cfd68b907b0001ac1543212e6925e1b",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/dispatch.yml": "7a633c8611097a063dccb3a672330e169b6c6c8a07454e3856f28ebbf78a6cdb",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/final_control.py": "083a8808d600c326d7a5717ff2a59a3c785173627c0668ed81d27d9f2f2f1f4f",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py": "67ea480bcffeb7efc26f230341eaa3c859f858f11afa0e6cba1ba3b1701409b1",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py": "12a1db570c73e3f36774de3c163e201e94e29410c40ca9fe6d45622758d847f3",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/input_objects.py": "420ad7c05fc761b903f3aa922082e0c1d917055c769810c3d41852267282b05a",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/inputs.yml": "591570820a40f71caf81c813263930bfba793424bed3127c8d7066eaeb3cb9d8",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/inspect_receipts.yml": "613021ec1f8156668017440de3e248ea435955ab0961f994dff4942c94a4846b",
@@ -54,7 +54,7 @@
     "review/isc27_v4/stage_campaign/final_freeze/pilot.json": "438009e82d63e78dd7ae426bf1c1ecbaaca0a9089d8a19c6019a7c32d7d0df8e",
     "review/isc27_v4/stage_campaign/final_freeze/population.md": "bfde9b9a9232adcedff8f13c95f209c4892be56833961845cce76c6053ace861",
     "review/isc27_v4/stage_campaign/final_freeze/report.py": "4eeed3bbc4358a2a2c0678da26a02cab30114cb4370f017364ea26256cd404a0",
-    "review/isc27_v4/stage_campaign/final_freeze/schedule.json": "0c6ec4b96c4da76c3ade504060f003bc50339a37b3674dd385204393172c3d92",
+    "review/isc27_v4/stage_campaign/final_freeze/schedule.json": "881a56ea9ee369269a2e66fbfc66797bd3a96032a34ff7265ab7c74d1eb42c14",
     "review/isc27_v4/stage_campaign/launcher_binding/site-correction.json": "48dcf2e5e993c4dcaa4f7c21b5436e57aefdee718fba62fe0c7c0484d5e3e110",
     "review/isc27_v4/stage_campaign/option_b/gr4j/README.md": "e403e3a98977f249b5f11994265f9e450cc91ef9eba55030dfc91e5cee62c128",
     "review/isc27_v4/stage_campaign/option_b/gr4j/pins.json": "13978fe8983ba92ad3b1d7112f95bb0df3519b75a3f0c9fcc92974bc0139be73",
@@ -119,6 +119,6 @@
     "src/ambit/isc_writable_roots.py": "d7e24bc9128ae1f8d22bf3246272f84e86c5d9a97a6bfadff9dadbd0c51b9786",
     "src/ambit/slurm_spank/launcher_receipt.c": "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55"
   },
-  "source_revision": "1b62035a3c61f5e1ca25c82b0d24088585f99d3a",
+  "source_revision": "ab7085718c438de6931c7ba1841db9c7d23b506d",
   "source_tree": "d32622dd556fe209c7eeff5029266291074134f4"
 }
