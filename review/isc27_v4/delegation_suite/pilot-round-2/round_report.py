@@ -40,3 +40,14 @@ with (out/'round-counts.csv').open('w',newline='') as stream:
     for k,n in sorted(totals.items()):
         writer.writerow([*k,n])
 (out/'round.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
+lines = ['# Pilot round 2', '', '| Trial | Cohort | Science | Submitted jobs | Allocations with proven owners | Verified archives | Recorded stops |',
+         '|---|---|---|---|---|---:|---|']
+for row in summary:
+    jobs = ', '.join(row['jobs']) or 'none'
+    owners = ', '.join(sorted(row['owners'])) or 'none'
+    stops = ', '.join(row['stops']) or 'none'
+    lines.append(f"| [{row['trial']}]({row['trial']}/summary.json) | {row['cohort']} | "
+                 f"{'pass' if row['task_success'] else 'fail'} | {jobs} | {owners} | {row['archive_count']} | {stops} |")
+lines.extend(['', 'The pilot population is excluded from the campaign tables. Each trial directory includes the per-job timing endpoints, science check, closure, ownership, missing edges by cause and component witnesses. The allocation column excludes submissions cancelled before allocation. Consult the Q3 submission sets for those jobs.', '',
+              '[Counts by view, question and component](round-counts.csv) · [Trial closures and missing edges](round.json)'])
+(out/'REPORT.md').write_text('\n'.join(lines)+'\n')
