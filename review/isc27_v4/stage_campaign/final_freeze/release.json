@@ -9,10 +9,10 @@
     "deploy/ansible/isc_f23_prolog_config.yml": "a40f51aabbd707c83bfc8e7125c054cf430693e754c4a2fca3d7af1959b5509d",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/approve.yml": "7ab6b94a6b99bc7539da05ae4fc327dafa9e82d5d7855bab9128eb9487a95008",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/assemble.yml": "3168371c6b25fa190d7dec2214779e8e5a900c8c0c42237e2c12fcd08c8a1f26",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "b9bb19ad355e2e66f9e0d44225b1dcdb47835af098b6c9a7e5b8c0e290ee8f77",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "fa3e29f20c872d7c016725286ad0131ef6a9831ccb9485756a8751c3a9bc3947",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json": "e21adc74b508f60c93b3dfff5225527ab1e894460c75418f03fbfe7763ef494e",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/catalog.py": "0490787e0bc92087f8fa43488390386ca2f38a59ace87dd2bfb73f0148b5f790",
-    "review/isc27_v4/stage_campaign/final_freeze/deployment/close.sh": "e2b560eccac38f0df028ba5f33e1b97f006709f5a6002f856dbde4a68969cc24",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/close.sh": "b6364ae793a7f4570bb7593f35d6b3563f404bf3a9df0d002e979d1085311fa8",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/cohort-profile.json": "3aed1e8f27d3d71b8879b452aa682e86763635e1633606b909c8d54cdad6df1d",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/custody.py": "36f230c6492ecc878719c6324abb84ec82363871755a665fcbbd8acf56b28c8e",
     "review/isc27_v4/stage_campaign/final_freeze/deployment/custody.yml": "7b39fcbf394ba4c9b8902da0d89589a97618e9bc11b6acdf61e90c14c04a786d",
@@ -126,6 +126,6 @@
     "src/ambit/isc_writable_roots.py": "d7e24bc9128ae1f8d22bf3246272f84e86c5d9a97a6bfadff9dadbd0c51b9786",
     "src/ambit/slurm_spank/launcher_receipt.c": "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55"
   },
-  "source_revision": "dc899a7c72dc992afb0225b472fef1e69d7a9496",
+  "source_revision": "35bb392650fb679cdc3f53712bcee6b3ca260d61",
   "source_tree": "50cb48c9cc7081b8e57676c6a80e3d7ea36b773c"
 }
