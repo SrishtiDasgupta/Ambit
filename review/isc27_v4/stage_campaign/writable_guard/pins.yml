@@ -1,0 +1,33 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10, -IB, '-']
+        stdin: |
+          import hashlib,json
+          from pathlib import Path
+          sealed=Path('/nfshome/ambit-round1-sealed')
+          pin=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          src=Path('/nfshome/ambit-offline-witness-20261213')
+          slots={p.stem for p in (src/'writable-guard-final').glob('h-v4-*.json')}
+          assert len(slots)==17
+          out={}
+          for slot in sorted(slots):
+              root=sealed/slot
+              manifest = json.loads((root/'manifest.json').read_bytes())
+              name='operator/launcher-evidence.json'
+              side={}
+              if name in manifest['files']:
+                  assert pin(root/name)==manifest['files'][name]['sha256']
+                  side=json.loads((root/name).read_bytes())
+              out[slot]=dict(manifest_sha256=pin(root/'manifest.json'),sidecar=name in manifest['files'],
+                            writable_inventories=sum('writable_inventory' in i for i in side.get('inventories',[])),
+                            original_unit_file=pin(src/'writable-guard-original'/(slot+'.json')),
+                            final_unit_file=pin(src/'writable-guard-final'/(slot+'.json')))
+          print(json.dumps(out,sort_keys=True,indent=2))
+      changed_when: false
+      register: pins
+    - copy: {content: '{{ pins.stdout }}', dest: '{{ playbook_dir }}/historical-evidence.json', mode: '0600'}
+      delegate_to: localhost
+      become: false

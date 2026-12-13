@@ -6217,3 +6217,7 @@ Review the [userspace collector and receipt changes, offline tests and outstandi
 ### Launcher receipt candidate
 
 A trial declaring `launcher_binding_policy=observed-uid-v1` uses operator-owned launcher receipts, live scheduler snapshots, native launcher lifetimes and per-host resolved-object inventories. Numbered-step and allocation edges have independent decisions. A missing step edge leaves numbered-step call attribution unknown. The library check applies to E1 as well. Historical projections retain their original semantics. [Source requirements and evidence](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)
+
+## Launcher writable-location qualification — 2026-12-13
+
+The observed-uid-v5 reader matches a native open to the writable-root inventory for the same host, boot, UID and mount namespace, sampled before exec. Existing argv and scheduler evidence identify a launcher input. A missing historical inventory leaves this guard unknown. The capture ABI is unchanged. [Qualification records and replay](../../review/isc27_v4/stage_campaign/writable_guard/REPORT.md)

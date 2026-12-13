@@ -8395,3 +8395,7 @@ Review the [userspace collector and receipt changes, offline tests and outstandi
 ### Launcher binding qualification after round 4
 
 The worker-to-login Slurm correction is live. Qualification separated capture of an observed UID's allocations from offline ownership. Both numbered steps and both E1 batch submissions in the enrolled control were attributable. Fresh allocation ownership remains unresolved when the launcher shares its submitting session with other possible creators. Round 5 remains held for review. [Qualification](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)
+
+## Launcher writable-location qualification — 2026-12-13
+
+The five-host writable-location inventory and supervised login namespace check qualified with jobs 16887–16890. The frozen reader credits the direct step and the batch script and leaves both user-writable configuration and loader controls unknown. Dispatch requires operator review. [Qualification records and replay](../../review/isc27_v4/stage_campaign/writable_guard/REPORT.md)

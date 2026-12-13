@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10, -B, '-', 'isc-campaign-shell-{{ tag }}']
+        stdin: "{{ lookup('file',playbook_dir + '/audit_control.py') }}"
+      environment: {PYTHONPATH: '/nfshome/ambit-final-releases/{{ source_rev }}'}
+      register: audit
+      changed_when: false
+    - copy: {content: '{{ audit.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false

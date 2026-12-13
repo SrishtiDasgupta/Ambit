@@ -1,0 +1,32 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: '/nfshome/ambit-offline-witness-20261213/writable-guard-{{ run_id | default(mode) }}'
+  tasks:
+    - file: {path: '{{ work }}', state: directory, owner: root, mode: '0700'}
+    - copy: {src: score_trial.py, dest: '{{ work }}/score_trial.py', mode: '0400'}
+    - shell: |
+        set -eu
+        replay() {
+        for seq in "$@"; do
+          for flow in noaa gr4j lammps; do
+            slot=h-v4-$flow-$seq
+            if test -f "/nfshome/ambit-round1-sealed/$slot/manifest.json"; then
+              PYTHONPATH="{{ source }}" nice -n 15 /usr/bin/python3.10 -B score_trial.py "$slot" "{{ mode }}" > "$slot.tmp"
+              mv "$slot.tmp" "$slot.json"
+            fi
+          done
+        done
+        }
+        replay 21 04 02 &
+        first=$!
+        replay 11 03 01 &
+        second=$!
+        rc=0
+        wait "$first" || rc=1
+        wait "$second" || rc=1
+        test "$rc" = 0
+        cat h-v4-*.json > rows.jsonl
+      args: {chdir: '{{ work }}'}
+    - fetch: {src: '{{ work }}/rows.jsonl', dest: "{{ playbook_dir }}/../../../../temp/writable-guard/{{ mode }}.jsonl", flat: true}

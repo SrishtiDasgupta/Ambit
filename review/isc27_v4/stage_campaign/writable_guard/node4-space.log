@@ -1,0 +1,93 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  14:06:14 +0100 (0:00:00.007)       0:00:00.007 *******
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  14:06:19 +0100 (0:00:04.474)       0:00:04.482 *******
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18477256704 2123788288  90% /",
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797166502/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23e2e1797166502-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797164940/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23e2e1797164940-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797164514/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23e2e1797164514-f22-incoming; content and metadata verified",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18448400384 2152644608  90% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  14:06:19 +0100 (0:00:00.020)       0:00:04.502 *******
+===============================================================================
+shell ------------------------------------------------------------------- 4.47s
+debug ------------------------------------------------------------------- 0.02s
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  14:16:34 +0100 (0:00:00.007)       0:00:00.007 *******
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  14:16:37 +0100 (0:00:02.655)       0:00:02.663 *******
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18475315200 2125729792  90% /",
+        "preserved /var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797167030/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23e2e1797167030-f22-incoming; content and metadata verified",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18465697792 2135347200  90% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  14:16:37 +0100 (0:00:00.010)       0:00:02.673 *******
+===============================================================================
+shell ------------------------------------------------------------------- 2.66s
+debug ------------------------------------------------------------------- 0.01s
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  14:17:19 +0100 (0:00:00.006)       0:00:00.006 *******
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  14:17:27 +0100 (0:00:08.661)       0:00:08.667 *******
+ok: [white-lion-node4] => {
+    "result.stdout_lines": [
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18465705984 2135339008  90% /",
+        "preserved /var/tmp/isc-campaign-shell-f23uid01/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid01-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid02/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid02-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid03/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid03-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid04/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid04-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid05/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid05-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23uid06/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23uid06-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23udpready01/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23udpready01-f22-incoming; content and metadata verified",
+        "preserved /var/tmp/isc-campaign-shell-f23udpready02/f22-incoming -> /nfshome/ambit-e2e-closed/setup-preservation/white-lion-node4/f23udpready02-f22-incoming; content and metadata verified",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 18408099840 2192945152  90% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  14:17:28 +0100 (0:00:00.023)       0:00:08.691 *******
+===============================================================================
+shell ------------------------------------------------------------------- 8.66s
+debug ------------------------------------------------------------------- 0.02s

@@ -54,7 +54,9 @@ def release(ref: str) -> dict:
     prefix_source = Path("src/ambit/isc_site_prefix.py")
     if files(prefix_source):
         sources.append(prefix_source)
-    sources.extend(files(Path("src/ambit/isc_writable_roots.py")))
+    if files(Path("src/ambit/isc_writable_roots.py")):
+        sources.extend([Path("src/ambit/isc_writable_roots.py"),
+                        Path("deploy/ansible/files/isc_option_b_slice_operator.sh")])
     # Include the fixed launcher input policy and site evidence in its release.
     stable = CAMPAIGN / "stable_launcher"
     if files(stable / "install.yml"):

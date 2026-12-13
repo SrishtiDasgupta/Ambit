@@ -11466,3 +11466,7 @@ Review the [userspace collector and receipt changes, offline tests and outstandi
 ### Post-round-4 Slurm I/O correction
 
 The campaign workers now permit TCP callbacks to login on Slurm ports 58000–59999. The first enrolled overlapping controls completed on nodes 1 and 2. Their worker traces include both first workload opens. The launcher receipt reader remains a qualification candidate. [Control records and limitations](../../review/isc27_v4/stage_campaign/launcher_binding/README.md)
+
+## Launcher writable-location qualification — 2026-12-13
+
+The writable-location guard qualified after the supervisor recorded the login namespace and the reader recognized compact Slurm options. The reanalysis covers the original question-unit population in the three current trials and fourteen pilots. Dispatch remains paused. [Qualification records and replay](../../review/isc27_v4/stage_campaign/writable_guard/REPORT.md)

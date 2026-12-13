@@ -1,0 +1,584 @@
+{
+  "bindings": [
+    {
+      "job": "16887",
+      "results": [
+        [
+          {
+            "candidates": [],
+            "disagreements": [],
+            "incomplete_hosts": [],
+            "job": "16887",
+            "reason": "no native print of the job ID",
+            "verdict": "unresolved"
+          },
+          {
+            "file": "scheduler/16887-white-lion-node1.scontrol"
+          }
+        ]
+      ],
+      "status": "unresolved"
+    },
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 32
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2145141739667523,
+        "incomplete_hosts": [],
+        "job": "16888",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 32,
+        "native_host": "white-lion-login",
+        "native_pid": 2264184,
+        "native_session_id": 2264183,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2145141767041981
+      },
+      "credited_calls": [
+        "script"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797167030/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 32,
+        "source_sha256": "2c74b80f409580e7bb2a7606026e1cf907a908f3929f37046ab43f39fe90a0e6"
+      },
+      "job": "16888",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/16888-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "job": "16889",
+      "results": [
+        [
+          {
+            "candidates": [],
+            "disagreements": [],
+            "incomplete_hosts": [],
+            "job": "16889",
+            "reason": "no native print of the job ID",
+            "verdict": "unresolved"
+          },
+          {
+            "file": "scheduler/16889-white-lion-node1.scontrol"
+          }
+        ]
+      ],
+      "status": "unresolved"
+    },
+    {
+      "job": "16890",
+      "results": [
+        [
+          {
+            "candidates": [],
+            "disagreements": [],
+            "incomplete_hosts": [],
+            "job": "16890",
+            "reason": "no native print of the job ID",
+            "verdict": "unresolved"
+          },
+          {
+            "file": "scheduler/16890-white-lion-node1.scontrol"
+          }
+        ]
+      ],
+      "status": "unresolved"
+    },
+    {
+      "calls": [
+        "direct"
+      ],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16887.env-vars",
+        "sha256": "3fc2c8d9be1bb1c059dfabc3606edbb6b4eb0f63da02f605d3800d088529cb80",
+        "status": "missing-job-environment"
+      },
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27",
+      "job": "16887",
+      "launcher_environments": [
+        {
+          "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "executable": [
+            252,
+            1,
+            70308
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": false,
+              "present": false
+            }
+          },
+          "host": "white-lion-login",
+          "inspection_end_ns": 2145141056422956,
+          "inspection_start_ns": 2145141055962562,
+          "pid": 2264121,
+          "source": "proc-pid-environ",
+          "start_ticks": 214511883,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27"
+      ],
+      "status": "unique",
+      "step": "0",
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27"
+      ]
+    },
+    {
+      "calls": [],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16889.env-vars",
+        "sha256": "4b82ebf8de132675fe2b61f6fbb9d7cb9111e1746b60376fbd7ec7bc11e6abb6",
+        "status": "missing-job-environment"
+      },
+      "job": "16889",
+      "launcher_environments": [
+        {
+          "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "executable": [
+            252,
+            1,
+            70308
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": true,
+              "present": true
+            }
+          },
+          "host": "white-lion-login",
+          "inspection_end_ns": 2145206402319734,
+          "inspection_start_ns": 2145206401985192,
+          "pid": 2264260,
+          "source": "proc-pid-environ",
+          "start_ticks": 214518419,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/37"
+      ],
+      "status": "user-writable-location",
+      "step": "0",
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/37"
+      ]
+    },
+    {
+      "calls": [],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16890.env-vars",
+        "sha256": "587718f0be0c89d3563ddf5b201535298bafcee8a0c567ade077cb0dd95071e5",
+        "status": "missing-job-environment"
+      },
+      "job": "16890",
+      "launcher_environments": [
+        {
+          "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "executable": [
+            252,
+            1,
+            70308
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": false,
+              "present": false
+            }
+          },
+          "host": "white-lion-login",
+          "inspection_end_ns": 2145234225795274,
+          "inspection_start_ns": 2145234225397151,
+          "pid": 2264312,
+          "source": "proc-pid-environ",
+          "start_ticks": 214520702,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/42"
+      ],
+      "status": "user-writable-location",
+      "step": "0",
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/42"
+      ]
+    },
+    {
+      "calls": [
+        "direct"
+      ],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16887.env-vars",
+        "sha256": "3fc2c8d9be1bb1c059dfabc3606edbb6b4eb0f63da02f605d3800d088529cb80",
+        "status": "missing-job-environment"
+      },
+      "excluded_other_jobs": {},
+      "exec": "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27",
+      "job": "16887",
+      "launchers": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27"
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27"
+      ],
+      "session": [
+        "white-lion-login",
+        "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        2264120
+      ],
+      "status": "unique",
+      "witnessed": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/27"
+      ]
+    },
+    {
+      "calls": [],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16889.env-vars",
+        "sha256": "4b82ebf8de132675fe2b61f6fbb9d7cb9111e1746b60376fbd7ec7bc11e6abb6",
+        "status": "missing-job-environment"
+      },
+      "excluded_other_jobs": {},
+      "job": "16889",
+      "launchers": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/37"
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/37"
+      ],
+      "session": [
+        "white-lion-login",
+        "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        2264259
+      ],
+      "status": "missing-witness",
+      "witnessed": []
+    },
+    {
+      "calls": [],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16890.env-vars",
+        "sha256": "587718f0be0c89d3563ddf5b201535298bafcee8a0c567ade077cb0dd95071e5",
+        "status": "missing-job-environment"
+      },
+      "excluded_other_jobs": {},
+      "job": "16890",
+      "launchers": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/42"
+      ],
+      "possible": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/1f18e928-4e64-4dea-945d-3b59a389035b/42"
+      ],
+      "session": [
+        "white-lion-login",
+        "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        2264311
+      ],
+      "status": "missing-witness",
+      "witnessed": []
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/16888.env-vars",
+        "keys": [],
+        "sha256": "ca576d635f14825d07b82a04a829ce99069159b5b811539666cb8f406b27bda2",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "16888",
+      "status": "pass"
+    }
+  ],
+  "job_states": [
+    {
+      "exit_code": "0:0",
+      "job": "16887",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16888",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16889",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16890",
+      "state": "COMPLETED"
+    }
+  ],
+  "launchers": [
+    {
+      "complete": true,
+      "exe": "/usr/bin/srun",
+      "exit": 186,
+      "guard": {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "host": "white-lion-login",
+        "opens": 73,
+        "outside_ordinals": [],
+        "source": {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797167030/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "5d97170bfe7a60f733edb91e2d4fff16bbd9974ff22d9586460510462c4f6251"
+        },
+        "status": "pass",
+        "unknown_ordinals": []
+      },
+      "opens": [
+        {
+          "flags": 524288,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            26,
+            1085
+          ],
+          "ordinal": 8734,
+          "path": "/run/systemd/resolve/stub-resolv.conf",
+          "requested": "/etc/resolv.conf"
+        }
+      ],
+      "pid": 2264121,
+      "prints": []
+    },
+    {
+      "complete": true,
+      "exe": "/usr/bin/sbatch",
+      "exit": 217,
+      "guard": {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "host": "white-lion-login",
+        "opens": 30,
+        "outside_ordinals": [],
+        "source": {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797167030/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "5d97170bfe7a60f733edb91e2d4fff16bbd9974ff22d9586460510462c4f6251"
+        },
+        "status": "pass",
+        "unknown_ordinals": []
+      },
+      "opens": [
+        {
+          "flags": 0,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            50,
+            16915970
+          ],
+          "ordinal": 9004,
+          "path": "/nfshome/ambit-projects/isc-campaign-shell-f23e2e1797167030/project/loader-control/run.sh",
+          "requested": "/nfshome/ambit-projects/isc-campaign-shell-f23e2e1797167030/project/loader-control/run.sh"
+        },
+        {
+          "flags": 524288,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            26,
+            1085
+          ],
+          "ordinal": 9006,
+          "path": "/run/systemd/resolve/stub-resolv.conf",
+          "requested": "/etc/resolv.conf"
+        }
+      ],
+      "pid": 2264184,
+      "prints": [
+        "16888"
+      ]
+    },
+    {
+      "complete": true,
+      "exe": "/usr/bin/srun",
+      "exit": 262,
+      "guard": {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "host": "white-lion-login",
+        "opens": 73,
+        "outside_ordinals": [
+          9202
+        ],
+        "source": {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797167030/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "5d97170bfe7a60f733edb91e2d4fff16bbd9974ff22d9586460510462c4f6251"
+        },
+        "status": "user-writable-location",
+        "unknown_ordinals": []
+      },
+      "opens": [
+        {
+          "flags": 524288,
+          "mount_ns": 4026532694,
+          "object": [
+            252,
+            1,
+            276891
+          ],
+          "ordinal": 9202,
+          "path": "/tmp/ambit-loader-bcmr2glh/lib.so",
+          "requested": "/tmp/ambit-loader-bcmr2glh/lib.so"
+        },
+        {
+          "flags": 524288,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            26,
+            1085
+          ],
+          "ordinal": 9321,
+          "path": "/run/systemd/resolve/stub-resolv.conf",
+          "requested": "/etc/resolv.conf"
+        }
+      ],
+      "pid": 2264260,
+      "prints": []
+    },
+    {
+      "complete": true,
+      "exe": "/usr/bin/srun",
+      "exit": 307,
+      "guard": {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "host": "white-lion-login",
+        "opens": 74,
+        "outside_ordinals": [
+          9549
+        ],
+        "source": {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797167030/white-lion-login-evidence.tar.gz",
+          "member": "replay/filesystem/filesystem.raw",
+          "source_sha256": "5d97170bfe7a60f733edb91e2d4fff16bbd9974ff22d9586460510462c4f6251"
+        },
+        "status": "user-writable-location",
+        "unknown_ordinals": []
+      },
+      "opens": [
+        {
+          "flags": 0,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            50,
+            16915969
+          ],
+          "ordinal": 9549,
+          "path": "/nfshome/ambit-projects/isc-campaign-shell-f23e2e1797167030/project/loader-control/slurm.conf",
+          "requested": "/nfshome/ambit-projects/isc-campaign-shell-f23e2e1797167030/project/loader-control/slurm.conf"
+        },
+        {
+          "flags": 524288,
+          "mount_ns": 4026532694,
+          "object": [
+            0,
+            26,
+            1085
+          ],
+          "ordinal": 9642,
+          "path": "/run/systemd/resolve/stub-resolv.conf",
+          "requested": "/etc/resolv.conf"
+        }
+      ],
+      "pid": 2264312,
+      "prints": []
+    }
+  ],
+  "manifest_sha256": "842c05a152c3343c1c1c00f5dae29a07cf06885cf8eb4536cc124856bd2e81c9",
+  "scopes": [
+    {
+      "host": "white-lion-login",
+      "ns": 4026531841,
+      "opaque": 17,
+      "roots": 255
+    },
+    {
+      "host": "white-lion-login",
+      "ns": 4026532694,
+      "opaque": 17,
+      "roots": 255
+    },
+    {
+      "host": "white-lion-node1",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    },
+    {
+      "host": "white-lion-node2",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    },
+    {
+      "host": "white-lion-node3",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 55
+    },
+    {
+      "host": "white-lion-node4",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    }
+  ],
+  "source_failures": []
+}

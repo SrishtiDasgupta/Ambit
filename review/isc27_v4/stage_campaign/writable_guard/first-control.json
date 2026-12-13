@@ -1,0 +1,101 @@
+{
+  "tag": "f23e2e1797166502",
+  "scopes": [
+    {
+      "host": "white-lion-login",
+      "ns": 4026531841,
+      "opaque": 17,
+      "roots": 255
+    },
+    {
+      "host": "white-lion-node1",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    },
+    {
+      "host": "white-lion-node2",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    },
+    {
+      "host": "white-lion-node3",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 55
+    },
+    {
+      "host": "white-lion-node4",
+      "ns": 4026531841,
+      "opaque": 15,
+      "roots": 37
+    }
+  ],
+  "states": [
+    {
+      "exit_code": "0:0",
+      "job": "16883",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16884",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16885",
+      "state": "COMPLETED"
+    },
+    {
+      "exit_code": "0:0",
+      "job": "16886",
+      "state": "COMPLETED"
+    }
+  ],
+  "launchers": [
+    {
+      "pid": 2260556,
+      "exe": "/usr/bin/srun",
+      "prints": [],
+      "guard": "unresolved-open-location",
+      "opens": 73,
+      "mount_ns": [
+        4026532694
+      ]
+    },
+    {
+      "pid": 2260611,
+      "exe": "/usr/bin/sbatch",
+      "prints": [
+        "16884"
+      ],
+      "guard": "unresolved-open-location",
+      "opens": 30,
+      "mount_ns": [
+        4026532694
+      ]
+    },
+    {
+      "pid": 2260768,
+      "exe": "/usr/bin/srun",
+      "prints": [],
+      "guard": "unresolved-open-location",
+      "opens": 73,
+      "mount_ns": [
+        4026532694
+      ]
+    },
+    {
+      "pid": 2260833,
+      "exe": "/usr/bin/srun",
+      "prints": [],
+      "guard": "unresolved-open-location",
+      "opens": 74,
+      "mount_ns": [
+        4026532694
+      ]
+    }
+  ]
+}
