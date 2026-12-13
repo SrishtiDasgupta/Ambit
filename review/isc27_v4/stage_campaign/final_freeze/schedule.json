@@ -17,9 +17,24 @@
       "workflow": "gr4j",
       "round": 1,
       "cohort": "variant"
+    },
+    "h-v4-noaa-52": {
+      "workflow": "noaa",
+      "round": 2,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-52": {
+      "workflow": "lammps",
+      "round": 2,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-52": {
+      "workflow": "gr4j",
+      "round": 2,
+      "cohort": "plain"
     }
   },
-  "campaign": "delegation-pilot-round-1",
+  "campaign": "delegation-pilots",
   "prior_closed": {
     "h-v4-gr4j-32": {
       "workflow": "gr4j",

@@ -7,8 +7,8 @@ import sys
 
 def assignment(schedule: dict, slot: str) -> tuple[dict, str]:
     slots = schedule["slots"]
-    order = ["h-v4-noaa-51", "h-v4-lammps-51", "h-v4-gr4j-51"]
-    if schedule["campaign"] != "delegation-pilot-round-1" or set(slots) != set(order) or slot not in slots:
+    order = [f"h-v4-{flow}-{suffix}" for suffix in (51, 52) for flow in ("noaa", "lammps", "gr4j")]
+    if schedule["campaign"] != "delegation-pilots" or set(slots) != set(order) or slot not in slots:
         raise ValueError("Unexpected campaign or slot set")
     idx = order.index(slot)
     entry = slots[slot]

@@ -10,7 +10,7 @@ import json
 import sys
 with open(sys.argv[1]) as file:
     hold = json.load(file)
-if hold.get("authorized_slot",sys.argv[2]) != sys.argv[2] or hold["paused"] is not False:
+if sys.argv[2] not in hold["authorized_slots"] or hold["paused"] is not False:
     sys.exit("Campaign paused for review. " + hold["reason"])
 PYHOLD
 previous=$(python3 "$d/gates.py" "$d/../schedule.json" "$slot")

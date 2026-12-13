@@ -1,6 +1,9 @@
 {
   "paused": false,
-  "reason": "Operator released GR4J variant after reviewing LAMMPS job 16914. Stop at round end.",
-  "release_requires_review": false,
-  "authorized_slot": "h-v4-gr4j-51"
+  "reason": "Released only the three scheduled pilot round 2 slots following the script guard replay.",
+  "authorized_slots": [
+    "h-v4-noaa-52",
+    "h-v4-lammps-52",
+    "h-v4-gr4j-52"
+  ]
 }

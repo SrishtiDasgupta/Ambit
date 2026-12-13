@@ -110,6 +110,9 @@ for item in jobs:
     else:
         if env.is_file():
             retain('operator/job-environment/'+job+'.env-vars', env.read_bytes())
+    workdir=trial/'accounting'/(job+'.workdir')
+    if workdir.is_file():
+        retain('scheduler/'+job+'.workdir',workdir.read_bytes())
     script='scheduler/'+job+'.batch-script'
     retain(script,(trial/'accounting'/(job+'.batch-script')).read_bytes())
     name='scheduler/'+job+'.psv'
