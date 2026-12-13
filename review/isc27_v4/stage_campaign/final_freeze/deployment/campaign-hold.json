@@ -1,5 +1,5 @@
 {
   "paused": false,
-  "reason": "GR4J variant authorized after closure of the provider-backoff LAMMPS test; stop after GR4J.",
+  "reason": "Pilot round 1 only. Stop after the three scheduled workflows for review.",
   "release_requires_review": false
 }

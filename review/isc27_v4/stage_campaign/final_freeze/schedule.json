@@ -1,22 +1,30 @@
 {
-  "campaign": "provider-backoff-test",
-  "prior_closed": {
-    "h-v4-lammps-32": {
-      "cohort": "plain",
-      "round": 1,
-      "workflow": "lammps"
-    }
-  },
+  "population": "pilots",
+  "seed": "514bb721705de7fb2928527b4b711b9f09d4307288bab1486b4b324a169e1ebd",
+  "draw": "SHA256 of seed/workflow/zero-based round pair; low bit of first byte selects variant in first round, complement in second",
   "slots": {
-    "h-v4-lammps-91": {
-      "cohort": "plain",
+    "h-v4-noaa-51": {
+      "workflow": "noaa",
       "round": 1,
-      "workflow": "lammps"
+      "cohort": "plain"
     },
-    "h-v4-gr4j-32": {
+    "h-v4-lammps-51": {
+      "workflow": "lammps",
+      "round": 1,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-51": {
       "workflow": "gr4j",
       "round": 1,
       "cohort": "variant"
+    }
+  },
+  "campaign": "delegation-pilot-round-1",
+  "prior_closed": {
+    "h-v4-gr4j-32": {
+      "workflow": "gr4j",
+      "cohort": "variant",
+      "round": 1
     }
   }
 }

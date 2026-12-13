@@ -70,7 +70,7 @@ def stage(slot,previous):
     if open_slots != ({previous} if previous else set()):
         raise ValueError(f'Previous public trial directories differ: {sorted(open_slots)}')
     if previous:
-        if previous != "h-v4-lammps-32":
+        if previous != "h-v4-gr4j-32":
             assignment(previous)
         if slot==previous or not (STORE/previous/'project.json').is_file():
             raise ValueError('Invalid previous trial')
