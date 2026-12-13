@@ -1,0 +1,11 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        dir=/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2
+        ls -ld "$dir"; find "$dir" -maxdepth 3 -type f | head -50
+        ls -ld /nfshome/ambit-closed*node4*
+      changed_when: false
+      register: history
+    - debug: var=history.stdout_lines

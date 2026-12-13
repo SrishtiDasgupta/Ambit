@@ -1,0 +1,8 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: du -xB1 --max-depth=2 /var/lib/ambit | sort -nr | head -30
+      changed_when: false
+      register: sizes
+    - debug: var=sizes.stdout_lines

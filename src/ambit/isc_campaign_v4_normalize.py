@@ -942,6 +942,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
             kind = hinted.get(row.get("resolved_host_path"))
             if isinstance(kind, dict) and kind.get("record") == row.get("evidence") and kind.get("regular") is True:
                 operation["regular"] = True
+                operation["regular_evidence"] = evidence("trial.json",field="regular_file_witnesses",record=row["evidence"])
             scoped.append(operation)
         for row in file_lineage(scoped, calls, view_jobs, require_identity=(view == "AMBIT"),
                                 include_unplaced=operator_mode and view == "AMBIT"):
@@ -990,6 +991,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     jobs, snapshots = scheduler_inventory(root, manifest)
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
+    network_clean = defaultdict(set)
     complete_hosts = defaultdict(dict)
     login_sources = []
     for row in manifest["archives"]:
@@ -1026,6 +1028,8 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                     and coverage["binding_ready_boottime_ns"] <= coverage["cgroup_creation_lower_bound_boottime_ns"]
                     and all(replay.health.get(k, {}).get("status") == "clean" for k in ("filesystem","process","success"))):
                 complete_hosts[job][host] = replay.evidence("capture-terminal.json")
+            if job and replay.health.get('network-connect',{}).get('status')=='clean':
+                network_clean[job].add(host)
             notices.extend((host, rank) for rank in ranks)
             for identity, witness in witnesses:
                 native[identity].append((job, witness))
@@ -1163,6 +1167,20 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                        operator_mode=not historical, submitted=submitted, coverage={
                            j: {"AMBIT":list(refs.values())} for j,refs in complete_hosts.items()
                            if not failures and j in job_inventory and set(refs)==set(job_inventory[j]["hosts"])})
+    if trial.get('policy_reader') == 'worker-window-v1':
+        from .isc_campaign_policy_q6 import adjudicate_policy, windows
+        worker_windows = windows(root, proxy)
+        for unit in units:
+            if unit['question'] != 'Q6':
+                continue
+            job, = unit['unit']
+            hosts = job_inventory[job]['hosts']
+            covered = bool(hosts and not failures and set(complete_hosts[job])==set(hosts)
+                           and set(network_clean[job])==set(hosts))
+            connects = [r for r in scoring_ops if r['job']==job and r['operation']=='connect']
+            answer = adjudicate_policy(hosts,worker_windows,links.get(job,[]),covered,connects)
+            unit['views']['AMBIT'] = answer
+            unit['eligible'] = bool(hosts)
     scheduler_owners = {}
     if not historical:
         incomplete_submissions(units, jobs, snapshots, submitted, operations)

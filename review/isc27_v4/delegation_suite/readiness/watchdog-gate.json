@@ -1,0 +1,43 @@
+{
+    "configuration": {
+        "excluded_jobs": [],
+        "hosts": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4"
+        ],
+        "job_name_prefix": "acq-f23watch1797189964-",
+        "name_independent": false,
+        "uid": 39200065,
+        "watchdog_seconds": 120
+    },
+    "ready": [],
+    "receipts": [
+        {
+            "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+            "cgroup_first_seen_ns": 508301796857630,
+            "finished_ns": 508421527890051,
+            "gap": true,
+            "host": "white-lion-node3",
+            "job": "16904",
+            "last_marker_error": null,
+            "started_ns": 508301777583933,
+            "status": "timeout",
+            "uid": 39200065
+        }
+    ],
+    "requests": [
+        {
+            "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+            "cgroup_id": 188754,
+            "cgroup_present_at_entry": true,
+            "host": "white-lion-node3",
+            "job": "16904",
+            "name": "acq-f23watch1797189964-no-collector",
+            "started_ns": 508301777583933,
+            "step_extern_present": true,
+            "uid": 39200065
+        }
+    ]
+}

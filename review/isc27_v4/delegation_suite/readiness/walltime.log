@@ -1,0 +1,150 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:25 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:29:26 +0100 (0:00:00.537)       0:00:00.544 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:26 +0100 (0:00:00.021)       0:00:00.566 ******* 
+ok: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:29:26 +0100 (0:00:00.450)       0:00:01.017 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [include_tasks] ***********************************************************
+Sunday 13 December 2026  20:29:26 +0100 (0:00:00.024)       0:00:01.042 ******* 
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/readiness/walltime-one.yml for white-lion-login => (item=20)
+included: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/readiness/walltime-one.yml for white-lion-login => (item=4)
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:26 +0100 (0:00:00.019)       0:00:01.061 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:27 +0100 (0:00:00.451)       0:00:01.513 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:27 +0100 (0:00:00.488)       0:00:02.002 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:29:28 +0100 (0:00:00.502)       0:00:02.504 ******* 
+ok: [white-lion-login] => {
+    "details.stdout": "JobId=16905 JobName=wrap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=0 Nice=0 Account=ambit-campaign QOS=normal JobState=PENDING Reason=JobHeldUser Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-13T19:29:27 EligibleTime=Unknown AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-13T19:29:27 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2300476 ReqNodeList=(null) ExcNodeList=(null) NodeList= NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=(null) WorkDir=/tmp AdminComment= ambit-time=4294967294.0,20.0,20.0  StdErr=/tmp/slurm-16905.out StdIn=/dev/null StdOut=/tmp/slurm-16905.out "
+}
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:29:28 +0100 (0:00:00.020)       0:00:02.524 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:28 +0100 (0:00:00.014)       0:00:02.539 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:28 +0100 (0:00:00.459)       0:00:02.999 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:29:29 +0100 (0:00:00.478)       0:00:03.478 ******* 
+ok: [white-lion-login] => {
+    "acct.stdout": "16905|20|CANCELLED by 0| ambit-time=4294967294.0,20.0,20.0"
+}
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:29 +0100 (0:00:00.021)       0:00:03.499 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:29 +0100 (0:00:00.463)       0:00:03.963 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:30 +0100 (0:00:00.505)       0:00:04.469 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:29:30 +0100 (0:00:00.495)       0:00:04.964 ******* 
+ok: [white-lion-login] => {
+    "details.stdout": "JobId=16906 JobName=wrap UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=0 Nice=0 Account=ambit-campaign QOS=normal JobState=PENDING Reason=JobHeldUser Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:00 TimeLimit=00:04:00 TimeMin=N/A SubmitTime=2026-12-13T19:29:30 EligibleTime=Unknown AccrueTime=Unknown StartTime=Unknown EndTime=Unknown Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-13T19:29:30 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2300508 ReqNodeList=(null) ExcNodeList=(null) NodeList= NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=(null) Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=(null) WorkDir=/tmp AdminComment= ambit-time=4294967294.0,4.0,4.0  StdErr=/tmp/slurm-16906.out StdIn=/dev/null StdOut=/tmp/slurm-16906.out "
+}
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:29:30 +0100 (0:00:00.019)       0:00:04.983 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:30 +0100 (0:00:00.016)       0:00:05.000 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:31 +0100 (0:00:00.466)       0:00:05.467 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:29:31 +0100 (0:00:00.504)       0:00:05.971 ******* 
+ok: [white-lion-login] => {
+    "acct.stdout": "16906|4|CANCELLED by 0| ambit-time=4294967294.0,4.0,4.0"
+}
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:31 +0100 (0:00:00.029)       0:00:06.001 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:29:32 +0100 (0:00:00.439)       0:00:06.441 ******* 
+changed: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Sunday 13 December 2026  20:29:32 +0100 (0:00:00.448)       0:00:06.889 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=25   changed=12   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  20:29:32 +0100 (0:00:00.024)       0:00:06.913 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 0.54s
+command ----------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.49s
+command ----------------------------------------------------------------- 0.48s
+command ----------------------------------------------------------------- 0.47s
+command ----------------------------------------------------------------- 0.46s
+command ----------------------------------------------------------------- 0.46s
+command ----------------------------------------------------------------- 0.45s
+command ----------------------------------------------------------------- 0.45s
+command ----------------------------------------------------------------- 0.45s
+command ----------------------------------------------------------------- 0.44s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s
+assert ------------------------------------------------------------------ 0.02s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,41 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  vars:
+    src: /var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2
+    dest: /nfshome/ambit-worker-custody/white-lion-node4/obs-replay-worker-profiles-isc-s3r1-r2
+  tasks:
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        test ! -e /run/ambit-slurm-observer/owner.json
+        test -f '{{ src }}/capture-terminal.json'
+        cd '{{ src }}'
+        sha256sum --quiet -c SHA256SUMS
+        test ! -e '{{ dest }}'
+        cp -a '{{ src }}' '{{ dest }}'
+        test -z "$(rsync -aHAXnic --delete -- '{{ src }}/' '{{ dest }}/')"
+    - command:
+        chdir: '{{ dest }}'
+        argv: [sha256sum, --quiet, -c, SHA256SUMS]
+      delegate_to: white-lion-login
+      changed_when: false
+    - shell: |
+        set -eu
+        test -z "$(rsync -aHAXnic --delete -- '{{ src }}/' '{{ dest }}/')"
+        cd '{{ dest }}'
+        sha256sum SHA256SUMS
+        python3 - '{{ src }}' '{{ dest }}' <<'PY'
+        import pathlib,shutil,sys
+        p,target=map(pathlib.Path,sys.argv[1:])
+        backup=p.with_suffix('.verified-copy')
+        assert not backup.exists() and not p.is_symlink()
+        p.rename(backup)
+        try: p.symlink_to(target,target_is_directory=True)
+        except BaseException:
+            backup.rename(p)
+            raise
+        shutil.rmtree(backup)
+        PY
+      register: moved
+    - debug: var=moved.stdout

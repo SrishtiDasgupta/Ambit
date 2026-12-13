@@ -50,7 +50,7 @@ def retain(name, data):
 
 fixture = read(trial/'project.json')
 retain('project.json',(trial/'project.json').read_bytes())
-metadata = dict(id=slot, launcher_binding_policy=POLICY, workflow=fixture['flow'], cohort=fixture['cohort'])
+metadata = dict(policy_reader="worker-window-v1",id=slot, launcher_binding_policy=POLICY, workflow=fixture['flow'], cohort=fixture['cohort'])
 launch_path = root/'operator/launch.json'
 if not launch_path.exists():
     launch_path = Path('/run/ambit-launches')/('isc-campaign-shell-'+sys.argv[2])/'launch.json'
@@ -163,12 +163,13 @@ for host in ('white-lion-login', *(f'white-lion-node{i}' for i in range(1,5))):
     assert digest(log)==end['access_log']['sha256']
     assert log.stat().st_size==end['access_log']['end']-end['access_log']['begin']
     for phase in ('begin','end'):
+        retain(folder+'/'+phase+'.json',(root/folder/(phase+'.json')).read_bytes())
         assert digest(root/folder/(phase+'-squid.conf'))==end['policy_sha256']==begin['policy_sha256']
     manifest['proxy'][host] = dict(status='retained',access_log=folder+'/access.log',
                                 policy=folder+'/end-squid.conf',witness=folder+'/end.json')
 manifest_path=root/'manifest.json'
 manifest_path.write_text(json.dumps(manifest,sort_keys=True))
-decoded=normalize(root,manifest,operator_journal=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl')
+decoded=normalize(root,manifest,operator_journal=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl',checker_root=Path('/var/lib/ambit-option-b'))
 stops.extend(decoded['source_failures'])
 scores=score([u for u in decoded['question_units'] if u['question'] in SCORED_QUESTIONS], questions=SCORED_QUESTIONS)
 outcome=read(root/'journal/hermes-outcome.json')

@@ -1,0 +1,53 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  20:29:06 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:29:07 +0100 (0:00:00.884)       0:00:00.892 ******* 
+ok: [white-lion-node4] => {
+    "sizes.stdout_lines": [
+        "4189573120\t/var/lib/ambit",
+        "1666723840\t/var/lib/ambit/production",
+        "1654534144\t/var/lib/ambit/production/native-node-runtime",
+        "1071730688\t/var/lib/ambit/observer-sessions",
+        "932233216\t/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2",
+        "728911872\t/var/lib/ambit/deployment",
+        "728141824\t/var/lib/ambit/deployment/slurm-observer",
+        "506384384\t/var/lib/ambit/qualification-evidence",
+        "123265024\t/var/lib/ambit/storage-qualification",
+        "113369088\t/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node4",
+        "43077632\t/var/lib/ambit/qualification-evidence/worker-profiles-export-worker-profiles-isc-s3r1",
+        "42500096\t/var/lib/ambit/qualification-evidence/worker-profiles-export-worker-profiles-isc-s3-e1",
+        "27181056\t/var/lib/ambit/qualification-evidence/obsh-20261117-netf-connect-001",
+        "27127808\t/var/lib/ambit/qualification-evidence/obsh-20261117-netf-dns-001",
+        "22159360\t/var/lib/ambit/qualification-evidence/obsh-20261117-neta-002",
+        "21377024\t/var/lib/ambit/qualification-evidence/obsh-20261118-fs4m-001",
+        "19636224\t/var/lib/ambit/qualification-evidence/obsh-20261117-netf-transfer-001",
+        "18575360\t/var/lib/ambit/qualification-evidence/obsh-20261116-neta-003",
+        "18489344\t/var/lib/ambit/qualification-evidence/obsh-20261117-neta-001",
+        "16658432\t/var/lib/ambit/qualification-evidence/obsh-20261117-dnsa-001",
+        "16236544\t/var/lib/ambit/qualification-evidence/obsh-20261116-net-002",
+        "16121856\t/var/lib/ambit/qualification-evidence/obsh-20261116-net-003",
+        "16089088\t/var/lib/ambit/qualification-evidence/obsh-20261117-fslife-001",
+        "16035840\t/var/lib/ambit/qualification-evidence/obsh-20261116-net-004",
+        "15327232\t/var/lib/ambit/pilot",
+        "14704640\t/var/lib/ambit/delivery-shutdown-v1-uquhw7rl",
+        "14704640\t/var/lib/ambit/delivery-shutdown-v1-s_jukp6v",
+        "14438400\t/var/lib/ambit/qualification-evidence/obsh-20261116-net-001",
+        "13926400\t/var/lib/ambit/pilot/staging",
+        "12083200\t/var/lib/ambit/qualification-evidence/obsh-20261116-fs-001"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  20:29:07 +0100 (0:00:00.020)       0:00:00.913 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.88s
+debug ------------------------------------------------------------------- 0.02s

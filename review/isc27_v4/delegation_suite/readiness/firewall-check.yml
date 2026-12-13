@@ -1,0 +1,11 @@
+- hosts: white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        /usr/sbin/nft -s list table inet ambit_campaign_egress | sha256sum
+        /usr/sbin/nft -a list table inet ambit_campaign_egress | grep 'counter packets.*reject'
+      changed_when: false
+      register: rules
+    - debug: var=rules.stdout_lines

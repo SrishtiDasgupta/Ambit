@@ -1,0 +1,18 @@
+- command: 'scontrol update PartitionName=ambit MaxTime=00:{{ "%02d" | format(minutes) }}:00'
+- command:
+    chdir: /tmp
+    argv: [runuser, -u, user_srishti, '--', sbatch, --hold, --parsable, --partition=ambit, '--wrap=/bin/true']
+  register: job
+- block:
+    - command: scontrol show job -o {{ job.stdout | trim }}
+      register: details
+    - debug: var=details.stdout
+    - assert: {that: "('TimeLimit=00:' ~ ('%02d' | format(minutes)) ~ ':00 ') in details.stdout"}
+  always:
+    - command: scancel --user=user_srishti --state=PENDING {{ job.stdout | trim }}
+- command: "sacct -nPX -j {{ job.stdout | trim }} -o JobIDRaw,TimeLimitRaw,State,AdminComment%256"
+  register: acct
+  until: "('|' ~ minutes ~ '|CANCELLED') in acct.stdout"
+  retries: 10
+  delay: 1
+- debug: var=acct.stdout

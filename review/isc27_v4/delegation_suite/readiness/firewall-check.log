@@ -1,0 +1,49 @@
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  21:02:33 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  21:02:36 +0100 (0:00:02.721)       0:00:02.729 ******* 
+ok: [white-lion-node1] => {
+    "rules.stdout_lines": [
+        "6eee9bc082fda149bee2a2d86e829d1b2b3e08df930ceb96b58ea0c3ef24d2c5  -",
+        "\t\tcounter packets 1 bytes 60 reject with icmpx admin-prohibited # handle 19"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rules.stdout_lines": [
+        "6eee9bc082fda149bee2a2d86e829d1b2b3e08df930ceb96b58ea0c3ef24d2c5  -",
+        "\t\tcounter packets 0 bytes 0 reject with icmpx admin-prohibited # handle 19"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rules.stdout_lines": [
+        "6eee9bc082fda149bee2a2d86e829d1b2b3e08df930ceb96b58ea0c3ef24d2c5  -",
+        "\t\tcounter packets 0 bytes 0 reject with icmpx admin-prohibited # handle 19"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rules.stdout_lines": [
+        "6eee9bc082fda149bee2a2d86e829d1b2b3e08df930ceb96b58ea0c3ef24d2c5  -",
+        "\t\tcounter packets 1 bytes 84 reject with icmpx admin-prohibited # handle 19"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  21:02:36 +0100 (0:00:00.034)       0:00:02.763 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.72s
+debug ------------------------------------------------------------------- 0.03s

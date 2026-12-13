@@ -1,0 +1,14 @@
+- hosts: head:login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3, -IB, '-']
+        stdin: "{{ lookup('file',playbook_dir+'/storage.py') }}"
+      changed_when: false
+      register: measured
+    - copy:
+        content: "{{ measured.stdout | from_json | to_nice_json }}"
+        dest: "{{ playbook_dir }}/{{ inventory_hostname }}.json"
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        chdir: /tmp
+        argv: [runuser, -u, user_srishti, '--', sbatch, --wait, --parsable, --partition=ambit, --nodes=1, --ntasks=1, '--nodelist=white-lion-node3', '--time=00:04:00', '--job-name=acq-{{ tag }}-no-collector', '--output=/dev/null', '--wrap=/bin/true']
+      register: job
+    - debug: var=job.stdout
+    - command: "sacct -nP -j {{ job.stdout | trim }} -o JobIDRaw,State,ExitCode,Start,End"
+      register: outcome
+    - debug: var=outcome.stdout_lines

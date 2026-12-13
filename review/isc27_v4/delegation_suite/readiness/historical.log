@@ -1,0 +1,52 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Sunday 13 December 2026  20:30:24 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Sunday 13 December 2026  20:30:24 +0100 (0:00:00.556)       0:00:00.563 ******* 
+ok: [white-lion-node4] => {
+    "history.stdout_lines": [
+        "drwx------ 8 root root 4096 Dec  4 21:50 /var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-transfer/terminal.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-transfer/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-transfer/context.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-transfer/events.raw",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/success/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/success/events.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-connect/terminal.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-connect/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-connect/context.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-connect/events.raw",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/replay.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/capture-storage-report.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/capture-profile.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-dns/terminal.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-dns/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-dns/context.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/network-dns/events.raw",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/capture-terminal.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/filesystem/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/filesystem/collector-terminal.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/filesystem/filesystem.raw",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/filesystem/context.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/filesystem/runtime-provenance.json",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/process/collector.stderr",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/process/events.jsonl",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/SHA256SUMS",
+        "/var/lib/ambit/observer-sessions/obs-replay-worker-profiles-isc-s3r1-r2/capture-binding.json",
+        "drwx------ 46 root root 4096 Dec 13 17:25 /nfshome/ambit-closed-node4-staging-20261212"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  20:30:24 +0100 (0:00:00.024)       0:00:00.588 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.56s
+debug ------------------------------------------------------------------- 0.02s

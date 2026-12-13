@@ -1,0 +1,18 @@
+{
+    "archived_staging_bytes": {},
+    "capacity": 20617822208,
+    "categories": {
+        "closed_or_live_trial_staging": 0,
+        "journal": 392474624,
+        "observer": 2231779328,
+        "opt": 2431934464,
+        "remaining_used_blocks": 12088274944
+    },
+    "free": 3456581632,
+    "host": "white-lion-node10",
+    "largest_retained_trial_bytes": 0,
+    "retained_trial_bytes": {},
+    "spool_trial_bytes": {},
+    "trial_footprints": {},
+    "used": 17144463360
+}

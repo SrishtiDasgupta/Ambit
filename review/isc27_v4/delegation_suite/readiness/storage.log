@@ -1,0 +1,74 @@
+
+PLAY [head:login:compute] ******************************************************
+
+TASK [command] *****************************************************************
+Sunday 13 December 2026  20:28:28 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-node-small]
+ok: [white-lion-mgmt]
+ok: [white-lion-node5]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node6]
+ok: [white-lion-node7]
+ok: [white-lion-node8]
+ok: [white-lion-node9]
+ok: [white-lion-node10]
+ok: [white-lion-node11]
+ok: [white-lion-node13]
+ok: [white-lion-node12]
+ok: [white-lion-node14]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+ok: [white-lion-node4]
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Sunday 13 December 2026  20:28:35 +0100 (0:00:07.593)       0:00:07.602 ******* 
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node-small -> localhost]
+changed: [white-lion-mgmt -> localhost]
+changed: [white-lion-login -> localhost]
+changed: [white-lion-node2 -> localhost]
+changed: [white-lion-node5 -> localhost]
+changed: [white-lion-node6 -> localhost]
+changed: [white-lion-node7 -> localhost]
+changed: [white-lion-node8 -> localhost]
+changed: [white-lion-node9 -> localhost]
+changed: [white-lion-node10 -> localhost]
+changed: [white-lion-node11 -> localhost]
+changed: [white-lion-node12 -> localhost]
+changed: [white-lion-node13 -> localhost]
+changed: [white-lion-node14 -> localhost]
+changed: [white-lion-node15 -> localhost]
+changed: [white-lion-node16 -> localhost]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-mgmt            : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node-small      : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node10          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node11          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node12          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node13          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node14          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node15          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node16          : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node5           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node6           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node7           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node8           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node9           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  20:28:38 +0100 (0:00:02.339)       0:00:09.941 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 7.59s
+copy -------------------------------------------------------------------- 2.34s

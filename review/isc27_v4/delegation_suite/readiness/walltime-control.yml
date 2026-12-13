@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: squeue -h -p ambit
+      changed_when: false
+      register: queue
+    - assert: {that: "queue.stdout == ''"}
+    - command: scontrol show partition ambit -o
+      changed_when: false
+      register: idle
+    - assert: {that: ["'MaxTime=UNLIMITED ' in idle.stdout", "'DefaultTime=NONE ' in idle.stdout"]}
+    - block:
+        - include_tasks: walltime-one.yml
+          loop: [20, 4]
+          loop_control: {loop_var: minutes}
+      always:
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED
+        - command: scontrol show partition ambit -o
+          register: restored
+        - assert: {that: "'MaxTime=UNLIMITED ' in restored.stdout"}
