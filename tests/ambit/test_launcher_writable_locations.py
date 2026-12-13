@@ -76,3 +76,18 @@ def test_sbatch_compact_options_from_16888():
     op = dict(ordinal=9004, mount_ns=7, flags=0, object=[0,50,16915970], requested=script, path=script)
     argv = ["sbatch","--wait","-p","ambit","-N1","-n1","-t","00:02:00","-w","node1","run.sh"]
     assert check("", filename="/usr/bin/sbatch",argv=argv,script_snapshot=[script,"/project"],opens=[op]) == "pass"
+
+
+def test_unallocated_script_corroboration_and_conflict():
+    path = "/project/run.sh"
+    op = dict(ordinal=1, mount_ns=7, flags=0, object=[0,50,123], requested=path, path=path, dirfd=-100)
+    args = dict(filename="/usr/bin/sbatch", argv=["sbatch","run.sh"], submitline="sbatch run.sh",
+                accounting_workdir="/project", opens=[op])
+    assert check("", **args) == "pass"
+    for change in (dict(argv=None), dict(accounting_workdir="/tmp"), dict(submitline="sbatch other.sh"),
+                   dict(script_snapshot=("/tmp/run.sh","/tmp")), dict(script_conflict=True),
+                   dict(opens=[op,dict(op,ordinal=2,path="/tmp/lib.so")])):
+        assert check("", **(args | change)) != "pass"
+    assert check("", **(args | dict(accounting_workdir=None))) != "pass"
+    assert check("", **(args | dict(accounting_workdir=None,opens=[dict(op,requested="run.sh")]))) == "pass"
+    assert check("", **(args | dict(accounting_workdir=None,opens=[dict(op,requested="run.sh",dirfd=10)]))) != "pass"

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 import stat
+import shlex
 from pathlib import Path
 
 POLICY = "observed-uid-v2"
@@ -67,6 +68,28 @@ def merge_inventories(inventories: list[dict]) -> dict:
     return merged
 
 
+def batch_argument_status(row: dict) -> str | None:
+    if row["filename"] != "/usr/bin/sbatch":
+        return None
+    if not row.get("argv"):
+        return "missing-or-truncated-launcher-arguments"
+    if row.get("script_conflict"):
+        return "conflicting-submission-records"
+    snapshot = row.get("script_snapshot")
+    workdir = row.get("accounting_workdir")
+    if snapshot and workdir and snapshot[1] != workdir:
+        return "conflicting-submission-records"
+    if row.get("submitline"):
+        try:
+            submitted = shlex.split(row["submitline"])
+        except ValueError:
+            return "conflicting-submission-records"
+        if (not submitted or submitted[0] not in ("sbatch", "/usr/bin/sbatch")
+                or submitted[1:] != list(row["argv"][1:])):
+            return "conflicting-submission-records"
+    return None
+
+
 def launcher_input(row: dict, *, compact_options: bool = False) -> int | None:
     """Identify a single read-only script open by its launcher, argv and live scheduler snapshot."""
     argv = row.get("argv")
@@ -103,12 +126,31 @@ def launcher_input(row: dict, *, compact_options: bool = False) -> int | None:
         elif opt not in {"--parsable", "--wait", "--exclusive", "--overcommit", "--verbose"}:
             return None
     if launcher == "/usr/bin/sbatch":
-        if not row.get("script_snapshot") or positional is None:
-            return None
-        script, workdir = map(Path, row["script_snapshot"])
-        if not script.is_absolute() or not workdir.is_absolute() or workdir / positional != script:
+        if not positional or row.get("script_conflict") or ".." in Path(positional).parts:
             return None
         operand = positional
+        script = Path(operand)
+        workdir = row.get("accounting_workdir")
+        snapshot = row.get("script_snapshot")
+        if snapshot:
+            command, directory = snapshot
+            if not command or not directory or (workdir and directory != workdir):
+                return None
+            workdir = directory
+        if workdir:
+            if not Path(workdir).is_absolute():
+                return None
+            script = Path(workdir) / script
+        if snapshot and str(script) != snapshot[0]:
+            return None
+        if not script.is_absolute():
+            # A relative openat with AT_FDCWD witnesses lookup from the launcher's
+            # current directory. Never infer that directory from a basename.
+            paths = [op["path"] for op in row["opens"] if op.get("dirfd") == -100
+                     and op.get("requested") == operand and op.get("path")]
+            if len(paths) != 1 or not Path(paths[0]).is_absolute():
+                return None
+            script = Path(paths[0])
     else:
         if len(data) != 1 or not Path(data[0]).is_absolute():
             return None
@@ -118,6 +160,9 @@ def launcher_input(row: dict, *, compact_options: bool = False) -> int | None:
     if len(matches) != 1:
         return None
     op = matches[0]
+    if (op.get("requested") == operand and not Path(operand).is_absolute()
+            and op.get("dirfd", -100) != -100):
+        return None
     if (op.get("requested") not in (str(script), operand) or not op.get("object")
             or op.get("flags") not in (0, 0o2000000)):
         return None
@@ -133,7 +178,10 @@ def writable_location_guard(row: dict, inventory: dict) -> dict:
     if len(scans) > 1:
         scans = [scan for scan in scans if scan.get("mount_ns") in namespaces]
     scan = scans[0] if len(scans) == 1 else {}
-    if row.get("complete") is not True:
+    argument_status = batch_argument_status(row)
+    if argument_status:
+        status = argument_status
+    elif row.get("complete") is not True:
         status = "incomplete-opens"
     elif (tuple(scan.get(k) for k in ("host", "boot", "uid")) != (*key, row["uid"])
           or not 0 < scan.get("captured_boot_ns", 0) < row["start"]

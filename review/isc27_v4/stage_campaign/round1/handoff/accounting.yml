@@ -41,7 +41,7 @@
             receipt=re.search(r'(?:^| )ambit-time=([^, ]+),([^, ]+),([^, ]+)$',comment)
             jobs[-1].update(time_limit_raw=limit,slurm_start=started,elapsed_raw=elapsed,submission_time_limit=receipt.groups() if receipt else None)
             for name,args in [('steps',['-nP','-o','JobIDRaw,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,Submit,Start,End,SubmitLine%16384']),
-                              ('batch-script',['--batch-script']),('env-vars',['--env-vars'])]:
+                              ('workdir',['-X','-nP','-o','JobIDRaw,WorkDir']),('batch-script',['--batch-script']),('env-vars',['--env-vars'])]:
                 content=subprocess.check_output(['sacct','-j',job,*args])
                 if not content.strip(): raise ValueError(f'Empty {name} for {job}')
                 if name=='steps':

@@ -957,7 +957,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     return units
 
 
-def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None, stable_guard=False, writable_guard=False) -> dict:
+def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None, stable_guard=False, writable_guard=False, submission_directories=None) -> dict:
     for name, metadata in manifest["files"].items():
         # These private exports are verified individually before reading. A gap
         # vetoes the affected job, including cross-job exclusion evidence.
@@ -1066,6 +1066,21 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                     pairs = {(snap["command"], snap["workdir"]) for snap, _ in snapshots.get(image["prints"][0], [])
                              if (snap["host"], snap["alloc_sid"], snap["uid"]) ==
                                 (image["host"], image["sid"], image["uid"])}
+                    job = image["prints"][0]
+                    if writable_guard:
+                        image["submitline"] = job_inventory.get(job, {}).get("submitline")
+                        image["accounting_workdir"] = (submission_directories or {}).get(job)
+                        image["script_conflict"] = len(pairs) > 1
+                        name = f"scheduler/{job}.workdir"
+                        if name in manifest["files"]:
+                            values = relative_path(root, name).read_text().splitlines()
+                            parts = values[0].split("|", 1) if len(values) == 1 else []
+                            if len(parts) != 2 or parts[0] != job or not Path(parts[1]).is_absolute():
+                                image["script_conflict"] = True
+                            elif image["accounting_workdir"] not in (None, parts[1]):
+                                image["script_conflict"] = True
+                            else:
+                                image["accounting_workdir"] = parts[1]
                     if len(pairs) == 1:
                         image["script_snapshot"] = pairs.pop()
         image_guards = {row["id"]: ownership_guard(row, generation_guard(row, catalogs, require_site_prefix=policy == V3_POLICY, strict_inputs=stable_guard, writable_guard=writable_guard), policy) for row in launches

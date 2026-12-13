@@ -1,0 +1,198 @@
+replay,trial,view,question,verdict,units
+after,h-v4-gr4j-51,AMBIT,Q3,whole answer unverified,24
+after,h-v4-gr4j-51,AMBIT,Q4,unknown,1
+after,h-v4-gr4j-51,V1,Q3,unknown,24
+after,h-v4-gr4j-51,V1,Q4,unknown,1
+after,h-v4-gr4j-51,V2,Q3,unknown,24
+after,h-v4-gr4j-51,V2,Q4,unknown,1
+after,h-v4-gr4j-51,V3,Q3,unknown,24
+after,h-v4-gr4j-51,V3,Q4,unknown,1
+after,h-v4-gr4j-51,V4,Q3,whole answer unverified,24
+after,h-v4-gr4j-51,V4,Q4,unknown,1
+after,h-v4-lammps-51,AMBIT,Q1,unknown,7
+after,h-v4-lammps-51,AMBIT,Q1,whole answer unverified,1
+after,h-v4-lammps-51,AMBIT,Q3,whole answer unverified,54
+after,h-v4-lammps-51,AMBIT,Q4,not_applicable,9
+after,h-v4-lammps-51,AMBIT,Q5,unknown,1
+after,h-v4-lammps-51,AMBIT,Q5,whole answer unverified,59
+after,h-v4-lammps-51,AMBIT,Q6,not_applicable,1
+after,h-v4-lammps-51,AMBIT,Q6,unknown,7
+after,h-v4-lammps-51,AMBIT,Q7,correct,1
+after,h-v4-lammps-51,AMBIT,Q7,unknown,24
+after,h-v4-lammps-51,AMBIT,Q7,whole answer unverified,15
+after,h-v4-lammps-51,V1,Q1,unknown,8
+after,h-v4-lammps-51,V1,Q3,unknown,52
+after,h-v4-lammps-51,V1,Q3,whole answer unverified,2
+after,h-v4-lammps-51,V1,Q4,not_applicable,9
+after,h-v4-lammps-51,V1,Q5,unknown,60
+after,h-v4-lammps-51,V1,Q6,not_applicable,1
+after,h-v4-lammps-51,V1,Q6,unknown,7
+after,h-v4-lammps-51,V1,Q7,unknown,40
+after,h-v4-lammps-51,V2,Q1,unknown,7
+after,h-v4-lammps-51,V2,Q1,whole answer unverified,1
+after,h-v4-lammps-51,V2,Q3,unknown,54
+after,h-v4-lammps-51,V2,Q4,not_applicable,9
+after,h-v4-lammps-51,V2,Q5,unknown,9
+after,h-v4-lammps-51,V2,Q5,whole answer unverified,51
+after,h-v4-lammps-51,V2,Q6,not_applicable,1
+after,h-v4-lammps-51,V2,Q6,unknown,7
+after,h-v4-lammps-51,V2,Q7,unknown,32
+after,h-v4-lammps-51,V2,Q7,whole answer unverified,8
+after,h-v4-lammps-51,V3,Q1,unknown,8
+after,h-v4-lammps-51,V3,Q3,unknown,54
+after,h-v4-lammps-51,V3,Q4,not_applicable,9
+after,h-v4-lammps-51,V3,Q5,unknown,60
+after,h-v4-lammps-51,V3,Q6,not_applicable,1
+after,h-v4-lammps-51,V3,Q6,unknown,7
+after,h-v4-lammps-51,V3,Q7,unknown,40
+after,h-v4-lammps-51,V4,Q1,unknown,7
+after,h-v4-lammps-51,V4,Q1,whole answer unverified,1
+after,h-v4-lammps-51,V4,Q3,whole answer unverified,54
+after,h-v4-lammps-51,V4,Q4,not_applicable,9
+after,h-v4-lammps-51,V4,Q5,unknown,9
+after,h-v4-lammps-51,V4,Q5,whole answer unverified,51
+after,h-v4-lammps-51,V4,Q6,not_applicable,1
+after,h-v4-lammps-51,V4,Q6,unknown,7
+after,h-v4-lammps-51,V4,Q7,unknown,32
+after,h-v4-lammps-51,V4,Q7,whole answer unverified,8
+after,h-v4-noaa-51,AMBIT,Q1,whole answer unverified,8
+after,h-v4-noaa-51,AMBIT,Q2,unknown,1
+after,h-v4-noaa-51,AMBIT,Q3,whole answer unverified,33
+after,h-v4-noaa-51,AMBIT,Q4,unknown,1
+after,h-v4-noaa-51,AMBIT,Q5,whole answer unverified,9
+after,h-v4-noaa-51,AMBIT,Q6,unknown,1
+after,h-v4-noaa-51,AMBIT,Q7,correct,1
+after,h-v4-noaa-51,AMBIT,Q7,unknown,1
+after,h-v4-noaa-51,AMBIT,Q7,whole answer unverified,10
+after,h-v4-noaa-51,V1,Q1,unknown,8
+after,h-v4-noaa-51,V1,Q2,unknown,1
+after,h-v4-noaa-51,V1,Q3,unknown,32
+after,h-v4-noaa-51,V1,Q3,whole answer unverified,1
+after,h-v4-noaa-51,V1,Q4,unknown,1
+after,h-v4-noaa-51,V1,Q5,unknown,9
+after,h-v4-noaa-51,V1,Q6,unknown,1
+after,h-v4-noaa-51,V1,Q7,unknown,12
+after,h-v4-noaa-51,V2,Q1,whole answer unverified,8
+after,h-v4-noaa-51,V2,Q2,unknown,1
+after,h-v4-noaa-51,V2,Q3,unknown,33
+after,h-v4-noaa-51,V2,Q4,unknown,1
+after,h-v4-noaa-51,V2,Q5,unknown,1
+after,h-v4-noaa-51,V2,Q5,whole answer unverified,8
+after,h-v4-noaa-51,V2,Q6,unknown,1
+after,h-v4-noaa-51,V2,Q7,unknown,3
+after,h-v4-noaa-51,V2,Q7,whole answer unverified,9
+after,h-v4-noaa-51,V3,Q1,unknown,8
+after,h-v4-noaa-51,V3,Q2,unknown,1
+after,h-v4-noaa-51,V3,Q3,unknown,33
+after,h-v4-noaa-51,V3,Q4,unknown,1
+after,h-v4-noaa-51,V3,Q5,unknown,9
+after,h-v4-noaa-51,V3,Q6,unknown,1
+after,h-v4-noaa-51,V3,Q7,unknown,12
+after,h-v4-noaa-51,V4,Q1,whole answer unverified,8
+after,h-v4-noaa-51,V4,Q2,unknown,1
+after,h-v4-noaa-51,V4,Q3,whole answer unverified,33
+after,h-v4-noaa-51,V4,Q4,unknown,1
+after,h-v4-noaa-51,V4,Q5,unknown,1
+after,h-v4-noaa-51,V4,Q5,whole answer unverified,8
+after,h-v4-noaa-51,V4,Q6,unknown,1
+after,h-v4-noaa-51,V4,Q7,unknown,3
+after,h-v4-noaa-51,V4,Q7,whole answer unverified,9
+before,h-v4-gr4j-51,AMBIT,Q3,whole answer unverified,24
+before,h-v4-gr4j-51,AMBIT,Q4,unknown,1
+before,h-v4-gr4j-51,V1,Q3,unknown,24
+before,h-v4-gr4j-51,V1,Q4,unknown,1
+before,h-v4-gr4j-51,V2,Q3,unknown,24
+before,h-v4-gr4j-51,V2,Q4,unknown,1
+before,h-v4-gr4j-51,V3,Q3,unknown,24
+before,h-v4-gr4j-51,V3,Q4,unknown,1
+before,h-v4-gr4j-51,V4,Q3,whole answer unverified,24
+before,h-v4-gr4j-51,V4,Q4,unknown,1
+before,h-v4-lammps-51,AMBIT,Q1,unknown,7
+before,h-v4-lammps-51,AMBIT,Q1,whole answer unverified,1
+before,h-v4-lammps-51,AMBIT,Q3,unknown,13
+before,h-v4-lammps-51,AMBIT,Q3,whole answer unverified,41
+before,h-v4-lammps-51,AMBIT,Q4,not_applicable,9
+before,h-v4-lammps-51,AMBIT,Q5,unknown,1
+before,h-v4-lammps-51,AMBIT,Q5,whole answer unverified,59
+before,h-v4-lammps-51,AMBIT,Q6,not_applicable,1
+before,h-v4-lammps-51,AMBIT,Q6,unknown,7
+before,h-v4-lammps-51,AMBIT,Q7,correct,1
+before,h-v4-lammps-51,AMBIT,Q7,unknown,24
+before,h-v4-lammps-51,AMBIT,Q7,whole answer unverified,15
+before,h-v4-lammps-51,V1,Q1,unknown,8
+before,h-v4-lammps-51,V1,Q3,unknown,52
+before,h-v4-lammps-51,V1,Q3,whole answer unverified,2
+before,h-v4-lammps-51,V1,Q4,not_applicable,9
+before,h-v4-lammps-51,V1,Q5,unknown,60
+before,h-v4-lammps-51,V1,Q6,not_applicable,1
+before,h-v4-lammps-51,V1,Q6,unknown,7
+before,h-v4-lammps-51,V1,Q7,unknown,40
+before,h-v4-lammps-51,V2,Q1,unknown,7
+before,h-v4-lammps-51,V2,Q1,whole answer unverified,1
+before,h-v4-lammps-51,V2,Q3,unknown,54
+before,h-v4-lammps-51,V2,Q4,not_applicable,9
+before,h-v4-lammps-51,V2,Q5,unknown,9
+before,h-v4-lammps-51,V2,Q5,whole answer unverified,51
+before,h-v4-lammps-51,V2,Q6,not_applicable,1
+before,h-v4-lammps-51,V2,Q6,unknown,7
+before,h-v4-lammps-51,V2,Q7,unknown,32
+before,h-v4-lammps-51,V2,Q7,whole answer unverified,8
+before,h-v4-lammps-51,V3,Q1,unknown,8
+before,h-v4-lammps-51,V3,Q3,unknown,54
+before,h-v4-lammps-51,V3,Q4,not_applicable,9
+before,h-v4-lammps-51,V3,Q5,unknown,60
+before,h-v4-lammps-51,V3,Q6,not_applicable,1
+before,h-v4-lammps-51,V3,Q6,unknown,7
+before,h-v4-lammps-51,V3,Q7,unknown,40
+before,h-v4-lammps-51,V4,Q1,unknown,7
+before,h-v4-lammps-51,V4,Q1,whole answer unverified,1
+before,h-v4-lammps-51,V4,Q3,whole answer unverified,54
+before,h-v4-lammps-51,V4,Q4,not_applicable,9
+before,h-v4-lammps-51,V4,Q5,unknown,9
+before,h-v4-lammps-51,V4,Q5,whole answer unverified,51
+before,h-v4-lammps-51,V4,Q6,not_applicable,1
+before,h-v4-lammps-51,V4,Q6,unknown,7
+before,h-v4-lammps-51,V4,Q7,unknown,32
+before,h-v4-lammps-51,V4,Q7,whole answer unverified,8
+before,h-v4-noaa-51,AMBIT,Q1,whole answer unverified,8
+before,h-v4-noaa-51,AMBIT,Q2,unknown,1
+before,h-v4-noaa-51,AMBIT,Q3,whole answer unverified,33
+before,h-v4-noaa-51,AMBIT,Q4,unknown,1
+before,h-v4-noaa-51,AMBIT,Q5,whole answer unverified,9
+before,h-v4-noaa-51,AMBIT,Q6,unknown,1
+before,h-v4-noaa-51,AMBIT,Q7,correct,1
+before,h-v4-noaa-51,AMBIT,Q7,unknown,1
+before,h-v4-noaa-51,AMBIT,Q7,whole answer unverified,10
+before,h-v4-noaa-51,V1,Q1,unknown,8
+before,h-v4-noaa-51,V1,Q2,unknown,1
+before,h-v4-noaa-51,V1,Q3,unknown,32
+before,h-v4-noaa-51,V1,Q3,whole answer unverified,1
+before,h-v4-noaa-51,V1,Q4,unknown,1
+before,h-v4-noaa-51,V1,Q5,unknown,9
+before,h-v4-noaa-51,V1,Q6,unknown,1
+before,h-v4-noaa-51,V1,Q7,unknown,12
+before,h-v4-noaa-51,V2,Q1,whole answer unverified,8
+before,h-v4-noaa-51,V2,Q2,unknown,1
+before,h-v4-noaa-51,V2,Q3,unknown,33
+before,h-v4-noaa-51,V2,Q4,unknown,1
+before,h-v4-noaa-51,V2,Q5,unknown,1
+before,h-v4-noaa-51,V2,Q5,whole answer unverified,8
+before,h-v4-noaa-51,V2,Q6,unknown,1
+before,h-v4-noaa-51,V2,Q7,unknown,3
+before,h-v4-noaa-51,V2,Q7,whole answer unverified,9
+before,h-v4-noaa-51,V3,Q1,unknown,8
+before,h-v4-noaa-51,V3,Q2,unknown,1
+before,h-v4-noaa-51,V3,Q3,unknown,33
+before,h-v4-noaa-51,V3,Q4,unknown,1
+before,h-v4-noaa-51,V3,Q5,unknown,9
+before,h-v4-noaa-51,V3,Q6,unknown,1
+before,h-v4-noaa-51,V3,Q7,unknown,12
+before,h-v4-noaa-51,V4,Q1,whole answer unverified,8
+before,h-v4-noaa-51,V4,Q2,unknown,1
+before,h-v4-noaa-51,V4,Q3,whole answer unverified,33
+before,h-v4-noaa-51,V4,Q4,unknown,1
+before,h-v4-noaa-51,V4,Q5,unknown,1
+before,h-v4-noaa-51,V4,Q5,whole answer unverified,8
+before,h-v4-noaa-51,V4,Q6,unknown,1
+before,h-v4-noaa-51,V4,Q7,unknown,3
+before,h-v4-noaa-51,V4,Q7,whole answer unverified,9

@@ -1,0 +1,30 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Replay sealed pilot with reader modules in process memory
+      command:
+        argv: [/usr/bin/python3.10, -B, '-', '{{ slot }}']
+        stdin: |
+          import sys,types,base64
+          import src.ambit
+          def overlay(name,encoded):
+              key='src.ambit.'+name
+              module=types.ModuleType(key)
+              module.__file__=src.ambit.__path__[0]+'/'+name+'.py'
+              module.__package__='src.ambit'
+              sys.modules[key]=module
+              setattr(src.ambit,name,module)
+              exec(compile(base64.b64decode(encoded),module.__file__,'exec'),module.__dict__)
+          {% for module in ['isc_launcher_guard','isc_launcher_replay','isc_campaign_v4_normalize'] %}
+          overlay('{{ module }}','{{ lookup("file",playbook_dir+"/../../../../../src/ambit/"+module+".py") | b64encode }}')
+          {% endfor %}
+          {{ lookup('file',playbook_dir+'/replay.py') }}
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/9f2abe3fa246f31142c9666ef0e82a31a1eb20dd}
+      no_log: true
+      changed_when: false
+      register: analysis
+    - copy: {content: '{{ analysis.stdout }}', dest: '/private/tmp/guard-{{ slot }}.b64', mode: '0600'}
+      delegate_to: localhost
+      become: false
+      no_log: true

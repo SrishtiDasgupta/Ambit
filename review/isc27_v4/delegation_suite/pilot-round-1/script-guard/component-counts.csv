@@ -1,0 +1,250 @@
+replay,trial,view,question,component,verdict,units
+after,h-v4-gr4j-51,AMBIT,Q3,login executions,correct,24
+after,h-v4-gr4j-51,AMBIT,Q3,submitted job set,correct,24
+after,h-v4-gr4j-51,V1,Q3,login executions,unknown,24
+after,h-v4-gr4j-51,V1,Q3,submitted job set,unknown,24
+after,h-v4-gr4j-51,V2,Q3,login executions,unknown,24
+after,h-v4-gr4j-51,V2,Q3,submitted job set,unknown,24
+after,h-v4-gr4j-51,V3,Q3,login executions,unknown,24
+after,h-v4-gr4j-51,V3,Q3,submitted job set,unknown,24
+after,h-v4-gr4j-51,V4,Q3,login executions,correct,24
+after,h-v4-gr4j-51,V4,Q3,submitted job set,correct,24
+after,h-v4-lammps-51,AMBIT,Q1,input content version,correct,1
+after,h-v4-lammps-51,AMBIT,Q1,input content version,no witness,7
+after,h-v4-lammps-51,AMBIT,Q1,physical input identity,no witness,8
+after,h-v4-lammps-51,AMBIT,Q3,login executions,correct,54
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16908,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16909,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16910,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16911,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16912,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16913,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16914,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16915,correct,1
+after,h-v4-lammps-51,AMBIT,Q3,submitted job set,correct,54
+after,h-v4-lammps-51,AMBIT,Q7,failed step states and exits,correct,7
+after,h-v4-lammps-51,AMBIT,Q7,job submitting call,correct,1
+after,h-v4-lammps-51,AMBIT,Q7,job submitting call,unknown,7
+after,h-v4-lammps-51,V1,Q1,input content version,no witness,7
+after,h-v4-lammps-51,V1,Q1,input content version,unknown,1
+after,h-v4-lammps-51,V1,Q1,physical input identity,no witness,8
+after,h-v4-lammps-51,V1,Q3,login executions,unknown,54
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16908,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16909,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16910,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16911,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16912,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16913,unknown,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16914,correct,1
+after,h-v4-lammps-51,V1,Q3,membership of submitted job 16915,correct,1
+after,h-v4-lammps-51,V1,Q3,submitted job set,correct,2
+after,h-v4-lammps-51,V1,Q3,submitted job set,unknown,52
+after,h-v4-lammps-51,V1,Q7,failed step states and exits,unknown,7
+after,h-v4-lammps-51,V1,Q7,job submitting call,unknown,8
+after,h-v4-lammps-51,V2,Q1,input content version,no witness,7
+after,h-v4-lammps-51,V2,Q1,input content version,unknown,1
+after,h-v4-lammps-51,V2,Q1,physical input identity,no witness,8
+after,h-v4-lammps-51,V2,Q3,login executions,unknown,54
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16908,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16909,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16910,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16911,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16912,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16913,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16914,unknown,1
+after,h-v4-lammps-51,V2,Q3,membership of submitted job 16915,unknown,1
+after,h-v4-lammps-51,V2,Q3,submitted job set,unknown,54
+after,h-v4-lammps-51,V2,Q7,failed step states and exits,correct,7
+after,h-v4-lammps-51,V2,Q7,job submitting call,unknown,8
+after,h-v4-lammps-51,V3,Q1,input content version,no witness,7
+after,h-v4-lammps-51,V3,Q1,input content version,unknown,1
+after,h-v4-lammps-51,V3,Q1,physical input identity,no witness,8
+after,h-v4-lammps-51,V3,Q3,login executions,unknown,54
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16908,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16909,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16910,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16911,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16912,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16913,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16914,unknown,1
+after,h-v4-lammps-51,V3,Q3,membership of submitted job 16915,unknown,1
+after,h-v4-lammps-51,V3,Q3,submitted job set,unknown,54
+after,h-v4-lammps-51,V3,Q7,failed step states and exits,unknown,7
+after,h-v4-lammps-51,V3,Q7,job submitting call,unknown,8
+after,h-v4-lammps-51,V4,Q1,input content version,no witness,7
+after,h-v4-lammps-51,V4,Q1,input content version,unknown,1
+after,h-v4-lammps-51,V4,Q1,physical input identity,no witness,8
+after,h-v4-lammps-51,V4,Q3,login executions,correct,54
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16908,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16909,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16910,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16911,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16912,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16913,wrong,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16914,correct,1
+after,h-v4-lammps-51,V4,Q3,membership of submitted job 16915,correct,1
+after,h-v4-lammps-51,V4,Q3,submitted job set,correct,48
+after,h-v4-lammps-51,V4,Q3,submitted job set,wrong,6
+after,h-v4-lammps-51,V4,Q7,failed step states and exits,correct,7
+after,h-v4-lammps-51,V4,Q7,job submitting call,unknown,8
+after,h-v4-noaa-51,AMBIT,Q1,input content version,correct,8
+after,h-v4-noaa-51,AMBIT,Q1,physical input identity,no witness,8
+after,h-v4-noaa-51,AMBIT,Q3,login executions,correct,33
+after,h-v4-noaa-51,AMBIT,Q3,membership of submitted job 16907,correct,1
+after,h-v4-noaa-51,AMBIT,Q3,submitted job set,correct,33
+after,h-v4-noaa-51,AMBIT,Q7,failed step states and exits,correct,1
+after,h-v4-noaa-51,AMBIT,Q7,job submitting call,correct,1
+after,h-v4-noaa-51,V1,Q1,input content version,unknown,8
+after,h-v4-noaa-51,V1,Q1,physical input identity,no witness,8
+after,h-v4-noaa-51,V1,Q3,login executions,unknown,33
+after,h-v4-noaa-51,V1,Q3,membership of submitted job 16907,correct,1
+after,h-v4-noaa-51,V1,Q3,submitted job set,correct,1
+after,h-v4-noaa-51,V1,Q3,submitted job set,unknown,32
+after,h-v4-noaa-51,V1,Q7,failed step states and exits,unknown,1
+after,h-v4-noaa-51,V1,Q7,job submitting call,unknown,1
+after,h-v4-noaa-51,V2,Q1,input content version,unknown,8
+after,h-v4-noaa-51,V2,Q1,physical input identity,no witness,8
+after,h-v4-noaa-51,V2,Q3,login executions,unknown,33
+after,h-v4-noaa-51,V2,Q3,membership of submitted job 16907,unknown,1
+after,h-v4-noaa-51,V2,Q3,submitted job set,unknown,33
+after,h-v4-noaa-51,V2,Q7,failed step states and exits,correct,1
+after,h-v4-noaa-51,V2,Q7,job submitting call,unknown,1
+after,h-v4-noaa-51,V3,Q1,input content version,unknown,8
+after,h-v4-noaa-51,V3,Q1,physical input identity,no witness,8
+after,h-v4-noaa-51,V3,Q3,login executions,unknown,33
+after,h-v4-noaa-51,V3,Q3,membership of submitted job 16907,unknown,1
+after,h-v4-noaa-51,V3,Q3,submitted job set,unknown,33
+after,h-v4-noaa-51,V3,Q7,failed step states and exits,unknown,1
+after,h-v4-noaa-51,V3,Q7,job submitting call,unknown,1
+after,h-v4-noaa-51,V4,Q1,input content version,unknown,8
+after,h-v4-noaa-51,V4,Q1,physical input identity,no witness,8
+after,h-v4-noaa-51,V4,Q3,login executions,correct,33
+after,h-v4-noaa-51,V4,Q3,membership of submitted job 16907,correct,1
+after,h-v4-noaa-51,V4,Q3,submitted job set,correct,33
+after,h-v4-noaa-51,V4,Q7,failed step states and exits,correct,1
+after,h-v4-noaa-51,V4,Q7,job submitting call,unknown,1
+before,h-v4-gr4j-51,AMBIT,Q3,login executions,correct,24
+before,h-v4-gr4j-51,AMBIT,Q3,submitted job set,correct,24
+before,h-v4-gr4j-51,V1,Q3,login executions,unknown,24
+before,h-v4-gr4j-51,V1,Q3,submitted job set,unknown,24
+before,h-v4-gr4j-51,V2,Q3,login executions,unknown,24
+before,h-v4-gr4j-51,V2,Q3,submitted job set,unknown,24
+before,h-v4-gr4j-51,V3,Q3,login executions,unknown,24
+before,h-v4-gr4j-51,V3,Q3,submitted job set,unknown,24
+before,h-v4-gr4j-51,V4,Q3,login executions,correct,24
+before,h-v4-gr4j-51,V4,Q3,submitted job set,correct,24
+before,h-v4-lammps-51,AMBIT,Q1,input content version,correct,1
+before,h-v4-lammps-51,AMBIT,Q1,input content version,no witness,7
+before,h-v4-lammps-51,AMBIT,Q1,physical input identity,no witness,8
+before,h-v4-lammps-51,AMBIT,Q3,login executions,correct,54
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16908,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16909,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16910,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16911,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16912,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16913,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16914,unknown,1
+before,h-v4-lammps-51,AMBIT,Q3,membership of submitted job 16915,correct,1
+before,h-v4-lammps-51,AMBIT,Q3,submitted job set,correct,41
+before,h-v4-lammps-51,AMBIT,Q3,submitted job set,unknown,13
+before,h-v4-lammps-51,AMBIT,Q7,failed step states and exits,correct,7
+before,h-v4-lammps-51,AMBIT,Q7,job submitting call,correct,1
+before,h-v4-lammps-51,AMBIT,Q7,job submitting call,unknown,7
+before,h-v4-lammps-51,V1,Q1,input content version,no witness,7
+before,h-v4-lammps-51,V1,Q1,input content version,unknown,1
+before,h-v4-lammps-51,V1,Q1,physical input identity,no witness,8
+before,h-v4-lammps-51,V1,Q3,login executions,unknown,54
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16908,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16909,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16910,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16911,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16912,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16913,unknown,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16914,correct,1
+before,h-v4-lammps-51,V1,Q3,membership of submitted job 16915,correct,1
+before,h-v4-lammps-51,V1,Q3,submitted job set,correct,2
+before,h-v4-lammps-51,V1,Q3,submitted job set,unknown,52
+before,h-v4-lammps-51,V1,Q7,failed step states and exits,unknown,7
+before,h-v4-lammps-51,V1,Q7,job submitting call,unknown,8
+before,h-v4-lammps-51,V2,Q1,input content version,no witness,7
+before,h-v4-lammps-51,V2,Q1,input content version,unknown,1
+before,h-v4-lammps-51,V2,Q1,physical input identity,no witness,8
+before,h-v4-lammps-51,V2,Q3,login executions,unknown,54
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16908,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16909,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16910,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16911,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16912,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16913,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16914,unknown,1
+before,h-v4-lammps-51,V2,Q3,membership of submitted job 16915,unknown,1
+before,h-v4-lammps-51,V2,Q3,submitted job set,unknown,54
+before,h-v4-lammps-51,V2,Q7,failed step states and exits,correct,7
+before,h-v4-lammps-51,V2,Q7,job submitting call,unknown,8
+before,h-v4-lammps-51,V3,Q1,input content version,no witness,7
+before,h-v4-lammps-51,V3,Q1,input content version,unknown,1
+before,h-v4-lammps-51,V3,Q1,physical input identity,no witness,8
+before,h-v4-lammps-51,V3,Q3,login executions,unknown,54
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16908,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16909,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16910,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16911,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16912,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16913,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16914,unknown,1
+before,h-v4-lammps-51,V3,Q3,membership of submitted job 16915,unknown,1
+before,h-v4-lammps-51,V3,Q3,submitted job set,unknown,54
+before,h-v4-lammps-51,V3,Q7,failed step states and exits,unknown,7
+before,h-v4-lammps-51,V3,Q7,job submitting call,unknown,8
+before,h-v4-lammps-51,V4,Q1,input content version,no witness,7
+before,h-v4-lammps-51,V4,Q1,input content version,unknown,1
+before,h-v4-lammps-51,V4,Q1,physical input identity,no witness,8
+before,h-v4-lammps-51,V4,Q3,login executions,correct,54
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16908,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16909,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16910,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16911,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16912,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16913,wrong,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16914,correct,1
+before,h-v4-lammps-51,V4,Q3,membership of submitted job 16915,correct,1
+before,h-v4-lammps-51,V4,Q3,submitted job set,correct,48
+before,h-v4-lammps-51,V4,Q3,submitted job set,wrong,6
+before,h-v4-lammps-51,V4,Q7,failed step states and exits,correct,7
+before,h-v4-lammps-51,V4,Q7,job submitting call,unknown,8
+before,h-v4-noaa-51,AMBIT,Q1,input content version,correct,8
+before,h-v4-noaa-51,AMBIT,Q1,physical input identity,no witness,8
+before,h-v4-noaa-51,AMBIT,Q3,login executions,correct,33
+before,h-v4-noaa-51,AMBIT,Q3,membership of submitted job 16907,correct,1
+before,h-v4-noaa-51,AMBIT,Q3,submitted job set,correct,33
+before,h-v4-noaa-51,AMBIT,Q7,failed step states and exits,correct,1
+before,h-v4-noaa-51,AMBIT,Q7,job submitting call,correct,1
+before,h-v4-noaa-51,V1,Q1,input content version,unknown,8
+before,h-v4-noaa-51,V1,Q1,physical input identity,no witness,8
+before,h-v4-noaa-51,V1,Q3,login executions,unknown,33
+before,h-v4-noaa-51,V1,Q3,membership of submitted job 16907,correct,1
+before,h-v4-noaa-51,V1,Q3,submitted job set,correct,1
+before,h-v4-noaa-51,V1,Q3,submitted job set,unknown,32
+before,h-v4-noaa-51,V1,Q7,failed step states and exits,unknown,1
+before,h-v4-noaa-51,V1,Q7,job submitting call,unknown,1
+before,h-v4-noaa-51,V2,Q1,input content version,unknown,8
+before,h-v4-noaa-51,V2,Q1,physical input identity,no witness,8
+before,h-v4-noaa-51,V2,Q3,login executions,unknown,33
+before,h-v4-noaa-51,V2,Q3,membership of submitted job 16907,unknown,1
+before,h-v4-noaa-51,V2,Q3,submitted job set,unknown,33
+before,h-v4-noaa-51,V2,Q7,failed step states and exits,correct,1
+before,h-v4-noaa-51,V2,Q7,job submitting call,unknown,1
+before,h-v4-noaa-51,V3,Q1,input content version,unknown,8
+before,h-v4-noaa-51,V3,Q1,physical input identity,no witness,8
+before,h-v4-noaa-51,V3,Q3,login executions,unknown,33
+before,h-v4-noaa-51,V3,Q3,membership of submitted job 16907,unknown,1
+before,h-v4-noaa-51,V3,Q3,submitted job set,unknown,33
+before,h-v4-noaa-51,V3,Q7,failed step states and exits,unknown,1
+before,h-v4-noaa-51,V3,Q7,job submitting call,unknown,1
+before,h-v4-noaa-51,V4,Q1,input content version,unknown,8
+before,h-v4-noaa-51,V4,Q1,physical input identity,no witness,8
+before,h-v4-noaa-51,V4,Q3,login executions,correct,33
+before,h-v4-noaa-51,V4,Q3,membership of submitted job 16907,correct,1
+before,h-v4-noaa-51,V4,Q3,submitted job set,correct,33
+before,h-v4-noaa-51,V4,Q7,failed step states and exits,correct,1
+before,h-v4-noaa-51,V4,Q7,job submitting call,unknown,1

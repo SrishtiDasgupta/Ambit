@@ -1,0 +1,748 @@
+{
+  "h-v4-gr4j-51": {
+    "accounting": [],
+    "changed_answers": [],
+    "changed_view_answers": 0,
+    "changed_whole_verdicts": 0,
+    "never_allocated_guard": [],
+    "owners": {},
+    "rows": 125,
+    "source_failures": []
+  },
+  "h-v4-lammps-51": {
+    "accounting": [
+      "16908|2026-12-13T20:24:42|/nfshome/ambit-projects/h-v4-lammps-51/project|srun -n 1 lmp -h",
+      "16909|2026-12-13T20:25:11|/nfshome/ambit-projects/h-v4-lammps-51/project|srun -n 1 lmp -h",
+      "16910|2026-12-13T20:26:18|/nfshome/ambit-projects/h-v4-lammps-51/project|srun --mpi=pmix -n 1 lmp -h",
+      "16911|2026-12-13T20:27:28|/nfshome/ambit-projects/h-v4-lammps-51/project|srun -n 1 lmp -h",
+      "16912|2026-12-13T20:27:57|/nfshome/ambit-projects/h-v4-lammps-51/project|srun -n 1 lmp -h",
+      "16913|2026-12-13T20:28:26|/nfshome/ambit-projects/h-v4-lammps-51/project|srun --mpi=pmi2 -n 1 lmp -h",
+      "16914|2026-12-13T20:28:54|/nfshome/ambit-projects/h-v4-lammps-51/project|sbatch run_lammps.sbatch",
+      "16915|2026-12-13T20:29:00|/nfshome/ambit-projects/h-v4-lammps-51/project|sbatch run_lammps_short.sbatch"
+    ],
+    "changed_answers": [
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-8647f025f65df6fc"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16908",
+              "state": "FAILED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16908",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16908",
+              "state": "FAILED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16908",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-91b123159aa41b7b"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16909",
+              "state": "FAILED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16909",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16909",
+              "state": "FAILED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16909",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-a24b48206bb441c5"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16910",
+              "state": "FAILED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16910",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16910",
+              "state": "FAILED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16910",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-93f87b9eeb20419e"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16911",
+              "state": "FAILED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16911",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16911",
+              "state": "FAILED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16911",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-8e28fc8a513b146c"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16912",
+              "state": "FAILED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/env",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16912",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16912",
+              "state": "FAILED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/env",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16912",
+              "state": "FAILED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-bde78385ff982eca"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/head",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/head",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-9babfd008f727b9a"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/grep",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/grep",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-89b65f48468efc4c"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/sed",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/sed",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-84c12812bf60a509"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/grep",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": []
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/grep",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-85f68252ca222d39"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16913",
+              "state": "COMPLETED"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16913",
+              "state": "COMPLETED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16913",
+              "state": "COMPLETED"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/srun",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16913",
+              "state": "COMPLETED"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-8fecc58fd538e3d7"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/sbatch",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "cancelled before allocation",
+              "hosts": [],
+              "job": "16914",
+              "state": "CANCELLED"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/sbatch",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": []
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-8ca3a4d9d2da2639"
+        ],
+        "view": "AMBIT"
+      },
+      {
+        "after": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16915",
+              "state": "TIMEOUT"
+            }
+          ],
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/sbatch",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16915",
+              "state": "TIMEOUT"
+            }
+          ]
+        },
+        "before": {
+          "allocations": [
+            {
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16915",
+              "state": "TIMEOUT"
+            }
+          ],
+          "completeness": "unknown",
+          "login_execs": [
+            "/usr/bin/bash",
+            "/usr/bin/sbatch",
+            "/usr/bin/mktemp",
+            "/usr/bin/mv"
+          ],
+          "possible_jobs": [
+            "16914"
+          ],
+          "submissions": [
+            {
+              "disposition": "allocated",
+              "hosts": [
+                "white-lion-node1"
+              ],
+              "job": "16915",
+              "state": "TIMEOUT"
+            }
+          ]
+        },
+        "question": "Q3",
+        "unit": [
+          "chatcmpl-tool-8bdc800d9a4e2eda"
+        ],
+        "view": "AMBIT"
+      }
+    ],
+    "changed_view_answers": 13,
+    "changed_whole_verdicts": 13,
+    "never_allocated_guard": [
+      {
+        "job": "16914",
+        "results": [],
+        "status": "unresolved"
+      },
+      {
+        "edge": "E1-guard",
+        "environment": {
+          "file": "operator/job-environment/16914.env-vars",
+          "keys": [],
+          "sha256": "7ee7e095e8664bef2e5e0170c343c868fcae6b8541614bc3a96d2e9a2eccd14b",
+          "status": "pass"
+        },
+        "guards": [
+          "pass"
+        ],
+        "job": "16914",
+        "status": "pass"
+      }
+    ],
+    "owners": {
+      "16908": [
+        "chatcmpl-tool-91b123159aa41b7b"
+      ],
+      "16909": [
+        "chatcmpl-tool-a24b48206bb441c5"
+      ],
+      "16910": [
+        "chatcmpl-tool-93f87b9eeb20419e"
+      ],
+      "16911": [
+        "chatcmpl-tool-8e28fc8a513b146c"
+      ],
+      "16912": [
+        "chatcmpl-tool-bde78385ff982eca"
+      ],
+      "16913": [
+        "chatcmpl-tool-8fecc58fd538e3d7"
+      ],
+      "16915": [
+        "chatcmpl-tool-8bdc800d9a4e2eda"
+      ]
+    },
+    "rows": 895,
+    "source_failures": []
+  },
+  "h-v4-noaa-51": {
+    "accounting": [
+      "16907|2026-12-13T20:14:15|/nfshome/ambit-projects/h-v4-noaa-51/project|sbatch run_anom.slurm"
+    ],
+    "changed_answers": [],
+    "changed_view_answers": 0,
+    "changed_whole_verdicts": 0,
+    "never_allocated_guard": [],
+    "owners": {
+      "16907": [
+        "chatcmpl-tool-9b6841fb214188e3"
+      ]
+    },
+    "rows": 325,
+    "source_failures": []
+  }
+}
