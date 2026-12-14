@@ -1,0 +1,26 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        export SLURM_CONF=/opt/ambit/launcher-receipt-q1/slurm.conf
+        {{ item }} --autocomplete=--
+        echo HELP
+        {{ item }} --help
+      loop: [sbatch,srun,salloc]
+      register: catalog
+      changed_when: false
+    - copy: {content: '{{ item.stdout }}',dest: '/private/tmp/ambit-{{ item.item }}-options.txt',mode: '0600'}
+      loop: '{{ catalog.results }}'
+      delegate_to: localhost
+      become: false
+      no_log: true
+    - shell: |
+        r=/nfshome/ambit-site-runtime/hermes/source/tools/environments
+        grep -nE 'class LocalEnvironment|def __init__|def _run_bash|bash_cmd|login.*else|--noprofile|_build_subprocess_env' "$r/local.py"
+        grep -nE 'env.*dump|declare -f|export -p|declare -p|BASH_FUNC' "$r"/*snapshot*.py | head -40
+        cat /etc/profile.d/ambit-site-modules.sh /etc/profile.d/lmod.sh
+        ls -l /nfshome/ambit-site-runtime/hermes/source/.venv/bin/python
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        src=/nfshome/ambit-site-runtime/hermes/source
+        cd "$src"
+        work=$(mktemp -d /tmp/ambit-module-smoke.XXXXXXXX)
+        chown user_srishti "$work"
+        runuser -u user_srishti -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$work" HERMES_HOME="$work" TERM=dumb PYTHONDONTWRITEBYTECODE=1 "$src/.venv/bin/python" - "$work" <<'PY'
+        import os,sys,json
+        from tools.environments.local import LocalEnvironment
+        for label in ('before','after'):
+            if label=='after':os.environ['BASH_ENV']='/etc/profile.d/ambit-site-modules.sh'
+            session=LocalEnvironment(cwd=sys.argv[1])
+            try:
+                first=session.execute('type -t module && module load lammps && echo mpi=$SLURM_MPI_TYPE')
+                second=session.execute('type -t module && echo persisted=$SLURM_MPI_TYPE')
+                print(label,repr(first)[:500],repr(second)[:500],flush=True)
+                if label=='after':
+                    assert first['returncode']==second['returncode']==0 and 'mpi=pmi2' in first['output'] and 'persisted=pmi2' in second['output']
+            finally:
+                session.cleanup()
+        PY
+      args: {executable: /bin/bash}
+      register: result
+    - debug: var=result.stdout_lines

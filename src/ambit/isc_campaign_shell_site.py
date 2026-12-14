@@ -380,7 +380,8 @@ def main() -> None:
                     wait_for(lambda: (ROOT/"reserve-watchdog.jsonl").exists(), seconds=10)
                     launch = json.loads((ROOT/"launch.json").read_bytes())
                     if setup["uid_capture"] and launch.get("launcher_binding_policy") == "observed-uid-v2":
-                        supervisor.ENV = dict(supervisor.ENV, SLURM_CONF="/opt/ambit/launcher-receipt-q1/slurm.conf")
+                        supervisor.ENV = dict(supervisor.ENV, SLURM_CONF="/opt/ambit/launcher-receipt-q1/slurm.conf",
+                                              BASH_ENV="/etc/profile.d/ambit-site-modules.sh")
                     receiver = None
                     if launch.get("cohort") == "option-b":
                         from isc_campaign_call_witness import BoundaryReceiver, STORE

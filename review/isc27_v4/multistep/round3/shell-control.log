@@ -1,0 +1,25 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  18:48:41 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  18:48:50 +0100 (0:00:09.119)       0:00:09.128 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "before {'output': 'function\\nmpi=pmi2\\n', 'returncode': 0, 'pipeline_status': [0], 'cwd_observed': True, 'cwd': '/tmp/ambit-module-smoke.NOza92Bi'} {'output': '', 'returncode': 1, 'pipeline_status': [1], 'cwd_observed': True, 'cwd': '/tmp/ambit-module-smoke.NOza92Bi'}",
+        "after {'output': 'function\\nmpi=pmi2\\n', 'returncode': 0, 'pipeline_status': [0], 'cwd_observed': True, 'cwd': '/tmp/ambit-module-smoke.NOza92Bi'} {'output': 'function\\npersisted=pmi2\\n', 'returncode': 0, 'pipeline_status': [0], 'cwd_observed': True, 'cwd': '/tmp/ambit-module-smoke.NOza92Bi'}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  18:48:50 +0100 (0:00:00.019)       0:00:09.147 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 9.12s
+debug ------------------------------------------------------------------- 0.02s

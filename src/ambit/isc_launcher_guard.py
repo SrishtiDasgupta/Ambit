@@ -98,33 +98,16 @@ def launcher_input(row: dict, *, compact_options: bool = False) -> int | None:
     launcher = row["filename"]
     if launcher not in ("/usr/bin/sbatch", "/usr/bin/srun", "/usr/bin/salloc"):
         return None
-    args = iter(argv[1:])
-    data = []
-    positional = None
-    value_options = {"-p", "-N", "-n", "-t", "-w", "-A", "-J", "-c", "-D",
-                     "--partition", "--nodes", "--ntasks", "--time", "--nodelist",
-                     "--account", "--job-name", "--cpus-per-task", "--chdir"}
-    for arg in args:
-        if arg == "--":
-            positional = next(args, None)
-            break
-        if not arg.startswith("-"):
-            positional = arg
-            break
-        opt, eq, attached = arg.partition("=")
-        if opt == "--nodefile" or launcher == "/usr/bin/srun" and opt in ("--input", "-i"):
-            operand = attached if eq else next(args, None)
-            if not operand:
-                return None
-            data.append(operand)
-        elif opt in value_options:
-            if not eq and next(args, None) is None:
-                return None
-        elif compact_options and len(arg) > 2 and arg[:2] in value_options:
-            # Slurm accepts a short value-taking option with its operand attached.
-            continue
-        elif opt not in {"--parsable", "--wait", "--exclusive", "--overcommit", "--verbose"}:
-            return None
+    from .slurm_launcher_options import parse_options
+    parsed = parse_options(Path(launcher).name, argv)
+    if parsed is None or parsed.values("wrap"):
+        return None
+    positional = parsed.operand
+    data = parsed.values("nodefile")
+    if launcher == "/usr/bin/srun":
+        data += parsed.values("input")
+    if any(not operand for operand in data):
+        return None
     if launcher == "/usr/bin/sbatch":
         if not positional or row.get("script_conflict") or ".." in Path(positional).parts:
             return None

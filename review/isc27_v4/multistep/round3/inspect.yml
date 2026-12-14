@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        py=/nfshome/ambit-site-runtime/hermes/source/tools/environments
+        grep -nE 'bash|env|shell|profile|def .*exec|def __init__|snapshot' "$py/local.py" | head -90
+        grep -nE 'bash|BASH_ENV|profile|snapshot|def .*exec' "$py/base.py" | head -100
+        ls -l /etc/profile.d/*mod* /etc/bash.bashrc /etc/profile
+        ls /usr/include/slurm | head
+        command -v gcc
+        sbatch --version
+        sbatch --autocomplete=--de 2>/dev/null | head
+        ls /usr/src
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

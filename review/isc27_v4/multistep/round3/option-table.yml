@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: directory}
+      register: tmp
+    - file: {path: '{{ tmp.path }}',mode: '0755'}
+    - copy: {src: option-table.gdb,dest: '{{ tmp.path }}/table.gdb',mode: '0444'}
+    - command:
+        argv: [runuser,-u,user_srishti,'--',gdb,-nx,-q,-batch,-x,'{{ tmp.path }}/table.gdb','--args','/usr/bin/{{ item }}','--help']
+      environment: {SLURM_CONF: /opt/ambit/launcher-receipt-q1/slurm.conf, DEBUGINFOD_URLS: ''}
+      loop: [sbatch,srun,salloc]
+      register: tables
+      changed_when: false
+      no_log: true
+    - copy: {content: "{{ item.stdout_lines | select('match','^TABLE ') | join('\n') }}",dest: '/private/tmp/ambit-r3-{{ item.item }}-table',mode: '0600'}
+      loop: '{{ tables.results }}'
+      no_log: true
+      become: false
+      delegate_to: localhost
