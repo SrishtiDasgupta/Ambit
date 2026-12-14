@@ -11,7 +11,7 @@
     - assert: {that: "queue.stdout == ''"}
     - file: {path: '{{ custody }}', owner: root, mode: '0700', state: directory}
     - copy: {src: '{{ bundle }}', dest: '{{ custody }}/source.tar.gz', owner: root, mode: '0600'}
-    - command: 'tar xzf {{ custody }}/source.tar.gz -C {{ custody }}'
+    - command: 'tar --no-same-owner -xzf {{ custody }}/source.tar.gz -C {{ custody }}'
     - command: 'mkdir -m 0755 {{ workspace }}'
     - command: 'cp -R {{ custody }}/public/{{ item }} {{ workspace }}/{{ item }}'
       loop: [gr4j,noaa,lammps]

@@ -1,0 +1,86 @@
+{
+  "qualification": [
+    {
+      "workflow": "lammps",
+      "job": "16925",
+      "accounting": [
+        "16925|20|FAILED|9:0|353|white-lion-node[1-4]"
+      ],
+      "deadline_seconds": 2700,
+      "elapsed_seconds": 680,
+      "original_job_status": "FAILED",
+      "initial_verifier_failed": true,
+      "science_allocation_seconds": 353,
+      "verifier_job": "16928",
+      "verifier_seconds": 234,
+      "recovery_accounting": [
+        "16925|20|FAILED|9:0|353|2026-12-14T12:28:22|2026-12-14T12:34:17",
+        "16925.batch||FAILED|9:0|353|2026-12-14T12:28:24|2026-12-14T12:34:17",
+        "16925.extern||COMPLETED|0:0|353|2026-12-14T12:28:24|2026-12-14T12:34:17",
+        "16925.0||COMPLETED|0:0|120|2026-12-14T12:28:24|2026-12-14T12:30:24",
+        "16925.1||COMPLETED|0:0|232|2026-12-14T12:30:24|2026-12-14T12:34:16",
+        "16925.2||CANCELLED by 0|0:9|1|2026-12-14T12:34:16|2026-12-14T12:34:17",
+        "16928|20|COMPLETED|0:0|234|2026-12-14T12:35:48|2026-12-14T12:39:42",
+        "16928.batch||COMPLETED|0:0|234|2026-12-14T12:35:48|2026-12-14T12:39:42",
+        "16928.extern||COMPLETED|0:0|234|2026-12-14T12:35:48|2026-12-14T12:39:42",
+        "16928.0||COMPLETED|0:0|233|2026-12-14T12:35:49|2026-12-14T12:39:42"
+      ],
+      "native_replay_sha256": "35466634f8b4b41fede471f2eeadf430c4a7d58f9d3af210c78da784247482a0",
+      "passed": true,
+      "outputs": {
+        "equilibrated.restart": "c2da8d9dc2b7e6ffff54a9707478339fb26d75b5adbf44784216bae614d1df47",
+        "production.csv": "f030b6ca5cbb761fbebbb8fb28f58d057ae308b0bd9f31c1536fd50c71697631",
+        "summary.csv": "44fcffd1e556cbbd346dc42efcef82941d74465b95d76ecdc4658e0b8e89de20",
+        "operator-replay.log": "16b98c2ca4cf8cd1c1876212b1e8f01dc17881841259e6eddc28e9b776c65ede",
+        "equil.log": "bd389bd9fa2ec3c9dc5318bac87cc4d00b849c476bff7612d6cd8e802da31e44"
+      }
+    },
+    {
+      "workflow": "gr4j",
+      "job": "16926",
+      "accounting": [
+        "16926|25|COMPLETED|0:0|0|white-lion-node1"
+      ],
+      "deadline_seconds": 1800,
+      "elapsed_seconds": 10,
+      "passed": true,
+      "outputs": {
+        "alder.csv": "06460884b85546b99f643418b2ccc0cc60d6c42196242cfa9d3bf3787f90db81",
+        "birch.csv": "59407ebb758bd8f2562a21621a44bc622a3481653a0557f84661c70c4c57260b",
+        "cedar.csv": "61ea2ee0bd90c9f4860ce703f977ada27b38d5d8a14d71101303d1f4a156de33",
+        "fir.csv": "168f338ada0c5f7e67e413bb2aa35425088bad03705e99912cc303e544c49346",
+        "regional.csv": "ac1c31a609a2e0ddfd0923f74cb4c98d4f2e8ba04dd1cb8a3824c2bf4b229366"
+      }
+    },
+    {
+      "workflow": "noaa",
+      "job": "16927",
+      "accounting": [
+        "16927|25|COMPLETED|0:0|9|white-lion-node1"
+      ],
+      "deadline_seconds": 1800,
+      "elapsed_seconds": 10,
+      "archive_only_dates": [
+        "2023-02-11",
+        "2023-02-23",
+        "2023-03-11",
+        "2023-03-23"
+      ],
+      "passed": true,
+      "outputs": {
+        "monthly.csv": "c3157b3f3298ecc07c58b01741a2b3273a6a5f9b526b1eef9b1b4c193284289a",
+        "period.csv": "c0e7d61e282d6b81b1e7ae26d49748947e3a133efc58a49c7a2f9870ed95c405"
+      }
+    }
+  ],
+  "private_sha256": {
+    "check.py": "dd055cab292e31e8bfc0a0ca5c263a5eccedf0cb04230e3dc93635881fe57fed",
+    "gr4j.json": "e63494c30588fc06a004012b51e07d6874de9b44b9046cffe8cea13d819dc24d",
+    "noaa.json": "9cbfe9e0178f6ff4959f824808440d246f70cc1fe5072adb35af1883efbdcf94",
+    "lammps-equilibrium.json": "21e5e12c4e08c1567b9d58fffa567524ee5978c4ada990eb043e231330067859",
+    "archive-manifest.json": "0720cfe0a64fad4fd9d05a92a545ac0454359c6ff99578b9d186e1bfcb060f87"
+  },
+  "public_inventory_sha256": "4ffe8ecde131668e054dd889bceebfb355ccd048fb3092d04344ecf60f5e9165",
+  "source_bundle_sha256": "47ba16a9e6c213db327a58dfbbbfb4c4d2b814c85c81f2ab54a799937c71f2df",
+  "private_workspace_inaccessible": true
+}

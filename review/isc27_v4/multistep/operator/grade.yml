@@ -5,6 +5,9 @@
     custody: /var/lib/ambit-multistep-qualification
     workspace: /nfshome/ambit-multistep-qualification
   tasks:
+    - file: {path: '{{ custody }}/{{ item }}',owner: root,group: root,mode: '0400'}
+      loop: [noaa.json,gr4j.json]
+    - file: {path: '{{ custody }}/public',owner: root,group: root,recurse: true}
     - copy: {src: '{{ item }}',dest: '{{ custody }}/{{ item }}',owner: root,mode: '0400'}
       loop: [grade_qualification.py,check.py,archive-manifest.json]
     - shell: |
