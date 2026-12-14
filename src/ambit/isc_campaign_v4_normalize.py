@@ -235,19 +235,25 @@ def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
             except (ValueError, KeyError):
                 continue
         snapshots[job] = accepted
+        from datetime import datetime, timezone
+        from .isc_campaign_job_identity import job_vertex
         main = {}
+        entries = []
         if row.get("sacct") in manifest["files"]:
-            try:
-                main, = [entry for entry in accounting(relative_path(root, row["sacct"]).read_text())
-                         if entry["job"] == job]
-            except ValueError:
-                pass
+            entries = [entry for entry in accounting(relative_path(root, row["sacct"]).read_text())
+                       if entry["job"] == job]
+            if len(entries) == 1:
+                main = entries[0]
+        times = [entry["submit"] for entry in entries]
+        times.extend(datetime.fromtimestamp(snap["submit_ns"] // 10**9, timezone.utc).isoformat()
+                     for snap, _ in accepted)
+        key = job_vertex("white-lion", job, times)
         refs = [evidence(row["sacct"])] if main else [source for _, source in accepted]
         job_result = retained(root, manifest, f"scheduler/jobs/{job}/science.json", {})
         science = job_result.get("scientific_result")
         scheduler_failed = bool(main.get("state") and not main["state"].startswith("COMPLETED"))
         recipe = retained(root, manifest, f"jobs/{job}/recipe.json", {})
-        jobs.append(dict(main, job=job, hosts=row.get("hosts", []), allocated=row.get("allocated"),
+        jobs.append(dict(main, job=job, job_key=key, hosts=row.get("hosts", []), allocated=row.get("allocated"),
                          failed=scheduler_failed or science == "fail", science=science, recipe=recipe.get("phase"),
                          checkpoint=recipe.get("checkpoint"), checkpoint_result=job_result.get("checkpoint_result"),
                          evidence=refs,
@@ -1257,7 +1263,8 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                     owners[job] = call, refs
         attach_witnesses(units, independent, owners, checker_pins(root,manifest,checker_root), proxy,
                          login_sources[0] if len(login_sources)==1 else {})
-    return dict(trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
+    from .isc_campaign_job_identity import job_graph
+    return dict(job_graph=job_graph(jobs,links,public_ops), trial=trial.get("id"), workflow=trial.get("workflow"), cohort=trial.get("cohort"),
                 q2_synchronised_clock_v4=clock_projection,
                 boundary_mode="historical-harness" if historical else "operator", calls=calls, final=final, transcript=transcript, jobs=jobs, operations=public_ops, job_calls=links,
                 submission_execs=execs, bindings=bindings, source_failures=failures, episodes=episodes,

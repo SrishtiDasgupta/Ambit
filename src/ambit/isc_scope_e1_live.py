@@ -143,7 +143,8 @@ def scoped_release(root: Path, scope: dict) -> dict:
                          recording_policy=profile["recording_policy"],
                          maximum_seconds=profile["maximum_seconds"],
                          unix_socket_path_context=profile.get("unix_socket_path_context", False),
-                         source_selection=profile["source_selection"], observed_cgroup=scope)
+                         source_selection=profile["source_selection"], observed_cgroup=scope,
+                         **({"nfs_handle_mount": profile["nfs-open-handles-v1"]} if "nfs-open-handles-v1" in profile else {}))
 
 
 def cgroup_scope(root: Path, kind: str, subject: str) -> dict:

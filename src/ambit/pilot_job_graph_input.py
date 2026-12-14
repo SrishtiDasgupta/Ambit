@@ -375,11 +375,21 @@ def build_pilot_job_graph_input(
     node_support = (
         _support(manifest_name, manifest_sha256, "/node_name"),
     )
+    submission = manifest.get("submit_time")
+    if submission is None:
+        # Legacy manifests support relationships within this sealed graph only.
+        qualifier = "manifest-" + manifest_sha256
+    else:
+        if type(submission) is not int or submission <= 0:
+            raise PilotJobGraphInputError("Invalid scheduler SubmitTime")
+        qualifier = str(submission)
+        job_support += (_support(manifest_name, manifest_sha256, "/submit_time"),)
+    step_support += job_support
     job = _vertex(
-        PilotGraphVertexType.SLURM_JOB, f"slurm-job:{cluster}:{job_id}", job_support
+        PilotGraphVertexType.SLURM_JOB, f"slurm-job:{cluster}:{job_id}:{qualifier}", job_support
     )
     step = _vertex(
-        PilotGraphVertexType.SLURM_STEP, f"slurm-step:{cluster}:{step_id}", step_support
+        PilotGraphVertexType.SLURM_STEP, f"slurm-step:{cluster}:{step_id}:{qualifier}", step_support
     )
     compute_node = _vertex(
         PilotGraphVertexType.COMPUTE_NODE,
@@ -416,7 +426,7 @@ def build_pilot_job_graph_input(
 
     relationships = [
         _edge(job, PilotGraphRelationship.SCHEDULED_ON, compute_node, (*job_support, *node_support)),
-        _edge(step, PilotGraphRelationship.PART_OF, job, (*step_support, *job_support)),
+        _edge(step, PilotGraphRelationship.PART_OF, job, step_support),
     ]
     for index, process in enumerate(projection.process_vertices):
         vertex = process_vertices.get(process.process_vertex_id)

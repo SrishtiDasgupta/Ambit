@@ -301,3 +301,17 @@ def test_weak_process_or_unresolved_parent_source_cannot_be_silently_dropped() -
             reconciliation=unresolved,
             reconciliation_sha256=reconciliation_sha,
         )
+
+
+def test_recycled_job_number_has_distinct_job_and_step_identities() -> None:
+    manifest, _, projection, projection_sha, reconciliation, reconciliation_sha = _inputs()
+    identities = []
+    for stamp in (1797300000,1797400000):
+        manifest["submit_time"] = stamp
+        result = build_pilot_job_graph_input(manifest=manifest,manifest_sha256=_manifest_sha256(manifest),
+            projection=projection,projection_sha256=projection_sha,reconciliation=reconciliation,
+            reconciliation_sha256=reconciliation_sha)
+        vertices = [v for v in result.vertices if v.vertex_type in {PilotGraphVertexType.SLURM_JOB,PilotGraphVertexType.SLURM_STEP}]
+        assert all(any(s.json_pointer=="/submit_time" for s in v.support_references) for v in vertices)
+        identities.append({v.canonical_identity for v in vertices})
+    assert identities[0].isdisjoint(identities[1])

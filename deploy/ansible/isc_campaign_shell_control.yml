@@ -13,6 +13,8 @@
       {{ 1800 if (campaign_slot | default('')) is match('^h-v4-(noaa|gr4j|lammps)-8[123]$') else 900 if (qualification_subset | default('all')) == 'rehearsal' and
          (lookup('file', local + '/launch.json') | from_json).workflow == 'lammps' else 0 }}
     worker_helper: '{{ qualification_worker_helper | default("src/ambit/isc_scope_e1_live.py") }}'
+    reconciliation: 'review/isc27_v4/reconciliation'
+    use_nfs_handles: "{{ observer_stage == 'stage_f24' and (campaign_slot is defined or qualification_subset | default('') == 'name-independent') }}"
     candidate_file: '{{ qualification_candidate | default("review/isc27_v4/" + observer_stage + "/candidate.json") }}'
   tasks:
     - ansible.builtin.assert:
@@ -50,8 +52,7 @@
         mode: '0444'
       loop:
         - {src: src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
-        - {src: '{{ candidate_file }}', leaf: candidate.json}
-        - {src: 'review/isc27_v4/{{ observer_stage }}/release_bundle/runtime.pyz', leaf: runtime.pyz}
+        - {src: "{{ reconciliation + '/runtime.pyz' if use_nfs_handles | bool else 'review/isc27_v4/' + observer_stage + '/release_bundle/runtime.pyz' }}", leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
         - {src: src/ambit/isc_launcher_object_catalog.py, leaf: isc_launcher_object_catalog.py}
@@ -62,6 +63,12 @@
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
         - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
+    - name: Bind the capture runtime and native artifacts to this trial
+      ansible.builtin.copy:
+        content: "{{ ((lookup('file',repo+'/'+candidate_file) | from_json) | combine(lookup('file',repo+'/'+reconciliation+'/capture-overlay.json') | from_json) if use_nfs_handles | bool else (lookup('file',repo+'/'+candidate_file) | from_json)) | to_json }}"
+        dest: '{{ remote }}/candidate.json'
+        owner: root
+        mode: '0444'
     - ansible.builtin.copy:
         content: >-
           {{ {"release": (lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") | from_json),

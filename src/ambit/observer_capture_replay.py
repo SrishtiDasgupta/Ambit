@@ -300,6 +300,10 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                     if mount_match_count != mount_report['matched']:
                         raise ValueError('checkpoint mount report count disagrees with archive')
                     write_new(directory / CHECKPOINT_MOUNTS, payloads[mount_source])
+                from .nfs_open_identity import DOMAIN, POLICY, SIDECAR
+                if channel == 'filesystem' and POLICY in profile:
+                    for sidecar in (DOMAIN, SIDECAR):
+                        write_new(partial / sidecar, payloads[sidecar])
                 for basename in ('context.jsonl', 'runtime-provenance.json', 'collector-terminal.json',
                         'terminal.json', 'collector.stderr', 'collector.stdout', 'collector-output-health.json'):
                     key = channel + '/' + basename

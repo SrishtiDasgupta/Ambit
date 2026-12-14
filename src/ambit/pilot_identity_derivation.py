@@ -205,6 +205,8 @@ def derive_pilot_identity(
                 ),
                 "artifacts": artifacts,
             }
+        if verified.submit_time is not None:
+            manifest["submit_time"] = verified.submit_time
         if ancestry.verified_parent_links:
             manifest["verified_parent_link_count"] = len(
                 ancestry.verified_parent_links

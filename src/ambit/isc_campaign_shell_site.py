@@ -22,7 +22,7 @@ HERMES_PYTHON = Path("/nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/
 def prepare(root: Path) -> dict:
     from isc_f2_restoration_check import CONFIG_PIN, collect, sha
     from isc_scope_e1_live import BASE, OWNER
-    from src.ambit.slurm_observer_release import stage_release, verify_release
+    from src.ambit.slurm_observer_release import verify_release
 
     host = os.uname().nodename
     request = json.loads((root / "restoration.json").read_bytes())
@@ -69,6 +69,8 @@ def prepare(root: Path) -> dict:
             expected_helper = site["login"]["/nfshome/ambit-live-round1/src/ambit/" + helper + ".py"]
             if uid_candidate and helper == "isc_campaign_shell_site":
                 expected_helper = candidate["operator_sha256"]
+            if helper == "isc_scope_e1_live" and "nfs-open-handles-v1" in candidate:
+                expected_helper = candidate["worker_launcher_sha256"]
             if uid_candidate and helper == "isc_campaign_trial_lifecycle":
                 expected_helper = candidate.get("trial_lifecycle_sha256", expected_helper)
             if sha(path) != expected_helper:
@@ -108,12 +110,19 @@ def prepare(root: Path) -> dict:
             if sha(source) != native[collector]:
                 raise ValueError("Installed UDP collector digest mismatch")
         shutil.copyfile(source, incoming / artifact)
-    release = stage_release(incoming, BASE, pins, storage_policy=storage,
-                            recording_policy=profile["recording_policy"],
-                            filesystem_ring_capacity_bytes=profile["filesystem_ring_capacity_bytes"],
-                            source_selection=profile["source_selection"],
-                            maximum_seconds=profile["maximum_seconds"],
-                            unix_socket_path_context=profile.get("unix_socket_path_context", False))
+    extension = candidate.get("nfs-open-handles-v1")
+    if extension is None:
+        from src.ambit.slurm_observer_release import stage_release
+        release = stage_release(incoming, BASE, pins, storage_policy=storage,
+                                recording_policy=profile["recording_policy"],
+                                filesystem_ring_capacity_bytes=profile["filesystem_ring_capacity_bytes"],
+                                source_selection=profile["source_selection"],
+                                maximum_seconds=profile["maximum_seconds"],
+                                unix_socket_path_context=profile.get("unix_socket_path_context", False))
+    else:
+        from src.ambit.isc_campaign_capture_release import stage_campaign_capture
+        release = stage_campaign_capture(incoming, BASE, pins, profile, storage, extension[host])
+    pins = release["artifacts"]
     shutil.copyfile(predecessor/"observer.so", root/"observer.so")
     shutil.copyfile(next(iter(setup["poll_artifacts"]["poll100.so"])), root/"poll100.so")
     (root/"cadence.json").write_text(json.dumps({"dns_adapter_sha256": sha(root/"poll100.so")}))

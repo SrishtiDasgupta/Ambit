@@ -53,6 +53,7 @@ class VerifiedPilotProcessEvidence:
     scope_evidence: PilotProcessScopeEvidence
     verified_anchors: tuple[VerifiedProcessAnchor, ...]
     verified_parent_links: tuple[VerifiedProcessParentLink, ...]
+    submit_time: int | None = None
 
 
 def _canonical(value: object) -> bytes:
@@ -397,6 +398,19 @@ def load_verified_pilot_process_evidence(
             raise PilotProcessScopeLoaderError(
                 "legacy verification record contains parent evidence"
             )
+    submit_time = None
+    if "scontrol.stdout.json" in job_members:
+        raw = json.loads(job_members["scontrol.stdout.json"])
+        for record in raw.get("jobs", []):
+            if (record.get("cluster"),record.get("job_id")) != (job_scheduler["cluster_name"],outcome.job_id):
+                continue
+            field = record.get("submit_time")
+            if isinstance(field, dict) and field.get("set") is True and field.get("infinite") is False:
+                field = field.get("number")
+            if type(field) is int and field > 0:
+                if submit_time is not None:
+                    raise PilotProcessScopeLoaderError("Repeated scheduler job identity")
+                submit_time = field
     return VerifiedPilotProcessEvidence(
         outcome=outcome,
         run_outcome_sha256=hashlib.sha256(outcome_payload).hexdigest(),
@@ -405,6 +419,7 @@ def load_verified_pilot_process_evidence(
         scope_evidence=scope_evidence,
         verified_anchors=tuple(anchors),
         verified_parent_links=tuple(parent_links),
+        submit_time=submit_time,
     )
 
 

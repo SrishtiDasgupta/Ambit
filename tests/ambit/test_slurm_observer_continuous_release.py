@@ -161,3 +161,15 @@ def test_burst_capacity_is_explicit_and_bound_to_the_release(tmp_path):
         filesystem_ring_capacity_bytes=16_777_216, trusted_uid=os.geteuid())
     assert verify_release(parent / candidate['release_id'], trusted_uid=os.geteuid()) == candidate
     assert candidate['capture_profile']['filesystem_ring_capacity_bytes'] == 16_777_216
+
+
+def test_nfs_handle_profile_has_independent_release_identity(tmp_path):
+    incoming,parent,pins=inputs(tmp_path)
+    storage=policy(tmp_path)
+    plain=build_release(pins,storage_policy=storage)
+    release=stage_release(incoming,parent,pins,storage_policy=storage,nfs_handle_mount="/nfshome",
+                          trusted_uid=os.geteuid())
+    assert release["release_id"]!=plain["release_id"]
+    assert verify_release(parent/release["release_id"],trusted_uid=os.geteuid())==release
+    with pytest.raises(ValueError):
+        build_release(pins,nfs_handle_mount="/nfshome")

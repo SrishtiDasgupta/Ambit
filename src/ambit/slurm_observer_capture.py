@@ -86,6 +86,12 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
             *(role + '_sha256' for role in _ROLES)}
     if continuous:
         keys.add('storage')
+        from .nfs_open_identity import POLICY
+        if POLICY in value:
+            keys.add(POLICY)
+            path = value[POLICY]
+            if not isinstance(path, str) or not path.startswith('/') or str(Path(path)) != path or '..' in Path(path).parts:
+                raise ValueError('invalid NFS mount to pin')
         if 'observed_cgroup' in value:
             keys.add('observed_cgroup')
             value['observed_cgroup'] = decode_scope(value['observed_cgroup'])
@@ -408,6 +414,7 @@ def run_passive_node_capture(
     finally:
         if parent >= 0:
             os.close(parent)
+    nfs_mount_fd = None
     handles = {}
     storage = None
     storage_result = None
@@ -478,7 +485,13 @@ def run_passive_node_capture(
                 raise ValueError('passive capture setup was explicitly stopped')
             directory = destination / name
             directory.mkdir(mode=0o700)
+            collector_env = env
             if name == 'filesystem':
+                from .nfs_open_identity import POLICY, DOMAIN, SIDECAR, mount_domain
+                if POLICY in profile:
+                    nfs_mount_fd = os.open(profile[POLICY], os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+                    _write(destination / DOMAIN, mount_domain(nfs_mount_fd, host, boot))
+                    collector_env = dict(env, AMBIT_NFS_FH_OUTPUT=str(destination / SIDECAR))
                 platform = platform_fixture
                 if platform is None:
                     platform = FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
@@ -518,7 +531,7 @@ def run_passive_node_capture(
                     handles[name] = subprocess.Popen(command,
                         stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
                         pass_fds=(write_fd, record_write) if continuous else (write_fd,),
-                        env=env, close_fds=True)
+                        env=collector_env, close_fds=True)
             except BaseException:
                 os.close(read_fd)
                 raise
@@ -637,6 +650,10 @@ def run_passive_node_capture(
                         raise
                     codes[name] = None
                 failures[name] = {'returncode': codes[name], 'reason': 'owned-collector-stop-timeout'}
+        if nfs_mount_fd is not None:
+            os.close(nfs_mount_fd)
+            if not (destination / SIDECAR).is_file():
+                errors.append({'error_type': 'MissingNFSHandleStream', 'detail': SIDECAR})
         for descriptor in record_descriptors:
             os.close(descriptor)
         if storage is not None:

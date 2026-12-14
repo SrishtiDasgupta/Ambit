@@ -1,0 +1,72 @@
+{
+  "nfs-open-handles-v1": {
+    "white-lion-login": {
+      "artifacts": {
+        "filesystem_bpf": {
+          "path": "/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+          "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+        },
+        "filesystem_collector": {
+          "path": "/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+          "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+        }
+      },
+      "mount": "/nfshome"
+    },
+    "white-lion-node1": {
+      "artifacts": {
+        "filesystem_bpf": {
+          "path": "/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+          "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+        },
+        "filesystem_collector": {
+          "path": "/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+          "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+        }
+      },
+      "mount": "/nfshome"
+    },
+    "white-lion-node2": {
+      "artifacts": {
+        "filesystem_bpf": {
+          "path": "/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+          "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+        },
+        "filesystem_collector": {
+          "path": "/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+          "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+        }
+      },
+      "mount": "/nfshome"
+    },
+    "white-lion-node3": {
+      "artifacts": {
+        "filesystem_bpf": {
+          "path": "/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+          "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+        },
+        "filesystem_collector": {
+          "path": "/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+          "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+        }
+      },
+      "mount": "/nfshome"
+    },
+    "white-lion-node4": {
+      "artifacts": {
+        "filesystem_bpf": {
+          "path": "/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+          "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+        },
+        "filesystem_collector": {
+          "path": "/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+          "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+        }
+      },
+      "mount": "/nfshome"
+    }
+  },
+  "operator_sha256": "fcd756353f7908175deb101312389af1dcd944c6d6fd94a7a3de6f553ca7e23c",
+  "runtime_sha256": "15f86de65eec669e392df217f0472297c0af20ebfba4f52ead3bbf1f0858bdb7",
+  "worker_launcher_sha256": "0f8c9ecc61b452b2d7fd855e2634b214d7d5afa343558b876106050a43797dbd"
+}

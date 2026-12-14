@@ -104,6 +104,9 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
         allowed = {'replay.json', 'capture-profile.json', 'capture-binding.json',
                    'capture-terminal.json', 'capture-storage-report.json',
                    'filesystem/collector.stdout'}
+        from .nfs_open_identity import DOMAIN, POLICY, SIDECAR
+        if POLICY in profile:
+            allowed.update((DOMAIN,SIDECAR))
         recording = profile.get('recording_policy')
         async_output = recording is not None and recording.get('filesystem_output_mode') == 'native-async-v0.1'
         if async_output:
@@ -158,6 +161,11 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
                         terminal, json.loads(payloads['capture-storage-report.json']), set(channels))))):
             raise ValueError('reconstruction shutdown status disagrees with sealed capture')
         result = audit_native_sources(profile, binding, terminal, payloads)
+        if POLICY in profile:
+            from .nfs_open_identity import handle_index
+            from .study_history_noaa import file_records
+            index = handle_index(payloads, binding['source_host'], file_records(payloads))
+            result['nfs_verified_successful_opens'] = len(index)
         if mount_summary is not None:
             result['checkpoint_mount_observations'] = mount_summary
         result.update(replay_manifest_sha256=replay_manifest_sha256,

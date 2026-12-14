@@ -37,7 +37,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
                   unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
-                  source_selection: str | None = None, observed_cgroup: dict | None = None) -> dict:
+                  source_selection: str | None = None, observed_cgroup: dict | None = None,
+                  nfs_handle_mount: str | None = None) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
@@ -67,6 +68,10 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         schema = _CONTINUOUS_SCHEMA
     recipe = dict(schema_version=schema, artifacts=dict(pins), bounds=bounds,
                   cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', dns_server_port=53)
+    if nfs_handle_mount is not None:
+        if storage_policy is None:
+            raise ValueError('NFS handle capture requires continuous storage')
+        recipe['nfs-open-handles-v1'] = nfs_handle_mount
     if storage_policy is not None:
         recipe['storage'] = storage_policy
     if filesystem_ring_capacity_bytes is not None:
@@ -94,6 +99,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
     profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
                    **bounds, cluster_name='white-lion',
                    capture_cgroup='/sys/fs/cgroup', dns_server_port=53)
+    if nfs_handle_mount is not None:
+        profile['nfs-open-handles-v1'] = nfs_handle_mount
     if storage_policy is not None:
         profile['storage'] = storage_policy
     if filesystem_ring_capacity_bytes is not None:
@@ -129,7 +136,8 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
                   unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
-                  source_selection: str | None = None, observed_cgroup: dict | None = None) -> dict:
+                  source_selection: str | None = None, observed_cgroup: dict | None = None,
+                  nfs_handle_mount: str | None = None) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
@@ -139,7 +147,7 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
         filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy,
         maximum_seconds=maximum_seconds, unix_socket_path_context=unix_socket_path_context,
         filesystem_capture_cgroup=filesystem_capture_cgroup, source_selection=source_selection,
-        observed_cgroup=observed_cgroup)
+        observed_cgroup=observed_cgroup, nfs_handle_mount=nfs_handle_mount)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -187,7 +195,8 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
         filesystem_capture_cgroup=value.get('capture_profile', {}).get('filesystem_capture_cgroup'),
         source_selection=value.get('capture_profile', {}).get('source_selection'),
         maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200),
-        observed_cgroup=value.get('capture_profile', {}).get('observed_cgroup'))
+        observed_cgroup=value.get('capture_profile', {}).get('observed_cgroup'),
+        nfs_handle_mount=value.get('capture_profile', {}).get('nfs-open-handles-v1'))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
     files = _files(release)
@@ -220,6 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--recording-policy-sha256')
     parser.add_argument('--maximum-seconds', type=int, default=7200)
     parser.add_argument('--unix-socket-path-context', action='store_true')
+    parser.add_argument('--nfs-handle-mount')
     parser.add_argument('--filesystem-capture-cgroup')
     parser.add_argument('--source-selection')
     parser.add_argument('--observed-cgroup', type=Path)
@@ -262,7 +272,7 @@ def main(argv: list[str] | None = None) -> int:
         filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy,
         maximum_seconds=args.maximum_seconds, unix_socket_path_context=args.unix_socket_path_context,
         filesystem_capture_cgroup=args.filesystem_capture_cgroup, source_selection=args.source_selection,
-        observed_cgroup=observed_cgroup)
+        observed_cgroup=observed_cgroup, nfs_handle_mount=args.nfs_handle_mount)
     print(json.dumps(result, sort_keys=True))
     return 0
 

@@ -1,0 +1,13 @@
+{
+  "mount": "/nfshome",
+  "artifacts": {
+    "filesystem_collector": {
+      "path": "/var/tmp/ambit-nfs-qual121202/filesystem-prototype",
+      "sha256": "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    },
+    "filesystem_bpf": {
+      "path": "/var/tmp/ambit-nfs-qual121202/filesystem-prototype.bpf.o",
+      "sha256": "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    }
+  }
+}
