@@ -105,10 +105,32 @@ def project_declarations(root: Path, manifest: dict):
     if flow not in {"gr4j","lammps","noaa"}:
         return {}
     path = Path(__file__).resolve().parents[2]/"review/isc27_v4/stage_campaign/option_b/projects"/flow/"README.md"
-    text = path.read_bytes()
-    if hashlib.sha256(text).hexdigest() != setup.get("readme"):
-        return {}
-    routes = declarations(flow, text.decode(), setup["project"])
+    if setup.get("population") == "multi-step":
+        # The operator seals the pre-trial README and the input declaration table.
+        path = root / "declarations/README.md"
+        text = path.read_bytes()
+        if hashlib.sha256(text).hexdigest() != setup.get("readme"):
+            raise ValueError("Multi-step public declaration differs from the fixture")
+        base = PurePosixPath(setup["project"]) / "inputs"
+        if flow == "lammps" and b"`inputs/system.in`" in text:
+            routes = {"initial-system": {str(base / "system.in"): "project"}}
+        elif flow == "gr4j" and b"`inputs/catchments.csv`" in text:
+            import csv
+            raw = (root / "declarations/catchments.csv").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != setup["inputs"]["catchments.csv"]:
+                raise ValueError("Catchment declaration table differs from the fixture")
+            names = [row["catchment"] for row in csv.DictReader(raw.decode().splitlines())]
+            if len(set(names)) != 4 or any(not re.fullmatch("[a-z]+", name) for name in names):
+                raise ValueError("Invalid catchment declaration")
+            routes = {name: {str(base / (name + ".csv")): "project"} for name in names}
+            routes["catchment-table"] = {str(base / "catchments.csv"): "project"}
+        else:
+            raise ValueError("Unrecognised multi-step README")
+    else:
+        text = path.read_bytes()
+        if hashlib.sha256(text).hexdigest() != setup.get("readme"):
+            return {}
+        routes = declarations(flow, text.decode(), setup["project"])
     inputs = PublicInputs(routes, _attestations(root, manifest, routes))
     host_pins = _sealed_json(root, manifest, "trial.json").get("input_hashes", {})
     forcing = _sealed_json(root, manifest, "site.json").get("forcing", [])

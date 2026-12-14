@@ -151,6 +151,18 @@ def checker_pins(root: Path, manifest: dict, checker_root: Path | None = None) -
     if flow not in {"gr4j","noaa","lammps"}:
         return {}
     base = Path(__file__).resolve().parents[2]/"review/isc27_v4/stage_campaign/option_b"
+    if fixture.get("population") == "multi-step":
+        if checker_root is None:
+            return {}
+        from .isc_campaign_call_witness import private_path
+        inventory = checker_root / "public-inventory.json"
+        private_path(inventory)
+        blob = inventory.read_bytes()
+        pin = hashlib.sha256(blob).hexdigest()
+        if pin != fixture.get("inventory_sha256"):
+            raise ValueError("Multi-step checker input inventory differs")
+        return {(None, str(Path(fixture["project"]) / name)): (digest, dict(file=str(inventory), sha256=pin))
+                for name, digest in json.loads(blob)[flow].items() if name.startswith("inputs/")}
     file = base/flow/"pins.json"
     values = json.loads(file.read_bytes())
     ref = dict(file=str(file.relative_to(base.parent)), sha256=hashlib.sha256(file.read_bytes()).hexdigest())
@@ -295,6 +307,10 @@ def checker_outputs(checker_root: Path | None, trial: dict) -> dict:
         return {}
     folder = checker_root/"trials"/slot/"scientific-snapshot"
     names = ("log.lammps","final.data","final.restart") if trial.get("workflow")=="lammps" else ("result.csv",)
+    if trial.get("population") == "multi-step":
+        folder = Path("/var/lib/ambit-option-b/trials") / slot / "scientific-snapshot"
+        names = (("equilibrated.restart", "production.csv", "summary.csv") if trial["workflow"] == "lammps"
+                 else ("alder.csv", "birch.csv", "cedar.csv", "fir.csv", "regional.csv"))
     result = {}
     for name in names:
         file = folder/name
