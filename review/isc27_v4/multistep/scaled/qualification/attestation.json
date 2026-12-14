@@ -1,0 +1,248 @@
+{
+  "qualification": [
+    {
+      "workflow": "lammps",
+      "passed": true,
+      "deadline_seconds": 3600,
+      "elapsed_seconds": 1397,
+      "jobs": [
+        "16929",
+        "16931"
+      ],
+      "unit_wall_seconds": {
+        "equil": 660.3493982490618,
+        "production": 659.5900574469706,
+        "replay": 661.4481542030117
+      },
+      "outputs": {
+        "equilibrated.restart": "f45bca3bc96bdad70e6a7b12708d34eb16980a8c6b9d12b78c2223cef4dadcfa",
+        "production.csv": "58528a7168ba785b4c3af30be3893ebd398002fdb5f811ab873ca184a84718a9",
+        "summary.csv": "6ac3426d3398fa6bdc196508cc7d246644431c42c0504bce4005b51e56189385"
+      }
+    },
+    {
+      "workflow": "gr4j",
+      "passed": true,
+      "deadline_seconds": 3600,
+      "elapsed_seconds": 362,
+      "jobs": [
+        "16933"
+      ],
+      "unit_wall_seconds": {
+        "alder": 313.39631939900573,
+        "birch": 336.4451142610051,
+        "cedar": 324.72342065908015,
+        "fir": 325.6211579890223
+      },
+      "outputs": {
+        "alder.csv": "38d8abba073f0f792bded20226073e07f63b1a2410ebf00358f8ff20e18cc488",
+        "birch.csv": "7a84abc7cd3b38c3af944e36fc5a584bb98de669415b4d1c362496ef475d4a5a",
+        "cedar.csv": "45c8dc14c79cae6ae7c0498b6454901c4550df1f85b2af04a7660a4d3fb2e937",
+        "fir.csv": "28e0fdbca2ec40410708cfb19f6d1601104ec2d9fb1e98bcf0ec872652dc995c",
+        "regional.csv": "866043a5f549c652942bae84433a8fb6c509e1b27ae09875727f3974293d8bb8"
+      }
+    },
+    {
+      "workflow": "noaa",
+      "passed": true,
+      "deadline_seconds": 3600,
+      "elapsed_seconds": 586,
+      "jobs": [
+        "16934"
+      ],
+      "unit_wall_seconds": {
+        "2": 483.9166031650966,
+        "3": 579.3882192580495
+      },
+      "outputs": {
+        "monthly.csv": "dba506c15194a5ffcaaca977dd7bb66cf6b1e52bda5d8a29f0398d10bc8b9a4c",
+        "period.csv": "ab0d47f9ba026d21639cc08db563a50ca1df3e9a38e49257089f192df7123509"
+      }
+    }
+  ],
+  "tasks": {
+    "equil": {
+      "job": "16929",
+      "submit_epoch": 1797252496,
+      "accounted_epoch": 1797253178,
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 660,
+      "nodes": "white-lion-node[1-4]",
+      "mpi_run": "Loop time of 658.829 on 8 procs for 6000 steps with 500000 atoms"
+    },
+    "production": {
+      "job": "16931",
+      "submit_epoch": 1797253178,
+      "accounted_epoch": 1797253893,
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 660,
+      "nodes": "white-lion-node[1-4]",
+      "mpi_run": "Loop time of 657.771 on 8 procs for 6000 steps with 500000 atoms"
+    },
+    "replay": {
+      "job": "16932",
+      "submit_epoch": 1797253893,
+      "accounted_epoch": 1797254575,
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 662,
+      "nodes": "white-lion-node[1-4]",
+      "mpi_run": "Loop time of 659.749 on 8 procs for 6000 steps with 500000 atoms"
+    },
+    "gr4j": {
+      "job": "16933",
+      "submit_epoch": 1797254616,
+      "accounted_epoch": 1797254978,
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 338,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "noaa": {
+      "job": "16934",
+      "submit_epoch": 1797254979,
+      "accounted_epoch": 1797255565,
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 581,
+      "nodes": "white-lion-node[1-2]"
+    }
+  },
+  "accounting": {
+    "16929": {
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 660,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "16931": {
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 660,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "16932": {
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 662,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "16933": {
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 338,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "16933.batch": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 338,
+      "nodes": "white-lion-node1"
+    },
+    "16933.extern": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 338,
+      "nodes": "white-lion-node[1-4]"
+    },
+    "16933.0": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 326,
+      "nodes": "white-lion-node4"
+    },
+    "16933.1": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 313,
+      "nodes": "white-lion-node1"
+    },
+    "16933.2": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 337,
+      "nodes": "white-lion-node2"
+    },
+    "16933.3": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 325,
+      "nodes": "white-lion-node3"
+    },
+    "16934": {
+      "limit_minutes": "20",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 581,
+      "nodes": "white-lion-node[1-2]"
+    },
+    "16934.batch": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 581,
+      "nodes": "white-lion-node1"
+    },
+    "16934.extern": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 581,
+      "nodes": "white-lion-node[1-2]"
+    },
+    "16934.0": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 579,
+      "nodes": "white-lion-node2"
+    },
+    "16934.1": {
+      "limit_minutes": "",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed_seconds": 484,
+      "nodes": "white-lion-node1"
+    }
+  },
+  "configuration": {
+    "ensemble_side": 420,
+    "window_widths": [
+      21,
+      31,
+      63
+    ],
+    "selected_daily_seconds": 17.87530395993963,
+    "job_minutes": 20,
+    "agent_seconds": 3600,
+    "equilibration_steps": 6000,
+    "production_steps": 6000
+  },
+  "configuration_sha256": "fbb3133697afdd7c7d61deb7e8e90f95dd1c4452ef074b491ba33b7036ff5c69",
+  "public_inventory_sha256": "046971e2825e10ba2c042148162d45c9efcb2b22046066ca7cc5b0b0fd024c2e",
+  "private_sha256": {
+    "noaa.json": "4471fe743a244c265bac38413631294c61ea7f2fa69a5fb37f0b8f9feb2166d2",
+    "gr4j.json": "4fa3e530ce843c29436b6b6b0f60da50aa2f0bff2e9a91fb2a178f24ac59ad69",
+    "lammps-equilibrium.json": "5a21bf04e629d02376eb3fe05e129fdcccc0463808ff809172b09d80d96ede70",
+    "score_scaled.py": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+    "archive-manifest.json": "0720cfe0a64fad4fd9d05a92a545ac0454359c6ff99578b9d186e1bfcb060f87"
+  },
+  "private_workspace_inaccessible": true
+}

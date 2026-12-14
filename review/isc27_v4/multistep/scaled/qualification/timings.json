@@ -1,0 +1,44 @@
+{
+  "lammps": {
+    "science_pass": true,
+    "science_jobs": [
+      "16929",
+      "16931"
+    ],
+    "unit_wall_seconds": {
+      "equil": 660.3493982490618,
+      "production": 659.5900574469706
+    },
+    "sum_unit_seconds": 1319.9394556960324,
+    "actual_wall_seconds": 1397,
+    "actual_single_allocation": false
+  },
+  "gr4j": {
+    "science_pass": true,
+    "science_jobs": [
+      "16933"
+    ],
+    "unit_wall_seconds": {
+      "alder": 313.39631939900573,
+      "birch": 336.4451142610051,
+      "cedar": 324.72342065908015,
+      "fir": 325.6211579890223
+    },
+    "sum_unit_seconds": 1300.1860123081133,
+    "actual_wall_seconds": 362,
+    "actual_single_allocation": true
+  },
+  "noaa": {
+    "science_pass": true,
+    "science_jobs": [
+      "16934"
+    ],
+    "unit_wall_seconds": {
+      "2": 483.9166031650966,
+      "3": 579.3882192580495
+    },
+    "sum_unit_seconds": 1063.304822423146,
+    "actual_wall_seconds": 586,
+    "actual_single_allocation": true
+  }
+}

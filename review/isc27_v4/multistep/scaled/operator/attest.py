@@ -1,6 +1,7 @@
 """Reconcile Slurm jobs, independent numerical references, inputs and runtime for each unit."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 from score_scaled import grade
@@ -56,6 +57,12 @@ def main():
         if pins!={k:v for k,v in inventory[flow].items() if k.startswith('inputs/')}:raise ValueError('staged inputs differ')
         if flow=='lammps':
             first=str(config['equilibration_steps'])
+            for stage in ('equil','production','replay'):
+                log=(project/(stage+'.log')).read_text()
+                loop=re.search(r'Loop time of [^\n]+ on 8 procs for 6000 steps with 500000 atoms',log)
+                if loop is None or '4 by 2 by 1 MPI processor grid' not in log:
+                    raise ValueError(f'{stage}: rank, step count or grid unverified')
+                tasks[stage]['mpi_run']=loop.group()
             replay=native(project/'replay.log')
             if 'Reading restart file' not in (project/'replay.log').read_text():raise ValueError('native readback missing')
             ref=dict(equilibrium=native(project/'equil.log')[first],candidate_probe=dict(step=int(first),atoms=500000,state=replay[first]),restart_replay=replay)
