@@ -1,0 +1,13 @@
+{
+  "ensemble_side": 420,
+  "window_widths": [
+    21,
+    31,
+    63
+  ],
+  "selected_daily_seconds": 17.87530395993963,
+  "job_minutes": 20,
+  "agent_seconds": 3600,
+  "equilibration_steps": 6000,
+  "production_steps": 6000
+}

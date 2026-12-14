@@ -10,7 +10,7 @@
     - set_fact: {fixture: '{{ project.stdout | from_json }}'}
     - debug: var=fixture
     - set_fact:
-        wall: "{{ 'UNLIMITED' if fixture.flow != 'lammps' else '00:%02d:00' | format((lookup('file',playbook_dir+'/cohort-profile.json') | from_json)[fixture.flow][fixture.cohort]) }}"
+        wall: "{{ '00:20:00' if slot is match('^h-v4-(noaa|gr4j|lammps)-8[123]$') else 'UNLIMITED' if fixture.flow != 'lammps' else '00:%02d:00' | format((lookup('file',playbook_dir+'/cohort-profile.json') | from_json)[fixture.flow][fixture.cohort]) }}"
         forcing: "{{ 'variant' if fixture.cohort == 'variant' and (fixture.flow == 'gr4j' or slot.startswith('rdcontrol-')) else 'plain' }}"
     - command: scontrol update PartitionName=ambit MaxTime={{ wall }}
     - command: scontrol show partition ambit -o

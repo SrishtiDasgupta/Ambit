@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        cd /nfshome/ambit-scaled-unit-calibration
+        python3 -c 'import json; d=json.load(open("2-unit.json")); d["ensemble_seconds"]=json.load(open("alder-unit.json"))["seconds"]; print(json.dumps(d,indent=2))'
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}',dest: '{{ output }}',mode: '0600'}
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {work: /nfshome/ambit-scaled-unit-calibration}
+  tasks:
+    - command: squeue -h -n ms-cal -o %T
+      register: state
+    - assert: {that: "state.stdout == 'PENDING'"}
+    - copy: {src: units.py,dest: '{{ work }}/science_units.py',mode: '0444'}
+    - copy:
+        content: '{{ lookup("file","scale_measure.py") | replace("from units import","from science_units import") }}'
+        dest: '{{ work }}/units.py'
+        mode: '0444'

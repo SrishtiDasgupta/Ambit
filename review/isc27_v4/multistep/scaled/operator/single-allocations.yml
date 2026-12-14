@@ -1,0 +1,37 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: /nfshome/ambit-scaled-qualification-units
+    private: /var/lib/ambit-multistep-scaled
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue
+    - command: scontrol show partition ambit -o
+      register: idle
+    - assert:
+        that: ["queue.stdout == ''", "'MaxTime=UNLIMITED ' in idle.stdout"]
+    - command: 'mkdir -m 0755 {{ work }}'
+    - command: 'cp -R /var/lib/ambit-multistep-qualification/public/{{ item }} {{ work }}/{{ item }}'
+      loop: [noaa,gr4j]
+    - copy: {src: '../../public/{{ item }}/README.md',dest: '{{ work }}/{{ item }}/README.md',owner: root,mode: '0444'}
+      loop: [noaa,gr4j]
+    - file: {path: '{{ work }}/{{ item }}',owner: user_srishti,mode: '0700'}
+      loop: [noaa,gr4j]
+    - copy: {src: '{{ item.1 }}',dest: '{{ work }}/{{ item.0 }}/{{ item.1 | basename }}',mode: '0444'}
+      loop: "{{ ['noaa','gr4j'] | product(['single-job.sh','units.py','combine.py', configuration]) | list }}"
+    - block:
+        - command: scontrol update PartitionName=ambit MaxTime=00:20:00
+        - shell: |
+            set -eu
+            cd '{{ work }}/{{ item.flow }}'
+            start=$(date +%s)
+            job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N{{ item.n }} -n{{ item.n }} --ntasks-per-node=1 --job-name=ms-{{ item.flow }} single-job.sh {{ item.flow }})
+            echo "{{ item.flow }} $job $start $(date +%s)" >> '{{ private }}/unit-jobs'
+            sacct -nP -j "$job" -o JobIDRaw,TimeLimitRaw,State,ExitCode,ElapsedRaw,NodeList >> '{{ private }}/unit-accounting'
+            grep -q "^$job|20|COMPLETED|0:0" '{{ private }}/unit-accounting'
+          args: {executable: /bin/bash}
+          loop: [{flow: gr4j,n: 4},{flow: noaa,n: 2}]
+      always:
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED
+        - file: {path: '{{ work }}',owner: root,mode: '0700'}

@@ -10,7 +10,7 @@
     run_home: '/nfshome/user_srishti/isc-campaign-shell-{{ qualification_tag }}'
     local: '{{ repo }}/temp/isc-campaign-shell-{{ qualification_tag }}'
     extra_seconds: >-
-      {{ 900 if (qualification_subset | default('all')) == 'rehearsal' and
+      {{ 1800 if (campaign_slot | default('')) is match('^h-v4-(noaa|gr4j|lammps)-8[123]$') else 900 if (qualification_subset | default('all')) == 'rehearsal' and
          (lookup('file', local + '/launch.json') | from_json).workflow == 'lammps' else 0 }}
     worker_helper: '{{ qualification_worker_helper | default("src/ambit/isc_scope_e1_live.py") }}'
     candidate_file: '{{ qualification_candidate | default("review/isc27_v4/" + observer_stage + "/candidate.json") }}'
@@ -56,6 +56,7 @@
         - {src: '{{ worker_helper }}', leaf: isc_scope_e1_live.py}
         - {src: src/ambit/isc_launcher_object_catalog.py, leaf: isc_launcher_object_catalog.py}
         - {src: src/ambit/isc_campaign_provider_proxy.py, leaf: isc_campaign_provider_proxy.py}
+        - {src: src/ambit/isc_campaign_trial_profile.py, leaf: isc_campaign_trial_profile.py}
         - {src: src/ambit/isc_campaign_trial_lifecycle.py, leaf: isc_campaign_trial_lifecycle.py}
         - {src: src/ambit/isc_campaign_call_witness.py, leaf: isc_campaign_call_witness.py}
         - {src: src/ambit/isc_scope_s1_live.py, leaf: isc_scope_s1_live.py}

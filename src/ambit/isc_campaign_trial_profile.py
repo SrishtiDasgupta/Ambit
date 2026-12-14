@@ -8,6 +8,24 @@ SAMPLING = {'temperature': 1.0, 'top_p': 1.0}
 SECONDS = {'lammps': 2700, 'noaa': 1800, 'gr4j': 1800}
 
 
+def is_multistep_slot(workflow: str, slot: str) -> bool:
+    return slot in {f'h-v4-{workflow}-{suffix}' for suffix in (81, 82, 83)}
+
+
+def partition_minutes(workflow: str, slot: str, cohort: str, profile: dict):
+    return 20 if is_multistep_slot(workflow, slot) else profile[workflow][cohort]
+
+
+def trial_seconds(workflow: str, launch: dict) -> int:
+    """Select the time budget for the operator's separately scheduled nine slots."""
+    original = SECONDS[workflow]
+    if is_multistep_slot(workflow, launch.get('slot', '')):
+        return 3600
+    if launch.get('population') == 'multi-step':
+        raise ValueError('Multi-step assignment outside its reserved slot range')
+    return original
+
+
 @contextmanager
 def restricted_dispatch():
     from agent import tool_executor

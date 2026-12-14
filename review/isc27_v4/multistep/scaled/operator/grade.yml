@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {private: /var/lib/ambit-multistep-scaled}
+  tasks:
+    - copy: {src: '{{ item }}',dest: '{{ private }}/{{ item | basename }}',owner: root,mode: '0400'}
+      loop: ["{{ reference_dir }}/gr4j.json","{{ reference_dir }}/noaa.json",configuration.json,attest.py,score_scaled.py,../../operator/archive-manifest.json,../../operator/public-inventory.json]
+    - command: 'python3 -B {{ private }}/attest.py'
+      register: attestation
+      changed_when: false
+    - copy: {content: '{{ attestation.stdout }}',dest: '{{ private }}/attestation.json',mode: '0400'}
+    - fetch: {src: '{{ private }}/attestation.json',dest: '{{ output }}',flat: true}

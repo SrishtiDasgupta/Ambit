@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
 from src.ambit.isc_campaign_session_closure import session_failures
+from src.ambit.isc_campaign_trial_profile import partition_minutes
 
 slot, tag = sys.argv[1:3]
 out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).parent / slot
@@ -27,7 +28,7 @@ with tarfile.open(raw/'white-lion-login-evidence.tar.gz') as archive:
 stops = list(r['stop_events'])
 if int(slot.rsplit('-',1)[1]) >= 3:
     launch = json.loads((raw/'launch.json').read_bytes())
-    expected = json.loads((Path(__file__).parent/'cohort-profile.json').read_bytes())[f['flow']][f['cohort']]
+    expected = partition_minutes(f['flow'],slot,f['cohort'],json.loads((Path(__file__).parent/'cohort-profile.json').read_bytes()))
     assert launch['protocol']=='cohort-walltime-v2' and launch['partition_minutes']==expected
     wall = expected if expected=='UNLIMITED' else f'00:{expected:02d}:00'
     window = read('window.json')

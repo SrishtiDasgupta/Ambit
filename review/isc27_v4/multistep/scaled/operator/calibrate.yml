@@ -1,0 +1,30 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {work: /nfshome/ambit-scaled-unit-calibration}
+  tasks:
+    - command: 'mkdir -m 0755 {{ work }}'
+    - copy: {src: units.py,dest: '{{ work }}/units.py',mode: '0444'}
+    - shell: |
+        set -eu
+        cd '{{ work }}'
+        mkdir inputs
+        cp /var/lib/ambit-multistep-qualification/public/gr4j/inputs/* inputs/
+        cp /var/lib/ambit-multistep-qualification/public/noaa/inputs/*20230201.nc inputs/
+        chown user_srishti .
+        job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N1 -n1 -t 5 --job-name=ms-cal <<'JOB'
+        #!/bin/bash
+        set -eo pipefail
+        . /usr/share/lmod/lmod/init/bash
+        module use /opt/site/modules
+        module load gr4j python/sci
+        python3 units.py gr4j alder 48
+        python3 units.py noaa 2 31 1
+        JOB
+        )
+        echo "$job"
+        python3 -c 'import json;print([json.load(open(k+"-unit.json"))["seconds"] for k in ("alder","2")])'
+      args: {executable: /bin/bash}
+      register: calibration
+    - debug: var=calibration.stdout_lines
+    - file: {path: '{{ work }}',owner: root,mode: '0700'}

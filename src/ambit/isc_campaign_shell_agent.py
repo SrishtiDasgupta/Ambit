@@ -166,8 +166,8 @@ def run(work: Path, evidence: Path, policy_file: Path, freeze_path: Path, approv
     from contextlib import nullcontext
     budget, sampling = 1800, {"temperature": 0, "top_p": 1}
     if option_b:
-        from .isc_campaign_trial_profile import SECONDS, SAMPLING, restricted_dispatch, restrict_schemas, verify_request
-        budget, sampling = SECONDS[assignment], SAMPLING
+        from .isc_campaign_trial_profile import trial_seconds, SAMPLING, restricted_dispatch, restrict_schemas, verify_request
+        budget, sampling = trial_seconds(assignment, freeze), SAMPLING
     agent = RecordedAgent(**({"platform": "cron"} if option_b else {}), model=MODEL, provider="custom", api_mode="chat_completions",
                           base_url=base_url, api_key=key,
                           enabled_toolsets=["terminal"], quiet_mode=True, skip_memory=True, skip_context_files=True,

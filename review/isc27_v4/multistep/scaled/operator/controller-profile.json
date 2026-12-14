@@ -1,0 +1,11 @@
+{
+  "predecessor_revision": "33d782ec",
+  "predecessor_sha256": "c505cfe17a950b8e8c57d83a6289b1bcbe9c4bb077e62fb609c34df0c46be4c9",
+  "controller_bundle_sha256": "a84be47a2e478df73c629f30688185b48914a1861ba30e27e325ecedcdd38f33",
+  "replaced_members": [
+    "src/ambit/isc_campaign_shell_agent.py",
+    "src/ambit/isc_campaign_trial_profile.py"
+  ],
+  "agent_seconds": 3600,
+  "partition_minutes": 20
+}

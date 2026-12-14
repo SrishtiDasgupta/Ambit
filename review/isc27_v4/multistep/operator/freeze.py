@@ -14,15 +14,18 @@ def digest(path):
 
 
 def manifest():
-    receipt=json.loads((HERE/'qualification/attestation.json').read_bytes())
-    expected={'noaa':1800,'gr4j':1800,'lammps':2700}
+    receipt=json.loads((HERE/'scaled/qualification/attestation.json').read_bytes())
+    expected=dict.fromkeys(('noaa','gr4j','lammps'),3600)
     checks=receipt['qualification']
     if (len(checks)!=3 or {r['workflow'] for r in checks}!=set(expected)
             or not all(r['passed'] and 0<r['elapsed_seconds']<expected[r['workflow']] for r in checks)
             or not receipt['private_workspace_inaccessible']):
         raise ValueError('science or isolation qualification failed')
-    if digest(HERE/'operator/check.py')!=receipt['private_sha256']['check.py']:
+    if digest(HERE/'scaled/operator/score_scaled.py')!=receipt['private_sha256']['score_scaled.py']:
         raise ValueError('checker differs from qualification')
+    if (digest(HERE/'scaled/operator/configuration.json') != receipt['configuration_sha256']
+            or any(t['limit_minutes'] != '20' for t in receipt['tasks'].values())):
+        raise ValueError('scaled workload or admission limit differs from qualification')
     inventory_path=HERE/'operator/public-inventory.json'
     if digest(inventory_path)!=receipt['public_inventory_sha256']: raise ValueError('fixture manifest differs')
     for flow,inputs in json.loads(inventory_path.read_bytes()).items():
@@ -44,7 +47,7 @@ def manifest():
     tracked=git('ls-files','--',directory).splitlines()
     prompt=REPO/'review/isc27_v4/stage_campaign/option_b/prompt.txt'
     return dict(source_revision=git('rev-parse','HEAD'),population='multi-step',deadlines_seconds=expected,
-                lammps_time_limit_minutes=20,prior_site_release='33d782ec',prompt_sha256=digest(prompt),
+                job_time_limit_minutes=20,prior_site_release='33d782ec',prompt_sha256=digest(prompt),
                 site_release_manifest_sha256=hashlib.sha256(subprocess.check_output(
                     ['git','-C',str(REPO),'show','33d782ec:review/isc27_v4/stage_campaign/final_freeze/release.json'])).hexdigest(),
                 files={name:digest(REPO/name) for name in tracked},protected_references=receipt['private_sha256'])

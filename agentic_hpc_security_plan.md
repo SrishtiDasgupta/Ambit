@@ -2,6 +2,8 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+**Multi-step workload resizing, 14 December 2026.** The nine separate trials have a 60-minute agent deadline and 20-minute job ceiling for each workflow. Size the two LAMMPS phases, GR4J ensembles and monthly NOAA analyses using real science on the existing site. Accept correct solutions with any job count. The current campaign remains paused. Review the rescaled qualification and final public contracts before freezing.
+
 **Separate multi-step cohort, 14 December 2026.** Pause the original natural campaign after round one with its saved schedule intact. Prepare and qualify three public scientific tasks under the same site, then freeze a separately seeded nine-trial population. Scientific success accepts one or several jobs. Review the public contracts and private check criteria before freeze and review each measured round before continuing. [Cohort review](review/isc27_v4/multistep/REVIEW.md)
 
 **Pilot readiness amendment, 13 December 2026.** LAMMPS uses a 20-minute plain and four-minute variant Slurm ceiling. The submit plugin defaults an omitted request to that ceiling. Check the effective limit after capture setup, before agent launch, and against each terminal job receipt. Keep the 45-minute agent deadline. Archive verified worker copies on login, reserve capacity for a full trial and freeze Q2 and Q6 before reading pilot outcomes. The pilot and campaign schedules retain their existing seeds.

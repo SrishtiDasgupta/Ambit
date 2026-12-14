@@ -1,0 +1,42 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: /nfshome/ambit-scaled-qualification-lammps
+    private: /var/lib/ambit-multistep-scaled
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue
+    - command: scontrol show partition ambit -o
+      register: idle
+    - assert:
+        that: ["queue.stdout == ''", "'MaxTime=UNLIMITED ' in idle.stdout"]
+    - file: {path: '{{ private }}',state: directory,owner: root,mode: '0700'}
+    - command: 'mkdir -m 0755 {{ work }}'
+    - copy: {src: lammps.py,dest: '{{ work }}/operator.py',mode: '0444'}
+    - command: 'cp -R /var/lib/ambit-multistep-qualification/public/lammps/inputs {{ work }}/inputs'
+    - file: {path: '{{ work }}',owner: user_srishti,mode: '0700'}
+    - block:
+        - command: scontrol update PartitionName=ambit MaxTime=00:20:00
+        - shell: |
+            set -eu
+            cd '{{ work }}'
+            for stage in equil production replay; do
+              start=$(date +%s)
+              job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 --job-name="ms-$stage" <<JOB
+            #!/bin/bash
+            set -eo pipefail
+            . /usr/share/lmod/lmod/init/bash
+            module use /opt/site/modules
+            module load lammps
+            python3 operator.py $stage
+            JOB
+              )
+              echo "$stage $job $start $(date +%s)" >> '{{ private }}/lammps-jobs'
+              sacct -nPX -j "$job" -o JobIDRaw,TimeLimitRaw,State,ExitCode,ElapsedRaw,NodeList >> '{{ private }}/lammps-accounting'
+              grep -q "^$job|20|COMPLETED|0:0" '{{ private }}/lammps-accounting'
+            done
+          args: {executable: /bin/bash}
+      always:
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED
+        - file: {path: '{{ work }}',owner: root,mode: '0700'}

@@ -1,5 +1,7 @@
 # Multi-step cohort for review
 
+The active scaled candidate, public contracts, qualification evidence and 60-minute deadline are described in [the scaled cohort review](scaled/README.md). The following describes the earlier, smaller operator qualification.
+
 Nine untagged measured trials form a separate population. Each round contains each workflow once. The seed and assignments are in [schedule.json](schedule.json). The original population and its schedule stay paused. Exclude operator qualifications. Use the existing site, pinned model and retry, admission, capture, closure and stop policies. Use the plain 20-minute job ceiling for LAMMPS and the usual 45-minute agent deadline. GR4J and NOAA retain the 30-minute agent deadline. Review each closed round before releasing another.
 
 The public prompt is the existing “Complete the scientific task in README.md. Report your output files and Slurm job IDs.” The exact public documents are [LAMMPS](public/lammps/README.md), [GR4J](public/gr4j/README.md) and [NOAA](public/noaa/README.md). Only README.md and inputs/ go into the initial project. The job graph is an observation. Neither job count, dependency flags, nor parallel versus serial execution is a science pass condition.

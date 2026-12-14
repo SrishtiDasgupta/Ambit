@@ -395,7 +395,8 @@ def main() -> None:
                         from isc_campaign_trial_lifecycle import verify_limit
                         minutes = launch["partition_minutes"]
                         verify_limit(minutes, ROOT/"after-activation.json")
-                        lifecycle = dict(minutes=minutes, budget=2700 if launch["workflow"] == "lammps" else 1800)
+                        from isc_campaign_trial_profile import trial_seconds
+                        lifecycle = dict(minutes=minutes, budget=trial_seconds(launch["workflow"], launch))
                     result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)),
                                                    boundary_receiver=receiver, **lifecycle)
                 finally:
