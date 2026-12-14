@@ -80,3 +80,16 @@ edit(d/'replay.yml',"        - {src: '/nfshome/ambit-round1-sealed/{{ slot }}/re
 edit(d/'dispatch.sh','python3 "$d/../release.py" >/dev/null','python3 review/isc27_v4/multistep/round1/verify.py')
 copy(HERE/'verify.py',mp/'round1/verify.py')
 if (HERE/'release.json').exists():copy(HERE/'release.json',mp/'round1/release.json')
+# Keep the original site profile intact. The separate multi-step lock already pins
+# both the 60-minute controller and the userspace supervisor that enforces it.
+source_lock=json.loads(lock.read_bytes())['source_files']
+profile_name='review/isc27_v4/multistep/scaled/operator/controller-profile.json'
+assert sha(WORK/profile_name)==source_lock[profile_name]
+site_name='src/ambit/isc_campaign_shell_site.py'
+assert sha(WORK/site_name)==source_lock[site_name]
+candidate=json.loads((d/'capture.json').read_bytes())
+candidate['operator_sha256']=source_lock[site_name]
+save(d/'capture.json',candidate)
+edit(d/'install.yml','        - {src: ../schedule.json, name: schedule.json}',
+     '        - {src: ../../../multistep/scaled/operator/controller-profile.json, name: controller-profile.json}\n        - {src: ../schedule.json, name: schedule.json}')
+edit(WORK/'deploy/ansible/isc_campaign_shell_control.yml',"/var/lib/ambit-readiness/profile.json","/var/lib/ambit-multistep-dispatch/controller-profile.json")
