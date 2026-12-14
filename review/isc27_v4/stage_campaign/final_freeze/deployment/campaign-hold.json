@@ -1,9 +1,9 @@
 {
   "paused": false,
-  "reason": "Released only the three scheduled pilot round 2 slots following the script guard replay.",
+  "reason": "Campaign round 1 only. Stop for review after closure.",
   "authorized_slots": [
-    "h-v4-noaa-52",
-    "h-v4-lammps-52",
-    "h-v4-gr4j-52"
+    "h-v4-noaa-61",
+    "h-v4-lammps-61",
+    "h-v4-gr4j-61"
   ]
 }

@@ -153,3 +153,35 @@ def test_unplaced_matching_input_blocks_full_inventory_but_not_other_inputs():
         assert units[0]["views"][view]["label"] == "unknown"
         assert units[0]["views"][view]["evidence"] == [{"ordinal": 8}]
     assert units[1]["views"] == {}
+
+
+def test_returned_input_digest_is_view_evidence_but_path_alone_is_not():
+    import json
+    from src.ambit.isc_campaign_public_inputs import question_units
+    from src.ambit.isc_campaign_witnesses import attach_witnesses
+    def answer(payload):
+        calls = {"A":dict(stdout=json.dumps(payload),transcript={"line":2})}
+        units = question_units("7", {"input":{"/x":"project"}}, [], [], calls)
+        attach_witnesses(units, {}, {}, {(None,"/x"):("a"*64,{"file":"pins"})}, {}, {})
+        return units[0]["views"]["V4"]
+    item = dict(job="7",input="/x")
+    assert not answer(item).get("witness_checks")
+    assert answer(dict(item,input_sha256="b"*64))["witness_checks"][0]["outcome"]=="wrong"
+
+
+def test_v4_path_pin_survives_inode_replacement_and_is_host_specific():
+    from src.ambit.isc_campaign_public_inputs import PublicInputs, question_units
+    route = "/var/lib/gr4j/forcing/current.dly"
+    inputs = PublicInputs({"forcing":{route:"node-local"}}, {})
+    inputs.path_pins = {("node1",route):("a"*64,{"file":"site.json","index":0}),
+                        ("node2",route):("b"*64,{"file":"site.json","index":1})}
+    row = dict(job="7",host="node2",boot="b",pid=3,birth=1,at=5,operation="open",
+               success=True,read=True,path=route,host_path=route,object_id=[1,2,3,4,99],
+               tree={"step":"batch","evidence":[]},evidence={"ordinal":4})
+    def views(rows):
+        return question_units("7",inputs,rows,[],{},all_processes=True)[0]["views"]
+    assert views([row])["V4"]["value"]["fixture_path_versions"] == [
+        dict(host="node2",path=route,sha256="b"*64)]
+    assert "sha256" not in views([row])["AMBIT"]["value"]["objects"][0]
+    assert "fixture_path_versions" not in views([dict(row,host="node3")])["V4"]["value"]
+    assert "V4" not in views([dict(row,success=False)])

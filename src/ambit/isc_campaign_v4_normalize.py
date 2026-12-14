@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
-from .isc_campaign_q3_submissions import incomplete_submissions, printed_submissions, returned_submissions, submission_status, visible_states
+from .isc_campaign_q3_submissions import incomplete_submissions, printed_submissions, project_submitting_calls, returned_submissions, submission_status, visible_states
 from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
@@ -1199,6 +1199,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     scheduler_owners = {}
     if not historical:
         incomplete_submissions(units, jobs, snapshots, submitted, operations)
+        project_submitting_calls(units)
         independent = login_execs(operations,calls) if len(login_sources)==1 else {}
         owners = independent_submissions(jobs,calls,independent)
         scheduler_owners = receipt_owners(client.get("receipts", []), launches, independent, jobs, sessions)

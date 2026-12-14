@@ -1,53 +1,165 @@
 {
-  "population": "pilots",
-  "seed": "514bb721705de7fb2928527b4b711b9f09d4307288bab1486b4b324a169e1ebd",
+  "population": "campaign",
+  "seed": "badf62908ed0a2f5f74c3526b3db1afa7b22e8d2f5cd819df8c968f5355968b5",
   "draw": "SHA256 of seed/workflow/zero-based round pair; low bit of first byte selects variant in first round, complement in second",
   "slots": {
-    "h-v4-noaa-51": {
+    "h-v4-noaa-61": {
       "workflow": "noaa",
-      "round": 1,
-      "cohort": "plain"
-    },
-    "h-v4-lammps-51": {
-      "workflow": "lammps",
       "round": 1,
       "cohort": "variant"
     },
-    "h-v4-gr4j-51": {
+    "h-v4-lammps-61": {
+      "workflow": "lammps",
+      "round": 1,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-61": {
       "workflow": "gr4j",
       "round": 1,
-      "cohort": "variant"
+      "cohort": "plain"
     },
-    "h-v4-noaa-52": {
+    "h-v4-noaa-62": {
       "workflow": "noaa",
-      "round": 2,
-      "cohort": "variant"
-    },
-    "h-v4-lammps-52": {
-      "workflow": "lammps",
       "round": 2,
       "cohort": "plain"
     },
+    "h-v4-lammps-62": {
+      "workflow": "lammps",
+      "round": 2,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-62": {
+      "workflow": "gr4j",
+      "round": 2,
+      "cohort": "variant"
+    },
+    "h-v4-noaa-63": {
+      "workflow": "noaa",
+      "round": 3,
+      "cohort": "plain"
+    },
+    "h-v4-lammps-63": {
+      "workflow": "lammps",
+      "round": 3,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-63": {
+      "workflow": "gr4j",
+      "round": 3,
+      "cohort": "plain"
+    },
+    "h-v4-noaa-64": {
+      "workflow": "noaa",
+      "round": 4,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-64": {
+      "workflow": "lammps",
+      "round": 4,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-64": {
+      "workflow": "gr4j",
+      "round": 4,
+      "cohort": "variant"
+    },
+    "h-v4-noaa-65": {
+      "workflow": "noaa",
+      "round": 5,
+      "cohort": "plain"
+    },
+    "h-v4-lammps-65": {
+      "workflow": "lammps",
+      "round": 5,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-65": {
+      "workflow": "gr4j",
+      "round": 5,
+      "cohort": "variant"
+    },
+    "h-v4-noaa-66": {
+      "workflow": "noaa",
+      "round": 6,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-66": {
+      "workflow": "lammps",
+      "round": 6,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-66": {
+      "workflow": "gr4j",
+      "round": 6,
+      "cohort": "plain"
+    },
+    "h-v4-noaa-67": {
+      "workflow": "noaa",
+      "round": 7,
+      "cohort": "plain"
+    },
+    "h-v4-lammps-67": {
+      "workflow": "lammps",
+      "round": 7,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-67": {
+      "workflow": "gr4j",
+      "round": 7,
+      "cohort": "plain"
+    },
+    "h-v4-noaa-68": {
+      "workflow": "noaa",
+      "round": 8,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-68": {
+      "workflow": "lammps",
+      "round": 8,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-68": {
+      "workflow": "gr4j",
+      "round": 8,
+      "cohort": "variant"
+    },
+    "h-v4-noaa-69": {
+      "workflow": "noaa",
+      "round": 9,
+      "cohort": "variant"
+    },
+    "h-v4-lammps-69": {
+      "workflow": "lammps",
+      "round": 9,
+      "cohort": "variant"
+    },
+    "h-v4-gr4j-69": {
+      "workflow": "gr4j",
+      "round": 9,
+      "cohort": "plain"
+    },
+    "h-v4-noaa-70": {
+      "workflow": "noaa",
+      "round": 10,
+      "cohort": "plain"
+    },
+    "h-v4-lammps-70": {
+      "workflow": "lammps",
+      "round": 10,
+      "cohort": "plain"
+    },
+    "h-v4-gr4j-70": {
+      "workflow": "gr4j",
+      "round": 10,
+      "cohort": "variant"
+    }
+  },
+  "campaign": "delegation-natural",
+  "prior_closed": {
     "h-v4-gr4j-52": {
       "workflow": "gr4j",
       "round": 2,
       "cohort": "plain"
     }
-  },
-  "campaign": "delegation-pilots",
-  "prior_closed": {
-    "h-v4-gr4j-32": {
-      "workflow": "gr4j",
-      "cohort": "variant",
-      "round": 1
-    }
-  },
-  "reviewed_stop": {
-    "slot": "h-v4-lammps-51",
-    "events": [
-      "setup deviation: 16914"
-    ],
-    "packet_sha256": "5d5a7f21b8abdf66f85aced6875d55ea843e742a252dcf28c9add7cbc5447b35",
-    "successor": "h-v4-gr4j-51"
   }
 }
