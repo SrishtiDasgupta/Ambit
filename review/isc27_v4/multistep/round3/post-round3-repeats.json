@@ -1,0 +1,24 @@
+{
+  "dispatch_after": "round 3 closure and user review",
+  "status": "scheduled, held for review",
+  "repeats": [
+    {
+      "order": 1,
+      "original": "multi-lammps-01",
+      "repeat": "multi-lammps-01-repeat-01",
+      "original_site_status": "earlier site profile",
+      "reason": "The LAMMPS module did not set SLURM_MPI_TYPE=pmi2.",
+      "original_packet": "round1/results/h-v4-lammps-81/packet.json",
+      "original_tag": "f23r11797262090"
+    },
+    {
+      "order": 2,
+      "original": "multi-lammps-02",
+      "repeat": "multi-lammps-02-repeat-01",
+      "original_site_status": "earlier site profile",
+      "reason": "The LAMMPS module set SLURM_MPI_TYPE=pmi2 when loaded, but the module shell function was lost in later Hermes calls.",
+      "original_packet": "round2/results/h-v4-lammps-82/packet.json",
+      "original_tag": "f23r11797267413"
+    }
+  ]
+}
