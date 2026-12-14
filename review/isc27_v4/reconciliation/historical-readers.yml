@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Hash retained closure drivers, results and explicit historical module directories
+      command:
+        argv: [/usr/bin/python3.10,-B,-]
+        stdin: |
+          import hashlib,json
+          from pathlib import Path
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          sealed=Path('/nfshome/ambit-round1-sealed')
+          rows={p.name:{f.name:digest(f) for n in ('reader.py','reader.json','manifest.json') if (f:=p/n).is_file()} for p in sorted(sealed.glob('h-v4-*')) if p.is_dir()}
+          roots=('/var/lib/ambit-option-b/offline-round1-tree','/nfshome/ambit-offline-round3-reader','/nfshome/ambit-offline-q3-65240bdb','/nfshome/ambit-operator-95475e6f','/nfshome/ambit-live-round1')
+          modules={r:{n:digest(p) for n in ('isc_campaign_v4_normalize','isc_campaign_v4_analysis','isc_launcher_guard','isc_campaign_submission_guard','isc_campaign_q3_submissions','isc_campaign_witnesses') if (p:=Path(r)/'src/ambit'/(n+'.py')).is_file()} for r in roots}
+          print(json.dumps(dict(trials=rows,module_directories=modules),sort_keys=True,indent=2))
+      changed_when: false
+      register: inventory
+    - copy: {content: '{{ inventory.stdout }}',dest: '{{ playbook_dir }}/historical-readers.json',mode: '0600'}
+      delegate_to: localhost
+      become: false

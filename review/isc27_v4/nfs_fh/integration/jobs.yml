@@ -1,0 +1,42 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: '/var/tmp/ambit-nfs-{{ tag }}'
+    shared: '/nfshome/ambit-nfs-{{ tag }}'
+  tasks:
+    - assert:
+        that:
+          - tag is match('^jobs[0-9]+$')
+          - ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node3']
+    - command: squeue -h -w white-lion-node1,white-lion-node3
+      register: jobs
+      changed_when: false
+      until: jobs.stdout | trim == ''
+      retries: 20
+      delay: 5
+    - command: mkdir -m 0755 {{ work }}
+    - unarchive: {src: '{{ bundle }}', dest: '{{ work }}', owner: root, group: root}
+    - command: mkdir -m 0755 {{ shared }}
+      run_once: true
+    - file: {path: '{{ shared }}/data', state: directory, owner: user_srishti, mode: '0700'}
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} writer
+      when: inventory_hostname == 'white-lion-node1'
+    - command: runuser -u user_srishti -- ln {{ shared }}/data/checkpoint {{ shared }}/data/alias
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} reader
+      when: inventory_hostname == 'white-lion-node3'
+    - command:
+        argv: [runuser, -u, user_srishti, '--', python3, -c, 'import os,sys; p=sys.argv[1]; open(p+".new","xb").write(b"second"); os.replace(p+".new",p)', '{{ shared }}/data/checkpoint']
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} replacement
+      when: inventory_hostname == 'white-lion-node3'
+    - fetch:
+        src: '{{ work }}/{{ item }}/result.json'
+        dest: '{{ playbook_dir }}/{{ tag }}/{{ item }}.json'
+        flat: true
+      loop: "{{ ['writer'] if inventory_hostname=='white-lion-node1' else ['reader','replacement'] }}"
+    - file: {path: '{{ shared }}', state: directory, mode: '0700', owner: root}
+      run_once: true

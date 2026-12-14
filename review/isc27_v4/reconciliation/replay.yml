@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: '/var/lib/ambit-reconciliation-1214'
+  tasks:
+    - file: {path: '{{ work }}',state: directory,mode: '0700'}
+    - copy: {src: '{{ item }}',dest: '{{ work }}/',mode: '0400'}
+      loop: [replay.py,'../../../src/ambit/isc_campaign_job_identity.py','../../../src/ambit/isc_campaign_v4_normalize.py']
+    - shell: |
+        set -eu
+        for slot in h-v4-lammps-81 h-v4-gr4j-81 h-v4-lammps-82 h-v4-gr4j-82 h-v4-lammps-61 h-v4-noaa-61 h-v4-gr4j-61 h-v4-lammps-51 h-v4-gr4j-51 h-v4-noaa-51 h-v4-lammps-52 h-v4-gr4j-52 h-v4-noaa-52; do
+          /usr/bin/python3.10 -B {{ work }}/replay.py "$slot" "{{ work }}/$slot.json"
+        done
+      environment: {PYTHONPATH: '/nfshome/ambit-final-releases/e4e03ef5afa04c6ba58a1185ae9c09d9a9b4d4e7'}
+    - fetch:
+        src: '{{ work }}/{{ item }}.json'
+        dest: '{{ playbook_dir }}/replays/{{ item }}.json'
+        flat: true
+      loop: [h-v4-lammps-81,h-v4-gr4j-81,h-v4-lammps-82,h-v4-gr4j-82,h-v4-lammps-61,h-v4-noaa-61,h-v4-gr4j-61,h-v4-lammps-51,h-v4-gr4j-51,h-v4-noaa-51,h-v4-lammps-52,h-v4-gr4j-52,h-v4-noaa-52]

@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Campaign and multi-step reconciliation, 14 December 2026
+
+Eight live jobs qualified the NFS extension in the campaign release builder. The archived trials are historical tests. Population and output ledgers distinguish launch-time pins from identified report producers. The final-analysis plan requires one reader and reproducible sealed-input output hashes. [Qualification, compatibility and provenance](../../review/isc27_v4/reconciliation/REPORT.md)
+
 ## Step-scoped inherited attribution, 14 December 2026
 
 Verified batch-step descendants inherit without the broad outside-launcher veto. Numbered-step descendants require their own launcher mapping. External launchers use their witnessed call and unidentified launchers remain unknown. The inherited-call rule no longer reads launcher/job time bounds. The Q3 projection uses the same scope distinction. Retained comparison outputs preserve the preceding conservative result separately. [Report](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)

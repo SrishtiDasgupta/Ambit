@@ -1,0 +1,69 @@
+LAMMPS (30 Sep 2026)
+units lj
+atom_style atomic
+lattice fcc 0.8442
+Lattice spacing in x,y,z = 1.6795962 1.6795962 1.6795962
+region box block 0 4 0 4 0 4
+create_box 1 box
+Created orthogonal box = (0 0 0) to (6.7183848 6.7183848 6.7183848)
+  1 by 1 by 2 MPI processor grid
+create_atoms 1 box
+Created 256 atoms
+  using lattice units in orthogonal box = (0 0 0) to (6.7183848 6.7183848 6.7183848)
+  create_atoms CPU = 0.004 seconds
+mass 1 1
+pair_style lj/cut 2.5
+pair_coeff 1 1 1 1
+velocity all create 1.0 12831
+fix integrator all nve
+thermo 10
+thermo_style custom step atoms temp etotal
+run 20
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 2.8
+  ghost atom cutoff = 2.8
+  binsize = 1.4, bins = 5 5 5
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.115 | 3.115 | 3.115 Mbytes
+   Step        Atoms         Temp          TotEng    
+         0         256   1             -5.2792274    
+        10         256   0.79445663    -5.2773671    
+        20         256   0.39957787    -5.2809875    
+Loop time of 0.00575735 on 2 procs for 20 steps with 256 atoms
+
+Performance: 1500691.073 tau/day, 3473.822 timesteps/s, 889.298 katom-step/s
+84.8% CPU use with 2 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.0038706  | 0.0039247  | 0.0039787  |   0.1 | 68.17
+Neigh   | 0.00034938 | 0.00035813 | 0.00036689 |   0.0 |  6.22
+Comm    | 0.0011941  | 0.0012571  | 0.0013201  |   0.2 | 21.83
+Output  | 3.154e-05  | 3.1586e-05 | 3.1633e-05 |   0.0 |  0.55
+Modify  | 0.00010625 | 0.00010775 | 0.00010925 |   0.0 |  1.87
+Other   |            | 7.81e-05   |            |       |  1.36
+
+Nlocal:            128 ave         130 max         126 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Nghost:           1109 ave        1111 max        1107 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Neighs:           4974 ave        5047 max        4901 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+
+Total # of neighbors = 9948
+Ave neighs/atom = 38.859375
+Neighbor list builds = 1
+Dangerous builds = 0
+write_restart /nfshome/ambit-nfs-lj121201/data/checkpoint
+System init for write_restart ...
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Total wall time: 0:00:00

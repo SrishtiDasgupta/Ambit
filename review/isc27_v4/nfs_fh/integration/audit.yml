@@ -1,0 +1,22 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: '/var/tmp/ambit-nfs-jobs121202'
+    analysis: '/var/tmp/ambit-nfs-{{ tag }}'
+  tasks:
+    - assert: {that: "tag is match('^audit[0-9]+$')"}
+    - command: mkdir -m 0700 {{ analysis }}
+    - unarchive: {src: '{{ bundle }}', dest: '{{ analysis }}', owner: root, group: root}
+    - copy: {src: audit_jobs.py, dest: '{{ analysis }}/audit_jobs.py', owner: root, mode: '0400'}
+    - command: python3.10 -B {{ analysis }}/audit_jobs.py {{ work }}/{{ item }} {{ analysis }}/{{ item }}.json
+      loop: "{{ ['writer'] if inventory_hostname=='white-lion-node1' else ['reader','replacement'] }}"
+      register: reports
+    - debug: msg='{{ reports.results | map(attribute="stdout") | list }}'
+    - command: sacct -X -nP -j 16786,16787,16788,16789 -o JobIDRaw,State,ExitCode,NodeList,Submit,Start,End
+      changed_when: false
+      register: accounting
+      run_once: true
+    - debug: var=accounting.stdout_lines
+      run_once: true

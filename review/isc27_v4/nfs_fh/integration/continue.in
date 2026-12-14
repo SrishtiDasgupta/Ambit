@@ -1,0 +1,7 @@
+units lj
+atom_style atomic
+read_restart @CHECKPOINT@
+fix integrator all nve
+thermo 10
+thermo_style custom step atoms temp etotal
+run 20

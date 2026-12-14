@@ -1,0 +1,92 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  17:04:29 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:29 +0100 (0:00:00.024)       0:00:00.032 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:32 +0100 (0:00:03.013)       0:00:03.046 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  17:04:33 +0100 (0:00:00.511)       0:00:03.558 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  17:04:36 +0100 (0:00:03.283)       0:00:06.842 ***** 
+changed: [white-lion-node1] => (item=produce.in)
+changed: [white-lion-node3] => (item=produce.in)
+changed: [white-lion-node3] => (item=continue.in)
+changed: [white-lion-node1] => (item=continue.in)
+changed: [white-lion-node1] => (item=audit_jobs.py)
+changed: [white-lion-node3] => (item=audit_jobs.py)
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:42 +0100 (0:00:06.036)       0:00:12.879 ***** 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  17:04:43 +0100 (0:00:00.485)       0:00:13.364 ***** 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:43 +0100 (0:00:00.579)       0:00:13.943 ***** 
+skipping: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:57 +0100 (0:00:13.241)       0:00:27.185 ***** 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:04:57 +0100 (0:00:00.523)       0:00:27.708 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:05:10 +0100 (0:00:13.205)       0:00:40.913 ***** 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/nfs_fh/integration/lammps.yml:34:7
+
+32     - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} reader lammps
+33       when: inventory_hostname == 'white-lion-node3'
+34     - command: python3.10 -B {{ work }}/audit_jobs.py {{ work }}/{{ case }} {{ work }}/audit.json
+         ^ column 7
+
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/tmp/ambit-nfs-lj121201/audit_jobs.py", "/var/tmp/ambit-nfs-lj121201/writer", "/var/tmp/ambit-nfs-lj121201/audit.json"], "delta": "0:00:01.703703", "end": "2026-12-12 16:05:12.914226", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 16:05:11.210523", "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/ambit-nfs-lj121201/audit_jobs.py\", line 28, in <module>\n    assert (write and created and mutation) if case=='writer' else read\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/tmp/ambit-nfs-lj121201/audit_jobs.py\", line 28, in <module>", "    assert (write and created and mutation) if case=='writer' else read", "AssertionError"], "stdout": "", "stdout_lines": []}
+changed: [white-lion-node3]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=9    changed=7    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=7    changed=5    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:05:13 +0100 (0:00:02.308)       0:00:43.222 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 13.24s
+command ---------------------------------------------------------------- 13.21s
+copy -------------------------------------------------------------------- 6.04s
+unarchive --------------------------------------------------------------- 3.28s
+command ----------------------------------------------------------------- 3.01s
+command ----------------------------------------------------------------- 2.31s
+file -------------------------------------------------------------------- 0.58s
+command ----------------------------------------------------------------- 0.52s
+command ----------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.49s
+assert ------------------------------------------------------------------ 0.02s

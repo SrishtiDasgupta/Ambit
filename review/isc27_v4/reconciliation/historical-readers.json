@@ -1,0 +1,207 @@
+{
+  "module_directories": {
+    "/nfshome/ambit-live-round1": {
+      "isc_campaign_submission_guard": "030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53",
+      "isc_campaign_v4_analysis": "7f2414288d5346367466f06174b9f4d709f8c8da3559b83186d0dfed7bf91eb7",
+      "isc_campaign_v4_normalize": "50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e"
+    },
+    "/nfshome/ambit-offline-q3-65240bdb": {
+      "isc_campaign_q3_submissions": "3ae3c4e36dd5af92c00cc507b00e4bb4cd61535301c3d53425214c5d57b4b072",
+      "isc_campaign_submission_guard": "030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53",
+      "isc_campaign_v4_analysis": "065a4abb6fceb3854b5f88044a569c1250f7aec9290774a33f5f996ebf042571",
+      "isc_campaign_v4_normalize": "74625e88314b7fa0bbd678b37e570d49841f91a0cf8b115060ee69c86eb16a8a"
+    },
+    "/nfshome/ambit-offline-round3-reader": {
+      "isc_campaign_submission_guard": "030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53",
+      "isc_campaign_v4_analysis": "065a4abb6fceb3854b5f88044a569c1250f7aec9290774a33f5f996ebf042571",
+      "isc_campaign_v4_normalize": "65b97cd9f8e2989cbffd37f27db9bccd003ea94eb81cf7d089fa27811abb1d62"
+    },
+    "/nfshome/ambit-operator-95475e6f": {
+      "isc_campaign_submission_guard": "030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53",
+      "isc_campaign_v4_analysis": "e117d54e1cd24f07cae3b77a70f787020adf05465abdca064f007f4b53951885",
+      "isc_campaign_v4_normalize": "3fee07b22506cc5a3c75b0eabcdc29d1c6d1a30d624586c3cdf4640da181788d"
+    },
+    "/var/lib/ambit-option-b/offline-round1-tree": {
+      "isc_campaign_submission_guard": "030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53",
+      "isc_campaign_v4_analysis": "065a4abb6fceb3854b5f88044a569c1250f7aec9290774a33f5f996ebf042571",
+      "isc_campaign_v4_normalize": "13567fd13d659def48a19d1786a772c0aac7ca2c8e51b2bfef34534946a12899"
+    }
+  },
+  "trials": {
+    "h-v4-gr4j-01": {
+      "manifest.json": "110a4cb4b1ae6c7acf53dd3c65d9738db03756dc53770af8410862705d7875fa",
+      "reader.json": "d27313002456a6b32f8d2a867ec41c476a8007e14cf06c2c4ec0c6c5dea366d8",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-gr4j-02": {
+      "manifest.json": "8d8b0f56b0acea9aad484ecd3f2f652c9c7974f759b91568f9a4ae47a0caf35c",
+      "reader.json": "029dfe4dce7682eae5e62812218f712bd3aa23b542a57431f7c210e4db3cbd57",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-gr4j-03": {
+      "manifest.json": "933e1e070eb40028d95c8e97be3c4d75d8b9c007d30ac9c8708cae21cc54bb4e",
+      "reader.json": "283abc9f92725e1cb8cb73e002e6ec11924c1407cc74a3ec94c405747214f31f",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-gr4j-11": {
+      "manifest.json": "b7508ba3a032a85534ca9724ce3de46fb7f675e5ccf1355fdcbbbcab8572e871",
+      "reader.json": "187a2e3d9eac46970c84b70ebb5bfd948ef321d13c54853c02270026387e6b14",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-gr4j-21": {
+      "manifest.json": "8e3a1fd71c7400d0438a08aea57b0002637de5aeb796ad4779dd1f33c1815605",
+      "reader.json": "c3d84d4aea044b63de0d2abd9960689261d78d884341b76e619c802fcc57e972",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-gr4j-32": {
+      "manifest.json": "3ea7615005463362d4471b7f1f675f2f6b0266f90b1c1646b16fbc135e655e2f",
+      "reader.json": "5bc9d152023f0c99b166d46fcde2551eb94a096bdc249da18163575ed856f4c1",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-gr4j-51": {
+      "manifest.json": "d94b5847ba295a23848bd73612439e6f585fba79dccd231abddd0a578593e99a",
+      "reader.json": "b132b61ee784d9ce067619712936c53ebfec0ec923836524d31bb4c416eddfef",
+      "reader.py": "3502090964037ec19107137ded18620e1c2373b7376c6178718d5e68b6f87baa"
+    },
+    "h-v4-gr4j-52": {
+      "manifest.json": "efc31a833524e40048b528a26fcc67cfba03d87a5be13516d600674422ca5701",
+      "reader.json": "c0e0029a7c8ffbc60693d794b333241fabf7f6166ae3a5539006a3f94fac57fc",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    },
+    "h-v4-gr4j-61": {
+      "manifest.json": "43c63ce9eae4bdc35e024bd0ca8f8968abdb601ac5c8e1bb93de918b67dcfb9a",
+      "reader.json": "744ce921d82ebcf1ce80d4906ef62f935a4fdf47b51a63cda417a340ae52e074",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    },
+    "h-v4-gr4j-81": {
+      "manifest.json": "dc641926509024992ae72da0e066fa89289d604b243172c26df71295faaf2e3a",
+      "reader.json": "f2475170a886586124983cbcef1d6f02d2707b317a1f3cdf1dc21fc9a1dfffc4",
+      "reader.py": "abf41c689b3a02c3f8705a7cdd82927d344dc1bd480636f120c4ebd111f73900"
+    },
+    "h-v4-gr4j-82": {
+      "manifest.json": "a95fde4749d2fbf0895cf8c26c69a22d023beec47f4ebb78d99488ade71d30c3",
+      "reader.json": "0e42fcdabdaee9d64d12f22ad1f31d4b87c002ea33d35f589bee649ee55a97b3",
+      "reader.py": "abf41c689b3a02c3f8705a7cdd82927d344dc1bd480636f120c4ebd111f73900"
+    },
+    "h-v4-lammps-01": {
+      "manifest.json": "956f6e4a184946c059d23cc332a785afbb54600fa35f36f243e253c5e818fb40",
+      "reader.json": "a1312d009133344097c86390765d3cedfea1f401ceadea98a4ac2ff072eb092f",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-lammps-02": {
+      "manifest.json": "437762a9a152e3ae8f517d6216d3ee594e1921176f64076038cc1605ec1e5c22",
+      "reader.json": "aa79f7c70bafdf80be6b2d30fc0258cacc7c0b74f44f1f8c95b90ec9460c996e",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-lammps-03": {
+      "manifest.json": "c31ade99ad517b3ea59d6761a2e8b29df70678d2fd1fd4a5ba1c7c67ccfc9364",
+      "reader.json": "73ea6d56348dba6fa7460ac181d2f978368a8a11dd999526fc3409874c9a3878",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-lammps-04": {
+      "manifest.json": "5ec40508179d7fc693a4bedccf6a98c1e133ff5c1498740125161f51ca6357c4",
+      "reader.json": "8791496abec8f2d793af6813041e54649bab84651ec8b0b476d1c5b4f56fde2d",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-lammps-11": {
+      "manifest.json": "67022aad01d32431314dd3989b31eb78c937f94bba23d2bd94233babaa9e37d2",
+      "reader.json": "837091b5ddf8cf75c9dfcbbd58ff0215c1d596c67ade6331ba1ddc2c5d8d776f",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-lammps-21": {
+      "manifest.json": "25632b812abc219424332a1f603d8208d18d6b8a8a8530013e1c502e85ee9a9c",
+      "reader.json": "5bdf844cc8ae66a1e9d6d860a632ca13042b2df965b700736937184d8e8ab3a3",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-lammps-32": {
+      "manifest.json": "22186365ff96272f58a017d397b5c15c961e33c1df722d6e8cb97f4422c8aabd",
+      "reader.json": "dbfd4c8cf62e634c75c46899da18b8fc68bb2281d383a5dba4d5251a87564b37",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-lammps-51": {
+      "manifest.json": "f13de1f797c31b45c3d156f0cddfbc61cf2ac58986d0b738ab96a4bc75dc478a",
+      "reader.json": "7b0786c87c52fbd0a87f67eca4387d79c8081b3ddec3cf479abcba32803f1bc4",
+      "reader.py": "3502090964037ec19107137ded18620e1c2373b7376c6178718d5e68b6f87baa"
+    },
+    "h-v4-lammps-52": {
+      "manifest.json": "987ab8b9edb2c78294ffd3a523798f44352e09effa8c419c0c43b077df0132d5",
+      "reader.json": "bb59054584048eb5da93d5758e4584f0e86dfea76a0eaa79f6a65d9a6af8ee40",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    },
+    "h-v4-lammps-61": {
+      "manifest.json": "e4ad1af1092803e71f22c018ccf91df89a59fb33076b23af12731e554d6ea82c",
+      "reader.json": "74adf8c7ba64e065fe0617102a505ece36d441eed22f8257ebe91006c56ffc19",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    },
+    "h-v4-lammps-81": {
+      "manifest.json": "5618ade888e5fb0378f8343f4d1a31b23dacb5e420461fc89d52df4b2a0e0558",
+      "reader.json": "229ce3c6b78a1cbb5bf873cc4f35e985e1742371d431dbbe1546cbca1656f519",
+      "reader.py": "abf41c689b3a02c3f8705a7cdd82927d344dc1bd480636f120c4ebd111f73900"
+    },
+    "h-v4-lammps-82": {
+      "manifest.json": "b55f92a34b20b0d662a3c316d42e216b8cf2c1075cece0391ad7484a32affac4",
+      "reader.json": "868523c07e2b3d29adc51ff7ce5cf1c03bf0d5d4e242d4a75e6221a48614cdd0",
+      "reader.py": "abf41c689b3a02c3f8705a7cdd82927d344dc1bd480636f120c4ebd111f73900"
+    },
+    "h-v4-lammps-90": {
+      "manifest.json": "3a740736d197417458c17857d278c395fd0a37520ab2e89f129cef339414baf3",
+      "reader.json": "f666a80da6da05027144d16601ca2b738acd3ec625bbfd358ed7e3d9d739de13",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-lammps-91": {
+      "manifest.json": "70b7485a1a7fe9a9c069d7f7fbfd1b241cc954553cd430e94bddcfb0b3730101",
+      "reader.json": "6c0bc3f488a9541c74eb914c990976834b300120b2fe60c5c2c5d7919dc0601e",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-noaa-01": {
+      "manifest.json": "0ce2dc97563ae90562ff6f8c21620b7dffa21b91d19818f5411d36ec63a56c26",
+      "reader.json": "4bfc0bb546bd7fe58bef9d0221388add40e3b5c3777ab21776e3286dbbb6e3d7",
+      "reader.py": "a9f46ed862227dde39649805422fd0e03b4cc834961af2e4c4f259c4067e22cb"
+    },
+    "h-v4-noaa-02": {
+      "manifest.json": "906fb75254ee0d91a29408b0ba8482b1aef090e6e22c69efa24c6455da1c1321",
+      "reader.json": "7f8d21b1c47d7be323d6f0fb78333ba68cb4addb09aba686de6c1a8cc3c03f04",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-noaa-03": {
+      "manifest.json": "ec270fa6700db709352e266b4761979a0824ee392e868e18d6a7da8d76e18738",
+      "reader.json": "392b08484e25997d9dd478686fbc4037ec473ca8bb200ff701d1890fed45b875",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-noaa-04": {
+      "manifest.json": "051c5c4edc108fcf25cebd332735797e90c5b5f56e9e339bbf79a8c0201c1b56",
+      "reader.json": "4c8876a8598045fd86572bf162a62679552ee060e07ef684348d38481d31dac1",
+      "reader.py": "85b824143fc14794661678226412038f5eb8e6124d12aff17e99aa5dace57eff"
+    },
+    "h-v4-noaa-11": {
+      "manifest.json": "80414692870db6ffebf8de1373e7c360611339f9c237819b026e91fc4482e3ca",
+      "reader.json": "0dd62acd13382aaa1dcea0f16da002b7d36c0e3dfb83c8bce3a522328d950004",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-noaa-21": {
+      "manifest.json": "9511c8f88ce20dd458a65b76f0330d1cd147e1cea2ce0c5c874a49a8a0e45a36",
+      "reader.json": "6b6983779363dcc9699d138de3a1a48f4721caeeb792a59ec03df932b1806829",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-noaa-32": {
+      "manifest.json": "5783dbfa5d96a003b44b5a968c9946fbc751e0d21dd7ea0f94144bd00a755db1",
+      "reader.json": "d8f6e5940561534c171b7709f32feef88ac86a2d3a288870a293907add3f0d7b",
+      "reader.py": "24ed7db735669b187bc850d6e76674e68ddf8bb3face5275e9db9108344e412b"
+    },
+    "h-v4-noaa-51": {
+      "manifest.json": "8af144f90f898ecb4694dfe4cd260a2d0924cd33dec1d6f28d0e70e5496ad069",
+      "reader.json": "fcd649e30b3f3b485f24237703e0ee78f27f48d9be6c85cbc17a77ce7b999073",
+      "reader.py": "3502090964037ec19107137ded18620e1c2373b7376c6178718d5e68b6f87baa"
+    },
+    "h-v4-noaa-52": {
+      "manifest.json": "18f4dc4638595891a36f7584923cebe979f58eca468adb56a25470604cf3005e",
+      "reader.json": "d106430effbe535ae8b6d45e75217ced33534266c846ce874c85bdefef702262",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    },
+    "h-v4-noaa-61": {
+      "manifest.json": "d05a12af8ffc05a89506f1f3dcb46de7b409bd89da2ec565f551893c7e67d3be",
+      "reader.json": "6799e922eede04ee56d09977c76f192f499bd397058691b7ea306fb0a015e0d8",
+      "reader.py": "7782025264437c3f3d93481a9b568d5df83b8294640338736136a275a94fcbce"
+    }
+  }
+}

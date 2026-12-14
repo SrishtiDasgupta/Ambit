@@ -1,0 +1,77 @@
+
+PLAY [all] *********************************************************************
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:48:14 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:48:15 +0100 (0:00:00.875)       0:00:00.882 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:48:16 +0100 (0:00:00.586)       0:00:01.469 ******* 
+ok: [white-lion-login] => (item=records.py)
+ok: [white-lion-node1] => (item=records.py)
+ok: [white-lion-node3] => (item=records.py)
+ok: [white-lion-node2] => (item=records.py)
+ok: [white-lion-node4] => (item=records.py)
+ok: [white-lion-login] => (item=qualify.py)
+ok: [white-lion-node3] => (item=qualify.py)
+ok: [white-lion-node2] => (item=qualify.py)
+ok: [white-lion-node1] => (item=qualify.py)
+ok: [white-lion-node4] => (item=qualify.py)
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:48:18 +0100 (0:00:02.753)       0:00:04.223 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:48:19 +0100 (0:00:00.920)       0:00:05.143 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:48:20 +0100 (0:00:00.967)       0:00:06.111 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/reconciliation/host-smoke.yml:17:7
+
+15     - copy: {src: '{{ artifact_pins.filesystem_collector.path }}',remote_src: true,dest: '{{ work }}/filesystem-pr...
+16     - copy: {src: '{{ artifact_pins.filesystem_bpf.path }}',remote_src: true,dest: '{{ work }}/filesystem-prototyp...
+17     - command: python3.10 -B {{ work }}/qualify.py mount {{ sample }}
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/lib/ambit-reconciliation-host1214/qualify.py", "mount", "/nfshome/ambit-reconciliation-host1214-sample"], "delta": "0:00:00.139097", "end": "2026-12-14 18:48:21.471534", "failed_when_result": true, "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:48:21.332437", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>\n    main()\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main\n    work.mkdir(mode=0o700)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir\n    self._accessor.mkdir(self, mode)\nFileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>", "    main()", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main", "    work.mkdir(mode=0o700)", "  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir", "    self._accessor.mkdir(self, mode)", "FileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/lib/ambit-reconciliation-host1214/qualify.py", "mount", "/nfshome/ambit-reconciliation-host1214-sample"], "delta": "0:00:00.132938", "end": "2026-12-14 18:48:21.507597", "failed_when_result": true, "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:48:21.374659", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>\n    main()\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main\n    work.mkdir(mode=0o700)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir\n    self._accessor.mkdir(self, mode)\nFileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>", "    main()", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main", "    work.mkdir(mode=0o700)", "  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir", "    self._accessor.mkdir(self, mode)", "FileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node3]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/lib/ambit-reconciliation-host1214/qualify.py", "mount", "/nfshome/ambit-reconciliation-host1214-sample"], "delta": "0:00:00.145195", "end": "2026-12-14 18:48:21.522580", "failed_when_result": true, "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:48:21.377385", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>\n    main()\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main\n    work.mkdir(mode=0o700)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir\n    self._accessor.mkdir(self, mode)\nFileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>", "    main()", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main", "    work.mkdir(mode=0o700)", "  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir", "    self._accessor.mkdir(self, mode)", "FileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node2]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/lib/ambit-reconciliation-host1214/qualify.py", "mount", "/nfshome/ambit-reconciliation-host1214-sample"], "delta": "0:00:00.143864", "end": "2026-12-14 18:48:21.534418", "failed_when_result": true, "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:48:21.390554", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>\n    main()\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main\n    work.mkdir(mode=0o700)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir\n    self._accessor.mkdir(self, mode)\nFileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>", "    main()", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main", "    work.mkdir(mode=0o700)", "  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir", "    self._accessor.mkdir(self, mode)", "FileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node4]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/lib/ambit-reconciliation-host1214/qualify.py", "mount", "/nfshome/ambit-reconciliation-host1214-sample"], "delta": "0:00:00.147178", "end": "2026-12-14 18:48:21.555785", "failed_when_result": true, "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:48:21.408607", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>\n    main()\n  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main\n    work.mkdir(mode=0o700)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir\n    self._accessor.mkdir(self, mode)\nFileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 94, in <module>", "    main()", "  File \"/var/lib/ambit-reconciliation-host1214/qualify.py\", line 38, in main", "    work.mkdir(mode=0o700)", "  File \"/usr/lib/python3.10/pathlib.py\", line 1175, in mkdir", "    self._accessor.mkdir(self, mode)", "FileExistsError: [Errno 17] File exists: '/var/lib/ambit-reconciliation-host1214/mount'"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:48:21 +0100 (0:00:00.740)       0:00:06.852 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.75s
+copy -------------------------------------------------------------------- 0.97s
+copy -------------------------------------------------------------------- 0.92s
+copy -------------------------------------------------------------------- 0.88s
+command ----------------------------------------------------------------- 0.74s
+file -------------------------------------------------------------------- 0.59s

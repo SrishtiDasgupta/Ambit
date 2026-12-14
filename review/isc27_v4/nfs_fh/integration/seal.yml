@@ -1,0 +1,22 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - assert:
+        that: ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node3']
+    - name: Seal existing qualification directories and verify workload account isolation
+      shell: |
+        set -eu
+        for parent in /var/tmp /nfshome; do
+          for tag in qual121201 qual121202 jobs121201 jobs121202 audit121201 audit121202; do
+            path="$parent/ambit-nfs-$tag"
+            if [ -d "$path" ]; then
+              chown root:root "$path"
+              chmod 0700 "$path"
+              runuser -u user_srishti -- test ! -x "$path"
+              stat -c '%U %a %n' "$path"
+            fi
+          done
+        done
+      register: sealed
+    - debug: var=sealed.stdout_lines

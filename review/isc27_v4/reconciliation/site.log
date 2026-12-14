@@ -1,0 +1,65 @@
+
+PLAY [all] *********************************************************************
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  19:53:56 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Verify the successor profile against this host before activating it] *****
+Monday 14 December 2026  19:53:56 +0100 (0:00:00.035)       0:00:00.043 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:54:00 +0100 (0:00:04.106)       0:00:04.149 ******* 
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:54:01 +0100 (0:00:00.924)       0:00:05.074 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:54:02 +0100 (0:00:00.885)       0:00:05.960 ******* 
+=============================================================================== 
+Verify the successor profile against this host before activating it ----- 4.11s
+command ----------------------------------------------------------------- 0.93s
+copy -------------------------------------------------------------------- 0.89s
+assert ------------------------------------------------------------------ 0.04s

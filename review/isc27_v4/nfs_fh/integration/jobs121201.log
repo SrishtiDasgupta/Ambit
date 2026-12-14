@@ -1,0 +1,77 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  16:47:07 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:47:07 +0100 (0:00:00.019)       0:00:00.027 ***** 
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  16:47:10 +0100 (0:00:02.834)       0:00:02.861 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:47:10 +0100 (0:00:00.025)       0:00:02.886 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  16:47:10 +0100 (0:00:00.500)       0:00:03.387 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:47:13 +0100 (0:00:03.113)       0:00:06.501 ***** 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  16:47:14 +0100 (0:00:00.495)       0:00:06.996 ***** 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:47:15 +0100 (0:00:00.592)       0:00:07.588 ***** 
+skipping: [white-lion-node3]
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/nfs_fh/integration/jobs.yml:23:7
+
+21     - file: {path: '{{ shared }}/data', state: directory, owner: user_srishti, mode: '0700'}
+22       run_once: true
+23     - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} writer
+         ^ column 7
+
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": ["python3.10", "-B", "/var/tmp/ambit-nfs-jobs121201/job.py", "/var/tmp/ambit-nfs-jobs121201", "/nfshome/ambit-nfs-jobs121201", "writer"], "delta": "0:00:03.028285", "end": "2026-12-12 15:47:18.535649", "msg": "non-zero return code", "rc": 1, "start": "2026-12-12 15:47:15.507364", "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/ambit-nfs-jobs121201/job.py\", line 93, in <module>\n    run(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3])\n  File \"/var/tmp/ambit-nfs-jobs121201/job.py\", line 68, in run\n    terminal=run_passive_node_capture(profile,capture,session_id='nfs-'+job,\n  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 390, in run_passive_node_capture\n    _check_artifacts(profile, trusted_uid)\n  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 294, in _check_artifacts\n    if (_file(path, uid) != profile[role + '_sha256']\n  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 262, in _file\n    parent = _directory(path.parent, uid)\n  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_service.py\", line 48, in _directory\n    raise ObserverNoticeStorageError('directory ancestry is unsafe')\nsrc.ambit.slurm_observer_service.ObserverNoticeStorageError: directory ancestry is unsafe", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/tmp/ambit-nfs-jobs121201/job.py\", line 93, in <module>", "    run(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3])", "  File \"/var/tmp/ambit-nfs-jobs121201/job.py\", line 68, in run", "    terminal=run_passive_node_capture(profile,capture,session_id='nfs-'+job,", "  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 390, in run_passive_node_capture", "    _check_artifacts(profile, trusted_uid)", "  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 294, in _check_artifacts", "    if (_file(path, uid) != profile[role + '_sha256']", "  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_capture.py\", line 262, in _file", "    parent = _directory(path.parent, uid)", "  File \"/var/tmp/ambit-nfs-jobs121201/src/ambit/slurm_observer_service.py\", line 48, in _directory", "    raise ObserverNoticeStorageError('directory ancestry is unsafe')", "src.ambit.slurm_observer_service.ObserverNoticeStorageError: directory ancestry is unsafe"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=7    changed=4    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  16:47:18 +0100 (0:00:03.525)       0:00:11.114 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 3.53s
+unarchive --------------------------------------------------------------- 3.11s
+command ----------------------------------------------------------------- 2.83s
+file -------------------------------------------------------------------- 0.59s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.50s
+assert ------------------------------------------------------------------ 0.03s
+assert ------------------------------------------------------------------ 0.02s

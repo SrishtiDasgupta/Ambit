@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-14",
+  "branch": "isc27-v4-scenarios",
+  "head": "0ae7e7ec4ae4eb3bc1463099a371665e003ff492",
+  "scope": "Read-only platform/profile queries and local source inspection. No workloads, sensor loads, deployment or scoring changes.",
+  "files": {
+    "count_campaign_sources.py": "28410cbae60183ef4e299c369a733d9f5cb994174c96c8140cadb53ae48e1e8e",
+    "round3-reader.json": "5f40c8ad65d3a3f155648f5975c768646e58f2f25769dcdd516f76ae5302616f",
+    "isc-profile-readback.yml": "98a2724d0200c3ed7162a48b302929bba0150547a57dc98763170cda6e5c3ff4",
+    "isc-profile-readback.log": "3ee446fa2a3a74e95e28bcb01c4a8c41e29daa13bf0dbfc74998dc5aab3e11b3",
+    "base-reader-package.json": "e5dbf63ecad56f98ece9f5143a588963d7c840a980a5bf3ecbff0aa90ded23bc",
+    "isc-platform-version-readback.yml": "44ff5b050d357c179b66359fe78feebfe4a857034e8a7a6bf42af8cdd9feee00",
+    "isc-platform-version-readback.log": "a032771acaa9e3c8338dbc83d38269cd6a713630e98d2ba6ecfb69e195f97f95",
+    "campaign-code-size.json": "90a021d25f4525ed00512d4e200e36bd190529be826fb52115a39789e8d84761"
+  }
+}

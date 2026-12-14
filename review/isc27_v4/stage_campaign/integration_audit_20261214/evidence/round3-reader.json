@@ -1,0 +1,12 @@
+{
+  "commit": "e4e03ef5afa04c6ba58a1185ae9c09d9a9b4d4e7",
+  "files": {
+    "src/ambit/isc_campaign_v4_normalize.py": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+    "src/ambit/isc_campaign_submission_guard.py": "85a62f2301bd6acad00344cf723106f1445f4d562ea528dae8020d0bdbe4ad24",
+    "src/ambit/isc_campaign_q3_submissions.py": "97532779c9cc29cc0227eff6dd33680c314a1d9275448a70dd856a6bc468ea79",
+    "src/ambit/isc_campaign_witnesses.py": "2eacd3ae5c15179bd60a4707b215aa5df6452fdeead32620944f7b0a1dafc6ce",
+    "src/ambit/isc_launcher_guard.py": "5eb2b9e6ba38de0e02b7abdbbfb2f1badce62ff7c7a152d0e2d47bc1ce9e65ad",
+    "src/ambit/slurm_launcher_options.py": "53180b2b093880af2f605b0cd5368354c781f99b117bafd3f55b6e462db4c2f5",
+    "src/ambit/slurm_25_05_options.json": "ec213fc5deba86c54e7d30ffc004f1c89fcddeed38ee315d56030cc9fc3ff363"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "reader",
+  "host": "white-lion-node3",
+  "job": "16959",
+  "release": "cdba13f864240535b2faa9b295d6a1649e042f6e1e3b074898efae659f6322e4",
+  "profile": "1e54d58e273af550fb38d9b744e1f4f8628a2e7967ce12da854ddc2dfee15f2d",
+  "channels": [
+    "process",
+    "success",
+    "filesystem",
+    "network-dns",
+    "network-connect"
+  ],
+  "identity": [
+    "10.0.1.155",
+    2049,
+    "2c0e65df9e2c4058:874ebc7bee6212a9",
+    36,
+    "ead210013a68c088ab031e6833dbfdb0da20fb6d5159ab1677c2d042223c03bf"
+  ],
+  "sidecar": "175a85ddef4a762115c8b3427c4809092aadb7338398b9561e5fc25e5be25de9",
+  "domain": "ab64f868a8b0499be12627f853f3fb378c839c783ac624e94cd0f1f636786c07",
+  "capture": "22572834668808f6d9452b755021e36413415f44b3a395a7d4a16a68c0082736",
+  "replay": "3203959d2bfbf6ef5b9065e2ce0584f81f564d6a758d942dea04e82132469c93",
+  "archive": "/nfshome/ambit-reconcile121401/white-lion-node3-reader-archive",
+  "accounting": "COMPLETED|0:0",
+  "timings": {
+    "opens": 1000,
+    "ns_per_open_close": [
+      63155.795,
+      41522.72,
+      38536.49,
+      35705.57,
+      38040.35
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "coverage": "all future campaign and multi-step slots, repeats and delegation-suite measurements",
+  "dispatch_files": {
+    "deploy/ansible/isc_campaign_shell_control.yml": "dc6831c6681368c5a4a7938275fcd54a4f542a441ea352e783b2ed6fd80146ba",
+    "review/isc27_v4/delegation_suite/pilot-export.py": "f7158af86813e5fedaae26a44878bc4887ff73a93734428e160a32462053d9fb",
+    "review/isc27_v4/delegation_suite/pilot_report.py": "bd67500a29a3980d7c1f8122db4984be0bb5eb0dab10a5a8839353aa094a4c0a",
+    "review/isc27_v4/reconciliation/capture-overlay.json": "cc55f3e2bb240a38e9143c5fee5a3bb770051d6e2e939a3995e5aa5b9b8254e2",
+    "review/isc27_v4/reconciliation/runtime.pyz": "15f86de65eec669e392df217f0472297c0af20ebfba4f52ead3bbf1f0858bdb7",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "5a1988a4d9c9110640aafc35f0ebd2a16356f7d8b15ff7bb330a93c58639f6a5",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader-package.json": "976c2b6c99865d480e2dc2a172df4efca3ec53daf8299ef3184e4b8f7c26c6c4",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader.py": "4219f191a69e3d7078fabdff1d30dd4994ee7fc5a8d7168b9c4702804b103e2e",
+    "review/isc27_v4/stage_campaign/readiness_round1/site.json": "28b116704091efc7c82e08a1e061d00cebe7824d11c77967aeab65c89d4d0ed9",
+    "src/ambit/isc_campaign_shell_site.py": "fcd756353f7908175deb101312389af1dcd944c6d6fd94a7a3de6f553ca7e23c",
+    "src/ambit/isc_scope_e1_live.py": "0f8c9ecc61b452b2d7fd855e2634b214d7d5afa343558b876106050a43797dbd"
+  },
+  "export_playbook": "review/isc27_v4/reconciliation/export-multistep.yml",
+  "export_sha256": "5320650aa7ced708d0a9946fc1df9de93172603e9d80f50531be8e80529181b1",
+  "extension": "nfs-open-handles-v1",
+  "launch_authorized": false,
+  "mode": "multistep",
+  "mount": "/nfshome",
+  "reader": {
+    "archive_sha256": "7be71a157665090cc5497387e2d308acbdf9f09da9c84ce5f346046b8f2ce0ba",
+    "ownership_policy": "observed-uid-v5",
+    "source_revision": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c"
+  }
+}

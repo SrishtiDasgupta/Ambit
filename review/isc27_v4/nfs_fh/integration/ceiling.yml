@@ -1,0 +1,8 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: sacct -nP -j 16783 -o JobIDRaw,TimeLimitRaw,State,NodeList,Start,ElapsedRaw,AdminComment%256
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

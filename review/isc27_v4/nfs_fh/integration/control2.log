@@ -1,0 +1,156 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  16:48:22 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:48:22 +0100 (0:00:00.020)       0:00:00.027 ***** 
+FAILED - RETRYING: [white-lion-node3]: command (20 retries left).
+FAILED - RETRYING: [white-lion-node1]: command (20 retries left).
+FAILED - RETRYING: [white-lion-node3]: command (19 retries left).
+FAILED - RETRYING: [white-lion-node1]: command (19 retries left).
+FAILED - RETRYING: [white-lion-node3]: command (18 retries left).
+FAILED - RETRYING: [white-lion-node1]: command (18 retries left).
+FAILED - RETRYING: [white-lion-node3]: command (17 retries left).
+FAILED - RETRYING: [white-lion-node1]: command (17 retries left).
+FAILED - RETRYING: [white-lion-node3]: command (16 retries left).
+FAILED - RETRYING: [white-lion-node1]: command (16 retries left).
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:48:50 +0100 (0:00:28.076)       0:00:28.104 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  16:48:51 +0100 (0:00:00.478)       0:00:28.583 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  16:48:53 +0100 (0:00:02.430)       0:00:31.013 ***** 
+ok: [white-lion-node3] => (item=build.sh)
+ok: [white-lion-node1] => (item=build.sh)
+changed: [white-lion-node3] => (item=qualify.py)
+changed: [white-lion-node1] => (item=qualify.py)
+ok: [white-lion-node3] => (item=generate.py)
+ok: [white-lion-node1] => (item=generate.py)
+ok: [white-lion-node3] => (item=records.py)
+ok: [white-lion-node1] => (item=records.py)
+ok: [white-lion-node3] => (item=handle.h)
+ok: [white-lion-node1] => (item=handle.h)
+ok: [white-lion-node3] => (item=read_handle.bpf.h)
+ok: [white-lion-node1] => (item=read_handle.bpf.h)
+ok: [white-lion-node3] => (item=write_handle.h)
+ok: [white-lion-node1] => (item=write_handle.h)
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  16:49:03 +0100 (0:00:09.470)       0:00:40.484 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:06 +0100 (0:00:03.003)       0:00:43.487 ***** 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  16:49:06 +0100 (0:00:00.522)       0:00:44.010 ***** 
+changed: [white-lion-node1]
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  16:49:07 +0100 (0:00:00.514)       0:00:44.524 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:07 +0100 (0:00:00.480)       0:00:45.005 ***** 
+skipping: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:08 +0100 (0:00:01.425)       0:00:46.430 ***** 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:09 +0100 (0:00:00.497)       0:00:46.928 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:10 +0100 (0:00:01.317)       0:00:48.246 ***** 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:49:11 +0100 (0:00:00.668)       0:00:48.915 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  16:49:12 +0100 (0:00:01.326)       0:00:50.241 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  16:49:13 +0100 (0:00:00.490)       0:00:50.732 ***** 
+changed: [white-lion-node3] => (item=mounts.before)
+changed: [white-lion-node1] => (item=mounts.before)
+changed: [white-lion-node1] => (item=mounts.after)
+changed: [white-lion-node3] => (item=mounts.after)
+changed: [white-lion-node1] => (item=namespace)
+changed: [white-lion-node3] => (item=namespace)
+changed: [white-lion-node1] => (item=boot)
+changed: [white-lion-node3] => (item=boot)
+changed: [white-lion-node1] => (item=build.log)
+changed: [white-lion-node3] => (item=build.log)
+changed: [white-lion-node3] => (item=reader/native.raw)
+changed: [white-lion-node1] => (item=writer/native.raw)
+changed: [white-lion-node3] => (item=reader/handle.bin)
+changed: [white-lion-node1] => (item=writer/handle.bin)
+changed: [white-lion-node3] => (item=reader/result.json)
+changed: [white-lion-node1] => (item=writer/result.json)
+changed: [white-lion-node3] => (item=reader/terminal.json)
+changed: [white-lion-node1] => (item=writer/terminal.json)
+changed: [white-lion-node3] => (item=replacement/native.raw)
+changed: [white-lion-node3] => (item=replacement/handle.bin)
+changed: [white-lion-node3] => (item=replacement/result.json)
+changed: [white-lion-node3] => (item=replacement/terminal.json)
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  16:49:19 +0100 (0:00:05.833)       0:00:56.565 ***** 
+changed: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=15   changed=13   unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+white-lion-node3           : ok=11   changed=9    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  16:49:19 +0100 (0:00:00.490)       0:00:57.055 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 28.08s
+copy -------------------------------------------------------------------- 9.47s
+fetch ------------------------------------------------------------------- 5.83s
+shell ------------------------------------------------------------------- 3.00s
+unarchive --------------------------------------------------------------- 2.43s
+command ----------------------------------------------------------------- 1.43s
+command ----------------------------------------------------------------- 1.33s
+command ----------------------------------------------------------------- 1.32s
+command ----------------------------------------------------------------- 0.67s
+command ----------------------------------------------------------------- 0.52s
+file -------------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.50s
+shell ------------------------------------------------------------------- 0.49s
+file -------------------------------------------------------------------- 0.49s
+shell ------------------------------------------------------------------- 0.48s
+command ----------------------------------------------------------------- 0.48s
+assert ------------------------------------------------------------------ 0.02s

@@ -1,0 +1,13 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    mode: "{{ profile_name | default('multistep') }}"
+  tasks:
+    - assert: {that: ["mode in ['multistep','campaign']"]}
+    - name: Verify the successor profile against this host before activating it
+      copy: {src: '{{ mode }}-site.json',dest: /var/lib/ambit-readiness/site-nfs-v1.json,owner: root,mode: '0400'}
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site-nfs-v1.json
+      changed_when: false
+    - copy: {src: /var/lib/ambit-readiness/site-nfs-v1.json,remote_src: true,dest: /var/lib/ambit-readiness/site.json,owner: root,mode: '0400',backup: true}

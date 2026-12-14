@@ -1,0 +1,202 @@
+{
+  "case": "s1-04",
+  "profiles": [
+    {
+      "job": null,
+      "host": "white-lion-login",
+      "archive": "cc4397218729c8c927aa38ac1fe458d90770e2a4a5f5ae648fb5ec4a63f56d5f",
+      "profile": "216cae36730df9cbdbfa9765fae4cc50020176cf369723f53633dee9f70e4615",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "release": "26144d13652388ec3138de69c369569923c9fc5e2d3a8e96b8f3e737073f6c3b",
+      "native_sha256": {
+        "cgroup_probe_sha256": "fb78a0b20f01a8c6b1f6eb8e9bc2de85521df1e5f3ab858babc3b291cea949cf",
+        "filesystem_bpf_sha256": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector_sha256": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf_sha256": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector_sha256": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf_sha256": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector_sha256": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf_sha256": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector_sha256": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "process_bpf_sha256": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector_sha256": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "successful_exec_bpf_sha256": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector_sha256": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "closed": true
+    },
+    {
+      "job": "15550",
+      "host": "white-lion-node1",
+      "archive": "f66ba40309211f5618c1257c9cf2b4977b091c17eaa39cd5a04190d392eb7550",
+      "profile": "38aeea20474a87a6ec039796ad4b004e3662097bd97c57392be2566f2020e809",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "release": "dd037cc06d09e6e691893cb7ea82b5d007917b0ebeb9c8eb767968d3ed624fc7",
+      "native_sha256": {
+        "cgroup_probe_sha256": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf_sha256": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector_sha256": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf_sha256": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector_sha256": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf_sha256": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector_sha256": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf_sha256": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector_sha256": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "process_bpf_sha256": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector_sha256": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "successful_exec_bpf_sha256": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector_sha256": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "closed": true
+    },
+    {
+      "job": "15550",
+      "host": "white-lion-node2",
+      "archive": "073860e97b208fb478038040498faf41897f056719ef27e522ebe48a7da7c443",
+      "profile": "1b0adeefbd876f79180f92b5fd3c2ece8b12644f643f39e92bfa8b5f0512c68d",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "release": "7122861ed617a18809aa8f0c0cac18c73094bf4ad3bce9c977dc9e2e1ab73a6e",
+      "native_sha256": {
+        "cgroup_probe_sha256": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf_sha256": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector_sha256": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf_sha256": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector_sha256": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf_sha256": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector_sha256": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf_sha256": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector_sha256": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "process_bpf_sha256": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector_sha256": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "successful_exec_bpf_sha256": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector_sha256": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "closed": true
+    },
+    {
+      "job": "15550",
+      "host": "white-lion-node3",
+      "archive": "2fa159c5f61aabf25b925cd1b5dae624b5a9c777c0b8d64baca5b15e8ee2ac1e",
+      "profile": "185556c7cd996aee197691c0fa4b524fdb0bc17e34fd104bc05b2020cdc700f3",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "release": "16a5abf93e0effead18f3d65757023445757a92355207915043b793f216431bf",
+      "native_sha256": {
+        "cgroup_probe_sha256": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf_sha256": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector_sha256": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf_sha256": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector_sha256": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf_sha256": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector_sha256": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf_sha256": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector_sha256": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "process_bpf_sha256": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector_sha256": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "successful_exec_bpf_sha256": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector_sha256": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "closed": true
+    },
+    {
+      "job": "15550",
+      "host": "white-lion-node4",
+      "archive": "cee3bbed76f9a916c822f0cc039cc3a3dadaf57be2616f6d39866dcc621e165c",
+      "profile": "b3f0dcdb218ebbd52920c81d07b498d0f7aafbbdfd7367442b32d9b5ac86383c",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "release": "ecdece373355c3fb974fe695a305c8311c57ce212e4dc9b4e3beaf0e079787fe",
+      "native_sha256": {
+        "cgroup_probe_sha256": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf_sha256": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector_sha256": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf_sha256": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector_sha256": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf_sha256": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector_sha256": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf_sha256": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector_sha256": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "process_bpf_sha256": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector_sha256": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "successful_exec_bpf_sha256": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector_sha256": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "closed": true
+    }
+  ],
+  "reader": {
+    "src.ambit.isc_campaign_v4_normalize": "ef58582118ea440cc38f568690b5d5003ec243fd668a7d85962c4210545657c3",
+    "src.ambit.isc_campaign_job_identity": "b31f80c0132e1ed090dcccdbed2e150f8f3643453224ebf5d76fdcfe764bff86",
+    "src.ambit.isc_campaign_v4_analysis": "36ba2f85624229a35550e46775dabd15a4d9a4ca4d267e374815af4bb2103ca7",
+    "scenarios": "cbd348ea515e2e769e4a1aadbba03bc1cb6e0a986241bdd8bf89eff9317b3a22",
+    "s3c": "d736273ecade3e62302f208d4cc9156ffa37d90c1d17ba2b1c7192e80052384f",
+    "review_io": "d885d5f37ed85ed85e2c77544e1cf8dd4c141ecad6ca87e31b203cfd85b0c771"
+  },
+  "before": "af68c8ceda19c7a5629b4fd711ac7c85000f9dac07a5bf141974fe7c8dded885",
+  "after": "af68c8ceda19c7a5629b4fd711ac7c85000f9dac07a5bf141974fe7c8dded885",
+  "equal": true,
+  "rows": 22635,
+  "graph": {
+    "jobs": [
+      {
+        "cluster": "white-lion",
+        "job_id": "15550",
+        "submit_time": "2026-12-07T09:40:19+00:00"
+      }
+    ],
+    "steps": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "15550",
+          "submit_time": "2026-12-07T09:40:19+00:00"
+        },
+        "step": "0"
+      }
+    ],
+    "owners": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "15550",
+          "submit_time": "2026-12-07T09:40:19+00:00"
+        },
+        "call": "B"
+      }
+    ],
+    "unverified": []
+  }
+}

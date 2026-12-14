@@ -1,0 +1,109 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  19:45:03 +0100 (0:00:00.009)       0:00:00.009 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:45:03 +0100 (0:00:00.021)       0:00:00.030 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:45:04 +0100 (0:00:00.541)       0:00:00.572 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:45:07 +0100 (0:00:02.795)       0:00:03.367 ******* 
+changed: [white-lion-node3] => (item=qualification.py)
+changed: [white-lion-node1] => (item=qualification.py)
+changed: [white-lion-node3] => (item=opens.py)
+changed: [white-lion-node1] => (item=opens.py)
+changed: [white-lion-node3] => (item=capture-overlay.json)
+changed: [white-lion-node1] => (item=capture-overlay.json)
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:45:12 +0100 (0:00:05.900)       0:00:09.267 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:45:14 +0100 (0:00:02.002)       0:00:11.269 ******* 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:45:15 +0100 (0:00:00.504)       0:00:11.774 ******* 
+changed: [white-lion-node1]
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:45:16 +0100 (0:00:00.653)       0:00:12.428 ******* 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:45:16 +0100 (0:00:00.616)       0:00:13.044 ******* 
+skipping: [white-lion-node3] => (item=writer) 
+skipping: [white-lion-node3] => (item=baseline) 
+skipping: [white-lion-node3]
+changed: [white-lion-node1] => (item=writer)
+changed: [white-lion-node1] => (item=baseline)
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:46:09 +0100 (0:00:53.167)       0:01:06.211 ******* 
+skipping: [white-lion-node1] => (item=reader) 
+skipping: [white-lion-node1] => (item=different) 
+skipping: [white-lion-node1]
+changed: [white-lion-node3] => (item=reader)
+changed: [white-lion-node3] => (item=different)
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:46:57 +0100 (0:00:47.865)       0:01:54.077 ******* 
+changed: [white-lion-node3] => (item=reader)
+changed: [white-lion-node1] => (item=baseline)
+changed: [white-lion-node3] => (item=different)
+changed: [white-lion-node1] => (item=writer)
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:46:58 +0100 (0:00:01.127)       0:01:55.204 ******* 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:46:59 +0100 (0:00:00.527)       0:01:55.732 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:46:59 +0100 (0:00:00.507)       0:01:56.240 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=13   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=9    changed=8    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:47:00 +0100 (0:00:00.594)       0:01:56.834 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 53.17s
+command ---------------------------------------------------------------- 47.87s
+copy -------------------------------------------------------------------- 5.90s
+copy -------------------------------------------------------------------- 2.80s
+copy -------------------------------------------------------------------- 2.00s
+fetch ------------------------------------------------------------------- 1.13s
+file -------------------------------------------------------------------- 0.65s
+shell ------------------------------------------------------------------- 0.62s
+shell ------------------------------------------------------------------- 0.59s
+command ----------------------------------------------------------------- 0.54s
+file -------------------------------------------------------------------- 0.53s
+file -------------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.50s
+assert ------------------------------------------------------------------ 0.02s

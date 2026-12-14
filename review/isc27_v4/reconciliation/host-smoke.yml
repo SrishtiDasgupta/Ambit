@@ -1,0 +1,25 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: /var/lib/ambit-reconciliation-host1214
+    sample: /nfshome/ambit-reconciliation-host1214-sample
+    artifact_pins: "{{ (lookup('file',playbook_dir+'/capture-overlay.json') | from_json)['nfs-open-handles-v1'][inventory_hostname].artifacts }}"
+  tasks:
+    - copy: {content: 'AMBIT NFS qualification sample',dest: '{{ sample }}',owner: root,mode: '0444',force: false}
+      run_once: true
+    - file: {path: '{{ work }}',state: directory,owner: root,mode: '0700'}
+    - copy: {src: '../nfs_fh/prototype/{{ item }}',dest: '{{ work }}/',mode: '0400'}
+      loop: [records.py,qualify.py]
+    - copy: {src: '{{ artifact_pins.filesystem_collector.path }}',remote_src: true,dest: '{{ work }}/filesystem-prototype',mode: '0500'}
+    - copy: {src: '{{ artifact_pins.filesystem_bpf.path }}',remote_src: true,dest: '{{ work }}/filesystem-prototype.bpf.o',mode: '0400'}
+    - command: python3.10 -B {{ work }}/qualify.py mount {{ sample }}
+      args: {creates: '{{ work }}/mount/result.json'}
+    - command: cat {{ work }}/mount/result.json
+      changed_when: false
+      register: reading
+      failed_when: >
+        reading.rc != 0 or (reading.stdout | from_json).collector_rc != 0 or
+        (reading.stdout | from_json).actor.rc != 0 or (reading.stdout | from_json).captures | length != 1
+    - fetch: {src: '{{ work }}/mount/result.json',dest: '{{ playbook_dir }}/hosts/{{ inventory_hostname }}.json',flat: true}

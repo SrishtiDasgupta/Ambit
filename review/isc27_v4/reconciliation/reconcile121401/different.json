@@ -1,0 +1,37 @@
+{
+  "case": "different",
+  "host": "white-lion-node3",
+  "job": "16960",
+  "release": "806f7e8cd4d9e6005def7358ec5b2f04bfddd737a01be7a60ec76ba932645827",
+  "profile": "d3769a6da4868b17e2c626cf5e41d1ae4b825057f728fa4506e7e26a5c1f28a3",
+  "channels": [
+    "process",
+    "success",
+    "filesystem",
+    "network-dns",
+    "network-connect"
+  ],
+  "identity": [
+    "10.0.1.155",
+    2049,
+    "2c0e65df9e2c4058:874ebc7bee6212a9",
+    36,
+    "32e3763ebfd773f3d99419771d8a6abc3d32ae7513951802e7810e00d5aad7db"
+  ],
+  "sidecar": "67626f02af7507e76e2aae9a963ac534bd698b0a0d0c2e1a5775e6d3c142640a",
+  "domain": "ab64f868a8b0499be12627f853f3fb378c839c783ac624e94cd0f1f636786c07",
+  "capture": "9328f6fe319042d78886a0509fa261aac804a2f802ef824bbef97366473f1e04",
+  "replay": "9481673c936e6464b6e640632c34cebd606675775e5981abefe2d84fb9a23702",
+  "archive": "/nfshome/ambit-reconcile121401/white-lion-node3-different-archive",
+  "accounting": "COMPLETED|0:0",
+  "timings": {
+    "opens": 1000,
+    "ns_per_open_close": [
+      32296.245,
+      16621.27,
+      15903.88,
+      15512.78,
+      16408.415
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:55:42 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:55:42 +0100 (0:00:00.480)       0:00:00.487 ******* 
+changed: [white-lion-login] => (item=final_replay.py)
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:55:44 +0100 (0:00:01.737)       0:00:02.225 ******* 
+changed: [white-lion-login]
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  20:04:20 +0100 (0:08:35.401)       0:08:37.626 ******* 
+changed: [white-lion-login] => (item=h-v4-lammps-81)
+changed: [white-lion-login] => (item=h-v4-gr4j-81)
+changed: [white-lion-login] => (item=h-v4-lammps-82)
+changed: [white-lion-login] => (item=h-v4-gr4j-82)
+changed: [white-lion-login] => (item=h-v4-lammps-61)
+changed: [white-lion-login] => (item=h-v4-noaa-61)
+changed: [white-lion-login] => (item=h-v4-gr4j-61)
+changed: [white-lion-login] => (item=h-v4-lammps-51)
+changed: [white-lion-login] => (item=h-v4-gr4j-51)
+changed: [white-lion-login] => (item=h-v4-noaa-51)
+changed: [white-lion-login] => (item=h-v4-lammps-52)
+changed: [white-lion-login] => (item=h-v4-gr4j-52)
+changed: [white-lion-login] => (item=h-v4-noaa-52)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  20:04:25 +0100 (0:00:05.118)       0:08:42.745 ******* 
+=============================================================================== 
+shell ----------------------------------------------------------------- 515.40s
+fetch ------------------------------------------------------------------- 5.12s
+copy -------------------------------------------------------------------- 1.74s
+file -------------------------------------------------------------------- 0.48s

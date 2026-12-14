@@ -46,7 +46,7 @@ def build(work,slot,encoded,out):
                 n[key+'_after_release_seconds']=(n[key]['ns']-n['release'])/1e9 if n[key] and n['release'] else None
     save(dst/'job-timing.json',timing)
     for name in ('packet','science','closure','window','before-agent','after-activation'):save(dst/(name+'.json'),read(results/(name+'.json')))
-    save(dst/'ownership.json',dict(job_calls=decoded['job_calls'],bindings=read(results/'reader.json')['bindings'],
+    save(dst/'ownership.json',dict(job_calls=decoded['job_calls'],bindings=decoded['bindings'] if 'bindings' in decoded else read(results/'reader.json')['bindings'],
                                    missing_edges=decoded['missing_edges'],source_failures=decoded['source_failures']))
     save(dst/'V5-counterfactual.json',decoded['counterfactual_v5'])
     save(dst/'q2-clock.json',read(results/'reader.json')['q2_synchronised_clock_v4'])
@@ -67,4 +67,18 @@ def build(work,slot,encoded,out):
                                 stop_events=packet['stop_events'],jobs=packet['jobs_submitted'],
                                 unresolved=decoded['missing_edges'],q1_to_q7_rows=len(rows),q8=decoded['q8'],
                                 termination=packet['termination']))
+    if 'metrics' in decoded:
+        save(dst/'metrics.json',decoded['metrics'])
+    if decoded.get('job_graph') is not None:
+        save(dst/'job-graph.json',decoded['job_graph'])
+    if decoded.get('actual_reader'):
+        from hashlib import sha256
+        save(dst/'result-provenance.json',dict(input_manifest=decoded['manifest_sha256'],
+             report_driver_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
+             retained_closure_reader_sha256=sha256((results/'reader.json').read_bytes()).hexdigest(),
+             retained_inputs={p.name:sha256(p.read_bytes()).hexdigest() for p in (results/(n+'.json') for n in
+                              ('packet','science','closure','window','before-agent','after-activation'))},
+             reader=decoded['actual_reader'],archives=packet['archive_sha256'],closure=packet['closure'],
+             outputs={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(dst.iterdir())
+                      if p.is_file() and p.name!='result-provenance.json'}))
 if __name__=='__main__':build(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]))

@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [find] ********************************************************************
+Monday 14 December 2026  19:54:07 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:54:07 +0100 (0:00:00.561)       0:00:00.568 ******* 
+changed: [white-lion-login] => (item=h-v4-lammps-82.json)
+changed: [white-lion-login] => (item=h-v4-lammps-52.json)
+changed: [white-lion-login] => (item=h-v4-noaa-61.json)
+changed: [white-lion-login] => (item=h-v4-lammps-51.json)
+changed: [white-lion-login] => (item=h-v4-noaa-51.json)
+changed: [white-lion-login] => (item=h-v4-gr4j-81.json)
+changed: [white-lion-login] => (item=h-v4-gr4j-61.json)
+changed: [white-lion-login] => (item=h-v4-gr4j-82.json)
+changed: [white-lion-login] => (item=h-v4-gr4j-51.json)
+changed: [white-lion-login] => (item=h-v4-lammps-61.json)
+changed: [white-lion-login] => (item=h-v4-lammps-81.json)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:54:12 +0100 (0:00:04.569)       0:00:05.138 ******* 
+=============================================================================== 
+fetch ------------------------------------------------------------------- 4.57s
+find -------------------------------------------------------------------- 0.56s

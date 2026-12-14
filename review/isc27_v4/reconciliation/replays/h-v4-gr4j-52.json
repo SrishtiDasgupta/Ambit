@@ -1,0 +1,50 @@
+{
+  "slot": "h-v4-gr4j-52",
+  "manifest": "efc31a833524e40048b528a26fcc67cfba03d87a5be13516d600674422ca5701",
+  "reader": {
+    "before": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+    "after": "e7a0ea5f8695ef83eb0f5d045712afa3931ee4bf7f371bf48ed9011c9e0ca1e0",
+    "identity": "34959bcc424fb42cf39304b42873dff30d959b9b68118a3d98027391152dab8b"
+  },
+  "before": {
+    "rows": 150,
+    "answers": "dfb2e5c451a551f4fc398ad95bee81e6153e36fd1d89642d2f736ca478980e05",
+    "units": "5291b9fcf751900332dc4ef73be31ee96d04d4b16eb0456bc1fa59e8009e3c61",
+    "owners": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "operations": "57db365205daab84c5a2f5e61edbb3ba863c3a7e7a0a2b6a5e9c6ccaae53d731",
+    "failures": []
+  },
+  "after": {
+    "rows": 150,
+    "answers": "dfb2e5c451a551f4fc398ad95bee81e6153e36fd1d89642d2f736ca478980e05",
+    "units": "5291b9fcf751900332dc4ef73be31ee96d04d4b16eb0456bc1fa59e8009e3c61",
+    "owners": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "operations": "57db365205daab84c5a2f5e61edbb3ba863c3a7e7a0a2b6a5e9c6ccaae53d731",
+    "failures": []
+  },
+  "equal": true,
+  "profiles": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "transport": "fc85d72bac86f533b8c77ba1103b4781f65f15b02a98aa608423daf62c13e7bf",
+      "profile": "84d7195ea3dfef45d521b5558fcee9bba4bd39c8e0edf93f7a048bab49bfa758",
+      "release": "364bb247dcf5bc869d3b9a168099afb45c57cf66db1fae0233ea6fd5efd9e756",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    }
+  ],
+  "graph": {
+    "jobs": [],
+    "steps": [],
+    "owners": [],
+    "unverified": []
+  }
+}

@@ -1,0 +1,62 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: '/var/tmp/ambit-nfs-{{ tag }}'
+    shared: '/nfshome/ambit-nfs-{{ tag }}'
+    out: '{{ playbook_dir }}/{{ tag }}'
+  tasks:
+    - assert:
+        that:
+          - tag is match('^qual[0-9]+$')
+          - ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node3']
+    - command: squeue -h -w white-lion-node1,white-lion-node3
+      register: jobs
+      changed_when: false
+      until: jobs.stdout | trim == ''
+      retries: 20
+      delay: 5
+    - command: mkdir -m 0755 {{ work }}
+    - unarchive: {src: '{{ bundle }}', dest: '{{ work }}', owner: root, group: root}
+    - copy: {src: '../prototype/{{ item }}', dest: '{{ work }}/{{ item }}'}
+      loop: [build.sh, qualify.py, generate.py, records.py, handle.h, read_handle.bpf.h, write_handle.h]
+    - shell: bash build.sh > build.log 2>&1
+      args: {chdir: '{{ work }}'}
+    - command: mkdir -m 0755 {{ shared }}
+      run_once: true
+    - file: {path: '{{ shared }}/data', state: directory, owner: user_srishti, mode: '0700'}
+      run_once: true
+    - shell: |
+        set -eu
+        cat /proc/sys/kernel/random/boot_id > boot
+        cat /proc/self/mountinfo > mounts.before
+        readlink /proc/self/ns/mnt > namespace
+      args: {chdir: '{{ work }}'}
+    - command:
+        argv: [python3, -B, qualify.py, writer, '{{ shared }}/data/checkpoint', /usr/bin/python3, -c,
+               'import sys; open(sys.argv[1],"xb").write(b"first")', '{{ shared }}/data/checkpoint']
+        chdir: '{{ work }}'
+      when: inventory_hostname == 'white-lion-node1'
+    - command: runuser -u user_srishti -- ln {{ shared }}/data/checkpoint {{ shared }}/data/alias
+      run_once: true
+    - command:
+        argv: [python3, -B, qualify.py, reader, '{{ shared }}/data/alias']
+        chdir: '{{ work }}'
+      when: inventory_hostname == 'white-lion-node3'
+    - command:
+        argv: [runuser, -u, user_srishti, '--', python3, -c, 'import os,sys; p=sys.argv[1]; open(p+".new","xb").write(b"second"); os.replace(p+".new",p)', '{{ shared }}/data/checkpoint']
+      run_once: true
+    - command:
+        argv: [python3, -B, qualify.py, replacement, '{{ shared }}/data/checkpoint']
+        chdir: '{{ work }}'
+      when: inventory_hostname == 'white-lion-node3'
+    - shell: cat /proc/self/mountinfo > mounts.after
+      args: {chdir: '{{ work }}'}
+    - fetch:
+        src: '{{ work }}/{{ item }}'
+        dest: '{{ out }}/{{ inventory_hostname }}/{{ item }}'
+        flat: true
+      loop: "{{ ['mounts.before','mounts.after','namespace','boot','build.log'] + (['writer'] if inventory_hostname=='white-lion-node1' else ['reader','replacement']) | product(['native.raw','handle.bin','result.json','terminal.json']) | map('join','/') | list }}"
+    - file: {path: '{{ shared }}', state: directory, mode: '0700', owner: root}
+      run_once: true

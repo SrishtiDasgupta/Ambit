@@ -1,0 +1,20 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Hash retained closure drivers, results and explicit historical module directories] ***
+Monday 14 December 2026  20:06:13 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  20:06:14 +0100 (0:00:01.749)       0:00:01.757 ******* 
+changed: [white-lion-login -> localhost]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  20:06:15 +0100 (0:00:00.629)       0:00:02.387 ******* 
+=============================================================================== 
+Hash retained closure drivers, results and explicit historical module directories --- 1.75s
+copy -------------------------------------------------------------------- 0.63s

@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Campaign and multi-step reconciliation, 14 December 2026
+
+The prospective campaign and multi-step profiles select the pinned NFS open-handle extension on the shared mount. Jobs 16957–16964 verified same-object and distinct-object controls, sealed reconstruction and short per-open cost. The five participating hosts passed digest readback. Dispatch remains held for review. [Qualification, compatibility and provenance](../../review/isc27_v4/reconciliation/REPORT.md)
+
 ## Step-scoped inherited attribution, 14 December 2026
 
 The userspace correction scopes inheritance to the verified batch branch or the identified numbered-step launcher. The same rule is applied in the Q3 submission projection. Verification covers the 35 retained scenario/S3c cases, three F2.4 submission controls and portable positive and negative controls for batch, internal step, external step, missing receipt and adopted SSH. The report distinguishes native job-ID binding from inherited call ownership. [Replay and limits](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)

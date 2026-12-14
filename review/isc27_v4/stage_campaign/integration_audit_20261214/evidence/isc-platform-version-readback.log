@@ -1,0 +1,42 @@
+
+PLAY [all] *********************************************************************
+
+TASK [Read platform versions without starting workloads] ***********************
+Monday 14 December 2026  19:17:47 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-node2]
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [ansible.builtin.debug] ***************************************************
+Monday 14 December 2026  19:17:48 +0100 (0:00:00.841)       0:00:00.849 ******* 
+ok: [white-lion-login] => {
+    "versions.stdout": "{\"apptainer\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"apptainer version 1.5.1\"}, \"clang\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Ubuntu clang version 14.0.0-1ubuntu1.1\\nTarget: x86_64-pc-linux-gnu\\nThread model: posix\\nInstalledDir: /usr/bin\"}, \"hermes_commit\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"caafe5389ae585ef77387a962aee05b1bcf17029\"}, \"kernel\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"5.15.0-203-generic\"}, \"packages\": {\"rc\": 1, \"stderr\": \"dpkg-query: no packages found matching libbpf1\", \"stdout\": \"clang=1:14.0-55~exp2\\nclang-14=1:14.0.0-1ubuntu1.1\\nlibbpf-dev=1:0.5.0-1ubuntu22.04.1\\nlibbpf0=1:0.5.0-1ubuntu22.04.1\"}, \"python_hermes\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.14.3\"}, \"python_system\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.10.12\"}, \"slurm\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"slurm 25.05.3\"}}"
+}
+ok: [white-lion-node1] => {
+    "versions.stdout": "{\"apptainer\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"apptainer version 1.5.1\"}, \"clang\": {\"error\": \"FileNotFoundError\"}, \"hermes_commit\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"caafe5389ae585ef77387a962aee05b1bcf17029\"}, \"kernel\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"5.15.0-208-generic\"}, \"packages\": {\"rc\": 1, \"stderr\": \"dpkg-query: no packages found matching libbpf1\\ndpkg-query: no packages found matching clang\", \"stdout\": \"clang-14=1:14.0.0-1ubuntu1.1\\nlibbpf-dev=1:0.5.0-1ubuntu22.04.1\\nlibbpf0=1:0.5.0-1ubuntu22.04.1\"}, \"python_hermes\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.14.3\"}, \"python_system\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.10.12\"}, \"slurm\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"slurm 25.05.3\"}}"
+}
+ok: [white-lion-node2] => {
+    "versions.stdout": "{\"apptainer\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"apptainer version 1.5.1\"}, \"clang\": {\"error\": \"FileNotFoundError\"}, \"hermes_commit\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"caafe5389ae585ef77387a962aee05b1bcf17029\"}, \"kernel\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"5.15.0-208-generic\"}, \"packages\": {\"rc\": 1, \"stderr\": \"dpkg-query: no packages found matching libbpf1\\ndpkg-query: no packages found matching clang\", \"stdout\": \"clang-14=1:14.0.0-1ubuntu1.1\\nlibbpf-dev=1:0.5.0-1ubuntu22.04.1\\nlibbpf0=1:0.5.0-1ubuntu22.04.1\"}, \"python_hermes\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.14.3\"}, \"python_system\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.10.12\"}, \"slurm\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"slurm 25.05.3\"}}"
+}
+ok: [white-lion-node3] => {
+    "versions.stdout": "{\"apptainer\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"apptainer version 1.5.1\"}, \"clang\": {\"error\": \"FileNotFoundError\"}, \"hermes_commit\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"caafe5389ae585ef77387a962aee05b1bcf17029\"}, \"kernel\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"5.15.0-208-generic\"}, \"packages\": {\"rc\": 1, \"stderr\": \"dpkg-query: no packages found matching libbpf1\\ndpkg-query: no packages found matching clang\", \"stdout\": \"clang-14=1:14.0.0-1ubuntu1.1\\nlibbpf-dev=1:0.5.0-1ubuntu22.04.1\\nlibbpf0=1:0.5.0-1ubuntu22.04.1\"}, \"python_hermes\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.14.3\"}, \"python_system\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.10.12\"}, \"slurm\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"slurm 25.05.3\"}}"
+}
+ok: [white-lion-node4] => {
+    "versions.stdout": "{\"apptainer\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"apptainer version 1.5.1\"}, \"clang\": {\"error\": \"FileNotFoundError\"}, \"hermes_commit\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"caafe5389ae585ef77387a962aee05b1bcf17029\"}, \"kernel\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"5.15.0-208-generic\"}, \"packages\": {\"rc\": 1, \"stderr\": \"dpkg-query: no packages found matching libbpf1\\ndpkg-query: no packages found matching clang\", \"stdout\": \"clang-14=1:14.0.0-1ubuntu1.1\\nlibbpf-dev=1:0.5.0-1ubuntu22.04.1\\nlibbpf0=1:0.5.0-1ubuntu22.04.1\"}, \"python_hermes\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.14.3\"}, \"python_system\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"Python 3.10.12\"}, \"slurm\": {\"rc\": 0, \"stderr\": \"\", \"stdout\": \"slurm 25.05.3\"}}"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:17:48 +0100 (0:00:00.034)       0:00:00.883 ******* 
+=============================================================================== 
+Read platform versions without starting workloads ----------------------- 0.84s
+ansible.builtin.debug --------------------------------------------------- 0.03s

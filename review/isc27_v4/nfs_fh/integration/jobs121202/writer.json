@@ -1,0 +1,47 @@
+{
+  "job": "16787",
+  "host": "white-lion-node1",
+  "path": "/nfshome/ambit-nfs-jobs121202/data/checkpoint",
+  "identity": [
+    "10.0.1.155",
+    2049,
+    "2c0e65df9e2c4058:874ebc7bee6212a9",
+    36,
+    "de6d55bde764427298ec4204204409f92cc92f49cad6189bef9046f07af058b7"
+  ],
+  "ordinal": 53,
+  "device": [
+    0,
+    52
+  ],
+  "inode": 16679495,
+  "pid": 2022134,
+  "evidence": [
+    {
+      "file": "/var/tmp/ambit-nfs-jobs121202/writer/replay",
+      "member": "replay/filesystem/nfs-handles.bin",
+      "source_sha256": "4bd5bc1080ff3a60f511e315023bf33668e1f3102d5e7535e48d4a00d4e350ea",
+      "ordinal": 3
+    },
+    {
+      "file": "/var/tmp/ambit-nfs-jobs121202/writer/replay",
+      "member": "replay/filesystem/nfs-domain.json",
+      "source_sha256": "c8771a5d7e413959c953223bc2df6fcdeb9777091cd6e780e85efc5357068e19"
+    },
+    {
+      "file": "/var/tmp/ambit-nfs-jobs121202/writer/replay",
+      "member": "replay/filesystem/filesystem.raw",
+      "source_sha256": "95fbd810fb336856966a5e92ba56db3cac04cf3cc51c8b2cdbd4d2eebbe7dea2",
+      "ordinal": 53
+    }
+  ],
+  "capture_sha256": "c02d4d8273dae39da783e67e287d5c19d578ce8bbe6ca5bb7028907513b2e906",
+  "replay_sha256": "55764dbcfadabae4babd0f12195fe8f2b790e006020d6279dc3488ae5d1c7e9d",
+  "archive": "/nfshome/ambit-nfs-jobs121202/white-lion-node1-writer-archive",
+  "retired": true,
+  "collector_exits": {
+    "filesystem": 0,
+    "success": 0,
+    "process": 0
+  }
+}

@@ -1,0 +1,157 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  17:06:11 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [copy] ********************************************************************
+Saturday 12 December 2026  17:06:11 +0100 (0:00:00.022)       0:00:00.030 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [Preserve original hard link and put an identical copy at the original pathname] ***
+Saturday 12 December 2026  17:06:13 +0100 (0:00:02.056)       0:00:02.087 ***** 
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:06:14 +0100 (0:00:00.694)       0:00:02.781 ***** 
+ok: [white-lion-node1] => {
+    "copies.stdout_lines": [
+        "2382f0e39e3f35b08ab91d493a5d15a3c4a5373946e210e307557be700fa6161  checkpoint",
+        "2382f0e39e3f35b08ab91d493a5d15a3c4a5373946e210e307557be700fa6161  alias"
+    ]
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:06:14 +0100 (0:00:00.021)       0:00:02.803 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:06:25 +0100 (0:00:11.246)       0:00:14.050 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:06:27 +0100 (0:00:02.150)       0:00:16.200 ***** 
+ok: [white-lion-node1] => {
+    "audit.stdout": "{\"job\": \"16790\", \"case\": \"writer\", \"read\": false, \"write\": true, \"mutation\": true, \"clean\": true, \"ordinal\": 4522, \"flags\": 577, \"handle\": [\"10.0.1.155\", 2049, \"2c0e65df9e2c4058:874ebc7bee6212a9\", 36, \"9996cffdda620bff0663fd4799e2fb5e3933f1f2ca4bc6393e71aea23992c957\"]}"
+}
+ok: [white-lion-node3] => {
+    "audit.stdout": "{\"job\": \"16791\", \"case\": \"reader\", \"read\": true, \"write\": false, \"mutation\": false, \"clean\": true, \"ordinal\": 4453, \"flags\": 0, \"handle\": [\"10.0.1.155\", 2049, \"2c0e65df9e2c4058:874ebc7bee6212a9\", 36, \"9996cffdda620bff0663fd4799e2fb5e3933f1f2ca4bc6393e71aea23992c957\"]}"
+}
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:06:27 +0100 (0:00:00.026)       0:00:16.226 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:06:28 +0100 (0:00:00.485)       0:00:16.712 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:06:28 +0100 (0:00:00.501)       0:00:17.214 ***** 
+ok: [white-lion-node1] => {
+    "accounting.stdout_lines": [
+        "16790|COMPLETED|0:0||white-lion-node1",
+        "16790.batch|COMPLETED|0:0|1|white-lion-node1",
+        "16790.extern|COMPLETED|0:0|1|white-lion-node1",
+        "16790.0|COMPLETED|0:0|2|white-lion-node1"
+    ]
+}
+ok: [white-lion-node3] => {
+    "accounting.stdout_lines": [
+        "16791|COMPLETED|0:0||white-lion-node3",
+        "16791.batch|COMPLETED|0:0|1|white-lion-node3",
+        "16791.extern|COMPLETED|0:0|1|white-lion-node3",
+        "16791.0|COMPLETED|0:0|2|white-lion-node3"
+    ]
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  17:06:28 +0100 (0:00:00.026)       0:00:17.240 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  17:06:29 +0100 (0:00:00.543)       0:00:17.784 ***** 
+changed: [white-lion-node1] => (item=writer)
+changed: [white-lion-node3] => (item=reader)
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  17:06:30 +0100 (0:00:00.484)       0:00:18.269 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:06:32 +0100 (0:00:02.069)       0:00:20.339 ***** 
+skipping: [white-lion-node1]
+ok: [white-lion-node3] => {
+    "copied.stdout": "{\"job\": \"16792\", \"case\": \"replacement\", \"read\": true, \"write\": false, \"mutation\": false, \"clean\": true, \"ordinal\": 4453, \"flags\": 0, \"handle\": [\"10.0.1.155\", 2049, \"2c0e65df9e2c4058:874ebc7bee6212a9\", 36, \"c5e9469fd20cf59a0acaa13bc882b5a606ee3a84e5b4abd5926ac6b36ec0a3cf\"]}"
+}
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  17:06:32 +0100 (0:00:00.023)       0:00:20.362 ***** 
+skipping: [white-lion-node1] => (item={'src': '/nfshome/ambit-nfs-lj121201/data/replacement.log', 'dest': 'replacement.science.log'}) 
+skipping: [white-lion-node1] => (item={'src': '/var/tmp/ambit-nfs-lj121201/replacement/result.json', 'dest': 'replacement.json'}) 
+skipping: [white-lion-node1]
+changed: [white-lion-node3] => (item={'src': '/nfshome/ambit-nfs-lj121201/data/replacement.log', 'dest': 'replacement.science.log'})
+changed: [white-lion-node3] => (item={'src': '/var/tmp/ambit-nfs-lj121201/replacement/result.json', 'dest': 'replacement.json'})
+
+TASK [shell] *******************************************************************
+Saturday 12 December 2026  17:06:33 +0100 (0:00:00.899)       0:00:21.262 ***** 
+skipping: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:06:33 +0100 (0:00:00.508)       0:00:21.770 ***** 
+skipping: [white-lion-node1]
+ok: [white-lion-node3] => {
+    "last_job.stdout_lines": [
+        "16792|COMPLETED|0:0||white-lion-node3",
+        "16792.batch|COMPLETED|0:0|1|white-lion-node3",
+        "16792.extern|COMPLETED|0:0|1|white-lion-node3",
+        "16792.0|COMPLETED|0:0|2|white-lion-node3"
+    ]
+}
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  17:06:33 +0100 (0:00:00.035)       0:00:21.805 ***** 
+changed: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=12   changed=8    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+white-lion-node3           : ok=15   changed=10   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:06:34 +0100 (0:00:00.521)       0:00:22.327 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 11.25s
+command ----------------------------------------------------------------- 2.15s
+command ----------------------------------------------------------------- 2.07s
+copy -------------------------------------------------------------------- 2.06s
+fetch ------------------------------------------------------------------- 0.90s
+Preserve original hard link and put an identical copy at the original pathname --- 0.69s
+fetch ------------------------------------------------------------------- 0.54s
+file -------------------------------------------------------------------- 0.52s
+shell ------------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.49s
+fetch ------------------------------------------------------------------- 0.48s
+debug ------------------------------------------------------------------- 0.04s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s

@@ -180,5 +180,12 @@ result=dict(slot=slot,jobs=jobs,controller_rc=terminal,stop_events=stops,fixture
             termination={k:outcome.get(k) for k in ('completed','interrupted','failed','turn_exit_reason')},
             **project_result(decoded, scores),call_statuses=dict(Counter(v['status'] for v in decoded['calls'].values())),
             launcher_coverage=sidecar['coverage'],bindings=decoded.get('bindings',[]),mode=decoded['boundary_mode'])
+result['job_graph'] = decoded['job_graph']
+result['actual_reader'] = {
+    name: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+    for name, module in sys.modules.items()
+    if name.startswith('src.ambit.') and getattr(module, '__file__', None)
+}
+result['input_manifest_sha256'] = hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest()
 (root/'reader.json').write_text(json.dumps(result,sort_keys=True))
 print(json.dumps(dict(jobs=len(jobs),rows=len(scores['rows']),mode=result['mode'],stops=stops)))

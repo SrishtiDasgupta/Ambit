@@ -1,0 +1,61 @@
+LAMMPS (30 Sep 2026)
+units lj
+atom_style atomic
+read_restart /nfshome/ambit-nfs-lj121201/data/checkpoint
+Reading restart file ...
+  restart file = 30 Sep 2026, LAMMPS = 30 Sep 2026
+  restoring atom style atomic from restart
+  orthogonal box = (0 0 0) to (6.7183848 6.7183848 6.7183848)
+  1 by 1 by 2 MPI processor grid
+  restoring pair style lj/cut from restart
+  256 atoms
+  read_restart CPU = 0.014 seconds
+fix integrator all nve
+thermo 10
+thermo_style custom step atoms temp etotal
+run 20
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 2.8
+  ghost atom cutoff = 2.8
+  binsize = 1.4, bins = 5 5 5
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.107 | 3.107 | 3.107 Mbytes
+   Step        Atoms         Temp          TotEng    
+        20         256   0.39957787    -5.2809875    
+        30         256   0.52426023    -5.2833119    
+        40         256   0.48946405    -5.2848299    
+Loop time of 0.00600375 on 2 procs for 20 steps with 256 atoms
+
+Performance: 1439101.521 tau/day, 3331.254 timesteps/s, 852.801 katom-step/s
+99.6% CPU use with 2 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.0039419  | 0.0040222  | 0.0041024  |   0.1 | 66.99
+Neigh   | 0.00034724 | 0.00035371 | 0.00036018 |   0.0 |  5.89
+Comm    | 0.001338   | 0.0014248  | 0.0015116  |   0.2 | 23.73
+Output  | 2.0343e-05 | 2.1075e-05 | 2.1808e-05 |   0.0 |  0.35
+Modify  | 0.00010845 | 0.00010855 | 0.00010864 |   0.0 |  1.81
+Other   |            | 7.35e-05   |            |       |  1.22
+
+Nlocal:            128 ave         131 max         125 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Nghost:           1109 ave        1112 max        1106 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Neighs:         4853.5 ave        4977 max        4730 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+
+Total # of neighbors = 9707
+Ave neighs/atom = 37.917969
+Neighbor list builds = 1
+Dangerous builds = 0
+Total wall time: 0:00:00

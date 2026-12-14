@@ -1,0 +1,87 @@
+
+PLAY [all] *********************************************************************
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:50:02 +0100 (0:00:00.009)       0:00:00.009 ******* 
+ok: [white-lion-login]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:50:03 +0100 (0:00:00.829)       0:00:00.839 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:50:05 +0100 (0:00:01.685)       0:00:02.524 ******* 
+ok: [white-lion-login] => (item=records.py)
+ok: [white-lion-node1] => (item=records.py)
+ok: [white-lion-node3] => (item=records.py)
+ok: [white-lion-node2] => (item=records.py)
+ok: [white-lion-node4] => (item=records.py)
+ok: [white-lion-login] => (item=qualify.py)
+ok: [white-lion-node1] => (item=qualify.py)
+ok: [white-lion-node3] => (item=qualify.py)
+ok: [white-lion-node2] => (item=qualify.py)
+ok: [white-lion-node4] => (item=qualify.py)
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:50:07 +0100 (0:00:02.700)       0:00:05.224 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:50:09 +0100 (0:00:01.426)       0:00:06.650 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:50:10 +0100 (0:00:01.033)       0:00:07.684 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:50:10 +0100 (0:00:00.561)       0:00:08.246 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:50:11 +0100 (0:00:00.489)       0:00:08.735 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:50:11 +0100 (0:00:00.562)       0:00:09.297 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.70s
+file -------------------------------------------------------------------- 1.69s
+copy -------------------------------------------------------------------- 1.43s
+copy -------------------------------------------------------------------- 1.03s
+copy -------------------------------------------------------------------- 0.83s
+fetch ------------------------------------------------------------------- 0.56s
+command ----------------------------------------------------------------- 0.56s
+command ----------------------------------------------------------------- 0.49s

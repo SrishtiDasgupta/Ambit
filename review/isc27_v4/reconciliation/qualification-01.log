@@ -1,0 +1,97 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  19:39:41 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:39:41 +0100 (0:00:00.030)       0:00:00.039 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [unarchive] ***************************************************************
+Monday 14 December 2026  19:39:43 +0100 (0:00:01.593)       0:00:01.633 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:39:46 +0100 (0:00:03.462)       0:00:05.095 ******* 
+changed: [white-lion-node3] => (item=qualification.py)
+changed: [white-lion-node1] => (item=qualification.py)
+changed: [white-lion-node1] => (item=opens.py)
+changed: [white-lion-node3] => (item=opens.py)
+changed: [white-lion-node3] => (item=extension.json)
+changed: [white-lion-node1] => (item=extension.json)
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:39:52 +0100 (0:00:05.963)       0:00:11.058 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:39:54 +0100 (0:00:02.018)       0:00:13.077 ******* 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:39:55 +0100 (0:00:00.483)       0:00:13.561 ******* 
+changed: [white-lion-node1]
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:39:56 +0100 (0:00:00.586)       0:00:14.147 ******* 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:39:56 +0100 (0:00:00.601)       0:00:14.749 ******* 
+skipping: [white-lion-node3] => (item=baseline) 
+skipping: [white-lion-node3] => (item=writer) 
+skipping: [white-lion-node3]
+changed: [white-lion-node1] => (item=baseline)
+changed: [white-lion-node1] => (item=writer)
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:40:25 +0100 (0:00:29.062)       0:00:43.811 ******* 
+skipping: [white-lion-node1] => (item=reader) 
+skipping: [white-lion-node1] => (item=different) 
+skipping: [white-lion-node1]
+changed: [white-lion-node3] => (item=reader)
+changed: [white-lion-node3] => (item=different)
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:40:55 +0100 (0:00:30.011)       0:01:13.823 ******* 
+changed: [white-lion-node1] => (item=baseline)
+changed: [white-lion-node3] => (item=reader)
+changed: [white-lion-node3] => (item=different)
+changed: [white-lion-node1] => (item=writer)
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:40:56 +0100 (0:00:01.001)       0:01:14.824 ******* 
+changed: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=11   changed=10   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=7    changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:40:57 +0100 (0:00:00.498)       0:01:15.323 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 30.01s
+command ---------------------------------------------------------------- 29.06s
+copy -------------------------------------------------------------------- 5.96s
+unarchive --------------------------------------------------------------- 3.46s
+copy -------------------------------------------------------------------- 2.02s
+command ----------------------------------------------------------------- 1.59s
+fetch ------------------------------------------------------------------- 1.00s
+shell ------------------------------------------------------------------- 0.60s
+file -------------------------------------------------------------------- 0.59s
+file -------------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.48s
+assert ------------------------------------------------------------------ 0.03s

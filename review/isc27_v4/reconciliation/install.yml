@@ -1,0 +1,41 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/var/tmp/ambit-nfs-qual121202/{{ item }}'
+        dest: '{{ cache }}/{{ item }}'
+        flat: true
+      loop: [filesystem-prototype,filesystem-prototype.bpf.o]
+- hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    extension: "{{ (lookup('file',playbook_dir+'/capture-overlay.json') | from_json)['nfs-open-handles-v1'][inventory_hostname] }}"
+  tasks:
+    - file: {path: /opt/ambit/nfs-open-handles-v1,state: directory,owner: root,mode: '0755'}
+    - copy:
+        src: "{{ cache }}/{{ 'filesystem-prototype' if item.key=='filesystem_collector' else 'filesystem-prototype.bpf.o' }}"
+        dest: '{{ item.value.path }}'
+        owner: root
+        mode: '0444'
+      loop: '{{ extension.artifacts | dict2items }}'
+    - command: 'sha256sum {{ extension.artifacts.filesystem_bpf.path }} {{ extension.artifacts.filesystem_collector.path }}'
+      register: pins
+      changed_when: false
+    - assert:
+        that:
+          - pins.stdout_lines[0].split()[0] == extension.artifacts.filesystem_bpf.sha256
+          - pins.stdout_lines[1].split()[0] == extension.artifacts.filesystem_collector.sha256
+    - debug: var=pins.stdout_lines
+- hosts: white-lion-node1:white-lion-node3
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: /var/tmp/ambit-reconcile121401,state: directory,mode: '0700'}
+    - shell: |
+        set -eu
+        for r in /var/tmp/ambit-reconcile121401/*/result.json; do
+          id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$r")
+          chmod 0700 /opt/ambit/slurm-observer/"$id"
+        done

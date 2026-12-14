@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - find: {paths: /var/lib/ambit-reconciliation-1214,patterns: 'h-v4-*.json'}
+      register: finished
+    - fetch:
+        src: '{{ item.path }}'
+        dest: '{{ playbook_dir }}/replays/{{ item.path | basename }}'
+        flat: true
+      loop: '{{ finished.files }}'
+      loop_control: {label: '{{ item.path | basename }}'}

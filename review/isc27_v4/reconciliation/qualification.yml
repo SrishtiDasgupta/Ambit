@@ -1,0 +1,47 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: '/var/tmp/ambit-{{ tag }}'
+    shared: '/nfshome/ambit-{{ tag }}'
+  tasks:
+    - assert: {that: ["tag is match('^reconcile[0-9]+$')", "ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node3']"]}
+    - command: mkdir -m0755 {{ work }}
+    - copy: {src: runtime.pyz,dest: '{{ work }}/runtime.pyz',owner: root,mode: '0400'}
+    - copy: {src: '{{ item }}',dest: '{{ work }}/{{ item }}',owner: root,mode: '0444'}
+      loop: [qualification.py,opens.py,capture-overlay.json]
+    - copy: {src: '{{ configuration }}',dest: '{{ work }}/candidate.json',owner: root,mode: '0444'}
+    - command: mkdir -m0755 {{ shared }}
+      run_once: true
+    - file: {path: '{{ shared }}/data',state: directory,owner: user_srishti,mode: '0700'}
+      run_once: true
+    - shell: |
+        set -eu
+        cd {{ shared }}/data
+        echo control > checkpoint
+        ln checkpoint alias
+        cp checkpoint replacement
+      become_user: user_srishti
+      run_once: true
+    - command: python3.10 -B {{ work }}/qualification.py {{ work }} {{ shared }} {{ item }}
+      when: inventory_hostname == 'white-lion-node1'
+      loop: [writer,baseline]
+    - command: python3.10 -B {{ work }}/qualification.py {{ work }} {{ shared }} {{ item }}
+      when: inventory_hostname == 'white-lion-node3'
+      loop: [reader,different]
+    - fetch:
+        src: '{{ work }}/{{ item }}/result.json'
+        dest: '{{ playbook_dir }}/{{ tag }}/{{ item }}.json'
+        flat: true
+      loop: "{{ ['baseline','writer'] if inventory_hostname=='white-lion-node1' else ['reader','different'] }}"
+    - file: {path: '{{ shared }}',mode: '0700'}
+      run_once: true
+
+    - file: {path: '{{ work }}',state: directory,mode: '0700'}
+    - shell: |
+        set -eu
+        for r in {{ work }}/*/result.json; do
+          id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$r")
+          chmod 0700 /opt/ambit/slurm-observer/"$id"
+        done

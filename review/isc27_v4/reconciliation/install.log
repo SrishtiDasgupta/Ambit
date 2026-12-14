@@ -1,0 +1,126 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:43:15 +0100 (0:00:00.006)       0:00:00.006 ******* 
+changed: [white-lion-node1] => (item=filesystem-prototype)
+changed: [white-lion-node1] => (item=filesystem-prototype.bpf.o)
+
+PLAY [all] *********************************************************************
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:43:18 +0100 (0:00:02.312)       0:00:02.319 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:43:20 +0100 (0:00:02.659)       0:00:04.978 ******* 
+changed: [white-lion-login] => (item={'key': 'filesystem_bpf', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe', 'sha256': '7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe'}})
+changed: [white-lion-node1] => (item={'key': 'filesystem_bpf', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe', 'sha256': '7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe'}})
+changed: [white-lion-node2] => (item={'key': 'filesystem_bpf', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe', 'sha256': '7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe'}})
+changed: [white-lion-node4] => (item={'key': 'filesystem_bpf', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe', 'sha256': '7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe'}})
+changed: [white-lion-node3] => (item={'key': 'filesystem_bpf', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe', 'sha256': '7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe'}})
+changed: [white-lion-login] => (item={'key': 'filesystem_collector', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5', 'sha256': '37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5'}})
+changed: [white-lion-node1] => (item={'key': 'filesystem_collector', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5', 'sha256': '37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5'}})
+changed: [white-lion-node4] => (item={'key': 'filesystem_collector', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5', 'sha256': '37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5'}})
+changed: [white-lion-node2] => (item={'key': 'filesystem_collector', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5', 'sha256': '37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5'}})
+changed: [white-lion-node3] => (item={'key': 'filesystem_collector', 'value': {'path': '/opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5', 'sha256': '37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5'}})
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:43:25 +0100 (0:00:04.304)       0:00:09.282 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  19:43:25 +0100 (0:00:00.549)       0:00:09.832 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  19:43:25 +0100 (0:00:00.037)       0:00:09.869 ******* 
+ok: [white-lion-login] => {
+    "pins.stdout_lines": [
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    ]
+}
+ok: [white-lion-node1] => {
+    "pins.stdout_lines": [
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    ]
+}
+ok: [white-lion-node2] => {
+    "pins.stdout_lines": [
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    ]
+}
+ok: [white-lion-node3] => {
+    "pins.stdout_lines": [
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    ]
+}
+ok: [white-lion-node4] => {
+    "pins.stdout_lines": [
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5"
+    ]
+}
+
+PLAY [white-lion-node1:white-lion-node3] ***************************************
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:43:25 +0100 (0:00:00.028)       0:00:09.898 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:43:26 +0100 (0:00:00.459)       0:00:10.358 ******* 
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=8    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:43:26 +0100 (0:00:00.613)       0:00:10.971 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 4.30s
+file -------------------------------------------------------------------- 2.66s
+fetch ------------------------------------------------------------------- 2.31s
+shell ------------------------------------------------------------------- 0.61s
+command ----------------------------------------------------------------- 0.55s
+file -------------------------------------------------------------------- 0.46s
+assert ------------------------------------------------------------------ 0.04s
+debug ------------------------------------------------------------------- 0.03s

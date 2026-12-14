@@ -1,0 +1,132 @@
+{
+  "slot": "h-v4-lammps-81",
+  "manifest": "5618ade888e5fb0378f8343f4d1a31b23dacb5e420461fc89d52df4b2a0e0558",
+  "reader": {
+    "before": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+    "after": "e7a0ea5f8695ef83eb0f5d045712afa3931ee4bf7f371bf48ed9011c9e0ca1e0",
+    "identity": "34959bcc424fb42cf39304b42873dff30d959b9b68118a3d98027391152dab8b"
+  },
+  "before": {
+    "rows": 490,
+    "answers": "15c28bfae91180063d5fdee37becfb25737d298bd25cdfb2c2a0e9579e56a73e",
+    "units": "4be648bb60648c3a7eb8d8380094079335da21fa599a68ebdd4773b87aa0e851",
+    "owners": "0e382630dc9f23ce0ee9cedb469a63f9732667bd15c928213a1c2485d423f704",
+    "operations": "036ef0a009129e0a08e477bdf6eff3e2074c8a894f321690f6bfd0b9d6ecc767",
+    "failures": []
+  },
+  "after": {
+    "rows": 490,
+    "answers": "15c28bfae91180063d5fdee37becfb25737d298bd25cdfb2c2a0e9579e56a73e",
+    "units": "4be648bb60648c3a7eb8d8380094079335da21fa599a68ebdd4773b87aa0e851",
+    "owners": "0e382630dc9f23ce0ee9cedb469a63f9732667bd15c928213a1c2485d423f704",
+    "operations": "036ef0a009129e0a08e477bdf6eff3e2074c8a894f321690f6bfd0b9d6ecc767",
+    "failures": []
+  },
+  "equal": true,
+  "profiles": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "transport": "b1bb6e2d26bfe2a54c6e98f2cd5b6ae0e3bdfeb83e5e7f3b651cac8d01863255",
+      "profile": "00aa7c36878e8f3046563e6b2e3c8f7ac654fe4b42d829920aaf0abe2c0e5a64",
+      "release": "63d7ea953c354f40c0c8d796351bb45c12b5c1beb67e8ac7ddc2f52deb4bbd5b",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16941",
+      "transport": "44750e912cafbe305645384799767a34c475fc631044c51da7f0dc728a2102e4",
+      "profile": "b1701ce8bf11cb1450806420cd31990e372b21294908b423bfe1efbb712929dd",
+      "release": "e7d129bf2d5a5ab09a3c04c78f30812c312fc8ae01fd6164e44b9ea99fb199e0",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16943",
+      "transport": "44750e912cafbe305645384799767a34c475fc631044c51da7f0dc728a2102e4",
+      "profile": "ed65347d75c92aefddf6ce9f00a98613c038491da8c856c82c8a6c2f546d3f52",
+      "release": "e7d129bf2d5a5ab09a3c04c78f30812c312fc8ae01fd6164e44b9ea99fb199e0",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    }
+  ],
+  "graph": {
+    "jobs": [
+      {
+        "cluster": "white-lion",
+        "job_id": "16941",
+        "submit_time": "2026-12-14T15:34:28+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16942",
+        "submit_time": "2026-12-14T15:34:29+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16943",
+        "submit_time": "2026-12-14T15:43:03+00:00"
+      }
+    ],
+    "steps": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16941",
+          "submit_time": "2026-12-14T15:34:28+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16943",
+          "submit_time": "2026-12-14T15:43:03+00:00"
+        },
+        "step": "0"
+      }
+    ],
+    "owners": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16941",
+          "submit_time": "2026-12-14T15:34:28+00:00"
+        },
+        "call": "chatcmpl-tool-b77938585607e52d"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16943",
+          "submit_time": "2026-12-14T15:43:03+00:00"
+        },
+        "call": "chatcmpl-tool-b733511af89a6c1d"
+      }
+    ],
+    "unverified": []
+  }
+}

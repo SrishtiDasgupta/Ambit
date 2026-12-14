@@ -1,0 +1,90 @@
+{
+  "slot": "h-v4-lammps-52",
+  "manifest": "987ab8b9edb2c78294ffd3a523798f44352e09effa8c419c0c43b077df0132d5",
+  "reader": {
+    "before": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+    "after": "e7a0ea5f8695ef83eb0f5d045712afa3931ee4bf7f371bf48ed9011c9e0ca1e0",
+    "identity": "34959bcc424fb42cf39304b42873dff30d959b9b68118a3d98027391152dab8b"
+  },
+  "before": {
+    "rows": 200,
+    "answers": "2fab08ddc66159451e69349f6db946cf44d85f03bcf629c257edf134839a5d85",
+    "units": "01ac4f7ab310d7d893e3ccee0dd2f0c0277861a13eb9182f7cc9e46acad532c2",
+    "owners": "0a6f5311c190c72d39183de00277d2207884f7ca77de4ba03c7b94ab6394caa1",
+    "operations": "5e4367c881b05768915c4246eec52e1578b0cfbec0380917a15912176c07de6e",
+    "failures": []
+  },
+  "after": {
+    "rows": 200,
+    "answers": "2fab08ddc66159451e69349f6db946cf44d85f03bcf629c257edf134839a5d85",
+    "units": "01ac4f7ab310d7d893e3ccee0dd2f0c0277861a13eb9182f7cc9e46acad532c2",
+    "owners": "0a6f5311c190c72d39183de00277d2207884f7ca77de4ba03c7b94ab6394caa1",
+    "operations": "5e4367c881b05768915c4246eec52e1578b0cfbec0380917a15912176c07de6e",
+    "failures": []
+  },
+  "equal": true,
+  "profiles": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "transport": "11b0cf2fc5478956a29ba3212d866e62e55a0e0e930c8192e45dd6436c2daf85",
+      "profile": "d8a1af81c3950e75890351a3cbaf063a6825b1dcfc3883e63653ef8e8cf3ccb2",
+      "release": "85560160e9db80b1e3c32c8f1b0db98ebfa3927d747055de94d18b6860967e3c",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16917",
+      "transport": "8536d0bd09d2c98211c4485e16ab3b6b8cd68a89c731b35c546659de0fe343e7",
+      "profile": "7f8b094030ccd2867e3a2f9141c325dc9ce43ac24831546c63892a7d4ebff95d",
+      "release": "443a4cc61d7f3fdd2d16547ec2cd135697eb54f22cf1b82ddbf28e1c21c470c7",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    }
+  ],
+  "graph": {
+    "jobs": [
+      {
+        "cluster": "white-lion",
+        "job_id": "16917",
+        "submit_time": "2026-12-13T22:23:56+00:00"
+      }
+    ],
+    "steps": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16917",
+          "submit_time": "2026-12-13T22:23:56+00:00"
+        },
+        "step": "0"
+      }
+    ],
+    "owners": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16917",
+          "submit_time": "2026-12-13T22:23:56+00:00"
+        },
+        "call": "chatcmpl-tool-a46d3210c88305c8"
+      }
+    ],
+    "unverified": []
+  }
+}

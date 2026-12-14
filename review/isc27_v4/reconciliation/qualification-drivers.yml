@@ -1,0 +1,10 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - assert: {that: ["inventory_hostname == 'white-lion-node1'"]}
+    - fetch:
+        src: '/var/tmp/ambit-{{ item }}/qualification.py'
+        dest: '{{ playbook_dir }}/drivers/{{ item }}.py'
+        flat: true
+      loop: [reconcile121401,reconcile121402,reconcile121403]

@@ -1,0 +1,67 @@
+
+PLAY [all] *********************************************************************
+
+TASK [ansible.builtin.shell] ***************************************************
+Monday 14 December 2026  19:20:37 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+
+TASK [ansible.builtin.debug] ***************************************************
+Monday 14 December 2026  19:20:39 +0100 (0:00:02.046)       0:00:02.055 ******* 
+ok: [white-lion-login] => {
+    "readback.stdout_lines": [
+        "{\"profile_count\": 79, \"nfs_profiles\": [], \"latest\": [{\"file\": \"/opt/ambit/slurm-observer/ce0eaccc228b09553f434793f651120619e86f21d8515ddf65c3e61434f4a4f5/capture-profile.json\", \"mtime\": 1797271597.2325244, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-login\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/373eac52f8eb24c39c012e073dfda34ffbf4bdc742633dd86c02e1d626a980dd/capture-profile.json\", \"mtime\": 1797271596.676527, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-login\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/ebd8e97943eb4b78c2ae89238761e843b1dc096b56ae90a37d8a13fdbfa3d949/capture-profile.json\", \"mtime\": 1797267582.346255, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797267413-white-lion-login\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797267413\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}]}",
+        "Ubuntu clang version 14.0.0-1ubuntu1.1",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_normalize.py 50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_submission_guard.py 030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53"
+    ]
+}
+ok: [white-lion-node1] => {
+    "readback.stdout_lines": [
+        "{\"profile_count\": 509, \"nfs_profiles\": [], \"latest\": [{\"file\": \"/opt/ambit/slurm-observer/ccfbb0c69f9b2795b35dd400c1b1bea7977203c6090c17244f7707c99f678a05/capture-profile.json\", \"mtime\": 1797271581.3207126, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-node1\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/c2dedbab5973181f9e59a9934803bfff87a76ef920f6a7f695ee5b4763e0c6ad/capture-profile.json\", \"mtime\": 1797267566.4518151, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797267413-white-lion-node1\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797267413\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/c83eb0c51029975332da993e35b913c96f66b3292653be5892ed469bf89061f6/capture-profile.json\", \"mtime\": 1797266509.2274587, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797266355-white-lion-node1\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797266355\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}]}",
+        "Ubuntu clang version 14.0.0-1ubuntu1.1",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_normalize.py 50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_submission_guard.py 030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53"
+    ]
+}
+ok: [white-lion-node2] => {
+    "readback.stdout_lines": [
+        "{\"profile_count\": 445, \"nfs_profiles\": [], \"latest\": [{\"file\": \"/opt/ambit/slurm-observer/0d2fa86b105c4b3af316e79718eb4fb773d1d884f0d60bc7467887ee2625187d/capture-profile.json\", \"mtime\": 1797271581.3755803, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-node2\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/542e9558e5a0c7c5cd3e02226a743f66dbba2de00447a9bc3568e4a5b9d3e107/capture-profile.json\", \"mtime\": 1797267566.553301, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797267413-white-lion-node2\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797267413\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/b05205daca962828fd34a543d33bc5e218cfaf257b1e44a45845bb0351aa89e7/capture-profile.json\", \"mtime\": 1797266509.2181184, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797266355-white-lion-node2\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797266355\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}]}",
+        "Ubuntu clang version 14.0.0-1ubuntu1.1",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_normalize.py 50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_submission_guard.py 030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53"
+    ]
+}
+ok: [white-lion-node3] => {
+    "readback.stdout_lines": [
+        "{\"profile_count\": 343, \"nfs_profiles\": [], \"latest\": [{\"file\": \"/opt/ambit/slurm-observer/bef041f34663a2dfe3667b890e02c18ca1de10c41fcde9ca094a5414544ed82a/capture-profile.json\", \"mtime\": 1797271581.118016, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-node3\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/0cde473cf64f2fbb1441ea6dc544a6b2de280401e574ae39b249b0a7f14ec318/capture-profile.json\", \"mtime\": 1797267566.3637648, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797267413-white-lion-node3\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797267413\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/1fa6fa0d39f41a5a044b4de36db31217f1331611dd2df1433eaa12571e3f26ec/capture-profile.json\", \"mtime\": 1797266509.260516, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797266355-white-lion-node3\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797266355\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}]}",
+        "Ubuntu clang version 14.0.0-1ubuntu1.1",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_normalize.py 50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_submission_guard.py 030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53"
+    ]
+}
+ok: [white-lion-node4] => {
+    "readback.stdout_lines": [
+        "{\"profile_count\": 402, \"nfs_profiles\": [], \"latest\": [{\"file\": \"/opt/ambit/slurm-observer/d94bb66d778e33dd3a4e07040434b8cfaf2ab5e0f1e5e8d69938840971938292/capture-profile.json\", \"mtime\": 1797271581.8704052, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797271429-white-lion-node4\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797271429\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/84df264e9c019a40067cabfc4da6ce3d93c787b5c46b0776ac94ce27c7fdcba6/capture-profile.json\", \"mtime\": 1797267567.2443166, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797267413-white-lion-node4\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797267413\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}, {\"file\": \"/opt/ambit/slurm-observer/0524707d8912e1493d6ce088c75f972fbe8e2bad19fe34b51e04316ba02736ea/capture-profile.json\", \"mtime\": 1797266509.8850513, \"nfs\": null, \"selection\": \"benchmark-minus-transfer-v1\", \"storage\": {\"archive\": \"/nfshome/isc-campaign-shell-f23r11797266355-white-lion-node4\", \"delivery_grace_seconds\": 30, \"minimum_free_bytes\": 1073741824, \"segment_bytes\": 16777216, \"segment_seconds\": 30, \"spool\": \"/var/lib/ambit/isc-campaign-shell-f23r11797266355\", \"success_segment_bytes\": 16384, \"success_segment_seconds\": 5, \"worker_stop_seconds\": 15, \"workers\": 2}}]}",
+        "Ubuntu clang version 14.0.0-1ubuntu1.1",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_v4_normalize.py 50ac7e7346d77da0bedf02fac8bbeb2ac69ec7c75dd5af5af5106c954e47ad5e",
+        "/nfshome/ambit-live-round1/src/ambit/isc_campaign_submission_guard.py 030dd7ae4fc1d4b0863ae7c8f0763979c82857725744939ed57a8214e0dc7b53"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:20:39 +0100 (0:00:00.043)       0:00:02.099 ******* 
+=============================================================================== 
+ansible.builtin.shell --------------------------------------------------- 2.05s
+ansible.builtin.debug --------------------------------------------------- 0.04s

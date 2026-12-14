@@ -1,0 +1,21 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.shell: |
+        /usr/bin/python3 - <<'PY'
+        import json,pathlib,subprocess,hashlib
+        rows=[]
+        for p in pathlib.Path('/opt/ambit/slurm-observer').glob('*/capture-profile.json'):
+            v=json.loads(p.read_bytes()); storage=v.get('storage',{})
+            rows.append(dict(file=str(p),mtime=p.stat().st_mtime,nfs=v.get('nfs-open-handles-v1'),selection=v.get('source_selection'),storage=storage))
+        print(json.dumps(dict(profile_count=len(rows),nfs_profiles=[r for r in rows if r['nfs']],latest=sorted(rows,key=lambda x:x['mtime'],reverse=True)[:3])))
+        r=subprocess.run(['/usr/bin/clang-14','--version'],capture_output=True,text=True);print(r.stdout.splitlines()[0] if r.stdout else r.stderr)
+        for name in ['isc_campaign_v4_normalize.py','isc_campaign_submission_guard.py']:
+            p=pathlib.Path('/nfshome/ambit-live-round1/src/ambit')/name
+            if p.exists():print(str(p),hashlib.sha256(p.read_bytes()).hexdigest())
+        PY
+      register: readback
+      changed_when: false
+    - ansible.builtin.debug:
+        var: readback.stdout_lines

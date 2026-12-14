@@ -1,0 +1,44 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:41:24 +0100 (0:00:00.006)       0:00:00.006 ******* 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:41:26 +0100 (0:00:01.730)       0:00:01.737 ******* 
+changed: [white-lion-login] => (item=replay.py)
+changed: [white-lion-login] => (item=../../../src/ambit/isc_campaign_job_identity.py)
+changed: [white-lion-login] => (item=../../../src/ambit/isc_campaign_v4_normalize.py)
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:41:32 +0100 (0:00:06.026)       0:00:07.763 ******* 
+changed: [white-lion-login]
+
+TASK [fetch] *******************************************************************
+Monday 14 December 2026  19:57:55 +0100 (0:16:23.374)       0:16:31.138 ******* 
+ok: [white-lion-login] => (item=h-v4-lammps-81)
+ok: [white-lion-login] => (item=h-v4-gr4j-81)
+ok: [white-lion-login] => (item=h-v4-lammps-82)
+ok: [white-lion-login] => (item=h-v4-gr4j-82)
+ok: [white-lion-login] => (item=h-v4-lammps-61)
+ok: [white-lion-login] => (item=h-v4-noaa-61)
+ok: [white-lion-login] => (item=h-v4-gr4j-61)
+ok: [white-lion-login] => (item=h-v4-lammps-51)
+ok: [white-lion-login] => (item=h-v4-gr4j-51)
+ok: [white-lion-login] => (item=h-v4-noaa-51)
+ok: [white-lion-login] => (item=h-v4-lammps-52)
+changed: [white-lion-login] => (item=h-v4-gr4j-52)
+changed: [white-lion-login] => (item=h-v4-noaa-52)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:58:00 +0100 (0:00:05.108)       0:16:36.247 ******* 
+=============================================================================== 
+shell ----------------------------------------------------------------- 983.37s
+copy -------------------------------------------------------------------- 6.03s
+fetch ------------------------------------------------------------------- 5.11s
+file -------------------------------------------------------------------- 1.73s

@@ -1,0 +1,13 @@
+{
+  "reader": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+  "scripted_cases": 35,
+  "scripted_rows": 1595355,
+  "trial_rows": 4750,
+  "trial_count": 13,
+  "scripted_job_vertices": 65,
+  "trial_job_vertices": 28,
+  "trial_receipts": {
+    "received": 22
+  },
+  "differences": 0
+}

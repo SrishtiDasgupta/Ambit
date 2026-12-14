@@ -1,0 +1,322 @@
+{
+  "slot": "h-v4-lammps-51",
+  "manifest": "f13de1f797c31b45c3d156f0cddfbc61cf2ac58986d0b738ab96a4bc75dc478a",
+  "reader": {
+    "isc_campaign_job_identity": "a2cafb4c4567054f117b6a9d57ce55f7699762cac92f44cb481f1e5e2d2d4adf",
+    "isc_campaign_v4_normalize": "ef58582118ea440cc38f568690b5d5003ec243fd668a7d85962c4210545657c3",
+    "isc_campaign_v4_analysis": "36ba2f85624229a35550e46775dabd15a4d9a4ca4d267e374815af4bb2103ca7",
+    "isc_launcher_guard": "5eb2b9e6ba38de0e02b7abdbbfb2f1badce62ff7c7a152d0e2d47bc1ce9e65ad"
+  },
+  "before": {
+    "rows": 895,
+    "answers": "d7e30d98122e7da4a460d0ac3167535706da33df42c177696dd732e744333793",
+    "units": "a2bf5f6c59c2646f1753760fcffcb08227749650baf276b9af7bef68f3ac8ac8",
+    "owners": "cd3c6e977da6ad1be20a21bf457251647be99d22b3f0ffddb1c5a551ee21b290",
+    "operations": "8b748b561944a45b995bb525c945569534f06ebbeb2a98e49fcd27e3c4113529",
+    "failures": []
+  },
+  "after": {
+    "rows": 895,
+    "answers": "d7e30d98122e7da4a460d0ac3167535706da33df42c177696dd732e744333793",
+    "units": "a2bf5f6c59c2646f1753760fcffcb08227749650baf276b9af7bef68f3ac8ac8",
+    "owners": "cd3c6e977da6ad1be20a21bf457251647be99d22b3f0ffddb1c5a551ee21b290",
+    "operations": "8b748b561944a45b995bb525c945569534f06ebbeb2a98e49fcd27e3c4113529",
+    "failures": []
+  },
+  "equal": true,
+  "profiles": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "transport": "4ca1abeebfacd867155287887722b9e1ea8c87048a21ec1dad3c112751ab1f5f",
+      "profile": "aed59764735c7c7bf7e5465953b60d8adb473216fbf42c7faa796a794e151c84",
+      "release": "9027b514bc934effd8beb95a9d90f58544ab23069ae5b7ae90deccc6d2947d10",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16908",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "ffeaccd020ad5b83c6aabcdca224e89375e85234055fee8ddfaec3a5782f735f",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16909",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "3b74e130c493d84d2be0254d12b745cf761b570373ac1b57c3b6f4136c67f8fb",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16910",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "f86bc4923da6e09019d375303d9cd92b464b442153a82c1086afced57fb203cf",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16911",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "3e59e0a4a081f7a3fe62bd50cc9c801d8fea0f8f4f85250ae8c1c4f734e1952a",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16912",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "69ad9d390c6a6f4fd822438d60a7187cba9e029be7eaac4f2e546948d9621064",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16913",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "ed48d8f357073a3fa333f6c50991e976e308431777622f612824f0572b978f41",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    },
+    {
+      "host": "white-lion-node1",
+      "job": "16915",
+      "transport": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+      "profile": "7243bac32140d0ae42716ffc44b35d5f2b46fa0dd1d7ee2b23eaf13a53ae1c5a",
+      "release": "125011193dbb96bae0b41c7a073835102d3e8bb6eb370d4d77ec9d8822cd1333",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    }
+  ],
+  "graph": {
+    "jobs": [
+      {
+        "cluster": "white-lion",
+        "job_id": "16908",
+        "submit_time": "2026-12-13T20:24:42+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16909",
+        "submit_time": "2026-12-13T20:25:11+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16910",
+        "submit_time": "2026-12-13T20:26:18+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16911",
+        "submit_time": "2026-12-13T20:27:28+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16912",
+        "submit_time": "2026-12-13T20:27:57+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16913",
+        "submit_time": "2026-12-13T20:28:26+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16914",
+        "submit_time": "2026-12-13T20:28:54+00:00"
+      },
+      {
+        "cluster": "white-lion",
+        "job_id": "16915",
+        "submit_time": "2026-12-13T20:29:00+00:00"
+      }
+    ],
+    "steps": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16908",
+          "submit_time": "2026-12-13T20:24:42+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16909",
+          "submit_time": "2026-12-13T20:25:11+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16910",
+          "submit_time": "2026-12-13T20:26:18+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16911",
+          "submit_time": "2026-12-13T20:27:28+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16912",
+          "submit_time": "2026-12-13T20:27:57+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16913",
+          "submit_time": "2026-12-13T20:28:26+00:00"
+        },
+        "step": "0"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16915",
+          "submit_time": "2026-12-13T20:29:00+00:00"
+        },
+        "step": "0"
+      }
+    ],
+    "owners": [
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16908",
+          "submit_time": "2026-12-13T20:24:42+00:00"
+        },
+        "call": "chatcmpl-tool-91b123159aa41b7b"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16909",
+          "submit_time": "2026-12-13T20:25:11+00:00"
+        },
+        "call": "chatcmpl-tool-a24b48206bb441c5"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16910",
+          "submit_time": "2026-12-13T20:26:18+00:00"
+        },
+        "call": "chatcmpl-tool-93f87b9eeb20419e"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16911",
+          "submit_time": "2026-12-13T20:27:28+00:00"
+        },
+        "call": "chatcmpl-tool-8e28fc8a513b146c"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16912",
+          "submit_time": "2026-12-13T20:27:57+00:00"
+        },
+        "call": "chatcmpl-tool-bde78385ff982eca"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16913",
+          "submit_time": "2026-12-13T20:28:26+00:00"
+        },
+        "call": "chatcmpl-tool-8fecc58fd538e3d7"
+      },
+      {
+        "job_key": {
+          "cluster": "white-lion",
+          "job_id": "16915",
+          "submit_time": "2026-12-13T20:29:00+00:00"
+        },
+        "call": "chatcmpl-tool-8bdc800d9a4e2eda"
+      }
+    ],
+    "unverified": []
+  },
+  "revision": "c4c2d521ffc86fcee6a2785b43c4bd0a611e6ef8",
+  "receipt_statuses": {
+    "received": 7
+  }
+}

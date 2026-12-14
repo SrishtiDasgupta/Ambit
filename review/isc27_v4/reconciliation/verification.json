@@ -1,0 +1,54 @@
+{
+  "historical": {
+    "runtime": "b3303d6a2ec6e45a992bd07a3ccf66174948f9482f8e8b739ab8aa064c775645",
+    "selected": false
+  },
+  "host_sample": {
+    "digest": "0d77d578f3bd35ca123604498f609131eccbad7c128efbb4dd44df0659219fae",
+    "hosts": {
+      "white-lion-login": "5.15.0-203-generic",
+      "white-lion-node1": "5.15.0-208-generic",
+      "white-lion-node2": "5.15.0-208-generic",
+      "white-lion-node3": "5.15.0-208-generic",
+      "white-lion-node4": "5.15.0-208-generic"
+    }
+  },
+  "reconcile121401": {
+    "delta_ns": -8522.745000000003,
+    "jobs": {
+      "baseline": "16957",
+      "different": "16960",
+      "reader": "16959",
+      "writer": "16958"
+    },
+    "median_ns": {
+      "baseline": 49920.89,
+      "different": 16408.415,
+      "reader": 38536.49,
+      "writer": 41398.145
+    }
+  },
+  "reconcile121403": {
+    "delta_ns": 694.9150000000009,
+    "jobs": {
+      "baseline": "16962",
+      "different": "16964",
+      "reader": "16963",
+      "writer": "16961"
+    },
+    "median_ns": {
+      "baseline": 36823.69,
+      "different": 30314.425,
+      "reader": 32960.68,
+      "writer": 37518.605
+    }
+  },
+  "slot": {
+    "runtime": "15f86de65eec669e392df217f0472297c0af20ebfba4f52ead3bbf1f0858bdb7",
+    "selected": true
+  },
+  "suite": {
+    "runtime": "15f86de65eec669e392df217f0472297c0af20ebfba4f52ead3bbf1f0858bdb7",
+    "selected": true
+  }
+}

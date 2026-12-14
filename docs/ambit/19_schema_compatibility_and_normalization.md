@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Campaign and multi-step reconciliation, 14 December 2026
+
+The campaign job key includes cluster, numeric job ID and scheduler SubmitTime. A mismatched receipt generation cannot establish ownership. Native legacy graphs without a timestamp use a manifest-local key. A cross-node NFS identity requires an open joined to a verified handle sidecar and mount domain. [Qualification, compatibility and provenance](../../review/isc27_v4/reconciliation/REPORT.md)
+
 ## Step-scoped inherited attribution, 14 December 2026
 
 Batch-step ancestry inherits the allocation owner when its verified branch remains in the batch leaf cgroup. Numbered-step ancestry follows the independently identified step launcher. A launcher inside the job tree inherits through that tree, an outside launcher uses its own witnessed call, and a missing launcher edge leaves ownership unknown. The native receipt and live Slurm SrunHost:Pid establish the step-launcher mapping. External-launch inventories serve diagnostics and have no timestamp predicates. This refines the earlier broad candidate veto. [Comparison and scope](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)

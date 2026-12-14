@@ -1,0 +1,44 @@
+
+PLAY [login] *******************************************************************
+
+TASK [file] ********************************************************************
+Saturday 12 December 2026  16:56:27 +0100 (0:00:00.010)       0:00:00.010 ***** 
+changed: [white-lion-login]
+
+TASK [unarchive] ***************************************************************
+Saturday 12 December 2026  16:56:28 +0100 (0:00:01.300)       0:00:01.311 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 12 December 2026  16:57:20 +0100 (0:00:51.915)       0:00:53.226 ***** 
+changed: [white-lion-login] => (item=h-v4-gr4j-01)
+changed: [white-lion-login] => (item=h-v4-lammps-01)
+changed: [white-lion-login] => (item=h-v4-noaa-01)
+changed: [white-lion-login] => (item=h-v4-noaa-02)
+changed: [white-lion-login] => (item=h-v4-lammps-02)
+changed: [white-lion-login] => (item=h-v4-gr4j-02)
+changed: [white-lion-login] => (item=h-v4-noaa-03)
+changed: [white-lion-login] => (item=h-v4-lammps-03)
+
+TASK [fetch] *******************************************************************
+Saturday 12 December 2026  17:00:32 +0100 (0:03:12.615)       0:04:05.842 ***** 
+changed: [white-lion-login] => (item=h-v4-gr4j-01)
+changed: [white-lion-login] => (item=h-v4-lammps-01)
+changed: [white-lion-login] => (item=h-v4-noaa-01)
+changed: [white-lion-login] => (item=h-v4-noaa-02)
+changed: [white-lion-login] => (item=h-v4-lammps-02)
+changed: [white-lion-login] => (item=h-v4-gr4j-02)
+changed: [white-lion-login] => (item=h-v4-noaa-03)
+changed: [white-lion-login] => (item=h-v4-lammps-03)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:00:36 +0100 (0:00:03.880)       0:04:09.722 ***** 
+=============================================================================== 
+command --------------------------------------------------------------- 192.62s
+unarchive -------------------------------------------------------------- 51.92s
+fetch ------------------------------------------------------------------- 3.88s
+file -------------------------------------------------------------------- 1.30s

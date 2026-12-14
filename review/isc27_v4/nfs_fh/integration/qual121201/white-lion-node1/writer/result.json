@@ -1,0 +1,61 @@
+{
+  "actor": {
+    "pid": 2021234,
+    "rc": 0,
+    "stderr": ""
+  },
+  "captures": [
+    {
+      "dev": [
+        0,
+        52
+      ],
+      "entry_boot_ns": 408868575550542,
+      "ino": 16679481,
+      "length": 36,
+      "mnt_id": 761,
+      "mntns": 4026531841,
+      "path": "/nfshome/ambit-nfs-qual121201/data/checkpoint",
+      "pid": 2021234,
+      "result": 3,
+      "sha256": "032d486c6dfb09bda6e9928f5e45f503cf6004d6b7f7a67acc118017406a46c2",
+      "status": "present"
+    }
+  ],
+  "collector_rc": 0,
+  "ended_utc": "2026-12-12T15:43:39.121807+00:00",
+  "error": null,
+  "host": "white-lion-node1",
+  "kernel": "5.15.0-208-generic",
+  "matching_native_opens": [
+    {
+      "enriched": true,
+      "entry_boot_ns": 408868575550542,
+      "nfs_handle": "present",
+      "path": "/nfshome/ambit-nfs-qual121201/data/checkpoint",
+      "pid": 2021234,
+      "result": 3
+    }
+  ],
+  "observed_scope": true,
+  "started_utc": "2026-12-12T15:43:38.148429+00:00",
+  "terminal": {
+    "abi_records_rejected": 0,
+    "disposition": "clean",
+    "events_written": 85,
+    "kernel_operations_observed": 85,
+    "objects_enriched": 52,
+    "operation_boundary": "entry-admitted-openat",
+    "pending_misses": 0,
+    "pending_update_failures": 0,
+    "ring_events_submitted": 85,
+    "ring_reservation_failures": 0,
+    "runtime_status": 0,
+    "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+    "syscall_entries_observed": 85,
+    "syscall_exits_observed": 85,
+    "unadmitted_exits": 0,
+    "userspace_events_received": 85,
+    "userspace_write_failures": 0
+  }
+}

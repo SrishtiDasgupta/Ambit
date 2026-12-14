@@ -1,0 +1,61 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 12 December 2026  17:01:06 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Seal existing qualification directories and verify workload account isolation] ***
+Saturday 12 December 2026  17:01:06 +0100 (0:00:00.018)       0:00:00.026 ***** 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 12 December 2026  17:01:10 +0100 (0:00:03.218)       0:00:03.245 ***** 
+ok: [white-lion-node1] => {
+    "sealed.stdout_lines": [
+        "root 700 /var/tmp/ambit-nfs-qual121201",
+        "root 700 /var/tmp/ambit-nfs-qual121202",
+        "root 700 /var/tmp/ambit-nfs-jobs121201",
+        "root 700 /var/tmp/ambit-nfs-jobs121202",
+        "root 700 /var/tmp/ambit-nfs-audit121201",
+        "root 700 /var/tmp/ambit-nfs-audit121202",
+        "root 700 /nfshome/ambit-nfs-qual121201",
+        "root 700 /nfshome/ambit-nfs-qual121202",
+        "root 700 /nfshome/ambit-nfs-jobs121201",
+        "root 700 /nfshome/ambit-nfs-jobs121202"
+    ]
+}
+ok: [white-lion-node3] => {
+    "sealed.stdout_lines": [
+        "root 700 /var/tmp/ambit-nfs-qual121201",
+        "root 700 /var/tmp/ambit-nfs-qual121202",
+        "root 700 /var/tmp/ambit-nfs-jobs121201",
+        "root 700 /var/tmp/ambit-nfs-jobs121202",
+        "root 700 /var/tmp/ambit-nfs-audit121201",
+        "root 700 /var/tmp/ambit-nfs-audit121202",
+        "root 700 /nfshome/ambit-nfs-qual121201",
+        "root 700 /nfshome/ambit-nfs-qual121202",
+        "root 700 /nfshome/ambit-nfs-jobs121201",
+        "root 700 /nfshome/ambit-nfs-jobs121202"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 12 December 2026  17:01:10 +0100 (0:00:00.028)       0:00:03.274 ***** 
+=============================================================================== 
+Seal existing qualification directories and verify workload account isolation --- 3.22s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s

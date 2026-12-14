@@ -1,0 +1,13 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        namei -l /var/tmp/ambit-nfs-qual121201/filesystem-prototype
+        namei -l /var/tmp/ambit-nfs-jobs121201/job.py
+        namei -l /nfshome/ambit-nfs-jobs121201
+        squeue -h -u user_srishti
+        cat /proc/fs/nfsfs/volumes
+      changed_when: false
+      register: check
+    - debug: var=check.stdout_lines

@@ -1,0 +1,86 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    case: "{{ 'writer' if inventory_hostname=='white-lion-node1' else 'reader' }}"
+    work: '/var/tmp/ambit-nfs-{{ tag }}'
+    shared: '/nfshome/ambit-nfs-{{ tag }}'
+  tasks:
+    - assert:
+        that:
+          - tag is match('^lj[0-9]+$')
+          - ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node3']
+    - command: squeue -h -w white-lion-node1,white-lion-node3
+      register: jobs
+      changed_when: false
+      until: jobs.stdout | trim == ''
+      retries: 20
+      delay: 5
+    - command: mkdir -m 0700 {{ work }}
+    - unarchive: {src: '{{ bundle }}', dest: '{{ work }}', owner: root, group: root}
+    - copy: {src: '{{ item }}', dest: '{{ work }}/{{ item }}', mode: '0400'}
+      loop: [produce.in, continue.in, audit_jobs.py]
+    - command: mkdir -m 0755 {{ shared }}
+      run_once: true
+    - file: {path: '{{ shared }}/data', state: directory, owner: user_srishti, mode: '0700'}
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} writer lammps
+      when: inventory_hostname == 'white-lion-node1'
+    - command: runuser -u user_srishti -- ln {{ shared }}/data/checkpoint {{ shared }}/data/alias
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} reader lammps
+      when: inventory_hostname == 'white-lion-node3'
+    - name: Preserve original hard link and put an identical copy at the original pathname
+      shell: |
+        set -eu
+        cd "{{ shared }}/data"
+        test checkpoint -ef alias
+        cp checkpoint fresh
+        cmp fresh alias
+        mv -T fresh checkpoint
+        test ! checkpoint -ef alias
+        sha256sum checkpoint alias
+      run_once: true
+      register: copies
+    - debug: var=copies.stdout_lines
+      run_once: true
+    - command: python3.10 -B {{ work }}/job.py {{ work }} {{ shared }} replacement lammps
+      when: inventory_hostname == 'white-lion-node3'
+    - command: python3.10 -B {{ work }}/audit_jobs.py {{ work }}/{{ case }} {{ work }}/second-audit.json
+      register: audit
+    - debug: var=audit.stdout
+    - command: cat {{ work }}/{{ case }}/job-id
+      register: job_id
+    - command: sacct -nP -j {{ job_id.stdout }} -o JobID,State,ExitCode,NTasks,NodeList
+      register: accounting
+      until: "'COMPLETED|0:0' in accounting.stdout"
+      retries: 10
+      delay: 2
+    - debug: var=accounting.stdout_lines
+    - fetch: {src: '{{ shared }}/data/{{ case }}.log', dest: '{{ playbook_dir }}/{{ tag }}/{{ case }}.science.log', flat: true}
+    - fetch:
+        src: '{{ work }}/{{ item }}/result.json'
+        dest: '{{ playbook_dir }}/{{ tag }}/{{ item }}.json'
+        flat: true
+      loop: "{{ ['writer'] if inventory_hostname=='white-lion-node1' else ['reader'] }}"
+    - command: python3.10 -B {{ work }}/audit_jobs.py {{ work }}/replacement {{ work }}/replacement-audit.json
+      when: inventory_hostname == 'white-lion-node3'
+      register: copied
+    - debug: var=copied.stdout
+      when: inventory_hostname == 'white-lion-node3'
+    - fetch:
+        src: '{{ item.src }}'
+        dest: '{{ playbook_dir }}/{{ tag }}/{{ item.dest }}'
+        flat: true
+      loop:
+        - {src: '{{ shared }}/data/replacement.log', dest: replacement.science.log}
+        - {src: '{{ work }}/replacement/result.json', dest: replacement.json}
+      when: inventory_hostname == 'white-lion-node3'
+    - shell: sacct -nP -j "$(cat {{ work }}/replacement/job-id)" -o JobID,State,ExitCode,NTasks,NodeList
+      register: last_job
+      when: inventory_hostname == 'white-lion-node3'
+    - debug: var=last_job.stdout_lines
+      when: inventory_hostname == 'white-lion-node3'
+    - file: {path: '{{ shared }}', state: directory, mode: '0700', owner: root}
+      run_once: true

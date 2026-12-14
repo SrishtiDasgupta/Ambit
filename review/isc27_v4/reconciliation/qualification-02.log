@@ -1,0 +1,83 @@
+
+PLAY [compute] *****************************************************************
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  19:44:39 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:44:39 +0100 (0:00:00.020)       0:00:00.028 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:44:41 +0100 (0:00:01.574)       0:00:01.602 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:44:44 +0100 (0:00:02.725)       0:00:04.328 ******* 
+changed: [white-lion-node3] => (item=qualification.py)
+changed: [white-lion-node1] => (item=qualification.py)
+changed: [white-lion-node3] => (item=opens.py)
+changed: [white-lion-node1] => (item=opens.py)
+changed: [white-lion-node3] => (item=capture-overlay.json)
+changed: [white-lion-node1] => (item=capture-overlay.json)
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  19:44:50 +0100 (0:00:05.923)       0:00:10.251 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:44:51 +0100 (0:00:01.935)       0:00:12.187 ******* 
+changed: [white-lion-node1]
+
+TASK [file] ********************************************************************
+Monday 14 December 2026  19:44:52 +0100 (0:00:00.494)       0:00:12.682 ******* 
+changed: [white-lion-node1]
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  19:44:52 +0100 (0:00:00.559)       0:00:13.241 ******* 
+changed: [white-lion-node1]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  19:44:53 +0100 (0:00:00.583)       0:00:13.824 ******* 
+skipping: [white-lion-node3] => (item=writer) 
+skipping: [white-lion-node3] => (item=baseline) 
+skipping: [white-lion-node3]
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/reconciliation/qualification.yml:27:7
+
+25       become_user: user_srishti
+26       run_once: true
+27     - command: python3.10 -B {{ work }}/qualification.py {{ work }} {{ shared }} {{ item }}
+         ^ column 7
+
+failed: [white-lion-node1] (item=writer) => {"ansible_loop_var": "item", "changed": true, "cmd": ["python3.10", "-B", "/var/tmp/ambit-reconcile121402/qualification.py", "/var/tmp/ambit-reconcile121402", "/nfshome/ambit-reconcile121402", "writer"], "delta": "0:00:02.569408", "end": "2026-12-14 18:44:56.623842", "item": "writer", "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:44:54.054434", "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/ambit-reconcile121402/qualification.py\", line 16, in <module>\n    from src.ambit.isc_scope_replay_source import ScopedReplay\nModuleNotFoundError: No module named 'src.ambit.isc_scope_replay_source'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/tmp/ambit-reconcile121402/qualification.py\", line 16, in <module>", "    from src.ambit.isc_scope_replay_source import ScopedReplay", "ModuleNotFoundError: No module named 'src.ambit.isc_scope_replay_source'"], "stdout": "", "stdout_lines": []}
+failed: [white-lion-node1] (item=baseline) => {"ansible_loop_var": "item", "changed": true, "cmd": ["python3.10", "-B", "/var/tmp/ambit-reconcile121402/qualification.py", "/var/tmp/ambit-reconcile121402", "/nfshome/ambit-reconcile121402", "baseline"], "delta": "0:00:02.573828", "end": "2026-12-14 18:44:59.685275", "item": "baseline", "msg": "non-zero return code", "rc": 1, "start": "2026-12-14 18:44:57.111447", "stderr": "Traceback (most recent call last):\n  File \"/var/tmp/ambit-reconcile121402/qualification.py\", line 16, in <module>\n    from src.ambit.isc_scope_replay_source import ScopedReplay\nModuleNotFoundError: No module named 'src.ambit.isc_scope_replay_source'", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/tmp/ambit-reconcile121402/qualification.py\", line 16, in <module>", "    from src.ambit.isc_scope_replay_source import ScopedReplay", "ModuleNotFoundError: No module named 'src.ambit.isc_scope_replay_source'"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=8    changed=7    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=4    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  19:44:59 +0100 (0:00:06.117)       0:00:19.942 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 6.12s
+copy -------------------------------------------------------------------- 5.92s
+copy -------------------------------------------------------------------- 2.73s
+copy -------------------------------------------------------------------- 1.94s
+command ----------------------------------------------------------------- 1.57s
+shell ------------------------------------------------------------------- 0.58s
+file -------------------------------------------------------------------- 0.56s
+command ----------------------------------------------------------------- 0.49s
+assert ------------------------------------------------------------------ 0.02s

@@ -18,7 +18,7 @@ data = normalize(root, manifest, operator_journal=Path('/var/lib/ambit-call-boun
                  checker_root=Path('/var/lib/ambit-option-b'))
 
 fields = ('id host boot pid birth uid at job capture_job step rank operation success errno read path host_path '
-          'application path_truncated object_id address transport port connect_status filename argv_status '
+          'application path_truncated object_id nfs_identity nfs_evidence address transport port connect_status filename argv_status '
           'attribution call unresolved_class missing_edge duplicate_of evidence').split()
 ops = []
 for r in data['operations']:
@@ -33,6 +33,13 @@ result = dict(ownership_sources=ownership_sources(root) if data['jobs'] else {},
               node_hours=node_hours(data['jobs'],data['job_calls']),scheduler_files={},
               missing_edges=dict(Counter(r['missing_edge'] for r in ops if r.get('unresolved_class')=='missing-edge')))
 # Bound hypothetical tag observations from stored scheduler evidence without exporting environments.
+# Record the analysis files actually imported by this invocation.
+result['job_graph']=data.get('job_graph')
+result['bindings']=data.get('bindings',[])
+result['actual_reader']={name: hashlib.sha256(Path(sys.modules[name].__file__).read_bytes()).hexdigest()
+    for name in ('src.ambit.isc_campaign_v4_normalize','src.ambit.isc_campaign_v4_analysis',
+                 'src.ambit.isc_launcher_guard','src.ambit.isc_campaign_job_identity')
+    if name in sys.modules}
 result['counterfactual_v5'] = []
 for j in data['jobs']:
     job=j['job']

@@ -1,0 +1,31 @@
+{
+  "case": "baseline",
+  "host": "white-lion-node1",
+  "job": "16962",
+  "release": "e79dfcfb689fef769519d6f99babaeefb13cd93d9963af225fd76df0bb7a0af4",
+  "profile": "ea2298362fb003039fd7307be333f7cd25dd34a5ad6056ec8fba0051b73a5344",
+  "channels": [
+    "process",
+    "success",
+    "filesystem",
+    "network-dns",
+    "network-connect"
+  ],
+  "identity": null,
+  "sidecar": null,
+  "domain": null,
+  "capture": "0d3585b2ba5f6b1c1fc3010d531ac2467e85fa78c13b3a4fe1b3c42d22773b1f",
+  "replay": "ee6843a3fb4708ae454719d4045c4b07d390180eb58e664424f4c0bbc7902b28",
+  "archive": "/nfshome/ambit-reconcile121403/white-lion-node1-baseline-archive",
+  "accounting": "COMPLETED|0:0",
+  "timings": {
+    "opens": 1000,
+    "ns_per_open_close": [
+      37557.095,
+      36823.69,
+      36443.005,
+      35928.94,
+      37360.905
+    ]
+  }
+}

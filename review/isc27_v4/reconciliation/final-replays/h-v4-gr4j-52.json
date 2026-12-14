@@ -1,0 +1,53 @@
+{
+  "slot": "h-v4-gr4j-52",
+  "manifest": "efc31a833524e40048b528a26fcc67cfba03d87a5be13516d600674422ca5701",
+  "reader": {
+    "isc_campaign_job_identity": "a2cafb4c4567054f117b6a9d57ce55f7699762cac92f44cb481f1e5e2d2d4adf",
+    "isc_campaign_v4_normalize": "ef58582118ea440cc38f568690b5d5003ec243fd668a7d85962c4210545657c3",
+    "isc_campaign_v4_analysis": "36ba2f85624229a35550e46775dabd15a4d9a4ca4d267e374815af4bb2103ca7",
+    "isc_launcher_guard": "5eb2b9e6ba38de0e02b7abdbbfb2f1badce62ff7c7a152d0e2d47bc1ce9e65ad"
+  },
+  "before": {
+    "rows": 150,
+    "answers": "dfb2e5c451a551f4fc398ad95bee81e6153e36fd1d89642d2f736ca478980e05",
+    "units": "5291b9fcf751900332dc4ef73be31ee96d04d4b16eb0456bc1fa59e8009e3c61",
+    "owners": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "operations": "57db365205daab84c5a2f5e61edbb3ba863c3a7e7a0a2b6a5e9c6ccaae53d731",
+    "failures": []
+  },
+  "after": {
+    "rows": 150,
+    "answers": "dfb2e5c451a551f4fc398ad95bee81e6153e36fd1d89642d2f736ca478980e05",
+    "units": "5291b9fcf751900332dc4ef73be31ee96d04d4b16eb0456bc1fa59e8009e3c61",
+    "owners": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "operations": "57db365205daab84c5a2f5e61edbb3ba863c3a7e7a0a2b6a5e9c6ccaae53d731",
+    "failures": []
+  },
+  "equal": true,
+  "profiles": [
+    {
+      "host": "white-lion-login",
+      "job": null,
+      "transport": "fc85d72bac86f533b8c77ba1103b4781f65f15b02a98aa608423daf62c13e7bf",
+      "profile": "84d7195ea3dfef45d521b5558fcee9bba4bd39c8e0edf93f7a048bab49bfa758",
+      "release": "364bb247dcf5bc869d3b9a168099afb45c57cf66db1fae0233ea6fd5efd9e756",
+      "channels": [
+        "process",
+        "success",
+        "filesystem",
+        "network-dns",
+        "network-connect"
+      ],
+      "nfs_handle": false,
+      "closed": true
+    }
+  ],
+  "graph": {
+    "jobs": [],
+    "steps": [],
+    "owners": [],
+    "unverified": []
+  },
+  "revision": "c4c2d521ffc86fcee6a2785b43c4bd0a611e6ef8",
+  "receipt_statuses": {}
+}
