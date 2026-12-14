@@ -1,0 +1,876 @@
+[
+  {
+    "jobs": [],
+    "trial": "h-v4-gr4j-51"
+  },
+  {
+    "jobs": [
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512151495151923,
+              "capture_started_boottime_ns": 512134487223278,
+              "cgroup_first_seen_boottime_ns": 512134487223278,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419202,
+                  "collectors_ready_ns": 512151495151923,
+                  "host": "white-lion-node1",
+                  "job": "16908",
+                  "ready_publication_begin_ns": 512151521003577,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512131947276241
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512131984989188,
+                  "cgroup_id": 419202,
+                  "collectors_ready_ns": 512151495151923,
+                  "finished_ns": 512151557262692,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16908",
+                  "started_ns": 512131984517669,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419202,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16908",
+                  "name": "",
+                  "started_ns": 512131984517669,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16908",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16908/replay/capture-terminal.json",
+              "source_sha256": "3e9ba3972d0372b4666bc786f083d4ea82e455936403a85462b73b854c3acda6"
+            },
+            "terminal_closed_ns": 512156925546364
+          }
+        ],
+        "job": "16908",
+        "post_gate_complete": true,
+        "state": "FAILED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512180681336058,
+              "capture_started_boottime_ns": 512163619774444,
+              "cgroup_first_seen_boottime_ns": 512163619774444,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419580,
+                  "collectors_ready_ns": 512180681336058,
+                  "host": "white-lion-node1",
+                  "job": "16909",
+                  "ready_publication_begin_ns": 512180711291033,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512161090998006
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512161024968480,
+                  "cgroup_id": 419580,
+                  "collectors_ready_ns": 512180681336058,
+                  "finished_ns": 512180759604975,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16909",
+                  "started_ns": 512161024499722,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419580,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16909",
+                  "name": "",
+                  "started_ns": 512161024499722,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16909",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16909/replay/capture-terminal.json",
+              "source_sha256": "0833aee7cb5d42b598ba0e092b93ce9ba584e4342c4a749d7a23fac2a1e71d22"
+            },
+            "terminal_closed_ns": 512185825901301
+          }
+        ],
+        "job": "16909",
+        "post_gate_complete": true,
+        "state": "FAILED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512248282046643,
+              "capture_started_boottime_ns": 512231167746068,
+              "cgroup_first_seen_boottime_ns": 512231167746068,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419958,
+                  "collectors_ready_ns": 512248282046643,
+                  "host": "white-lion-node1",
+                  "job": "16910",
+                  "ready_publication_begin_ns": 512248305246924,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512228617254888
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512228629396201,
+                  "cgroup_id": 419958,
+                  "collectors_ready_ns": 512248282046643,
+                  "finished_ns": 512248349506923,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16910",
+                  "started_ns": 512228628978698,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 419958,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16910",
+                  "name": "",
+                  "started_ns": 512228628978698,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16910",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16910/replay/capture-terminal.json",
+              "source_sha256": "2c61335f0aa8a93f030b01dc565c04c1694ca9247ef4f2fc66e73a8d03aae55a"
+            },
+            "terminal_closed_ns": 512253547287094
+          }
+        ],
+        "job": "16910",
+        "post_gate_complete": true,
+        "state": "FAILED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512317817199846,
+              "capture_started_boottime_ns": 512300537766896,
+              "cgroup_first_seen_boottime_ns": 512300537766896,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 420336,
+                  "collectors_ready_ns": 512317817199846,
+                  "host": "white-lion-node1",
+                  "job": "16911",
+                  "ready_publication_begin_ns": 512317841420135,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512298006229959
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512298042752454,
+                  "cgroup_id": 420336,
+                  "collectors_ready_ns": 512317817199846,
+                  "finished_ns": 512317858614216,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16911",
+                  "started_ns": 512298042325052,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 420336,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16911",
+                  "name": "",
+                  "started_ns": 512298042325052,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16911",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16911/replay/capture-terminal.json",
+              "source_sha256": "297e2af30d58c68fafcc78221510199305d09fd742dff2f6e4c77c42cba18a4c"
+            },
+            "terminal_closed_ns": 512323293173712
+          }
+        ],
+        "job": "16911",
+        "post_gate_complete": true,
+        "state": "FAILED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512346532471448,
+              "capture_started_boottime_ns": 512330277821488,
+              "cgroup_first_seen_boottime_ns": 512330277821488,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 420714,
+                  "collectors_ready_ns": 512346532471448,
+                  "host": "white-lion-node1",
+                  "job": "16912",
+                  "ready_publication_begin_ns": 512346554919860,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512327747361762
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512327701586384,
+                  "cgroup_id": 420714,
+                  "collectors_ready_ns": 512346532471448,
+                  "finished_ns": 512346577713297,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16912",
+                  "started_ns": 512327701150202,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 420714,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16912",
+                  "name": "",
+                  "started_ns": 512327701150202,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16912",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16912/replay/capture-terminal.json",
+              "source_sha256": "649978276a7d8aa223c1273e89b096534cf5f7814ca96f250062e52bdb6b383f"
+            },
+            "terminal_closed_ns": 512352582214484
+          }
+        ],
+        "job": "16912",
+        "post_gate_complete": true,
+        "state": "FAILED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512376101132360,
+              "capture_started_boottime_ns": 512358583289192,
+              "cgroup_first_seen_boottime_ns": 512358583289192,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 421092,
+                  "collectors_ready_ns": 512376101132360,
+                  "host": "white-lion-node1",
+                  "job": "16913",
+                  "ready_publication_begin_ns": 512376123910712,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512356050688805
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512356099730277,
+                  "cgroup_id": 421092,
+                  "collectors_ready_ns": 512376101132360,
+                  "finished_ns": 512376131477831,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16913",
+                  "started_ns": 512356099306256,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 421092,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16913",
+                  "name": "",
+                  "started_ns": 512356099306256,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16913",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16913/replay/capture-terminal.json",
+              "source_sha256": "5ba752d3e91be5dbd7c4b6390d807e7734974ba539cd4b044c1678502b5bc5a7"
+            },
+            "terminal_closed_ns": 512380997402492
+          }
+        ],
+        "job": "16913",
+        "post_gate_complete": true,
+        "state": "COMPLETED"
+      },
+      {
+        "hosts": [],
+        "job": "16914",
+        "post_gate_complete": null,
+        "state": "CANCELLED"
+      },
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "de98b8e75c62924791ab240630ed92f6e9994cfe3e6d86bd782d4b9bc3cae8b9",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 512408935780121,
+              "capture_started_boottime_ns": 512393234503648,
+              "cgroup_first_seen_boottime_ns": 512393234503648,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797193155-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 421470,
+                  "collectors_ready_ns": 512408935780121,
+                  "host": "white-lion-node1",
+                  "job": "16915",
+                  "ready_publication_begin_ns": 512408959274484,
+                  "uid": 39200065,
+                  "worker_admission_ns": 512390854635262
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 512390868959457,
+                  "cgroup_id": 421470,
+                  "collectors_ready_ns": 512408935780121,
+                  "finished_ns": 512408972908000,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16915",
+                  "started_ns": 512390868500810,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 421470,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16915",
+                  "name": "",
+                  "started_ns": 512390868500810,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "6c06f4d9836cb5894dbd9718197a7a162af28ebadd94d91dbbdd086e83ee5b4d",
+            "host": "white-lion-node1",
+            "job": "16915",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797193155/white-lion-node1-evidence.tar.gz",
+              "member": "job-16915/replay/capture-terminal.json",
+              "source_sha256": "d261f12b4e60e0d636162eb56c84498bd2ab3c41c79b4ff2e05153617a0ed828"
+            },
+            "terminal_closed_ns": 512638973803225
+          }
+        ],
+        "job": "16915",
+        "post_gate_complete": true,
+        "state": "TIMEOUT"
+      }
+    ],
+    "trial": "h-v4-lammps-51"
+  },
+  {
+    "jobs": [
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "1f2dc467333097ece9069d8bc0413f1e7a9ba1fc956e97b3afe8aee6a7fef783",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 511525893083041,
+              "capture_started_boottime_ns": 511508450461516,
+              "cgroup_first_seen_boottime_ns": 511508450461516,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797192502-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 418742,
+                  "collectors_ready_ns": 511525893083041,
+                  "host": "white-lion-node1",
+                  "job": "16907",
+                  "ready_publication_begin_ns": 511525918303481,
+                  "uid": 39200065,
+                  "worker_admission_ns": 511505897945727
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 511505863786770,
+                  "cgroup_id": 418742,
+                  "collectors_ready_ns": 511525893083041,
+                  "finished_ns": 511525936666485,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16907",
+                  "started_ns": 511505863322282,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 418742,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16907",
+                  "name": "",
+                  "started_ns": 511505863322282,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "69d8c3825f57c6ec56b41c9d820bc7c405772f25c7e8b9afd6d6467a7bc4e7b2",
+            "host": "white-lion-node1",
+            "job": "16907",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797192502/white-lion-node1-evidence.tar.gz",
+              "member": "job-16907/replay/capture-terminal.json",
+              "source_sha256": "71a700edd64897c6cfc4653f1d75fb33a3c79d8df405ca191bf264d03391077f"
+            },
+            "terminal_closed_ns": 511529884338741
+          }
+        ],
+        "job": "16907",
+        "post_gate_complete": true,
+        "state": "COMPLETED"
+      }
+    ],
+    "trial": "h-v4-noaa-51"
+  },
+  {
+    "jobs": [],
+    "trial": "h-v4-gr4j-52"
+  },
+  {
+    "jobs": [
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "8536d0bd09d2c98211c4485e16ab3b6b8cd68a89c731b35c546659de0fe343e7",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 519305777997267,
+              "capture_started_boottime_ns": 519289333777911,
+              "cgroup_first_seen_boottime_ns": 519289333777911,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797200305-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 424225,
+                  "collectors_ready_ns": 519305777997267,
+                  "host": "white-lion-node1",
+                  "job": "16917",
+                  "ready_publication_begin_ns": 519305805034975,
+                  "uid": 39200065,
+                  "worker_admission_ns": 519286807304458
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 519286879871062,
+                  "cgroup_id": 424225,
+                  "collectors_ready_ns": 519305777997267,
+                  "finished_ns": 519305834844647,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16917",
+                  "started_ns": 519286879419501,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 424225,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16917",
+                  "name": "",
+                  "started_ns": 519286879419501,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "88e89cf140b671ba4a97b38cd9cb5ff4c8c73096bc3d25aa1d3946366411196d",
+            "host": "white-lion-node1",
+            "job": "16917",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797200305/white-lion-node1-evidence.tar.gz",
+              "member": "job-16917/replay/capture-terminal.json",
+              "source_sha256": "5a9433a2731c3359731bd080de4fae8633ec6b0831f26a6f582e1decf73b0528"
+            },
+            "terminal_closed_ns": 519642138163917
+          }
+        ],
+        "job": "16917",
+        "post_gate_complete": true,
+        "state": "COMPLETED"
+      }
+    ],
+    "trial": "h-v4-lammps-52"
+  },
+  {
+    "jobs": [
+      {
+        "hosts": [
+          {
+            "archive": "white-lion-node1-evidence.tar.gz",
+            "archive_sha256": "6e906e2ddb38d53f190dab568dcbb0d0620df1b2e575107f6ca1d9a1ea965b94",
+            "cgroup_coverage": {
+              "binding_ready_boottime_ns": 518722334047475,
+              "capture_started_boottime_ns": 518705393838386,
+              "cgroup_first_seen_boottime_ns": 518705393838386,
+              "first_unbound_event_boottime_ns": null,
+              "flags": [
+                "binding-after-cgroup-seen"
+              ],
+              "unbound_event_status": "no-event-witness-in-gap"
+            },
+            "cgroup_retired_before_close": true,
+            "channels": {
+              "filesystem": "clean",
+              "network-connect": "clean",
+              "network-dns": "clean",
+              "process": "clean",
+              "success": "clean"
+            },
+            "gate_file": "f23r11797199664-gates-white-lion-node1.json",
+            "gate_records": {
+              "ready": [
+                {
+                  "admitted": true,
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 423506,
+                  "collectors_ready_ns": 518722334047475,
+                  "host": "white-lion-node1",
+                  "job": "16916",
+                  "ready_publication_begin_ns": 518722360201861,
+                  "uid": 39200065,
+                  "worker_admission_ns": 518702864080200
+                }
+              ],
+              "receipts": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_first_seen_ns": 518702867467069,
+                  "cgroup_id": 423506,
+                  "collectors_ready_ns": 518722334047475,
+                  "finished_ns": 518722395065621,
+                  "gap": false,
+                  "host": "white-lion-node1",
+                  "job": "16916",
+                  "started_ns": 518702867029182,
+                  "status": "ready",
+                  "uid": 39200065
+                }
+              ],
+              "requests": [
+                {
+                  "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+                  "cgroup_id": 423506,
+                  "cgroup_present_at_entry": true,
+                  "host": "white-lion-node1",
+                  "job": "16916",
+                  "name": "",
+                  "started_ns": 518702867029182,
+                  "step_extern_present": true,
+                  "uid": 39200065
+                }
+              ]
+            },
+            "gate_sha256": "696b62987087260e39a3b8a730209e6931205c527b71cfceb01bd3116706084b",
+            "host": "white-lion-node1",
+            "job": "16916",
+            "missing": [],
+            "post_gate_complete": true,
+            "terminal": {
+              "file": "temp/provider-deploy/run/temp/isc-campaign-shell-f23r11797199664/white-lion-node1-evidence.tar.gz",
+              "member": "job-16916/replay/capture-terminal.json",
+              "source_sha256": "47e3d6f0adf2a9c76657b050c6a38bd0c5a5dd3e9a49ea45f0834a301c58470a"
+            },
+            "terminal_closed_ns": 518730658375668
+          }
+        ],
+        "job": "16916",
+        "post_gate_complete": true,
+        "state": "COMPLETED"
+      }
+    ],
+    "trial": "h-v4-noaa-52"
+  }
+]

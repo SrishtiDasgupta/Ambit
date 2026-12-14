@@ -221,7 +221,7 @@ def attach_witnesses(units: list[dict], executions: dict, owners: dict, pins: di
                 owner,refs = owners[key[0]]
                 compare("job submitting call",value,owner,refs)
             elif q=="Q1":
-                for version in value.get("reported_input_versions", ()):
+                for version in [*value.get("reported_input_versions", ()), *value.get("fixture_path_versions", ())]:
                     path = version["path"]
                     expected = pins.get((version["host"], path), pins.get((None, path)))
                     if expected:

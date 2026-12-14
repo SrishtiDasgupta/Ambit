@@ -109,7 +109,30 @@ def project_declarations(root: Path, manifest: dict):
     if hashlib.sha256(text).hexdigest() != setup.get("readme"):
         return {}
     routes = declarations(flow, text.decode(), setup["project"])
-    return PublicInputs(routes, _attestations(root, manifest, routes))
+    inputs = PublicInputs(routes, _attestations(root, manifest, routes))
+    host_pins = _sealed_json(root, manifest, "trial.json").get("input_hashes", {})
+    forcing = _sealed_json(root, manifest, "site.json").get("forcing", [])
+    inputs.path_pins = {}
+    for alternatives in routes.values():
+        for path, origin in alternatives.items():
+            if origin == "project":
+                key = PurePosixPath(path).name
+                digest = setup.get("inputs", {}).get(key)
+                if digest and re.fullmatch(r"[a-f0-9]{64}", digest):
+                    inputs.path_pins[None,path] = digest, dict(file="project.json",field="inputs",key=key)
+            elif origin == "node-local" and isinstance(forcing,list) and len(forcing)==4:
+                for index, digest in enumerate(forcing):
+                    if isinstance(digest,str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+                        inputs.path_pins[f"white-lion-node{index+1}",path] = digest, dict(
+                            file="site.json",field="forcing",index=index)
+            for host, pins in host_pins.items():
+                if path in pins:
+                    known = inputs.path_pins.get((host,path), inputs.path_pins.get((None,path)))
+                    digest = pins[path]
+                    inputs.path_pins[host,path] = ((digest,dict(file="trial.json",field="input_hashes",
+                        host=host,path=path)) if isinstance(digest,str) and re.fullmatch(r"[a-f0-9]{64}",digest)
+                        and (not known or known[0]==digest) else None)
+    return inputs
 
 
 def _opened_object(row: dict, routes: dict, inventory: dict) -> tuple[dict, list]:
@@ -155,6 +178,8 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
     for name, routes in items.items():
         answers, objects, object_refs = {}, {}, []
         native_paths, returned_paths = defaultdict(list), defaultdict(list)
+        path_versions = {}
+        pins = getattr(items, "path_pins", {})
         for row in reads:
             path_names = {row.get(k) for k in ("path", "host_path", "kernel_path", "resolved_host_path")}
             obj, matches = _opened_object(row, routes, getattr(items, "objects", {}))
@@ -178,6 +203,10 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
             if all_processes or (latest and (direct or row.get("application"))):
                 for path in routes.keys() & {row.get("path"), row.get("host_path")}:
                     native_paths[path].append(row["evidence"])
+                    host = row["host"]
+                    pin = pins.get((host,path), pins.get((None,path)))
+                    if pin and not row.get("path_truncated"):
+                        path_versions[host,path] = pin
                     if latest:
                         native_paths[path].append(latest["evidence"])
         reported_versions = []
@@ -205,6 +234,10 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
             if paths:
                 answers[view] = dict(label=label, value={"paths": sorted(paths)},
                                      evidence=[ref for path in sorted(paths) for ref in paths[path]])
+                if view == "V4" and path_versions:
+                    answers[view]["value"]["fixture_path_versions"] = [
+                        dict(host=h,path=p,sha256=pin[0]) for (h,p),pin in sorted(path_versions.items())]
+                    answers[view]["evidence"].extend(pin[1] for pin in path_versions.values())
                 if view in ("V1","V4") and reported_versions:
                     answers[view]["value"]["reported_input_versions"] = reported_versions
         # An output-only or otherwise ambiguous open blocks a negative answer too.
