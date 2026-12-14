@@ -1,0 +1,19 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    release: "{{ lookup('file',playbook_dir+'/release.json') | from_json }}"
+  tasks:
+    - stat: {path: /var/lib/ambit-readiness/site.json,checksum_algorithm: sha256}
+      register: profile
+    - stat: {path: /etc/profile.d/ambit-site-modules.sh,checksum_algorithm: sha256}
+      register: init
+    - assert:
+        that:
+          - profile.stat.checksum in [release.historical_site_sha256,release.site_sha256]
+          - init.stat.checksum == (lookup('file',playbook_dir+'/site.json') | from_json).common['/etc/profile.d/ambit-site-modules.sh']
+          - init.stat.uid == 0
+    - copy: {src: site.json,dest: /var/lib/ambit-readiness/site.json,owner: root,mode: '0400'}
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false

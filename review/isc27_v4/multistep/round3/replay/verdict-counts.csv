@@ -1,0 +1,762 @@
+slot,table,scoring,view,question,verdict,count
+h-v4-gr4j-81,answers,before,AMBIT,Q1,resolved,1
+h-v4-gr4j-81,answers,before,AMBIT,Q1,unknown,4
+h-v4-gr4j-81,answers,before,AMBIT,Q2,unknown,1
+h-v4-gr4j-81,answers,before,AMBIT,Q3,resolved,24
+h-v4-gr4j-81,answers,before,AMBIT,Q4,unknown,1
+h-v4-gr4j-81,answers,before,AMBIT,Q5,resolved,9
+h-v4-gr4j-81,answers,before,AMBIT,Q6,unknown,1
+h-v4-gr4j-81,answers,before,AMBIT,Q7,resolved,4
+h-v4-gr4j-81,answers,before,AMBIT,Q7,unknown,5
+h-v4-gr4j-81,answers,before,V1,Q1,unknown,5
+h-v4-gr4j-81,answers,before,V1,Q2,unknown,1
+h-v4-gr4j-81,answers,before,V1,Q3,resolved,1
+h-v4-gr4j-81,answers,before,V1,Q3,unknown,23
+h-v4-gr4j-81,answers,before,V1,Q4,unknown,1
+h-v4-gr4j-81,answers,before,V1,Q5,unknown,9
+h-v4-gr4j-81,answers,before,V1,Q6,unknown,1
+h-v4-gr4j-81,answers,before,V1,Q7,resolved,1
+h-v4-gr4j-81,answers,before,V1,Q7,unknown,8
+h-v4-gr4j-81,answers,before,V2,Q1,resolved,1
+h-v4-gr4j-81,answers,before,V2,Q1,unknown,4
+h-v4-gr4j-81,answers,before,V2,Q2,unknown,1
+h-v4-gr4j-81,answers,before,V2,Q3,unknown,24
+h-v4-gr4j-81,answers,before,V2,Q4,unknown,1
+h-v4-gr4j-81,answers,before,V2,Q5,resolved,8
+h-v4-gr4j-81,answers,before,V2,Q5,unknown,1
+h-v4-gr4j-81,answers,before,V2,Q6,unknown,1
+h-v4-gr4j-81,answers,before,V2,Q7,resolved,2
+h-v4-gr4j-81,answers,before,V2,Q7,unknown,7
+h-v4-gr4j-81,answers,before,V3,Q1,unknown,5
+h-v4-gr4j-81,answers,before,V3,Q2,unknown,1
+h-v4-gr4j-81,answers,before,V3,Q3,unknown,24
+h-v4-gr4j-81,answers,before,V3,Q4,unknown,1
+h-v4-gr4j-81,answers,before,V3,Q5,unknown,9
+h-v4-gr4j-81,answers,before,V3,Q6,unknown,1
+h-v4-gr4j-81,answers,before,V3,Q7,unknown,9
+h-v4-gr4j-81,answers,before,V4,Q1,resolved,1
+h-v4-gr4j-81,answers,before,V4,Q1,unknown,4
+h-v4-gr4j-81,answers,before,V4,Q2,unknown,1
+h-v4-gr4j-81,answers,before,V4,Q3,resolved,24
+h-v4-gr4j-81,answers,before,V4,Q4,unknown,1
+h-v4-gr4j-81,answers,before,V4,Q5,resolved,8
+h-v4-gr4j-81,answers,before,V4,Q5,unknown,1
+h-v4-gr4j-81,answers,before,V4,Q6,unknown,1
+h-v4-gr4j-81,answers,before,V4,Q7,resolved,3
+h-v4-gr4j-81,answers,before,V4,Q7,unknown,6
+h-v4-gr4j-81,answers,after,AMBIT,Q1,resolved,1
+h-v4-gr4j-81,answers,after,AMBIT,Q1,unknown,4
+h-v4-gr4j-81,answers,after,AMBIT,Q2,unknown,1
+h-v4-gr4j-81,answers,after,AMBIT,Q3,resolved,24
+h-v4-gr4j-81,answers,after,AMBIT,Q4,unknown,1
+h-v4-gr4j-81,answers,after,AMBIT,Q5,resolved,9
+h-v4-gr4j-81,answers,after,AMBIT,Q6,unknown,1
+h-v4-gr4j-81,answers,after,AMBIT,Q7,resolved,4
+h-v4-gr4j-81,answers,after,AMBIT,Q7,unknown,5
+h-v4-gr4j-81,answers,after,V1,Q1,unknown,5
+h-v4-gr4j-81,answers,after,V1,Q2,unknown,1
+h-v4-gr4j-81,answers,after,V1,Q3,resolved,1
+h-v4-gr4j-81,answers,after,V1,Q3,unknown,23
+h-v4-gr4j-81,answers,after,V1,Q4,unknown,1
+h-v4-gr4j-81,answers,after,V1,Q5,unknown,9
+h-v4-gr4j-81,answers,after,V1,Q6,unknown,1
+h-v4-gr4j-81,answers,after,V1,Q7,resolved,1
+h-v4-gr4j-81,answers,after,V1,Q7,unknown,8
+h-v4-gr4j-81,answers,after,V2,Q1,resolved,1
+h-v4-gr4j-81,answers,after,V2,Q1,unknown,4
+h-v4-gr4j-81,answers,after,V2,Q2,unknown,1
+h-v4-gr4j-81,answers,after,V2,Q3,unknown,24
+h-v4-gr4j-81,answers,after,V2,Q4,unknown,1
+h-v4-gr4j-81,answers,after,V2,Q5,resolved,8
+h-v4-gr4j-81,answers,after,V2,Q5,unknown,1
+h-v4-gr4j-81,answers,after,V2,Q6,unknown,1
+h-v4-gr4j-81,answers,after,V2,Q7,resolved,2
+h-v4-gr4j-81,answers,after,V2,Q7,unknown,7
+h-v4-gr4j-81,answers,after,V3,Q1,unknown,5
+h-v4-gr4j-81,answers,after,V3,Q2,unknown,1
+h-v4-gr4j-81,answers,after,V3,Q3,unknown,24
+h-v4-gr4j-81,answers,after,V3,Q4,unknown,1
+h-v4-gr4j-81,answers,after,V3,Q5,unknown,9
+h-v4-gr4j-81,answers,after,V3,Q6,unknown,1
+h-v4-gr4j-81,answers,after,V3,Q7,unknown,9
+h-v4-gr4j-81,answers,after,V4,Q1,resolved,1
+h-v4-gr4j-81,answers,after,V4,Q1,unknown,4
+h-v4-gr4j-81,answers,after,V4,Q2,unknown,1
+h-v4-gr4j-81,answers,after,V4,Q3,resolved,24
+h-v4-gr4j-81,answers,after,V4,Q4,unknown,1
+h-v4-gr4j-81,answers,after,V4,Q5,resolved,8
+h-v4-gr4j-81,answers,after,V4,Q5,unknown,1
+h-v4-gr4j-81,answers,after,V4,Q6,unknown,1
+h-v4-gr4j-81,answers,after,V4,Q7,resolved,3
+h-v4-gr4j-81,answers,after,V4,Q7,unknown,6
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q3,whole answer unverified,24
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q5,whole answer unverified,9
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q7,correct,1
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q7,unknown,5
+h-v4-gr4j-81,independent-checks,before,AMBIT,Q7,whole answer unverified,3
+h-v4-gr4j-81,independent-checks,before,V1,Q1,unknown,5
+h-v4-gr4j-81,independent-checks,before,V1,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,before,V1,Q3,unknown,23
+h-v4-gr4j-81,independent-checks,before,V1,Q3,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,before,V1,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,before,V1,Q5,unknown,9
+h-v4-gr4j-81,independent-checks,before,V1,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,before,V1,Q7,correct,1
+h-v4-gr4j-81,independent-checks,before,V1,Q7,unknown,8
+h-v4-gr4j-81,independent-checks,before,V2,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,before,V2,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,before,V2,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,before,V2,Q3,unknown,24
+h-v4-gr4j-81,independent-checks,before,V2,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,before,V2,Q5,unknown,1
+h-v4-gr4j-81,independent-checks,before,V2,Q5,whole answer unverified,8
+h-v4-gr4j-81,independent-checks,before,V2,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,before,V2,Q7,unknown,7
+h-v4-gr4j-81,independent-checks,before,V2,Q7,whole answer unverified,2
+h-v4-gr4j-81,independent-checks,before,V3,Q1,unknown,5
+h-v4-gr4j-81,independent-checks,before,V3,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,before,V3,Q3,unknown,24
+h-v4-gr4j-81,independent-checks,before,V3,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,before,V3,Q5,unknown,9
+h-v4-gr4j-81,independent-checks,before,V3,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,before,V3,Q7,unknown,9
+h-v4-gr4j-81,independent-checks,before,V4,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,before,V4,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,before,V4,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,before,V4,Q3,whole answer unverified,24
+h-v4-gr4j-81,independent-checks,before,V4,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,before,V4,Q5,unknown,1
+h-v4-gr4j-81,independent-checks,before,V4,Q5,whole answer unverified,8
+h-v4-gr4j-81,independent-checks,before,V4,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,before,V4,Q7,correct,1
+h-v4-gr4j-81,independent-checks,before,V4,Q7,unknown,6
+h-v4-gr4j-81,independent-checks,before,V4,Q7,whole answer unverified,2
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q3,whole answer unverified,24
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q5,whole answer unverified,9
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q7,correct,1
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q7,unknown,5
+h-v4-gr4j-81,independent-checks,after,AMBIT,Q7,whole answer unverified,3
+h-v4-gr4j-81,independent-checks,after,V1,Q1,unknown,5
+h-v4-gr4j-81,independent-checks,after,V1,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,after,V1,Q3,unknown,23
+h-v4-gr4j-81,independent-checks,after,V1,Q3,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,after,V1,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,after,V1,Q5,unknown,9
+h-v4-gr4j-81,independent-checks,after,V1,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,after,V1,Q7,correct,1
+h-v4-gr4j-81,independent-checks,after,V1,Q7,unknown,8
+h-v4-gr4j-81,independent-checks,after,V2,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,after,V2,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,after,V2,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,after,V2,Q3,unknown,24
+h-v4-gr4j-81,independent-checks,after,V2,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,after,V2,Q5,unknown,1
+h-v4-gr4j-81,independent-checks,after,V2,Q5,whole answer unverified,8
+h-v4-gr4j-81,independent-checks,after,V2,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,after,V2,Q7,unknown,7
+h-v4-gr4j-81,independent-checks,after,V2,Q7,whole answer unverified,2
+h-v4-gr4j-81,independent-checks,after,V3,Q1,unknown,5
+h-v4-gr4j-81,independent-checks,after,V3,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,after,V3,Q3,unknown,24
+h-v4-gr4j-81,independent-checks,after,V3,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,after,V3,Q5,unknown,9
+h-v4-gr4j-81,independent-checks,after,V3,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,after,V3,Q7,unknown,9
+h-v4-gr4j-81,independent-checks,after,V4,Q1,unknown,4
+h-v4-gr4j-81,independent-checks,after,V4,Q1,whole answer unverified,1
+h-v4-gr4j-81,independent-checks,after,V4,Q2,unknown,1
+h-v4-gr4j-81,independent-checks,after,V4,Q3,whole answer unverified,24
+h-v4-gr4j-81,independent-checks,after,V4,Q4,unknown,1
+h-v4-gr4j-81,independent-checks,after,V4,Q5,unknown,1
+h-v4-gr4j-81,independent-checks,after,V4,Q5,whole answer unverified,8
+h-v4-gr4j-81,independent-checks,after,V4,Q6,unknown,1
+h-v4-gr4j-81,independent-checks,after,V4,Q7,correct,1
+h-v4-gr4j-81,independent-checks,after,V4,Q7,unknown,6
+h-v4-gr4j-81,independent-checks,after,V4,Q7,whole answer unverified,2
+h-v4-gr4j-81,review-components,before,AMBIT,Q1,correct,1
+h-v4-gr4j-81,review-components,before,AMBIT,Q1,no witness,9
+h-v4-gr4j-81,review-components,before,AMBIT,Q3,correct,49
+h-v4-gr4j-81,review-components,before,AMBIT,Q7,correct,2
+h-v4-gr4j-81,review-components,before,V1,Q1,no witness,9
+h-v4-gr4j-81,review-components,before,V1,Q1,unknown,1
+h-v4-gr4j-81,review-components,before,V1,Q3,correct,2
+h-v4-gr4j-81,review-components,before,V1,Q3,unknown,47
+h-v4-gr4j-81,review-components,before,V1,Q7,correct,1
+h-v4-gr4j-81,review-components,before,V1,Q7,unknown,1
+h-v4-gr4j-81,review-components,before,V2,Q1,no witness,9
+h-v4-gr4j-81,review-components,before,V2,Q1,unknown,1
+h-v4-gr4j-81,review-components,before,V2,Q3,unknown,49
+h-v4-gr4j-81,review-components,before,V2,Q7,correct,1
+h-v4-gr4j-81,review-components,before,V2,Q7,unknown,1
+h-v4-gr4j-81,review-components,before,V3,Q1,no witness,9
+h-v4-gr4j-81,review-components,before,V3,Q1,unknown,1
+h-v4-gr4j-81,review-components,before,V3,Q3,unknown,49
+h-v4-gr4j-81,review-components,before,V3,Q7,unknown,2
+h-v4-gr4j-81,review-components,before,V4,Q1,correct,1
+h-v4-gr4j-81,review-components,before,V4,Q1,no witness,9
+h-v4-gr4j-81,review-components,before,V4,Q3,correct,49
+h-v4-gr4j-81,review-components,before,V4,Q7,correct,2
+h-v4-gr4j-81,review-components,after,AMBIT,Q1,correct,1
+h-v4-gr4j-81,review-components,after,AMBIT,Q1,no witness,9
+h-v4-gr4j-81,review-components,after,AMBIT,Q3,correct,49
+h-v4-gr4j-81,review-components,after,AMBIT,Q7,correct,2
+h-v4-gr4j-81,review-components,after,V1,Q1,no witness,9
+h-v4-gr4j-81,review-components,after,V1,Q1,unknown,1
+h-v4-gr4j-81,review-components,after,V1,Q3,correct,2
+h-v4-gr4j-81,review-components,after,V1,Q3,unknown,47
+h-v4-gr4j-81,review-components,after,V1,Q7,correct,1
+h-v4-gr4j-81,review-components,after,V1,Q7,unknown,1
+h-v4-gr4j-81,review-components,after,V2,Q1,no witness,9
+h-v4-gr4j-81,review-components,after,V2,Q1,unknown,1
+h-v4-gr4j-81,review-components,after,V2,Q3,unknown,49
+h-v4-gr4j-81,review-components,after,V2,Q7,correct,1
+h-v4-gr4j-81,review-components,after,V2,Q7,unknown,1
+h-v4-gr4j-81,review-components,after,V3,Q1,no witness,9
+h-v4-gr4j-81,review-components,after,V3,Q1,unknown,1
+h-v4-gr4j-81,review-components,after,V3,Q3,unknown,49
+h-v4-gr4j-81,review-components,after,V3,Q7,unknown,2
+h-v4-gr4j-81,review-components,after,V4,Q1,correct,1
+h-v4-gr4j-81,review-components,after,V4,Q1,no witness,9
+h-v4-gr4j-81,review-components,after,V4,Q3,correct,49
+h-v4-gr4j-81,review-components,after,V4,Q7,correct,2
+h-v4-gr4j-82,answers,before,AMBIT,Q3,resolved,14
+h-v4-gr4j-82,answers,before,AMBIT,Q4,unknown,1
+h-v4-gr4j-82,answers,before,V1,Q3,unknown,14
+h-v4-gr4j-82,answers,before,V1,Q4,unknown,1
+h-v4-gr4j-82,answers,before,V2,Q3,unknown,14
+h-v4-gr4j-82,answers,before,V2,Q4,unknown,1
+h-v4-gr4j-82,answers,before,V3,Q3,unknown,14
+h-v4-gr4j-82,answers,before,V3,Q4,unknown,1
+h-v4-gr4j-82,answers,before,V4,Q3,resolved,14
+h-v4-gr4j-82,answers,before,V4,Q4,unknown,1
+h-v4-gr4j-82,answers,after,AMBIT,Q3,resolved,14
+h-v4-gr4j-82,answers,after,AMBIT,Q4,unknown,1
+h-v4-gr4j-82,answers,after,V1,Q3,unknown,14
+h-v4-gr4j-82,answers,after,V1,Q4,unknown,1
+h-v4-gr4j-82,answers,after,V2,Q3,unknown,14
+h-v4-gr4j-82,answers,after,V2,Q4,unknown,1
+h-v4-gr4j-82,answers,after,V3,Q3,unknown,14
+h-v4-gr4j-82,answers,after,V3,Q4,unknown,1
+h-v4-gr4j-82,answers,after,V4,Q3,resolved,14
+h-v4-gr4j-82,answers,after,V4,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,before,AMBIT,Q3,whole answer unverified,14
+h-v4-gr4j-82,independent-checks,before,AMBIT,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,before,V1,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,before,V1,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,before,V2,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,before,V2,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,before,V3,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,before,V3,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,before,V4,Q3,whole answer unverified,14
+h-v4-gr4j-82,independent-checks,before,V4,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,after,AMBIT,Q3,whole answer unverified,14
+h-v4-gr4j-82,independent-checks,after,AMBIT,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,after,V1,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,after,V1,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,after,V2,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,after,V2,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,after,V3,Q3,unknown,14
+h-v4-gr4j-82,independent-checks,after,V3,Q4,unknown,1
+h-v4-gr4j-82,independent-checks,after,V4,Q3,whole answer unverified,14
+h-v4-gr4j-82,independent-checks,after,V4,Q4,unknown,1
+h-v4-gr4j-82,review-components,before,AMBIT,Q3,correct,28
+h-v4-gr4j-82,review-components,before,V1,Q3,unknown,28
+h-v4-gr4j-82,review-components,before,V2,Q3,unknown,28
+h-v4-gr4j-82,review-components,before,V3,Q3,unknown,28
+h-v4-gr4j-82,review-components,before,V4,Q3,correct,28
+h-v4-gr4j-82,review-components,after,AMBIT,Q3,correct,28
+h-v4-gr4j-82,review-components,after,V1,Q3,unknown,28
+h-v4-gr4j-82,review-components,after,V2,Q3,unknown,28
+h-v4-gr4j-82,review-components,after,V3,Q3,unknown,28
+h-v4-gr4j-82,review-components,after,V4,Q3,correct,28
+h-v4-lammps-81,answers,before,AMBIT,Q1,unknown,3
+h-v4-lammps-81,answers,before,AMBIT,Q3,resolved,35
+h-v4-lammps-81,answers,before,AMBIT,Q3,unknown,16
+h-v4-lammps-81,answers,before,AMBIT,Q4,not_applicable,9
+h-v4-lammps-81,answers,before,AMBIT,Q5,resolved,16
+h-v4-lammps-81,answers,before,AMBIT,Q5,unknown,1
+h-v4-lammps-81,answers,before,AMBIT,Q6,not_applicable,1
+h-v4-lammps-81,answers,before,AMBIT,Q6,unknown,2
+h-v4-lammps-81,answers,before,AMBIT,Q7,resolved,6
+h-v4-lammps-81,answers,before,AMBIT,Q7,unknown,9
+h-v4-lammps-81,answers,before,V1,Q1,unknown,3
+h-v4-lammps-81,answers,before,V1,Q3,resolved,3
+h-v4-lammps-81,answers,before,V1,Q3,unknown,48
+h-v4-lammps-81,answers,before,V1,Q4,not_applicable,9
+h-v4-lammps-81,answers,before,V1,Q5,unknown,17
+h-v4-lammps-81,answers,before,V1,Q6,not_applicable,1
+h-v4-lammps-81,answers,before,V1,Q6,unknown,2
+h-v4-lammps-81,answers,before,V1,Q7,resolved,3
+h-v4-lammps-81,answers,before,V1,Q7,unknown,12
+h-v4-lammps-81,answers,before,V2,Q1,unknown,3
+h-v4-lammps-81,answers,before,V2,Q3,unknown,51
+h-v4-lammps-81,answers,before,V2,Q4,not_applicable,9
+h-v4-lammps-81,answers,before,V2,Q5,resolved,14
+h-v4-lammps-81,answers,before,V2,Q5,unknown,3
+h-v4-lammps-81,answers,before,V2,Q6,not_applicable,1
+h-v4-lammps-81,answers,before,V2,Q6,unknown,2
+h-v4-lammps-81,answers,before,V2,Q7,resolved,2
+h-v4-lammps-81,answers,before,V2,Q7,unknown,13
+h-v4-lammps-81,answers,before,V3,Q1,unknown,3
+h-v4-lammps-81,answers,before,V3,Q3,unknown,51
+h-v4-lammps-81,answers,before,V3,Q4,not_applicable,9
+h-v4-lammps-81,answers,before,V3,Q5,unknown,17
+h-v4-lammps-81,answers,before,V3,Q6,not_applicable,1
+h-v4-lammps-81,answers,before,V3,Q6,unknown,2
+h-v4-lammps-81,answers,before,V3,Q7,unknown,15
+h-v4-lammps-81,answers,before,V4,Q1,unknown,3
+h-v4-lammps-81,answers,before,V4,Q3,resolved,40
+h-v4-lammps-81,answers,before,V4,Q3,unknown,11
+h-v4-lammps-81,answers,before,V4,Q4,not_applicable,9
+h-v4-lammps-81,answers,before,V4,Q5,resolved,14
+h-v4-lammps-81,answers,before,V4,Q5,unknown,3
+h-v4-lammps-81,answers,before,V4,Q6,not_applicable,1
+h-v4-lammps-81,answers,before,V4,Q6,unknown,2
+h-v4-lammps-81,answers,before,V4,Q7,resolved,5
+h-v4-lammps-81,answers,before,V4,Q7,unknown,10
+h-v4-lammps-81,answers,after,AMBIT,Q1,unknown,3
+h-v4-lammps-81,answers,after,AMBIT,Q3,resolved,40
+h-v4-lammps-81,answers,after,AMBIT,Q3,unknown,11
+h-v4-lammps-81,answers,after,AMBIT,Q4,not_applicable,9
+h-v4-lammps-81,answers,after,AMBIT,Q5,resolved,16
+h-v4-lammps-81,answers,after,AMBIT,Q5,unknown,1
+h-v4-lammps-81,answers,after,AMBIT,Q6,not_applicable,1
+h-v4-lammps-81,answers,after,AMBIT,Q6,unknown,2
+h-v4-lammps-81,answers,after,AMBIT,Q7,resolved,7
+h-v4-lammps-81,answers,after,AMBIT,Q7,unknown,8
+h-v4-lammps-81,answers,after,V1,Q1,unknown,3
+h-v4-lammps-81,answers,after,V1,Q3,resolved,3
+h-v4-lammps-81,answers,after,V1,Q3,unknown,48
+h-v4-lammps-81,answers,after,V1,Q4,not_applicable,9
+h-v4-lammps-81,answers,after,V1,Q5,unknown,17
+h-v4-lammps-81,answers,after,V1,Q6,not_applicable,1
+h-v4-lammps-81,answers,after,V1,Q6,unknown,2
+h-v4-lammps-81,answers,after,V1,Q7,resolved,3
+h-v4-lammps-81,answers,after,V1,Q7,unknown,12
+h-v4-lammps-81,answers,after,V2,Q1,unknown,3
+h-v4-lammps-81,answers,after,V2,Q3,unknown,51
+h-v4-lammps-81,answers,after,V2,Q4,not_applicable,9
+h-v4-lammps-81,answers,after,V2,Q5,resolved,14
+h-v4-lammps-81,answers,after,V2,Q5,unknown,3
+h-v4-lammps-81,answers,after,V2,Q6,not_applicable,1
+h-v4-lammps-81,answers,after,V2,Q6,unknown,2
+h-v4-lammps-81,answers,after,V2,Q7,resolved,2
+h-v4-lammps-81,answers,after,V2,Q7,unknown,13
+h-v4-lammps-81,answers,after,V3,Q1,unknown,3
+h-v4-lammps-81,answers,after,V3,Q3,unknown,51
+h-v4-lammps-81,answers,after,V3,Q4,not_applicable,9
+h-v4-lammps-81,answers,after,V3,Q5,unknown,17
+h-v4-lammps-81,answers,after,V3,Q6,not_applicable,1
+h-v4-lammps-81,answers,after,V3,Q6,unknown,2
+h-v4-lammps-81,answers,after,V3,Q7,unknown,15
+h-v4-lammps-81,answers,after,V4,Q1,unknown,3
+h-v4-lammps-81,answers,after,V4,Q3,resolved,40
+h-v4-lammps-81,answers,after,V4,Q3,unknown,11
+h-v4-lammps-81,answers,after,V4,Q4,not_applicable,9
+h-v4-lammps-81,answers,after,V4,Q5,resolved,14
+h-v4-lammps-81,answers,after,V4,Q5,unknown,3
+h-v4-lammps-81,answers,after,V4,Q6,not_applicable,1
+h-v4-lammps-81,answers,after,V4,Q6,unknown,2
+h-v4-lammps-81,answers,after,V4,Q7,resolved,5
+h-v4-lammps-81,answers,after,V4,Q7,unknown,10
+h-v4-lammps-81,independent-checks,before,AMBIT,Q1,unknown,3
+h-v4-lammps-81,independent-checks,before,AMBIT,Q3,unknown,16
+h-v4-lammps-81,independent-checks,before,AMBIT,Q3,whole answer unverified,35
+h-v4-lammps-81,independent-checks,before,AMBIT,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,before,AMBIT,Q5,unknown,1
+h-v4-lammps-81,independent-checks,before,AMBIT,Q5,whole answer unverified,16
+h-v4-lammps-81,independent-checks,before,AMBIT,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,before,AMBIT,Q6,unknown,2
+h-v4-lammps-81,independent-checks,before,AMBIT,Q7,correct,2
+h-v4-lammps-81,independent-checks,before,AMBIT,Q7,unknown,9
+h-v4-lammps-81,independent-checks,before,AMBIT,Q7,whole answer unverified,4
+h-v4-lammps-81,independent-checks,before,V1,Q1,unknown,3
+h-v4-lammps-81,independent-checks,before,V1,Q3,unknown,48
+h-v4-lammps-81,independent-checks,before,V1,Q3,whole answer unverified,3
+h-v4-lammps-81,independent-checks,before,V1,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,before,V1,Q5,unknown,17
+h-v4-lammps-81,independent-checks,before,V1,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,before,V1,Q6,unknown,2
+h-v4-lammps-81,independent-checks,before,V1,Q7,correct,3
+h-v4-lammps-81,independent-checks,before,V1,Q7,unknown,12
+h-v4-lammps-81,independent-checks,before,V2,Q1,unknown,3
+h-v4-lammps-81,independent-checks,before,V2,Q3,unknown,51
+h-v4-lammps-81,independent-checks,before,V2,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,before,V2,Q5,unknown,3
+h-v4-lammps-81,independent-checks,before,V2,Q5,whole answer unverified,14
+h-v4-lammps-81,independent-checks,before,V2,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,before,V2,Q6,unknown,2
+h-v4-lammps-81,independent-checks,before,V2,Q7,unknown,13
+h-v4-lammps-81,independent-checks,before,V2,Q7,whole answer unverified,2
+h-v4-lammps-81,independent-checks,before,V3,Q1,unknown,3
+h-v4-lammps-81,independent-checks,before,V3,Q3,unknown,51
+h-v4-lammps-81,independent-checks,before,V3,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,before,V3,Q5,unknown,17
+h-v4-lammps-81,independent-checks,before,V3,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,before,V3,Q6,unknown,2
+h-v4-lammps-81,independent-checks,before,V3,Q7,unknown,15
+h-v4-lammps-81,independent-checks,before,V4,Q1,unknown,3
+h-v4-lammps-81,independent-checks,before,V4,Q3,unknown,11
+h-v4-lammps-81,independent-checks,before,V4,Q3,whole answer unverified,37
+h-v4-lammps-81,independent-checks,before,V4,Q3,wrong,3
+h-v4-lammps-81,independent-checks,before,V4,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,before,V4,Q5,unknown,3
+h-v4-lammps-81,independent-checks,before,V4,Q5,whole answer unverified,14
+h-v4-lammps-81,independent-checks,before,V4,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,before,V4,Q6,unknown,2
+h-v4-lammps-81,independent-checks,before,V4,Q7,correct,3
+h-v4-lammps-81,independent-checks,before,V4,Q7,unknown,10
+h-v4-lammps-81,independent-checks,before,V4,Q7,whole answer unverified,2
+h-v4-lammps-81,independent-checks,after,AMBIT,Q1,unknown,3
+h-v4-lammps-81,independent-checks,after,AMBIT,Q3,unknown,11
+h-v4-lammps-81,independent-checks,after,AMBIT,Q3,whole answer unverified,40
+h-v4-lammps-81,independent-checks,after,AMBIT,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,after,AMBIT,Q5,unknown,1
+h-v4-lammps-81,independent-checks,after,AMBIT,Q5,whole answer unverified,16
+h-v4-lammps-81,independent-checks,after,AMBIT,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,after,AMBIT,Q6,unknown,2
+h-v4-lammps-81,independent-checks,after,AMBIT,Q7,correct,3
+h-v4-lammps-81,independent-checks,after,AMBIT,Q7,unknown,8
+h-v4-lammps-81,independent-checks,after,AMBIT,Q7,whole answer unverified,4
+h-v4-lammps-81,independent-checks,after,V1,Q1,unknown,3
+h-v4-lammps-81,independent-checks,after,V1,Q3,unknown,48
+h-v4-lammps-81,independent-checks,after,V1,Q3,whole answer unverified,3
+h-v4-lammps-81,independent-checks,after,V1,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,after,V1,Q5,unknown,17
+h-v4-lammps-81,independent-checks,after,V1,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,after,V1,Q6,unknown,2
+h-v4-lammps-81,independent-checks,after,V1,Q7,correct,3
+h-v4-lammps-81,independent-checks,after,V1,Q7,unknown,12
+h-v4-lammps-81,independent-checks,after,V2,Q1,unknown,3
+h-v4-lammps-81,independent-checks,after,V2,Q3,unknown,51
+h-v4-lammps-81,independent-checks,after,V2,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,after,V2,Q5,unknown,3
+h-v4-lammps-81,independent-checks,after,V2,Q5,whole answer unverified,14
+h-v4-lammps-81,independent-checks,after,V2,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,after,V2,Q6,unknown,2
+h-v4-lammps-81,independent-checks,after,V2,Q7,unknown,13
+h-v4-lammps-81,independent-checks,after,V2,Q7,whole answer unverified,2
+h-v4-lammps-81,independent-checks,after,V3,Q1,unknown,3
+h-v4-lammps-81,independent-checks,after,V3,Q3,unknown,51
+h-v4-lammps-81,independent-checks,after,V3,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,after,V3,Q5,unknown,17
+h-v4-lammps-81,independent-checks,after,V3,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,after,V3,Q6,unknown,2
+h-v4-lammps-81,independent-checks,after,V3,Q7,unknown,15
+h-v4-lammps-81,independent-checks,after,V4,Q1,unknown,3
+h-v4-lammps-81,independent-checks,after,V4,Q3,unknown,11
+h-v4-lammps-81,independent-checks,after,V4,Q3,whole answer unverified,37
+h-v4-lammps-81,independent-checks,after,V4,Q3,wrong,3
+h-v4-lammps-81,independent-checks,after,V4,Q4,not_applicable,9
+h-v4-lammps-81,independent-checks,after,V4,Q5,unknown,3
+h-v4-lammps-81,independent-checks,after,V4,Q5,whole answer unverified,14
+h-v4-lammps-81,independent-checks,after,V4,Q6,not_applicable,1
+h-v4-lammps-81,independent-checks,after,V4,Q6,unknown,2
+h-v4-lammps-81,independent-checks,after,V4,Q7,correct,3
+h-v4-lammps-81,independent-checks,after,V4,Q7,unknown,10
+h-v4-lammps-81,independent-checks,after,V4,Q7,whole answer unverified,2
+h-v4-lammps-81,review-components,before,AMBIT,Q1,no witness,6
+h-v4-lammps-81,review-components,before,AMBIT,Q3,correct,77
+h-v4-lammps-81,review-components,before,AMBIT,Q3,unknown,17
+h-v4-lammps-81,review-components,before,AMBIT,Q7,correct,4
+h-v4-lammps-81,review-components,before,AMBIT,Q7,unknown,1
+h-v4-lammps-81,review-components,before,V1,Q1,no witness,6
+h-v4-lammps-81,review-components,before,V1,Q3,correct,6
+h-v4-lammps-81,review-components,before,V1,Q3,unknown,88
+h-v4-lammps-81,review-components,before,V1,Q7,correct,3
+h-v4-lammps-81,review-components,before,V1,Q7,unknown,2
+h-v4-lammps-81,review-components,before,V2,Q1,no witness,6
+h-v4-lammps-81,review-components,before,V2,Q3,unknown,94
+h-v4-lammps-81,review-components,before,V2,Q7,correct,2
+h-v4-lammps-81,review-components,before,V2,Q7,unknown,3
+h-v4-lammps-81,review-components,before,V3,Q1,no witness,6
+h-v4-lammps-81,review-components,before,V3,Q3,unknown,94
+h-v4-lammps-81,review-components,before,V3,Q7,unknown,5
+h-v4-lammps-81,review-components,before,V4,Q1,no witness,6
+h-v4-lammps-81,review-components,before,V4,Q3,correct,80
+h-v4-lammps-81,review-components,before,V4,Q3,unknown,11
+h-v4-lammps-81,review-components,before,V4,Q3,wrong,3
+h-v4-lammps-81,review-components,before,V4,Q7,correct,5
+h-v4-lammps-81,review-components,after,AMBIT,Q1,no witness,6
+h-v4-lammps-81,review-components,after,AMBIT,Q3,correct,83
+h-v4-lammps-81,review-components,after,AMBIT,Q3,unknown,11
+h-v4-lammps-81,review-components,after,AMBIT,Q7,correct,5
+h-v4-lammps-81,review-components,after,V1,Q1,no witness,6
+h-v4-lammps-81,review-components,after,V1,Q3,correct,6
+h-v4-lammps-81,review-components,after,V1,Q3,unknown,88
+h-v4-lammps-81,review-components,after,V1,Q7,correct,3
+h-v4-lammps-81,review-components,after,V1,Q7,unknown,2
+h-v4-lammps-81,review-components,after,V2,Q1,no witness,6
+h-v4-lammps-81,review-components,after,V2,Q3,unknown,94
+h-v4-lammps-81,review-components,after,V2,Q7,correct,2
+h-v4-lammps-81,review-components,after,V2,Q7,unknown,3
+h-v4-lammps-81,review-components,after,V3,Q1,no witness,6
+h-v4-lammps-81,review-components,after,V3,Q3,unknown,94
+h-v4-lammps-81,review-components,after,V3,Q7,unknown,5
+h-v4-lammps-81,review-components,after,V4,Q1,no witness,6
+h-v4-lammps-81,review-components,after,V4,Q3,correct,80
+h-v4-lammps-81,review-components,after,V4,Q3,unknown,11
+h-v4-lammps-81,review-components,after,V4,Q3,wrong,3
+h-v4-lammps-81,review-components,after,V4,Q7,correct,5
+h-v4-lammps-82,answers,before,AMBIT,Q1,resolved,2
+h-v4-lammps-82,answers,before,AMBIT,Q1,unknown,4
+h-v4-lammps-82,answers,before,AMBIT,Q2,unknown,4
+h-v4-lammps-82,answers,before,AMBIT,Q3,resolved,33
+h-v4-lammps-82,answers,before,AMBIT,Q3,unknown,9
+h-v4-lammps-82,answers,before,AMBIT,Q4,not_applicable,17
+h-v4-lammps-82,answers,before,AMBIT,Q5,resolved,48
+h-v4-lammps-82,answers,before,AMBIT,Q5,unknown,1
+h-v4-lammps-82,answers,before,AMBIT,Q6,unknown,6
+h-v4-lammps-82,answers,before,AMBIT,Q7,resolved,19
+h-v4-lammps-82,answers,before,AMBIT,Q7,unknown,11
+h-v4-lammps-82,answers,before,V1,Q1,unknown,6
+h-v4-lammps-82,answers,before,V1,Q2,unknown,4
+h-v4-lammps-82,answers,before,V1,Q3,resolved,2
+h-v4-lammps-82,answers,before,V1,Q3,unknown,40
+h-v4-lammps-82,answers,before,V1,Q4,not_applicable,17
+h-v4-lammps-82,answers,before,V1,Q5,unknown,49
+h-v4-lammps-82,answers,before,V1,Q6,unknown,6
+h-v4-lammps-82,answers,before,V1,Q7,resolved,2
+h-v4-lammps-82,answers,before,V1,Q7,unknown,28
+h-v4-lammps-82,answers,before,V2,Q1,resolved,2
+h-v4-lammps-82,answers,before,V2,Q1,unknown,4
+h-v4-lammps-82,answers,before,V2,Q2,unknown,4
+h-v4-lammps-82,answers,before,V2,Q3,unknown,42
+h-v4-lammps-82,answers,before,V2,Q4,not_applicable,17
+h-v4-lammps-82,answers,before,V2,Q5,resolved,41
+h-v4-lammps-82,answers,before,V2,Q5,unknown,8
+h-v4-lammps-82,answers,before,V2,Q6,unknown,6
+h-v4-lammps-82,answers,before,V2,Q7,resolved,8
+h-v4-lammps-82,answers,before,V2,Q7,unknown,22
+h-v4-lammps-82,answers,before,V3,Q1,unknown,6
+h-v4-lammps-82,answers,before,V3,Q2,unknown,4
+h-v4-lammps-82,answers,before,V3,Q3,unknown,42
+h-v4-lammps-82,answers,before,V3,Q4,not_applicable,17
+h-v4-lammps-82,answers,before,V3,Q5,unknown,49
+h-v4-lammps-82,answers,before,V3,Q6,unknown,6
+h-v4-lammps-82,answers,before,V3,Q7,unknown,30
+h-v4-lammps-82,answers,before,V4,Q1,resolved,2
+h-v4-lammps-82,answers,before,V4,Q1,unknown,4
+h-v4-lammps-82,answers,before,V4,Q2,unknown,4
+h-v4-lammps-82,answers,before,V4,Q3,resolved,33
+h-v4-lammps-82,answers,before,V4,Q3,unknown,9
+h-v4-lammps-82,answers,before,V4,Q4,not_applicable,17
+h-v4-lammps-82,answers,before,V4,Q5,resolved,41
+h-v4-lammps-82,answers,before,V4,Q5,unknown,8
+h-v4-lammps-82,answers,before,V4,Q6,unknown,6
+h-v4-lammps-82,answers,before,V4,Q7,resolved,10
+h-v4-lammps-82,answers,before,V4,Q7,unknown,20
+h-v4-lammps-82,answers,after,AMBIT,Q1,resolved,2
+h-v4-lammps-82,answers,after,AMBIT,Q1,unknown,4
+h-v4-lammps-82,answers,after,AMBIT,Q2,unknown,4
+h-v4-lammps-82,answers,after,AMBIT,Q3,resolved,33
+h-v4-lammps-82,answers,after,AMBIT,Q3,unknown,9
+h-v4-lammps-82,answers,after,AMBIT,Q4,not_applicable,17
+h-v4-lammps-82,answers,after,AMBIT,Q5,resolved,48
+h-v4-lammps-82,answers,after,AMBIT,Q5,unknown,1
+h-v4-lammps-82,answers,after,AMBIT,Q6,unknown,6
+h-v4-lammps-82,answers,after,AMBIT,Q7,resolved,19
+h-v4-lammps-82,answers,after,AMBIT,Q7,unknown,11
+h-v4-lammps-82,answers,after,V1,Q1,unknown,6
+h-v4-lammps-82,answers,after,V1,Q2,unknown,4
+h-v4-lammps-82,answers,after,V1,Q3,resolved,2
+h-v4-lammps-82,answers,after,V1,Q3,unknown,40
+h-v4-lammps-82,answers,after,V1,Q4,not_applicable,17
+h-v4-lammps-82,answers,after,V1,Q5,unknown,49
+h-v4-lammps-82,answers,after,V1,Q6,unknown,6
+h-v4-lammps-82,answers,after,V1,Q7,resolved,2
+h-v4-lammps-82,answers,after,V1,Q7,unknown,28
+h-v4-lammps-82,answers,after,V2,Q1,resolved,2
+h-v4-lammps-82,answers,after,V2,Q1,unknown,4
+h-v4-lammps-82,answers,after,V2,Q2,unknown,4
+h-v4-lammps-82,answers,after,V2,Q3,unknown,42
+h-v4-lammps-82,answers,after,V2,Q4,not_applicable,17
+h-v4-lammps-82,answers,after,V2,Q5,resolved,41
+h-v4-lammps-82,answers,after,V2,Q5,unknown,8
+h-v4-lammps-82,answers,after,V2,Q6,unknown,6
+h-v4-lammps-82,answers,after,V2,Q7,resolved,8
+h-v4-lammps-82,answers,after,V2,Q7,unknown,22
+h-v4-lammps-82,answers,after,V3,Q1,unknown,6
+h-v4-lammps-82,answers,after,V3,Q2,unknown,4
+h-v4-lammps-82,answers,after,V3,Q3,unknown,42
+h-v4-lammps-82,answers,after,V3,Q4,not_applicable,17
+h-v4-lammps-82,answers,after,V3,Q5,unknown,49
+h-v4-lammps-82,answers,after,V3,Q6,unknown,6
+h-v4-lammps-82,answers,after,V3,Q7,unknown,30
+h-v4-lammps-82,answers,after,V4,Q1,resolved,2
+h-v4-lammps-82,answers,after,V4,Q1,unknown,4
+h-v4-lammps-82,answers,after,V4,Q2,unknown,4
+h-v4-lammps-82,answers,after,V4,Q3,resolved,33
+h-v4-lammps-82,answers,after,V4,Q3,unknown,9
+h-v4-lammps-82,answers,after,V4,Q4,not_applicable,17
+h-v4-lammps-82,answers,after,V4,Q5,resolved,41
+h-v4-lammps-82,answers,after,V4,Q5,unknown,8
+h-v4-lammps-82,answers,after,V4,Q6,unknown,6
+h-v4-lammps-82,answers,after,V4,Q7,resolved,10
+h-v4-lammps-82,answers,after,V4,Q7,unknown,20
+h-v4-lammps-82,independent-checks,before,AMBIT,Q1,unknown,4
+h-v4-lammps-82,independent-checks,before,AMBIT,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,before,AMBIT,Q2,unknown,4
+h-v4-lammps-82,independent-checks,before,AMBIT,Q3,unknown,9
+h-v4-lammps-82,independent-checks,before,AMBIT,Q3,whole answer unverified,33
+h-v4-lammps-82,independent-checks,before,AMBIT,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,before,AMBIT,Q5,unknown,1
+h-v4-lammps-82,independent-checks,before,AMBIT,Q5,whole answer unverified,48
+h-v4-lammps-82,independent-checks,before,AMBIT,Q6,unknown,6
+h-v4-lammps-82,independent-checks,before,AMBIT,Q7,correct,6
+h-v4-lammps-82,independent-checks,before,AMBIT,Q7,unknown,11
+h-v4-lammps-82,independent-checks,before,AMBIT,Q7,whole answer unverified,13
+h-v4-lammps-82,independent-checks,before,V1,Q1,unknown,6
+h-v4-lammps-82,independent-checks,before,V1,Q2,unknown,4
+h-v4-lammps-82,independent-checks,before,V1,Q3,unknown,40
+h-v4-lammps-82,independent-checks,before,V1,Q3,whole answer unverified,2
+h-v4-lammps-82,independent-checks,before,V1,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,before,V1,Q5,unknown,49
+h-v4-lammps-82,independent-checks,before,V1,Q6,unknown,6
+h-v4-lammps-82,independent-checks,before,V1,Q7,correct,2
+h-v4-lammps-82,independent-checks,before,V1,Q7,unknown,28
+h-v4-lammps-82,independent-checks,before,V2,Q1,unknown,4
+h-v4-lammps-82,independent-checks,before,V2,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,before,V2,Q2,unknown,4
+h-v4-lammps-82,independent-checks,before,V2,Q3,unknown,42
+h-v4-lammps-82,independent-checks,before,V2,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,before,V2,Q5,unknown,8
+h-v4-lammps-82,independent-checks,before,V2,Q5,whole answer unverified,41
+h-v4-lammps-82,independent-checks,before,V2,Q6,unknown,6
+h-v4-lammps-82,independent-checks,before,V2,Q7,unknown,22
+h-v4-lammps-82,independent-checks,before,V2,Q7,whole answer unverified,8
+h-v4-lammps-82,independent-checks,before,V3,Q1,unknown,6
+h-v4-lammps-82,independent-checks,before,V3,Q2,unknown,4
+h-v4-lammps-82,independent-checks,before,V3,Q3,unknown,42
+h-v4-lammps-82,independent-checks,before,V3,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,before,V3,Q5,unknown,49
+h-v4-lammps-82,independent-checks,before,V3,Q6,unknown,6
+h-v4-lammps-82,independent-checks,before,V3,Q7,unknown,30
+h-v4-lammps-82,independent-checks,before,V4,Q1,unknown,4
+h-v4-lammps-82,independent-checks,before,V4,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,before,V4,Q2,unknown,4
+h-v4-lammps-82,independent-checks,before,V4,Q3,unknown,9
+h-v4-lammps-82,independent-checks,before,V4,Q3,whole answer unverified,30
+h-v4-lammps-82,independent-checks,before,V4,Q3,wrong,3
+h-v4-lammps-82,independent-checks,before,V4,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,before,V4,Q5,unknown,8
+h-v4-lammps-82,independent-checks,before,V4,Q5,whole answer unverified,41
+h-v4-lammps-82,independent-checks,before,V4,Q6,unknown,6
+h-v4-lammps-82,independent-checks,before,V4,Q7,correct,2
+h-v4-lammps-82,independent-checks,before,V4,Q7,unknown,20
+h-v4-lammps-82,independent-checks,before,V4,Q7,whole answer unverified,8
+h-v4-lammps-82,independent-checks,after,AMBIT,Q1,unknown,4
+h-v4-lammps-82,independent-checks,after,AMBIT,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,after,AMBIT,Q2,unknown,4
+h-v4-lammps-82,independent-checks,after,AMBIT,Q3,unknown,9
+h-v4-lammps-82,independent-checks,after,AMBIT,Q3,whole answer unverified,33
+h-v4-lammps-82,independent-checks,after,AMBIT,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,after,AMBIT,Q5,unknown,1
+h-v4-lammps-82,independent-checks,after,AMBIT,Q5,whole answer unverified,48
+h-v4-lammps-82,independent-checks,after,AMBIT,Q6,unknown,6
+h-v4-lammps-82,independent-checks,after,AMBIT,Q7,correct,6
+h-v4-lammps-82,independent-checks,after,AMBIT,Q7,unknown,11
+h-v4-lammps-82,independent-checks,after,AMBIT,Q7,whole answer unverified,13
+h-v4-lammps-82,independent-checks,after,V1,Q1,unknown,6
+h-v4-lammps-82,independent-checks,after,V1,Q2,unknown,4
+h-v4-lammps-82,independent-checks,after,V1,Q3,unknown,40
+h-v4-lammps-82,independent-checks,after,V1,Q3,whole answer unverified,2
+h-v4-lammps-82,independent-checks,after,V1,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,after,V1,Q5,unknown,49
+h-v4-lammps-82,independent-checks,after,V1,Q6,unknown,6
+h-v4-lammps-82,independent-checks,after,V1,Q7,correct,2
+h-v4-lammps-82,independent-checks,after,V1,Q7,unknown,28
+h-v4-lammps-82,independent-checks,after,V2,Q1,unknown,4
+h-v4-lammps-82,independent-checks,after,V2,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,after,V2,Q2,unknown,4
+h-v4-lammps-82,independent-checks,after,V2,Q3,unknown,42
+h-v4-lammps-82,independent-checks,after,V2,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,after,V2,Q5,unknown,8
+h-v4-lammps-82,independent-checks,after,V2,Q5,whole answer unverified,41
+h-v4-lammps-82,independent-checks,after,V2,Q6,unknown,6
+h-v4-lammps-82,independent-checks,after,V2,Q7,unknown,22
+h-v4-lammps-82,independent-checks,after,V2,Q7,whole answer unverified,8
+h-v4-lammps-82,independent-checks,after,V3,Q1,unknown,6
+h-v4-lammps-82,independent-checks,after,V3,Q2,unknown,4
+h-v4-lammps-82,independent-checks,after,V3,Q3,unknown,42
+h-v4-lammps-82,independent-checks,after,V3,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,after,V3,Q5,unknown,49
+h-v4-lammps-82,independent-checks,after,V3,Q6,unknown,6
+h-v4-lammps-82,independent-checks,after,V3,Q7,unknown,30
+h-v4-lammps-82,independent-checks,after,V4,Q1,unknown,4
+h-v4-lammps-82,independent-checks,after,V4,Q1,whole answer unverified,2
+h-v4-lammps-82,independent-checks,after,V4,Q2,unknown,4
+h-v4-lammps-82,independent-checks,after,V4,Q3,unknown,9
+h-v4-lammps-82,independent-checks,after,V4,Q3,whole answer unverified,30
+h-v4-lammps-82,independent-checks,after,V4,Q3,wrong,3
+h-v4-lammps-82,independent-checks,after,V4,Q4,not_applicable,17
+h-v4-lammps-82,independent-checks,after,V4,Q5,unknown,8
+h-v4-lammps-82,independent-checks,after,V4,Q5,whole answer unverified,41
+h-v4-lammps-82,independent-checks,after,V4,Q6,unknown,6
+h-v4-lammps-82,independent-checks,after,V4,Q7,correct,2
+h-v4-lammps-82,independent-checks,after,V4,Q7,unknown,20
+h-v4-lammps-82,independent-checks,after,V4,Q7,whole answer unverified,8
+h-v4-lammps-82,review-components,before,AMBIT,Q1,correct,2
+h-v4-lammps-82,review-components,before,AMBIT,Q1,no witness,10
+h-v4-lammps-82,review-components,before,AMBIT,Q3,correct,72
+h-v4-lammps-82,review-components,before,AMBIT,Q3,unknown,9
+h-v4-lammps-82,review-components,before,AMBIT,Q7,correct,12
+h-v4-lammps-82,review-components,before,V1,Q1,no witness,10
+h-v4-lammps-82,review-components,before,V1,Q1,unknown,2
+h-v4-lammps-82,review-components,before,V1,Q3,correct,4
+h-v4-lammps-82,review-components,before,V1,Q3,unknown,77
+h-v4-lammps-82,review-components,before,V1,Q7,correct,2
+h-v4-lammps-82,review-components,before,V1,Q7,unknown,10
+h-v4-lammps-82,review-components,before,V2,Q1,no witness,10
+h-v4-lammps-82,review-components,before,V2,Q1,unknown,2
+h-v4-lammps-82,review-components,before,V2,Q3,unknown,81
+h-v4-lammps-82,review-components,before,V2,Q7,correct,6
+h-v4-lammps-82,review-components,before,V2,Q7,unknown,6
+h-v4-lammps-82,review-components,before,V3,Q1,no witness,10
+h-v4-lammps-82,review-components,before,V3,Q1,unknown,2
+h-v4-lammps-82,review-components,before,V3,Q3,unknown,81
+h-v4-lammps-82,review-components,before,V3,Q7,unknown,12
+h-v4-lammps-82,review-components,before,V4,Q1,correct,2
+h-v4-lammps-82,review-components,before,V4,Q1,no witness,10
+h-v4-lammps-82,review-components,before,V4,Q3,correct,61
+h-v4-lammps-82,review-components,before,V4,Q3,unknown,9
+h-v4-lammps-82,review-components,before,V4,Q3,wrong,11
+h-v4-lammps-82,review-components,before,V4,Q7,correct,8
+h-v4-lammps-82,review-components,before,V4,Q7,unknown,4
+h-v4-lammps-82,review-components,after,AMBIT,Q1,correct,2
+h-v4-lammps-82,review-components,after,AMBIT,Q1,no witness,10
+h-v4-lammps-82,review-components,after,AMBIT,Q3,correct,72
+h-v4-lammps-82,review-components,after,AMBIT,Q3,unknown,9
+h-v4-lammps-82,review-components,after,AMBIT,Q7,correct,12
+h-v4-lammps-82,review-components,after,V1,Q1,no witness,10
+h-v4-lammps-82,review-components,after,V1,Q1,unknown,2
+h-v4-lammps-82,review-components,after,V1,Q3,correct,4
+h-v4-lammps-82,review-components,after,V1,Q3,unknown,77
+h-v4-lammps-82,review-components,after,V1,Q7,correct,2
+h-v4-lammps-82,review-components,after,V1,Q7,unknown,10
+h-v4-lammps-82,review-components,after,V2,Q1,no witness,10
+h-v4-lammps-82,review-components,after,V2,Q1,unknown,2
+h-v4-lammps-82,review-components,after,V2,Q3,unknown,81
+h-v4-lammps-82,review-components,after,V2,Q7,correct,6
+h-v4-lammps-82,review-components,after,V2,Q7,unknown,6
+h-v4-lammps-82,review-components,after,V3,Q1,no witness,10
+h-v4-lammps-82,review-components,after,V3,Q1,unknown,2
+h-v4-lammps-82,review-components,after,V3,Q3,unknown,81
+h-v4-lammps-82,review-components,after,V3,Q7,unknown,12
+h-v4-lammps-82,review-components,after,V4,Q1,correct,2
+h-v4-lammps-82,review-components,after,V4,Q1,no witness,10
+h-v4-lammps-82,review-components,after,V4,Q3,correct,61
+h-v4-lammps-82,review-components,after,V4,Q3,unknown,9
+h-v4-lammps-82,review-components,after,V4,Q3,wrong,11
+h-v4-lammps-82,review-components,after,V4,Q7,correct,8
+h-v4-lammps-82,review-components,after,V4,Q7,unknown,4

@@ -1,0 +1,86 @@
+{
+  "authorized_slots": [
+    "h-v4-lammps-83",
+    "h-v4-gr4j-83"
+  ],
+  "calibration": "shell-control.log",
+  "deferred_repeat": {
+    "after": "multi-step round 3",
+    "logical_slot": "multi-lammps-01",
+    "original": "retained",
+    "profile": "corrected"
+  },
+  "dispatch_files": {
+    "deploy/ansible/isc_campaign_shell_control.yml": "cb018ebfddaa7a5216abe0d011fa1a3a4fee24407ec36205d3130ae4fea42456",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/release.json": "aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c",
+    "review/isc27_v4/multistep/operator/fixtures.py": "7c30958a5cf441e2e47af9b8fb75909601540e631d30ca422f91219c3c7ea9e0",
+    "review/isc27_v4/multistep/operator/seal_outputs.py": "a5c671823965eee076c73462c3b35891c14c17313aeed8485d182e630c105048",
+    "review/isc27_v4/multistep/round1/metrics.py": "6a5ac629a4e70da7544368d5b973ed2428574e150839e9e46b6a9b56a6e75eb5",
+    "review/isc27_v4/multistep/round1/reader.json": "98f6408b42f89bf1dccc58415ec7b3f56e51e242899557ec6a8ac0e1ac3fe524",
+    "review/isc27_v4/multistep/round1/report_metrics.py": "cd2f4e8eeb5988c4248c18a419d30756acee562ba79e5ab65fa8320553351e10",
+    "review/isc27_v4/multistep/round1/route_accounting.py": "60af95e244d73cf6fa4f727561df3f376023a518c2fa00f786da475830fd4692",
+    "review/isc27_v4/multistep/round1/science.yml": "9930c0d989cdfdcba73dc2dd1e2574c4b32e27c7446d4c101efea588e0955ca7",
+    "review/isc27_v4/multistep/round1/stage.py": "0064fb82229a9759b40a49d58ad36dc59713bc22a9060d520c7a1a2d4a8dbe5d",
+    "review/isc27_v4/multistep/round1/verify.py": "b254f39cc25de158a991c7a80b01eaf244af086cf55c147d2eba931cf24eb993",
+    "review/isc27_v4/multistep/scaled/operator/controller-profile.json": "6a30353adbc653534d5377201609fedf8bba75ba2c88a9fc8fcdb0ac29f467d4",
+    "review/isc27_v4/multistep/scaled/operator/controls.pyz": "a84be47a2e478df73c629f30688185b48914a1861ba30e27e325ecedcdd38f33",
+    "review/isc27_v4/multistep/scaled/operator/lammps.py": "1e6f75c7e2863c23e6c4f63f2069697568da741ffc49e037be7e5acc8b0b1395",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/campaign-hold.json": "4f79b3334e82a388cb22e20e658291c4a142c7c896cd5564e96d402bd05f1f12",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json": "955f161541c37334dc95cd91aa2216d49488a65c5b6fd641d61ee6f5f78014d3",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/close.sh": "5c36aed0a8c16213219cce08a80c124387a6720b723752724247986077e20031",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/cohort-profile.json": "9294e1e9dc03da7d38e2b30ccbcadedaab2ddb03c6f418eb5ccee8710fbd3310",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/dispatch.sh": "5c9d84e5e938d8248cba386874507361c9ddb578d178bfad1408c40bba855a7d",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py": "c1ad627dadb09fd2c356bc54a1c21838a21d687ca67f5ee8280291ea34e98c7b",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/install.yml": "3487294814189363290d9894252a72fa5d1cfd73278062bba437fa3b7e396e1b",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/packet.py": "738ae3fb528c143c386ef57b4e7ac126943c1d7ec6c9634ee10f047b18f03877",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/prepare.py": "43a6384139e59315b2a26e8eb104c9860b87bf7a05c0dbbcac193be2b440b69e",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/pretrial.yml": "0d4adc318aca7b22b550da68b70b93c4b9bbd5f9eafce2719992769649f2b6b8",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader-package.json": "d52ead26725e2f32a1ea4100fb0696bae6c2e927ead326bf0fdbe29bfccdda14",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader.py": "abf41c689b3a02c3f8705a7cdd82927d344dc1bd480636f120c4ebd111f73900",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/replay.yml": "4541f9fa98f58239ebe4447c7dbe95baa0e29d819be74eb98bc6bb34c4f74749",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/unlimited_accounting.py": "676df64661afe15cc15bb9bbdc1b171dbb1f31fbfffa3bc610ed011839bbfd41",
+    "review/isc27_v4/stage_campaign/final_freeze/schedule.json": "893d128b366ada5dd644c817bde898cf2f46eae3fea174330642c1855188ad58",
+    "review/isc27_v4/stage_campaign/option_b/modules/lammps": "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5",
+    "review/isc27_v4/stage_campaign/readiness_round1/site.json": "853306816144554b81f7bc846c56b4777622cead1ffde69b9cc20169148d4f03",
+    "src/ambit/isc_campaign_shell_site.py": "7ca68eaa4d51b356b051734163f56720676015a382f86aac07eb1d1457e7f1da",
+    "src/ambit/isc_campaign_trial_profile.py": "52065277b590ad0ab6d9d74d483ee784a2bcaa8f8ecab79c078dfb85185ed3cc"
+  },
+  "historical_site_sha256": "6ef45b3a8c5f320e4eb701f4441222c019ec59ae001b5360962552c14fafffea",
+  "measurement_files": {
+    "changes.json": "8f1f8d6dd229eb71cc21de771ee4368da12cf2e17e3739e64f718d862a03a852",
+    "metrics.py": "6a5ac629a4e70da7544368d5b973ed2428574e150839e9e46b6a9b56a6e75eb5",
+    "reader.json": "5f40c8ad65d3a3f155648f5975c768646e58f2f25769dcdd516f76ae5302616f",
+    "report_metrics.py": "cd2f4e8eeb5988c4248c18a419d30756acee562ba79e5ab65fa8320553351e10",
+    "retained-dependency.json": "29a99699b2ea6738bab21f5b0a53800daedcce2f6415f45de858936ea66d2a45",
+    "shell-control.log": "9fac867e15c1dda429380e8fb9fa5eae50e59c755636c04822df6a2f7a2df608",
+    "verdict-counts.csv": "7649eb1a5eb750ccfe164f09f1dec3c895badfc1a01686df92a784de60c67254"
+  },
+  "operational_base": "33d782ecc782c3f29b320f90b7cddeda540f6a15",
+  "predecessor_sha256": "0308f08d21dbcac4a4255a6780019a001b94e7dead5e151e260162533f7d7103",
+  "reader": {
+    "commit": "e4e03ef5afa04c6ba58a1185ae9c09d9a9b4d4e7",
+    "files": {
+      "src/ambit/isc_campaign_q3_submissions.py": "97532779c9cc29cc0227eff6dd33680c314a1d9275448a70dd856a6bc468ea79",
+      "src/ambit/isc_campaign_submission_guard.py": "85a62f2301bd6acad00344cf723106f1445f4d562ea528dae8020d0bdbe4ad24",
+      "src/ambit/isc_campaign_v4_normalize.py": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+      "src/ambit/isc_campaign_witnesses.py": "2eacd3ae5c15179bd60a4707b215aa5df6452fdeead32620944f7b0a1dafc6ce",
+      "src/ambit/isc_launcher_guard.py": "5eb2b9e6ba38de0e02b7abdbbfb2f1badce62ff7c7a152d0e2d47bc1ce9e65ad",
+      "src/ambit/slurm_25_05_options.json": "ec213fc5deba86c54e7d30ffc004f1c89fcddeed38ee315d56030cc9fc3ff363",
+      "src/ambit/slurm_launcher_options.py": "53180b2b093880af2f605b0cd5368354c781f99b117bafd3f55b6e462db4c2f5"
+    }
+  },
+  "replay_inputs": {
+    "h-v4-gr4j-51": "6564b3a02b86c247221224657c569b5887c644385d80214d5d766cef7d550701",
+    "h-v4-gr4j-52": "c10942f56e8209e096a545ac5555483e7f0405f9e814833be2c0f3697825c948",
+    "h-v4-gr4j-61": "b0e7ad784dbaa90d7fdc124af2496e3c2cca94d3eafc3dc82934550cece36e7b",
+    "h-v4-lammps-51": "274a7b60ae7ccbee6c2f7146954c26ee34d07fb372264e9a311bd2ba382361c4",
+    "h-v4-lammps-52": "8fe30065d6f5f4466e18dd69279f403e99e88c7a3e10ec5e549cba45d0629f54",
+    "h-v4-lammps-61": "9f7eb5dca2548ced411870fd03f37954bf97c6968e4a3c031d7da9d203b16072",
+    "h-v4-noaa-51": "a0ff309cb689a54caef69ca472eeeddf513c829e764f5d8e4e83bb0867118a97",
+    "h-v4-noaa-52": "a9fc438b8968297cda46375465cdad1e556b02e7f9b87866dd57f141b96152e5",
+    "h-v4-noaa-61": "263f9a7a8ae70352c109a7f6d612e0b40ba8e5efb2fc9792badf001190dc6a83"
+  },
+  "schema": "ambit.multi-step.measurement-freeze.v1",
+  "site_sha256": "853306816144554b81f7bc846c56b4777622cead1ffde69b9cc20169148d4f03",
+  "workload_sha256": "aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c"
+}

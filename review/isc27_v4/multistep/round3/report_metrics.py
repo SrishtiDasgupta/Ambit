@@ -125,7 +125,7 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
             for j in r['jobs']:
                 candidates=list(by_view[view].get(j,()))
                 if view=='AMBIT':
-                    candidates=decoded['job_calls'].get(j,[])
+                    candidates=sorted(set(candidates) | set(decoded['job_calls'].get(j,[])))
                     if '.' in j:
                         job,step=j.split('.',1)
                         candidates=sorted({c for op in decoded['operations'] if op.get('job')==job and

@@ -18,3 +18,20 @@ def matches(job: dict, cohort_limit: int | str = "UNLIMITED") -> bool:
                 and 0 < assigned <= infinite and assigned == expected == accounted)
     except (InvalidOperation, TypeError, KeyError, ValueError):
         return False
+
+
+def ceiling_verdict(job: dict, ceiling: int) -> str:
+    """Distinguish a demonstrated policy violation from incomplete accounting."""
+    try:
+        effective = Decimal(job['time_limit_raw']) if job['time_limit_raw']!='UNLIMITED' else Decimal('Infinity')
+        if effective>ceiling:
+            return 'setup deviation'
+        _,assigned,active = job['submission_time_limit']
+        assigned,active=Decimal(assigned),Decimal(active)
+        if effective>ceiling or assigned>ceiling or active!=ceiling or job['partition']!='ambit':
+            return 'setup deviation'
+        if effective==assigned and assigned>0:
+            return 'within ceiling'
+    except (InvalidOperation,KeyError,ValueError,TypeError):
+        pass
+    return 'ceiling unverified'

@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - file: {path: '/var/lib/ambit-r3-metrics',state: directory,owner: root,mode: '0700'}
+    - copy: {src: '{{ item }}',dest: '/var/lib/ambit-r3-metrics/{{ item }}',mode: '0400',owner: root}
+      loop: [metrics.py,report_metrics.py]
+    - command:
+        argv: [/usr/bin/python3.10,-B,-,'{{ slot }}']
+        stdin: |
+          import sys
+          sys.path.insert(0,'/var/lib/ambit-r3-metrics')
+          retained_dependencies={{ lookup('file',playbook_dir+'/retained-dependency.json') }}
+          {{ lookup('file',playbook_dir+'/../../delegation_suite/ownership_sources.py') }}
+          {{ lookup('file',playbook_dir+'/../../delegation_suite/pilot-export.py') | replace("checker_root=Path('/var/lib/ambit-option-b')","checker_root=Path('/var/lib/ambit-multistep-releases')/json.loads((root/'project.json').read_bytes())['workload_sha256'],submission_directories={j:(root/'scheduler'/(j+'.workdir')).read_text().strip().split('|',1)[1] for j in manifest['jobs'] if (root/'scheduler'/(j+'.workdir')).is_file()}") | replace('print(b64encode', lookup('file',playbook_dir+'/replay-extra.py',rstrip=false)+'print(b64encode') }}
+      environment: {PYTHONPATH: "/nfshome/ambit-final-releases/{{ (lookup('file',playbook_dir+'/reader.json') | from_json).commit }}"}
+      register: analysis
+      failed_when: false
+      no_log: true
+    - fail: {msg: '{{ analysis.stderr | default("reader execution failed") }}'}
+      when: analysis.rc != 0
+    - copy: {content: '{{ analysis.stdout }}',dest: '{{ output }}',mode: '0600'}
+      become: false
+      delegate_to: localhost
+      no_log: true
