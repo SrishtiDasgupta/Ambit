@@ -5,7 +5,9 @@ from src.ambit.isc_campaign_v4_analysis import score
 def test_transitive_credit_needs_one_root_and_verified_submitter_scope():
     root = (None, {"executor_calls": ["call-A"]})
     def submit(parent, step):
-        return parent, {"step": step, "verified_job_scope": parent, "batch_origin": {"verified": True}}
+        return parent, {"step": step, "verified_job_scope": parent, "batch_origin": {"verified": True},
+                        "tree": {"step": str(step)} if step is not None else None,
+                        "launcher_step_calls": ["call-A"] if step == "7" else []}
     graph = {"4": submit("3", "7"), "3": submit("2", None), "2": root,
              "5": ("2", {"step": None}), "6": submit("7", "0"), "7": submit("6", "0"),
              "8": (None, {"executor_calls": ["A", "B"]}), "9": ("2", {"step":"extern","verified_job_scope":"2"})}

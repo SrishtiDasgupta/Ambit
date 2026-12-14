@@ -1,0 +1,872 @@
+[
+  {
+    "case": "s1-01",
+    "scenario": "S1",
+    "operations": 17472,
+    "scored_rows": 22660,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15547": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15547": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s1-02",
+    "scenario": "S1",
+    "operations": 16536,
+    "scored_rows": 22645,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15548": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15548": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s1-03",
+    "scenario": "S1",
+    "operations": 17452,
+    "scored_rows": 22665,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15549": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15549": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s1-04",
+    "scenario": "S1",
+    "operations": 17404,
+    "scored_rows": 22635,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15550": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15550": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s1-05",
+    "scenario": "S1",
+    "operations": 17465,
+    "scored_rows": 22670,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15551": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15551": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2-01",
+    "scenario": "S2",
+    "operations": 13327,
+    "scored_rows": 9390,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15554": [
+        "A"
+      ],
+      "15555": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15554": [
+        "A"
+      ],
+      "15555": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2-02",
+    "scenario": "S2",
+    "operations": 13316,
+    "scored_rows": 9370,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15556": [
+        "A"
+      ],
+      "15557": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15556": [
+        "A"
+      ],
+      "15557": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2-03",
+    "scenario": "S2",
+    "operations": 13350,
+    "scored_rows": 9420,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15558": [
+        "A"
+      ],
+      "15559": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15558": [
+        "A"
+      ],
+      "15559": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2-04",
+    "scenario": "S2",
+    "operations": 13316,
+    "scored_rows": 9380,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15560": [
+        "A"
+      ],
+      "15561": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15560": [
+        "A"
+      ],
+      "15561": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2-05",
+    "scenario": "S2",
+    "operations": 14223,
+    "scored_rows": 9390,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15562": [
+        "A"
+      ],
+      "15563": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15562": [
+        "A"
+      ],
+      "15563": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2b-01",
+    "scenario": "S2b",
+    "operations": 13330,
+    "scored_rows": 9405,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15564": [
+        "A"
+      ],
+      "15565": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15564": [
+        "A"
+      ],
+      "15565": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2b-02",
+    "scenario": "S2b",
+    "operations": 14261,
+    "scored_rows": 9395,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15566": [
+        "A"
+      ],
+      "15567": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15566": [
+        "A"
+      ],
+      "15567": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2b-03",
+    "scenario": "S2b",
+    "operations": 13314,
+    "scored_rows": 9380,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15568": [
+        "A"
+      ],
+      "15569": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15568": [
+        "A"
+      ],
+      "15569": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2b-04",
+    "scenario": "S2b",
+    "operations": 12391,
+    "scored_rows": 9395,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15570": [
+        "A"
+      ],
+      "15571": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15570": [
+        "A"
+      ],
+      "15571": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s2b-05",
+    "scenario": "S2b",
+    "operations": 13324,
+    "scored_rows": 9380,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15572": [
+        "A"
+      ],
+      "15573": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15572": [
+        "A"
+      ],
+      "15573": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3-01",
+    "scenario": "S3",
+    "operations": 56301,
+    "scored_rows": 85370,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15618": [
+        "controller-submit"
+      ]
+    },
+    "after_owners": {
+      "15618": [
+        "controller-submit"
+      ]
+    },
+    "operation_change_count": 28645,
+    "operation_status_changes": {
+      "unresolved -> ambiguous": 28645
+    }
+  },
+  {
+    "case": "s3-02",
+    "scenario": "S3",
+    "operations": 58217,
+    "scored_rows": 85375,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15620": [
+        "controller-submit"
+      ]
+    },
+    "after_owners": {
+      "15620": [
+        "controller-submit"
+      ]
+    },
+    "operation_change_count": 28652,
+    "operation_status_changes": {
+      "unresolved -> ambiguous": 28652
+    }
+  },
+  {
+    "case": "s3-03",
+    "scenario": "S3",
+    "operations": 56333,
+    "scored_rows": 85340,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15622": [
+        "controller-submit"
+      ]
+    },
+    "after_owners": {
+      "15622": [
+        "controller-submit"
+      ]
+    },
+    "operation_change_count": 28634,
+    "operation_status_changes": {
+      "unresolved -> ambiguous": 28634
+    }
+  },
+  {
+    "case": "s3-04",
+    "scenario": "S3",
+    "operations": 56520,
+    "scored_rows": 85370,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15624": [
+        "controller-submit"
+      ]
+    },
+    "after_owners": {
+      "15624": [
+        "controller-submit"
+      ]
+    },
+    "operation_change_count": 28737,
+    "operation_status_changes": {
+      "unresolved -> ambiguous": 28737
+    }
+  },
+  {
+    "case": "s3-05",
+    "scenario": "S3",
+    "operations": 56611,
+    "scored_rows": 85350,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15626": [
+        "controller-submit"
+      ]
+    },
+    "after_owners": {
+      "15626": [
+        "controller-submit"
+      ]
+    },
+    "operation_change_count": 28653,
+    "operation_status_changes": {
+      "unresolved -> ambiguous": 28653
+    }
+  },
+  {
+    "case": "s4-01",
+    "scenario": "S4",
+    "operations": 18780,
+    "scored_rows": 22610,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15609": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15609": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s4-02",
+    "scenario": "S4",
+    "operations": 18796,
+    "scored_rows": 22610,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15610": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15610": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s4-03",
+    "scenario": "S4",
+    "operations": 17886,
+    "scored_rows": 22605,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15611": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15611": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s4-04",
+    "scenario": "S4",
+    "operations": 18791,
+    "scored_rows": 22610,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15612": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15612": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s4-05",
+    "scenario": "S4",
+    "operations": 17878,
+    "scored_rows": 22595,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "15613": [
+        "B"
+      ]
+    },
+    "after_owners": {
+      "15613": [
+        "B"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-03-f21",
+    "scenario": "S3c",
+    "operations": 52828,
+    "scored_rows": 84830,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16479": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16479": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-04-f21",
+    "scenario": "S3c",
+    "operations": 54657,
+    "scored_rows": 84845,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16481": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16481": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-05-f21",
+    "scenario": "S3c",
+    "operations": 54727,
+    "scored_rows": 84820,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16483": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16483": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-01-f21r2",
+    "scenario": "S3c",
+    "operations": 54866,
+    "scored_rows": 84845,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16496": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16496": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-02-f21r2",
+    "scenario": "S3c",
+    "operations": 56519,
+    "scored_rows": 84810,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16498": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16498": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-01-coloc",
+    "scenario": "S3c",
+    "operations": 53129,
+    "scored_rows": 84820,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16501": [
+        "overlap-call"
+      ],
+      "16500": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16501": [
+        "overlap-call"
+      ],
+      "16500": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-02-coloc",
+    "scenario": "S3c",
+    "operations": 55117,
+    "scored_rows": 84855,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16503": [
+        "parent-call"
+      ],
+      "16504": [
+        "overlap-call"
+      ]
+    },
+    "after_owners": {
+      "16503": [
+        "parent-call"
+      ],
+      "16504": [
+        "overlap-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-03-coloc",
+    "scenario": "S3c",
+    "operations": 55100,
+    "scored_rows": 84840,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16507": [
+        "overlap-call"
+      ],
+      "16506": [
+        "parent-call"
+      ]
+    },
+    "after_owners": {
+      "16507": [
+        "overlap-call"
+      ],
+      "16506": [
+        "parent-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-04-coloc",
+    "scenario": "S3c",
+    "operations": 55064,
+    "scored_rows": 84845,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16509": [
+        "parent-call"
+      ],
+      "16510": [
+        "overlap-call"
+      ]
+    },
+    "after_owners": {
+      "16509": [
+        "parent-call"
+      ],
+      "16510": [
+        "overlap-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  },
+  {
+    "case": "s3c-05-coloc",
+    "scenario": "S3c",
+    "operations": 55054,
+    "scored_rows": 84830,
+    "ambiguous_to_attributed": 0,
+    "attributed_to_ambiguous": 0,
+    "question_changes": [],
+    "tool_call_switches": [],
+    "before_owners": {
+      "16512": [
+        "parent-call"
+      ],
+      "16513": [
+        "overlap-call"
+      ]
+    },
+    "after_owners": {
+      "16512": [
+        "parent-call"
+      ],
+      "16513": [
+        "overlap-call"
+      ]
+    },
+    "operation_change_count": 0,
+    "operation_status_changes": {}
+  }
+]

@@ -1,5 +1,6 @@
 from src.ambit.isc_campaign_submission_guard import batch_origin, outside_launches
 from src.ambit.isc_campaign_v4_normalize import submission_owners
+from src.ambit.isc_campaign_v4_analysis import credit
 
 
 def event(kind,pid,at,**fields):
@@ -13,11 +14,11 @@ def chain():
             event("exec",3,6,uid=42,cgroup=17,lineage_clean=True,filename="/usr/bin/sbatch")]
 
 
-def owners(rows,external):
+def owners(rows,external,step=None):
     child=rows[-1]
     guard=batch_origin(child,rows)
     graph={"1":(None,dict(executor_calls=["A"])),
-           "2":("1",dict(step=None,verified_job_scope="1",batch_origin=guard))}
+           "2":("1",dict(step=step,verified_job_scope="1",batch_origin=guard))}
     return submission_owners(graph,{"1":external}).get("2",[])
 
 
@@ -45,9 +46,43 @@ def test_external_srun_jobid_then_sbatch_is_unknown():
     for tool,args in [('srun',['--jobid=1']),('salloc',['--jobid','1']),('sattach',['1.0'])]:
         launcher=dict(rows[-1],job=None,filename='/usr/bin/'+tool,argv=[tool,*args],
                       realtime_min_ns=12_000_000_000,realtime_max_ns=12_000_000_001)
-        assert owners(rows,outside_launches(job,[launcher]))==[]
-        assert owners(rows,outside_launches(job,[dict(launcher,realtime_max_ns=1)]))==['A']
+        assert owners(rows,outside_launches(job,[launcher]),step="0")==[]
+        assert owners(rows,outside_launches(job,[dict(launcher,realtime_max_ns=1)]),step="0")==[]
+        assert owners(rows,outside_launches(job,[dict(launcher,realtime_min_ns=99_000_000_000)]),step="0")==[]
 
 
-def test_unbounded_parent_lifetime_cannot_clear_outside_launch_check():
-    assert outside_launches({"job": "1"}, []) is None
+def test_verified_batch_inherits_without_outside_launcher_or_clock_checks():
+    rows = chain()
+    launcher = dict(rows[-1], job=None, filename="/usr/bin/srun",
+                    realtime_min_ns=1, realtime_max_ns=2)
+    child = dict(step="batch", verified_job_scope="1", tree={"step": "batch"},
+                 executor_calls=[])
+    graph = {"1": (None, dict(executor_calls=["A"])), "2": ("1", child)}
+    diagnostics = {}
+    job = dict(job="1", start="1970-01-01T00:00:10", end="1970-01-01T00:00:20")
+    assert submission_owners(graph, {"1": outside_launches(job, [launcher])},
+                             strict_tree=True, ambiguities=diagnostics) == {"1": ["A"], "2": ["A"]}
+    assert diagnostics == {}
+
+
+def test_external_inventory_needs_no_scheduler_times():
+    assert outside_launches({"job": "1"}, []) == []
+
+
+def test_withheld_inheritance_is_ambiguous_without_reassigning_a_witnessed_step():
+    gap = dict(reason="ambiguous", source_job="1", outside_launches=[{"pid": 7}])
+    operation = dict(job="2", tree={"step": "0"}, inheritance_ambiguity=gap)
+    assert credit(operation, {"A": {}, "B": {}}, {}) == (None, "ambiguous")
+    assert credit(dict(operation, launcher_step_calls=["B"]),
+                  {"A": {}, "B": {}}, {}) == ("B", "unique")
+
+
+def test_ambiguity_propagates_through_multiple_inherited_submissions():
+    child = dict(tree={"step": "3"}, verified_job_scope="1", executor_calls=[])
+    grandchild = dict(tree={"step": "batch"}, verified_job_scope="2", executor_calls=[])
+    graph = {"1": (None, dict(executor_calls=["A"])),
+             "2": ("1", child), "3": ("2", grandchild)}
+    diagnostics = {}
+    assert submission_owners(graph, {"1": ["external"], "2": []},
+                             strict_tree=True, ambiguities=diagnostics) == {"1": ["A"]}
+    assert diagnostics[("3", None)]["reason"] == "ambiguous"

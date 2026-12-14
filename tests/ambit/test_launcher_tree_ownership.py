@@ -2,6 +2,7 @@
 import pytest
 
 from src.ambit.isc_campaign_v4_normalize import launcher_tree_owners
+from src.ambit.isc_campaign_submission_guard import outside_launches
 
 
 def process(image, job=None, step=None, calls=()):
@@ -61,7 +62,7 @@ def test_worker_allocator_and_step_follow_source_job_even_for_another_allocation
     assert steps['11', '2'] == ['B']
 
 
-def test_conflicting_allocation_proofs_and_batch_submission_veto_stay_unknown():
+def test_conflicting_allocation_proofs_stay_unknown_and_batch_inherits():
     submit = process('first', calls=['A'])
     allocator = process('second', calls=['A'])
     child = process('child', '10', 'batch')
@@ -71,4 +72,49 @@ def test_conflicting_allocation_proofs_and_batch_submission_veto_stay_unknown():
     assert not jobs
     assert decision['calls'] == []
     jobs, _ = launcher_tree_owners(creators, {'10': ['outside-launch']}, [], [])
-    assert jobs == {'10': ['A']}
+    assert jobs == {'10': ['A'], '11': ['A']}
+
+
+def test_batch_child_and_descendant_step_ignore_external_launchers():
+    submit = process("submit-A", calls=["A"])
+    child = process("child-submit", "10", "batch")
+    worker = process("worker-launch", "20", "batch")
+    external = dict(process("external", calls=["B"]), host="login",
+                    filename="/usr/bin/srun", evidence={"ordinal": 1},
+                    realtime_min_ns=1, realtime_max_ns=2)
+    job = dict(job="10", start="1970-01-01T00:00:10", end="1970-01-01T00:00:20")
+    decision = edge("worker-launch", "20", "0")
+    diagnostics = {}
+    jobs, steps = launcher_tree_owners(
+        {"10": (None, submit), "20": ("10", child)},
+        {"10": outside_launches(job, [external])}, [decision], [worker],
+        ambiguities=diagnostics)
+    assert jobs == {"10": ["A"], "20": ["A"]}
+    assert steps == {("20", "0"): ["A"]}
+    assert diagnostics == {}
+    assert decision["calls"] == ["A"]
+
+
+def test_numbered_step_without_launcher_receipt_cannot_inherit_allocation():
+    submit = process("submit-A", calls=["A"])
+    child = process("child-submit", "10", "7")
+    diagnostics = {}
+    jobs, steps = launcher_tree_owners(
+        {"10": (None, submit), "20": ("10", child)}, {"10": []}, [], [],
+        ambiguities=diagnostics)
+    assert jobs == {"10": ["A"]}
+    assert steps == {}
+    assert diagnostics["20", None]["reason"] == "ambiguous"
+
+
+def test_internal_numbered_launcher_inherits_and_external_launcher_uses_its_call():
+    creators = {"10": (None, process("submit-A", calls=["A"]))}
+    for launcher, owner in [(process("launch", "10", "batch"), "A"),
+                            (process("launch", calls=["B"]), "B")]:
+        child = process("child-submit", "10", "7")
+        decisions = [edge("launch", "10", "7")]
+        jobs, steps = launcher_tree_owners(
+            dict(creators, **{"20": ("10", child)}), {},
+            [dict(decisions[0], calls=[owner] if launcher["job"] is None else [])], [launcher])
+        assert jobs["20"] == [owner]
+        assert steps["10", "7"] == [owner]

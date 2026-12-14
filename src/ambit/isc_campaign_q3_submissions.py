@@ -2,7 +2,6 @@
 from collections import defaultdict
 import re
 
-from .isc_campaign_submission_guard import outside_launches
 from .isc_e1_native import JOB_LINE
 
 
@@ -15,7 +14,6 @@ def printed_submissions(native, operations, job_calls, failures, jobs=()) -> dic
         if op["operation"] == "exec" and op["filename"] == "/usr/bin/sbatch":
             executions[op["job"], op["host"], op["boot"], op["pid"], op["at"]].append(op)
     inventory = {j["job"]: j for j in jobs}
-    external = {}
     submissions = {}
     for job, proofs in native.items():
         if len(proofs) != 1:
@@ -30,9 +28,13 @@ def printed_submissions(native, operations, job_calls, failures, jobs=()) -> dic
         else:
             if not op.get("tree") or op.get("verified_job_scope") != scope or scope not in inventory:
                 continue
-            if scope not in external:
-                external[scope] = outside_launches(inventory[scope], operations)
-            owners = op.get("launcher_step_calls", job_calls.get(scope, []) if external[scope] == [] else [])
+            step = op["tree"]["step"]
+            if step == "batch":
+                owners = job_calls.get(scope, [])
+            elif str(step).isdecimal():
+                owners = op.get("launcher_step_calls", [])
+            else:
+                owners = []
         if len(owners) == 1:
             locator = dict(op["evidence"])
             locator.pop("ordinal", None)

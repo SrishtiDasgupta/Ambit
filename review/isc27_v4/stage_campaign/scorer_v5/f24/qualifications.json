@@ -1,0 +1,319 @@
+{
+  "archives": [
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_1s/white-lion-node1-evidence.tar.gz",
+      "sha256": "2a1830b9ba569317530a9e50499e3b01115bc2ba7cf265ab8512df95d6f472f1",
+      "success_streams": 0
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_1s/white-lion-node2-evidence.tar.gz",
+      "sha256": "83f22c54f277cbb1924c302d68e639cb4701bb7689ec27ae38b545d9223ca819",
+      "success_streams": 0
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_1s/white-lion-node3-evidence.tar.gz",
+      "sha256": "e12551bd990443bb8f7b44d7519d8319cb7138c9aa14ee6fcecbb2a7a64869bb",
+      "success_streams": 0
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_1s/white-lion-node4-evidence.tar.gz",
+      "sha256": "43b3d72edf382b68f4195eb7a7da30deb4c7c3bd5a01f91e9914fc71179a0f24",
+      "success_streams": 0
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_5s/white-lion-node1-evidence.tar.gz",
+      "sha256": "3b4905b06636ca993eabdb67713670782c890a7f6f7721299eccc95d0be42dc3",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_5s/white-lion-node2-evidence.tar.gz",
+      "sha256": "c4f6bdbc36f7d1dcd002f89e26e3b70c5ed541277d6a2e9d96b9c443f70e1418",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_5s/white-lion-node3-evidence.tar.gz",
+      "sha256": "1552ddbe6048a28da615ee150386ad56384850ba5126fad96eef46296bd26ef3",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/sustained_5s/white-lion-node4-evidence.tar.gz",
+      "sha256": "cd206618a1b1ea547e35a50ab08eff138c84e659531b4ff6de57fea6d4cf5986",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+      "sha256": "5a67a5e744d5610b4dd0e76a1fc694a241f1be7d6bb647db4bb0bd2d58e45078",
+      "success_streams": 13
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node2-evidence.tar.gz",
+      "sha256": "27f27616e111e18a41ce1b243cc04c16e04ca82731040b1b47d88731f72e0d40",
+      "success_streams": 14
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+      "sha256": "8510c639a1869924332ff7bef571138df5de7167995c6dfabbd35020fa2a24fa",
+      "success_streams": 13
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node4-evidence.tar.gz",
+      "sha256": "d01501bce6d7fed4da780e65f65900b39d2e84eca9c69ae93c384cda786ac78a",
+      "success_streams": 12
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node1-evidence.tar.gz",
+      "sha256": "712fc8f02003bf1b20d3afe4a959752025eb3f5f7f46468d424d59ab32364a13",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node2-evidence.tar.gz",
+      "sha256": "0dcd2265a2a662cb9e286f2c08a7c687e1e3011579f0b95362549de6bc1c6a55",
+      "success_streams": 2
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node3-evidence.tar.gz",
+      "sha256": "dbd7ed476d2778c1a090a1d26f6c030040f24dcdea98594b23e3404a88ab6edf",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node4-evidence.tar.gz",
+      "sha256": "141b05eead7cfdd524c1c1a250f4bb3862acbf6e8ea0868bce2065d5f986b293",
+      "success_streams": 0
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node1-evidence.tar.gz",
+      "sha256": "7e2141f586eb098d7c84000949cfb90e76eb6540b544f923441b44b1c731cc7f",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node2-evidence.tar.gz",
+      "sha256": "f544f2ae84a7aea2557e715b1b4069f28bb067e1210bb63b6ebf2eb232492672",
+      "success_streams": 2
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node3-evidence.tar.gz",
+      "sha256": "669a7c0bae6cf58a8541d7cb3071629f394b277111b2ada17d38b9e284995ae1",
+      "success_streams": 1
+    },
+    {
+      "path": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node4-evidence.tar.gz",
+      "sha256": "bcc5a8449eea7e0a7e0c81777bb6dc33916949aa49205dcd0b8f05fd796f6118",
+      "success_streams": 0
+    }
+  ],
+  "submissions": [
+    {
+      "set": "round",
+      "host": "white-lion-node3",
+      "parent": "16711",
+      "children": [
+        "16712"
+      ],
+      "pid": 238237,
+      "step": null,
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "seq": 3,
+      "cgroup": 137753,
+      "health": true,
+      "origin": {
+        "verified": true,
+        "reason": "root slurmstepd forked batch script in submitter leaf",
+        "last_pid": 238235,
+        "evidence": [
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+            "member": "job-16711/replay/process/events.jsonl",
+            "source_sha256": "3bc329ae5ebdfae9a562e57710b875cc0170a219bbf428a3db6cbc21884dd308",
+            "ordinal": 9
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+            "member": "job-16711/replay/process/events.jsonl",
+            "source_sha256": "3bc329ae5ebdfae9a562e57710b875cc0170a219bbf428a3db6cbc21884dd308",
+            "ordinal": 4
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+            "member": "job-16711/replay/success/events.jsonl",
+            "source_sha256": "a43e167347aff354e095cf78de72730991748985b6f6b560f60d805b89ebc3db",
+            "ordinal": 1
+          }
+        ]
+      },
+      "chain": [
+        {
+          "pid": 238237,
+          "image": "/usr/bin/sbatch",
+          "parent_comm": "slurm_script",
+          "fork": 9,
+          "fork_cgroup": 137753
+        },
+        {
+          "pid": 238235,
+          "image": "/var/spool/slurmd/job16711/slurm_script",
+          "parent_comm": "slurmstepd",
+          "fork": 4,
+          "fork_cgroup": 137669
+        },
+        {
+          "pid": 238214,
+          "image": null,
+          "parent_comm": null,
+          "fork": null,
+          "fork_cgroup": null
+        }
+      ],
+      "batch_scripts": [
+        {
+          "file": "/var/spool/slurmd/job16711/slurm_script",
+          "pid": 238235,
+          "cgroup": 137753,
+          "seq": 1
+        }
+      ],
+      "archive": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz"
+    },
+    {
+      "set": "initial-control",
+      "host": "white-lion-node3",
+      "parent": "16741",
+      "children": [
+        "16742"
+      ],
+      "pid": 245089,
+      "step": null,
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "seq": 3,
+      "cgroup": 146600,
+      "health": true,
+      "origin": {
+        "verified": true,
+        "reason": "root slurmstepd forked batch script in submitter leaf",
+        "last_pid": 245087,
+        "evidence": [
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16741/replay/process/events.jsonl",
+            "source_sha256": "2b32cabdd64f1bb92209f7df4b48ae26c17890927bf3e9ef7a92ad06f9d64f47",
+            "ordinal": 9
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16741/replay/process/events.jsonl",
+            "source_sha256": "2b32cabdd64f1bb92209f7df4b48ae26c17890927bf3e9ef7a92ad06f9d64f47",
+            "ordinal": 4
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16741/replay/success/events.jsonl",
+            "source_sha256": "b7310c10748458785836e6024f27fd89b1fe8ce08d18e76faf21dbb8e8b9b266",
+            "ordinal": 1
+          }
+        ]
+      },
+      "chain": [
+        {
+          "pid": 245089,
+          "image": "/usr/bin/sbatch",
+          "parent_comm": "slurm_script",
+          "fork": 9,
+          "fork_cgroup": 146600
+        },
+        {
+          "pid": 245087,
+          "image": "/var/spool/slurmd/job16741/slurm_script",
+          "parent_comm": "slurmstepd",
+          "fork": 4,
+          "fork_cgroup": 146516
+        },
+        {
+          "pid": 245066,
+          "image": null,
+          "parent_comm": null,
+          "fork": null,
+          "fork_cgroup": null
+        }
+      ],
+      "batch_scripts": [
+        {
+          "file": "/var/spool/slurmd/job16741/slurm_script",
+          "pid": 245087,
+          "cgroup": 146600,
+          "seq": 1
+        }
+      ],
+      "archive": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/initial-control/white-lion-node3-evidence.tar.gz"
+    },
+    {
+      "set": "final-control",
+      "host": "white-lion-node3",
+      "parent": "16745",
+      "children": [
+        "16746"
+      ],
+      "pid": 247250,
+      "step": null,
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "seq": 3,
+      "cgroup": 147242,
+      "health": true,
+      "origin": {
+        "verified": true,
+        "reason": "root slurmstepd forked batch script in submitter leaf",
+        "last_pid": 247248,
+        "evidence": [
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16745/replay/process/events.jsonl",
+            "source_sha256": "2f162925799553295e82eddcc8921c122a1c95f4e7f0443c62416af637e1ab3a",
+            "ordinal": 9
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16745/replay/process/events.jsonl",
+            "source_sha256": "2f162925799553295e82eddcc8921c122a1c95f4e7f0443c62416af637e1ab3a",
+            "ordinal": 4
+          },
+          {
+            "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node3-evidence.tar.gz",
+            "member": "job-16745/replay/success/events.jsonl",
+            "source_sha256": "4ccdaac19191140e08f0531374b852655de67b033b24863bce4bc07919dbec4a",
+            "ordinal": 1
+          }
+        ]
+      },
+      "chain": [
+        {
+          "pid": 247250,
+          "image": "/usr/bin/sbatch",
+          "parent_comm": "slurm_script",
+          "fork": 9,
+          "fork_cgroup": 147242
+        },
+        {
+          "pid": 247248,
+          "image": "/var/spool/slurmd/job16745/slurm_script",
+          "parent_comm": "slurmstepd",
+          "fork": 4,
+          "fork_cgroup": 147158
+        },
+        {
+          "pid": 247227,
+          "image": null,
+          "parent_comm": null,
+          "fork": null,
+          "fork_cgroup": null
+        }
+      ],
+      "batch_scripts": [
+        {
+          "file": "/var/spool/slurmd/job16745/slurm_script",
+          "pid": 247248,
+          "cgroup": 147242,
+          "seq": 1
+        }
+      ],
+      "archive": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_campaign/analysis_f25/admission/final-control/white-lion-node3-evidence.tar.gz"
+    }
+  ]
+}

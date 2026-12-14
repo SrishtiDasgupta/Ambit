@@ -24,6 +24,24 @@ def test_submission_status_uses_scheduler_evidence():
     assert submission_status("17", None)["state"] is None
 
 
+def test_submission_scope_uses_verified_batch_or_numbered_launcher_owner():
+    ctx = SimpleNamespace(source_host="worker", boot_id="boot")
+    event = SimpleNamespace(tgid=33, boot_ns=100, sequence=8)
+    stdout = SimpleNamespace(boot_ns=105, prefix=b"17\n", bytes_written=3)
+    proof = ("10", (ctx, event, stdout))
+    op = dict(job="10", verified_job_scope="10", tree={"step": "batch"},
+              host="worker", boot="boot", pid=33, at=100, operation="exec",
+              filename="/usr/bin/sbatch", executor_calls=[], evidence={"ordinal": 8})
+    external = dict(op, job=None, filename="/usr/bin/srun")
+    jobs = [{"job": "10"}]
+    assert printed_submissions({"17": [proof]}, [op, external], {"10": ["A"]}, [], jobs)["17"]["call"] == "A"
+    numbered = dict(op, tree={"step": "2"})
+    assert printed_submissions({"17": [proof]}, [numbered], {"10": ["A"]}, [], jobs) == {}
+    numbered["launcher_step_calls"] = ["B"]
+    assert printed_submissions({"17": [proof]}, [numbered], {"10": ["A"]}, [], jobs)["17"]["call"] == "B"
+    assert printed_submissions({"17": [proof]}, [dict(op, tree=None)], {"10": ["A"]}, [], jobs) == {}
+
+
 def test_two_ids_from_one_tool_return():
     calls = {"a":dict(command="sbatch a; sbatch b", stdout="Submitted batch job 17\nSubmitted batch job 18\n"),
              "b":dict(command="echo 21", stdout="21")}

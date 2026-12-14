@@ -1,6 +1,5 @@
 """Reject unsafe propagation of a witnessed in-job Slurm submission."""
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import PurePosixPath
 
 
@@ -47,30 +46,12 @@ def batch_origin(submitter: dict, operations: list[dict]) -> dict:
     return result(False, "no verified batch manager")
 
 
-def _epoch_ns(stamp: str | None) -> int | None:
-    try:
-        instant = datetime.fromisoformat(stamp)
-    except (TypeError, ValueError):
-        return None
-    if instant.tzinfo is None:
-        instant = instant.replace(tzinfo=timezone.utc)
-    return int(instant.timestamp()) * 1_000_000_000
-
-
-def outside_launches(job: dict, operations: list[dict]) -> list[dict] | None:
-    """Use inclusive scheduler seconds and the exec's cross-host wall-clock bounds."""
-    start, end = _epoch_ns(job.get("start")), _epoch_ns(job.get("end"))
-    if start is None or end is None or end < start:
-        return None
+def outside_launches(job: dict, operations: list[dict]) -> list[dict]:
+    """Inventory external launchers for diagnostics; membership decides inheritance."""
     hits = []
     for row in operations:
         if (row["operation"] != "exec" or row["job"] == job["job"]
                 or PurePosixPath(row["filename"]).name not in {"srun","salloc","sattach"}):
-            continue
-        lo, hi = row.get("realtime_min_ns"), row.get("realtime_max_ns")
-        if hi is not None and hi < start:
-            continue
-        if lo is not None and lo >= end + 1_000_000_000:
             continue
         hits.append(dict(host=row["host"], job=row["job"], filename=row["filename"], evidence=row["evidence"]))
     return hits

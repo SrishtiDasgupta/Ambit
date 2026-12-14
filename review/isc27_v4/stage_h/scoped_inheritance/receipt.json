@@ -1,0 +1,29 @@
+{
+  "scenario_cases": 35,
+  "additional_controls": 3,
+  "operations_compared": 1143655,
+  "attributed_to_ambiguous": 0,
+  "ambiguous_to_attributed": 0,
+  "control_bindings_changed": 1,
+  "changed_question_cells": 0,
+  "operation_status_changes": {
+    "unresolved -> ambiguous": 143321
+  },
+  "different_tool_call_switches": 0,
+  "outputs_sha256": {
+    "replay.py": "ca18841e4b3db76c193e78a3554a0dc97c1a6973376b7a2de57516103ff1536c",
+    "replay_controls.py": "165e140f3486852f6f290149491a8ae5e162dd45d75b79daee23ab810931b2f5",
+    "summarize.py": "f0b5343addd4b7533c8c71dfe4aa8f8d54c4bd8995437a27fb594a2465b67984",
+    "scenario_results.json": "14b20514aed04cd763c6c4931bad77baca7fa961796d3b36247c8c2da4b30185",
+    "scenario_receipt.json": "737f9e177acfc155e69965ed71cac251157e4c503feafdd6c462ca8c3e63fab4",
+    "control_results.json": "e47d95768adf34628f722892763ae5c2d6ff3bf12e40a59c6456c6721cf52923",
+    "questions.csv": "342307a3d741293cf9a3dffd61ef5c91659201c68e4ddae4489e2f94977d3af3",
+    "summary.md": "987aab27dc22d60f67560aaf5c3069c0fb98339c021f9ca8fae324285369f185",
+    "tests.log": "ab505724caf49cd677beabee59a1df12c4bbee5f533dfffb57fadcf3bab4cc14",
+    "baseline_guard.py": "97670676f1b304fcedadb43f90a42ab55108dc200c469d8cebfedb53189da106",
+    "baseline_ownership.py": "1947017375be2ff53870bcbf831b3e9ee9a8ad83b919d6ca7eaab5d1e6f05bcc",
+    "baseline_q3.py": "3b1c38958ce883dd012fedd9b0828d8f57cf97f063e04a87806c15658662e909",
+    "operation_changes.jsonl.gz": "176fe623d74725343d0dd1c19cbfa900b16c32a61848a38365bf64003cf67479"
+  },
+  "scope": "25 frozen scenario slots, ten S3c controls, three F2.4 nested-submission controls"
+}

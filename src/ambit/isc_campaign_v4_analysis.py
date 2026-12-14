@@ -40,6 +40,8 @@ def credit(operation: dict, calls: dict, job_calls: dict, *, launcher_evidence: 
         candidates = set(owners) if placed else set()
     if len(candidates) == 1 and candidates <= calls.keys():
         return next(iter(candidates)), "unique"
+    if operation.get("inheritance_ambiguity"):
+        return None, "ambiguous"
     return None, "ambiguous" if len(candidates) > 1 else "unresolved"
 
 

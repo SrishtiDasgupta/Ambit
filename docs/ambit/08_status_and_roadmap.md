@@ -1,5 +1,13 @@
 # AMBIT Implementation Status and Roadmap
 
+## Step-scoped inherited attribution, 14 December 2026
+
+Verified batch-step descendants inherit without the broad outside-launcher veto. Numbered-step descendants require their own launcher mapping. External launchers use their witnessed call and unidentified launchers remain unknown. The inherited-call rule no longer reads launcher/job time bounds. The Q3 projection uses the same scope distinction. Retained comparison outputs preserve the preceding conservative result separately. [Report](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)
+
+## Identifier-only external-launch exclusion, 14 December 2026
+
+The analysis reader retains external launcher candidates that earlier code removed by comparing native wall-time bounds with Slurm Start and End. Remaining candidates withhold inherited edges with reason ambiguous. The replay compares the original guard from 47d124f9 with the corrected guard using the same current decoders and scorer. Results and per-case, per-question differences are retained separately. [Replay report](../../review/isc27_v4/stage_h/identifier_only_inheritance/summary.md)
+
 ## Campaign thread-group replay, 12 December 2026
 
 The campaign reader now follows Linux thread-group identity through a nonleader exec. Round 1 LAMMPS call chatcmpl-tool-9d20d0c1352260e9 recovers all twelve foreground executions. The accepted worker attribution already followed the corroborated handovers in the retained rounds 1–3 LAMMPS job-host traces. [Replay and limits](../../review/isc27_v4/stage_campaign/round4/process_model/README.md)

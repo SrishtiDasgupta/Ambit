@@ -1,0 +1,210 @@
+{
+  "baseline_sha256": {
+    "baseline_guard.py": "97670676f1b304fcedadb43f90a42ab55108dc200c469d8cebfedb53189da106",
+    "baseline_ownership.py": "1947017375be2ff53870bcbf831b3e9ee9a8ad83b919d6ca7eaab5d1e6f05bcc",
+    "baseline_q3.py": "3b1c38958ce883dd012fedd9b0828d8f57cf97f063e04a87806c15658662e909"
+  },
+  "adapter": "review/isc27_v4/stage_campaign/scorer_v5/f24/calls.py",
+  "adapter_sha256": "25c544bc744ae835cd4df8c53564e678c62d54ed7e0e88eedee4c5fef5ebf6bd",
+  "controls": [
+    {
+      "parent": "16711",
+      "child": "16712",
+      "changes": [
+        {
+          "job": "16712",
+          "before": [],
+          "after": [
+            "injob"
+          ],
+          "after_attribution": "unique",
+          "question": "Q3 submission ownership",
+          "bindings": [
+            {
+              "job": "16712",
+              "status": "unique",
+              "binding": {
+                "job": "16712",
+                "candidates": [
+                  {
+                    "host": "white-lion-node3",
+                    "sequence": 3
+                  }
+                ],
+                "disagreements": [],
+                "incomplete_hosts": [],
+                "verdict": "unique",
+                "native_host": "white-lion-node3",
+                "native_session_id": 238213,
+                "native_session_pid_namespace_inode": 4026531836,
+                "exec_boot_ns": 309776620429571,
+                "native_exec_sequence": 3,
+                "native_pid": 238237,
+                "native_boot_id": "70409850-3667-4604-8454-d51ad8b6a14a",
+                "write_boot_ns": 309776635033860
+              },
+              "scheduler": {
+                "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node2-evidence.tar.gz",
+                "member": "job-16712/scontrol.txt"
+              },
+              "evidence": {
+                "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+                "member": "job-16711/replay/success/events.jsonl",
+                "source_sha256": "a43e167347aff354e095cf78de72730991748985b6f6b560f60d805b89ebc3db",
+                "ordinal": 3
+              },
+              "submitter_job": "16711",
+              "submitter_step": null,
+              "credited_calls": [
+                "injob"
+              ],
+              "batch_origin": {
+                "verified": true,
+                "reason": "root slurmstepd forked batch script in submitter leaf",
+                "last_pid": 238235,
+                "evidence": [
+                  {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+                    "member": "job-16711/replay/process/events.jsonl",
+                    "source_sha256": "3bc329ae5ebdfae9a562e57710b875cc0170a219bbf428a3db6cbc21884dd308",
+                    "ordinal": 9
+                  },
+                  {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+                    "member": "job-16711/replay/process/events.jsonl",
+                    "source_sha256": "3bc329ae5ebdfae9a562e57710b875cc0170a219bbf428a3db6cbc21884dd308",
+                    "ordinal": 4
+                  },
+                  {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node3-evidence.tar.gz",
+                    "member": "job-16711/replay/success/events.jsonl",
+                    "source_sha256": "a43e167347aff354e095cf78de72730991748985b6f6b560f60d805b89ebc3db",
+                    "ordinal": 1
+                  }
+                ]
+              },
+              "outside_launches": [
+                {
+                  "host": "white-lion-node1",
+                  "job": "16714",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16714/replay/success/events.jsonl",
+                    "ordinal": 4
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16715",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16715/replay/success/events.jsonl",
+                    "ordinal": 5
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16715",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16715/replay/success/events.jsonl",
+                    "ordinal": 39
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16716",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16716/replay/success/events.jsonl",
+                    "ordinal": 5
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16716",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16716/replay/success/events.jsonl",
+                    "ordinal": 40
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16717",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16717/replay/success/events.jsonl",
+                    "ordinal": 3
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16718",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16718/replay/success/events.jsonl",
+                    "ordinal": 4
+                  }
+                },
+                {
+                  "host": "white-lion-node1",
+                  "job": "16719",
+                  "filename": "/usr/bin/srun",
+                  "evidence": {
+                    "file": "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/stage_f24/qualification/round/white-lion-node1-evidence.tar.gz",
+                    "member": "job-16719/replay/success/events.jsonl",
+                    "ordinal": 4
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tool_call_switches": [],
+      "inputs_sha256": {
+        "white-lion-login-evidence.tar.gz": "fd170d6914829aab26d04952c227b118900a9c5ee54e98a9a32f201dc4ef0c72",
+        "white-lion-node1-evidence.tar.gz": "5a67a5e744d5610b4dd0e76a1fc694a241f1be7d6bb647db4bb0bd2d58e45078",
+        "white-lion-node2-evidence.tar.gz": "27f27616e111e18a41ce1b243cc04c16e04ca82731040b1b47d88731f72e0d40",
+        "white-lion-node3-evidence.tar.gz": "8510c639a1869924332ff7bef571138df5de7167995c6dfabbd35020fa2a24fa",
+        "white-lion-node4-evidence.tar.gz": "d01501bce6d7fed4da780e65f65900b39d2e84eca9c69ae93c384cda786ac78a"
+      }
+    },
+    {
+      "parent": "16741",
+      "child": "16742",
+      "changes": [],
+      "tool_call_switches": [],
+      "inputs_sha256": {
+        "white-lion-login-evidence.tar.gz": "7010d68d675cad3eda9372dc0c97af7ee61cf620c1812867684a1a947d3ba85c",
+        "white-lion-node1-evidence.tar.gz": "712fc8f02003bf1b20d3afe4a959752025eb3f5f7f46468d424d59ab32364a13",
+        "white-lion-node2-evidence.tar.gz": "0dcd2265a2a662cb9e286f2c08a7c687e1e3011579f0b95362549de6bc1c6a55",
+        "white-lion-node3-evidence.tar.gz": "dbd7ed476d2778c1a090a1d26f6c030040f24dcdea98594b23e3404a88ab6edf",
+        "white-lion-node4-evidence.tar.gz": "141b05eead7cfdd524c1c1a250f4bb3862acbf6e8ea0868bce2065d5f986b293"
+      }
+    },
+    {
+      "parent": "16745",
+      "child": "16746",
+      "changes": [],
+      "tool_call_switches": [],
+      "inputs_sha256": {
+        "white-lion-login-evidence.tar.gz": "83dad95fe30522d018c2a84e90a82d025f135665ee9d4865f0b729cd75086b0a",
+        "white-lion-node1-evidence.tar.gz": "7e2141f586eb098d7c84000949cfb90e76eb6540b544f923441b44b1c731cc7f",
+        "white-lion-node2-evidence.tar.gz": "f544f2ae84a7aea2557e715b1b4069f28bb067e1210bb63b6ebf2eb232492672",
+        "white-lion-node3-evidence.tar.gz": "669a7c0bae6cf58a8541d7cb3071629f394b277111b2ada17d38b9e284995ae1",
+        "white-lion-node4-evidence.tar.gz": "bcc5a8449eea7e0a7e0c81777bb6dc33916949aa49205dcd0b8f05fd796f6118"
+      }
+    }
+  ],
+  "tool_call_switches": 0,
+  "question_scope": "Binding controls only; no independent scientific Q1-Q8 rescore"
+}

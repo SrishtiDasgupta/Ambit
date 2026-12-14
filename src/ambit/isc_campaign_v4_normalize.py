@@ -420,8 +420,10 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
     return output, list(submission_witnesses(records)), notices
 
 
-def link_submissions(jobs, snapshots, native, operations, archive_failures, *, strict_tree=False) -> tuple[dict, dict, list, dict]:
+def link_submissions(jobs, snapshots, native, operations, archive_failures, *, strict_tree=False,
+                     ambiguities: dict | None = None) -> tuple[dict, dict, list, dict]:
     exec_ids, binding_rows, by_job = {}, [], {}
+    ambiguous = ambiguities if ambiguities is not None else {}
     for job in jobs:
         identifier = job["job"]
         proofs = native.get(identifier, [])
@@ -455,19 +457,24 @@ def link_submissions(jobs, snapshots, native, operations, archive_failures, *, s
         process["batch_origin"] = batch_origin(process, operations)
         if scope in job_rows and scope not in external:
             external[scope] = outside_launches(job_rows[scope], operations)
-    links = submission_owners(by_job, external, strict_tree=strict_tree)
+    links = submission_owners(by_job, external, strict_tree=strict_tree, ambiguities=ambiguous)
     for row in binding_rows:
         job = row["job"]
         if job in by_job:
             scope, process = by_job[job]
             row.update(submitter_job=scope, submitter_step=process["step"], credited_calls=links.get(job, []),
                        batch_origin=process.get("batch_origin"), outside_launches=external.get(scope))
+            if (job, None) in ambiguous and not links.get(job):
+                row.update(attribution_status="ambiguous", attribution_reason="ambiguous",
+                           inheritance_evidence=ambiguous[job, None])
     return links, exec_ids, binding_rows, by_job
 
 
-def submission_owners(by_job: dict, external: dict, *, strict_tree=False, allocation_seeds=None) -> dict:
+def submission_owners(by_job: dict, external: dict, *, strict_tree=False, allocation_seeds=None,
+                      ambiguities: dict | None = None) -> dict:
     """Propagate only exact submission execs obtained from uniquely bound scopes."""
     links = dict(allocation_seeds or {})
+    ambiguous = ambiguities if ambiguities is not None else {}
     remaining = set(by_job)
     while remaining:
         credited = set()
@@ -476,13 +483,18 @@ def submission_owners(by_job: dict, external: dict, *, strict_tree=False, alloca
             if scope is None:
                 owners = process["executor_calls"]
             elif process.get("verified_job_scope") == scope:
-                placed = process.get("tree") if strict_tree else (process.get("batch_origin") or {}).get("verified")
-                if not placed:
-                    continue
-                if "launcher_step_calls" in process:
-                    owners = process["launcher_step_calls"]
-                elif external.get(scope) == []:
+                tree = process.get("tree")
+                step = tree["step"] if tree else process.get("step")
+                batch = bool(tree and step == "batch") or (
+                    not strict_tree and step in (None, "batch")
+                    and (process.get("batch_origin") or {}).get("verified") is True)
+                if batch:
                     owners = links.get(scope, [])
+                elif tree and str(step).isdecimal():
+                    owners = process.get("launcher_step_calls", [])
+                    if not owners:
+                        ambiguous[job, None] = dict(reason="ambiguous", source_job=scope,
+                                                   source_step=str(step), missing="identified-step-launcher")
                 else:
                     continue
             else:
@@ -493,10 +505,26 @@ def submission_owners(by_job: dict, external: dict, *, strict_tree=False, alloca
         if not credited:
             break
         remaining -= credited
+    _inherit_ambiguities({(job, None): (scope, None) for job, (scope, _) in by_job.items()
+                          if scope is not None and job not in links}, ambiguous)
     return links
 
 
-def launcher_tree_owners(creators: dict, external: dict, decisions: list, operations: list) -> tuple[dict, dict]:
+def _inherit_ambiguities(parents: dict, ambiguities: dict) -> None:
+    """Retain the cause when a withheld creator edge blocks descendants."""
+    remaining = dict(parents)
+    while remaining:
+        inherited = {key: dict(ambiguities[parent], blocked_by=list(parent))
+                     for key, parent in remaining.items() if key not in ambiguities and parent in ambiguities}
+        if not inherited:
+            break
+        ambiguities.update(inherited)
+        for key in inherited:
+            remaining.pop(key)
+
+
+def launcher_tree_owners(creators: dict, external: dict, decisions: list, operations: list, *,
+                         ambiguities: dict | None = None) -> tuple[dict, dict]:
     """Resolve each authenticated edge through its source process, starting at enrolled calls."""
     images = defaultdict(list)
     for op in operations:
@@ -516,6 +544,7 @@ def launcher_tree_owners(creators: dict, external: dict, decisions: list, operat
 
     owners = {}
     pending = {}
+    ambiguous = ambiguities if ambiguities is not None else {}
     for key, proofs in sources.items():
         if len(proofs) != 1:
             continue
@@ -532,8 +561,6 @@ def launcher_tree_owners(creators: dict, external: dict, decisions: list, operat
             continue
         step = tree["step"]
         if step == "batch":
-            if submission and external.get(scope) != []:
-                continue
             parent = (scope, None)
         elif str(step).isdecimal():
             parent = (scope, str(step))
@@ -550,10 +577,17 @@ def launcher_tree_owners(creators: dict, external: dict, decisions: list, operat
         owners.update(resolved)
         for key in resolved:
             del pending[key]
+    for key, (parent, _) in pending.items():
+        if key not in ambiguous and str(parent[1]).isdecimal():
+            ambiguous[key] = dict(reason="ambiguous", source_job=parent[0],
+                                  source_step=parent[1], missing="identified-step-launcher")
+    _inherit_ambiguities({key: parent for key, (parent, _) in pending.items()}, ambiguous)
 
     for decision in decisions:
         key = (decision["job"], decision.get("step") if decision["edge"] == "step" else None)
         decision["calls"] = owners.get(key, []) if decision["status"] == "unique" else []
+        if key in ambiguous and not decision["calls"]:
+            decision.update(attribution_status="ambiguous", attribution_reason="ambiguous")
     return ({job: calls for (job, step), calls in owners.items() if step is None},
             {key: calls for key, calls in owners.items() if key[1] is not None})
 
@@ -1103,8 +1137,10 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
             if prospective:
                 e1_decisions.append(dict(job=job, edge="E1-guard", status="pass" if all(v == "pass" for v in protected) else "unresolved", guards=protected,
                                                environment=environments.get(job, {"status": "missing-job-environment"})))
-    links, execs, bindings, creators = link_submissions(jobs, snapshots, native, operations, failures,
-                                                       strict_tree=not historical)
+    inheritance_ambiguities = {}
+    links, execs, bindings, creators = link_submissions(
+        jobs, snapshots, native, operations, failures, strict_tree=not historical,
+        ambiguities=inheritance_ambiguities)
     if guarded:
         # Only a single, independently bound print can exclude an exec from another allocation.
         verified_e1 = {}
@@ -1135,7 +1171,9 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 decision.update(status="incomplete-source", calls=[])
         external = {scope: outside_launches(job_inventory[scope], operations)
                     for scope, _ in creators.values() if scope in job_inventory}
-        links, step_edges = launcher_tree_owners(creators, external, launcher_decisions, operations)
+        inheritance_ambiguities = {}
+        links, step_edges = launcher_tree_owners(
+            creators, external, launcher_decisions, operations, ambiguities=inheritance_ambiguities)
         allocation_edges = {d["job"] for d in launcher_decisions
                             if d["edge"] == "allocation" and d["status"] == "unique"}
         launcher_decisions.extend(e1_decisions)
@@ -1148,7 +1186,15 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 row["credited_calls"] = links.get(row["job"], [])
         bindings.extend(launcher_decisions)
     from .isc_campaign_v4_analysis import credit
+    for row in bindings:
+        if (row["job"], None) in inheritance_ambiguities and not links.get(row["job"]):
+            row.update(attribution_status="ambiguous", attribution_reason="ambiguous",
+                       inheritance_evidence=inheritance_ambiguities[row["job"], None])
     for operation in operations:
+        step = (operation.get("tree") or {}).get("step")
+        key = (operation["job"], str(step) if guarded and str(step).isdecimal() else None)
+        if operation.get("tree") and key in inheritance_ambiguities:
+            operation["inheritance_ambiguity"] = inheritance_ambiguities[key]
         operation["attributed_job"] = operation["job"] if operation.get("tree") else None
         operation["call"], operation["attribution"] = credit(operation, calls, links)
     from .isc_campaign_witnesses import classify, login_execs, attach_witnesses, submission_witnesses as independent_submissions, checker_pins, checker_outputs, receipt_owners

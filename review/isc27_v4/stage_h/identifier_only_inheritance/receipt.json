@@ -1,0 +1,21 @@
+{
+  "scenario_cases": 35,
+  "additional_controls": 3,
+  "operations_compared": 1143655,
+  "attributed_to_ambiguous": 0,
+  "control_bindings_revoked": 1,
+  "changed_question_cells": 0,
+  "different_tool_call_switches": 0,
+  "outputs_sha256": {
+    "replay.py": "4281dd9d4264ad1f87948330f60bf94a18a68172def4822bae8b71e323d335c9",
+    "replay_controls.py": "05aa4e8791db317d75a8dd4a829d988ec2f9b3f57660d4cf9bd9883146196610",
+    "summarize.py": "026fa1daadec1430ac1d5f290fe96b778b581a210dc6f1b713c1f83951c588d0",
+    "scenario_results.json": "abd068ce99198b5e9bc061c37f48ef5221441736ec0eacbdf973af6a9c4b7251",
+    "scenario_receipt.json": "4fdd8c90e947764e8db40ad7e9bb1b02adcc69c3e08c515e49cfd8ad928615e3",
+    "control_results.json": "a087aef771c7241b29d1463dcb2c481e0683d2210fa510747fdadf7d85f22854",
+    "questions.csv": "342307a3d741293cf9a3dffd61ef5c91659201c68e4ddae4489e2f94977d3af3",
+    "summary.md": "6142a133b0dbfe5317be4581ae1e156de2be313488bc5840271487fae8fe3801",
+    "tests.log": "e08101ba0b20657f40b7d96d65bfe0792cec9b19910f65447db66a734b7ba393"
+  },
+  "scope": "25 frozen scenario slots, ten S3c controls, three F2.4 nested-submission controls"
+}

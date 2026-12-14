@@ -1,5 +1,13 @@
 # AMBIT Production Readiness and Release Gates
 
+## Step-scoped inherited attribution, 14 December 2026
+
+The userspace correction scopes inheritance to the verified batch branch or the identified numbered-step launcher. The same rule is applied in the Q3 submission projection. Verification covers the 35 retained scenario/S3c cases, three F2.4 submission controls and portable positive and negative controls for batch, internal step, external step, missing receipt and adopted SSH. The report distinguishes native job-ID binding from inherited call ownership. [Replay and limits](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)
+
+## Identifier-only external-launch exclusion, 14 December 2026
+
+The userspace correction removes wall-time candidate elimination from inherited call ownership. Regression tests cover both ownership composers, late and early external launchers, dependent ambiguity and independent step ownership. The retained replay covers 25 frozen scenario slots, ten S3c controls and three F2.4 submission controls. Broader campaign and E2b effects require their own replay. [Evidence and limitations](../../review/isc27_v4/stage_h/identifier_only_inheritance/summary.md)
+
 ## Campaign thread-group replay, 12 December 2026
 
 The offline thread-group replay uses the existing fork, exec and exit streams. Keep the historical qualification, the nine campaign rescoring packets and the worker handover audit together when citing coverage. Job 16773 has a partial worker observation window. Round 4 jobs 16796 and 16798 lack a worker replay in the sealed packet. [Replay and limits](../../review/isc27_v4/stage_campaign/round4/process_model/README.md)

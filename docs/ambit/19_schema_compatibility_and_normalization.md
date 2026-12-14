@@ -1,5 +1,13 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Step-scoped inherited attribution, 14 December 2026
+
+Batch-step ancestry inherits the allocation owner when its verified branch remains in the batch leaf cgroup. Numbered-step ancestry follows the independently identified step launcher. A launcher inside the job tree inherits through that tree, an outside launcher uses its own witnessed call, and a missing launcher edge leaves ownership unknown. The native receipt and live Slurm SrunHost:Pid establish the step-launcher mapping. External-launch inventories serve diagnostics and have no timestamp predicates. This refines the earlier broad candidate veto. [Comparison and scope](../../review/isc27_v4/stage_h/scoped_inheritance/summary.md)
+
+## Identifier-only external-launch exclusion, 14 December 2026
+
+The campaign reader retains external srun, salloc and sattach candidates regardless of their calibrated wall-time separation from a Slurm job interval. Remaining candidates withhold inherited ownership as ambiguous. Derived binding rows expose attribution_status, attribution_reason and inheritance_evidence. A dependent operation can carry inheritance_ambiguity and an ambiguous attribution result. A unique native job-ID binding is retained separately from its unproven call owner. No native record schema changes. [Comparison and scope](../../review/isc27_v4/stage_h/identifier_only_inheritance/summary.md)
+
 ## Campaign thread-group replay, 12 December 2026
 
 The campaign reader identifies a process by its thread group within a host and boot, anchored to the observed group birth. The fork record carries parent and child task IDs. A member’s observed TID/TGID, or the kernel exec record pairing the former TID with the resulting leader PID, establishes membership. A witnessed nonleader exec preserves the original process birth. A leader exit can precede that transfer. Conflicting lifetimes give unknown. The frozen fork schema omits clone flags. [Replay and limits](../../review/isc27_v4/stage_campaign/round4/process_model/README.md)
