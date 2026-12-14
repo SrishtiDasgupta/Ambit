@@ -1029,6 +1029,9 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     launches, all_images = [], []
     calls, transcript, final = call_inventory(root, manifest, historical=historical, operator_journal=operator_journal, trial_id=trial.get("id"))
     jobs, snapshots = scheduler_inventory(root, manifest)
+    if client.get("receipts"):
+        from .isc_campaign_job_identity import scoped_receipts
+        client["receipts"] = scoped_receipts(client["receipts"], jobs)
     report_job_claims(jobs, final)
     operations, notices, native = [], [], defaultdict(list)
     network_clean = defaultdict(set)

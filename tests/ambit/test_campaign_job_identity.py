@@ -15,3 +15,12 @@ def test_missing_time_cannot_create_global_vertex_and_conflict_is_rejected():
     assert job_vertex('white-lion','10',['Unknown']) is None
     with pytest.raises(ValueError,match='multiple SubmitTime'):
         job_vertex('white-lion','10',['2026-12-01T10:00:00','2026-12-13T10:00:00'])
+
+
+def test_receipt_from_previous_use_of_same_job_number_cannot_supply_an_owner():
+    from src.ambit.isc_campaign_job_identity import scoped_receipts
+    stamp='2026-12-13T10:00:00'
+    j=dict(job='10',job_key=job_vertex('white-lion','10',[stamp]))
+    def receipt(time):
+        return dict(status='received',job=10,job_snapshot=dict(rc=0,stdout='JobId=10 SubmitTime='+time))
+    assert [r['status'] for r in scoped_receipts([receipt(stamp),receipt('2026-12-01T10:00:00')],[j])]==['received','unverified-job-generation']
