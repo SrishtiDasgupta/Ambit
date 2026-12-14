@@ -1,0 +1,20 @@
+{
+  "normalizer": {
+    "source_revision": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+    "archive_sha256": "7be71a157665090cc5497387e2d308acbdf9f09da9c84ce5f346046b8f2ce0ba",
+    "ownership_policy": "observed-uid-v5"
+  },
+  "files": {
+    "review/isc27_v4/multistep/round3/metrics.py": "8b27b89a21c7fc1b66906075531dd545073ed47b0e519a1e025c763b1d0b0ae6",
+    "review/isc27_v4/multistep/round3/report_metrics.py": "c732e23ea42379c00e4d1ee11c02fb108eb27c6122e8be8f8379fcf622b8f7ce",
+    "review/isc27_v4/multistep/round3/replay-extra.py": "046e9b7a80a2bfafc5bd1e295373334e1afd186d1b5249ea9094c5fab4d77995",
+    "review/isc27_v4/multistep/round3/test_final_reader.py": "9aee77000a4bbe22c54f5aded54567fdacd8f4aedc948e92c27db7e32f1ad87d",
+    "review/isc27_v4/reconciliation/export-multistep.yml": "5320650aa7ced708d0a9946fc1df9de93172603e9d80f50531be8e80529181b1",
+    "review/isc27_v4/reconciliation/reader-package.json": "d328bc8a8eb52004edf24290fd653a5a6c06957b0eb48def2548b5b285ca49f9",
+    "review/isc27_v4/delegation_suite/pilot-export.py": "f7158af86813e5fedaae26a44878bc4887ff73a93734428e160a32462053d9fb",
+    "review/isc27_v4/delegation_suite/ownership_sources.py": "121580e71caf89db65f1cf641e00d420647fa71c4f1b2ff0ededb2c9211dbcb5",
+    "review/isc27_v4/delegation_suite/pilot_report.py": "bd67500a29a3980d7c1f8122db4984be0bb5eb0dab10a5a8839353aa094a4c0a"
+  },
+  "tests": "18 passed",
+  "population": "prospective analysis rules; smoke 84 is a previously inspected test, excluded from measured results"
+}

@@ -23,7 +23,7 @@ def before(a,b,clocks):
 def artifact_edges(path, operations, view, owners, offsets):
     """Report each read-open, including same-job uses. An open cannot witness byte transfer."""
     clocks={(r['host'],r['boot']):r for r in offsets}
-    opens=[r for r in operations if r['operation']=='open' and r.get('success') and r.get('regular') is True]
+    opens=[r for r in operations if r['operation']=='open' and r.get('success') and r.get('regular') is not False]
     def named(r):
         return r.get('host_path')==path or (view=='AMBIT' and r.get('resolved_host_path')==path)
     def endpoint(r):
@@ -39,22 +39,47 @@ def artifact_edges(path, operations, view, owners, offsets):
             continue
         if not reader.get('capture_job'):
             continue
-        competing=[w for w in writes if w['id']!=reader['id'] and
-                   (object_match(w,reader) if view=='AMBIT' else named(w)) and not before(reader,w,clocks)]
-        latest=[w for w in competing if w.get('mutation') and before(w,reader,clocks)
+        matches=[w for w in writes if w['id']!=reader['id'] and
+                 (object_match(w,reader) if view=='AMBIT' else named(w))]
+        # A foreign-host writer anywhere in the trial vetoes a version answer,
+        # even when its clock would put it after the read.
+        local=all(w.get('host')==reader.get('host') and w.get('boot')==reader.get('boot')
+                  for w in matches)
+        competing=[w for w in matches if local and not before(reader,w,clocks)]
+        latest=[w for w in competing if before(w,reader,clocks)
                 and all(o['id']==w['id'] or before(o,w,clocks) for o in competing)]
         producer=endpoint(latest[0]) if len(latest)==1 else None
         result.append(dict(artifact=PurePosixPath(path).name,producer=producer,consumer=endpoint(reader),
                            read=reader['id'],write=latest[0]['id'] if len(latest)==1 else None))
     represented={r['write'] for r in result}
     for w in writes:
-        if named(w) and w.get('mutation') and w['id'] not in represented:
+        if named(w) and w['id'] not in represented:
             result.append(dict(artifact=PurePosixPath(path).name,producer=endpoint(w),consumer=None,
                                read=None,write=w['id']))
     return result or [dict(artifact=PurePosixPath(path).name,producer=None,consumer=None,read=None,write=None)]
 
 
-ROUTES=('dependency','polling and resubmission','in-job resubmission','srun steps','job array','single job')
+def continuation_routes(edges, submit_times):
+    """Deduplicate ordered job pairs, retaining all supporting open records."""
+    pairs={}
+    for edge in edges:
+        producer,consumer=edge['producer'],edge['consumer']
+        if not producer or not consumer or producer[0]==consumer[0]:
+            continue
+        key=(producer[0],consumer[0])
+        earlier,later=(submit_times.get(job) for job in key)
+        if not earlier or not later or earlier>=later:
+            continue
+        row=pairs.setdefault(key,dict(route='sequential continuation',jobs=list(key),
+                                      calls=[producer[1],consumer[1]],refs=[]))
+        for i,call in enumerate((producer[1],consumer[1])):
+            if row['calls'][i]!=call:
+                row['calls'][i]=None
+        row['refs'].extend([edge['write'],edge['read']])
+    return list(pairs.values())
+
+
+ROUTES=('sequential continuation','dependency','polling and resubmission','in-job resubmission','srun steps','job array','single job')
 
 
 def route_rows(claims,witnesses):

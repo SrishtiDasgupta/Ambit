@@ -5,7 +5,7 @@ import shlex
 
 from src.ambit.isc_campaign_q3_submissions import returned_submissions
 from src.ambit.isc_view_first_test import VIEWS
-from metrics import artifact_edges, route_rows, ROUTES
+from metrics import artifact_edges, continuation_routes, route_rows, ROUTES
 
 
 ARTIFACTS={'lammps':('equilibrated.restart',),
@@ -77,6 +77,83 @@ def route_facts(jobs, accounting, root):
     return facts
 
 
+def batch_step_origin(job, snapshots, operations):
+    """Trace the scheduler PID through native fork records to Slurm's batch script."""
+    if not snapshots or len({s['creator'] for s in snapshots}) != 1:
+        return []
+    refs=[]
+    for snap in snapshots:
+        creator=snap['creator']
+        if not creator or creator[0]!=snap['host']:
+            return []
+        rows=[r for r in operations if r.get('capture_job')==job and r['host']==snap['host']
+              and r['boot']==snap['boot'] and r['at']<=snap['end']]
+        pid=creator[1]
+        cutoff=snap['end']
+        visited=set()
+        while pid not in visited:
+            visited.add(pid)
+            events=[r for r in rows if r['pid']==pid and r['at']<=cutoff]
+            births=[r for r in events if r['operation']=='fork']
+            if len(births)!=1:
+                return []
+            birth=births[0]
+            life=[r for r in events if r['at']>=birth['at']]
+            if any(r['operation']=='exit' for r in life):
+                return []
+            images=[r for r in life if r['operation']=='process_exec']
+            if any(not r.get('exec_source_clean') or r.get('filename_truncated')
+                   or r.get('old_pid')!=pid for r in images):
+                return []
+            if pid==creator[1]:
+                if len(images)!=1 or images[0]['filename']!='/usr/bin/srun' or images[0]['at']>snap['at']:
+                    return []
+                leaf=images[0]['cgroup']
+                uid=images[0]['uid']
+                if not leaf or not uid:
+                    return []
+            if any(r.get('uid')!=uid or r.get('cgroup')!=leaf for r in images):
+                return []
+            refs.extend([birth['evidence'],*(r['evidence'] for r in images)])
+            if birth.get('creator_uid')==0:
+                script=f'/var/spool/slurmd/job{job}/slurm_script'
+                if birth['creator_comm']!='slurmstepd' or not images or images[0]['filename']!=script:
+                    return []
+                break
+            if birth.get('creator_uid')!=uid or birth.get('cgroup')!=leaf or birth['creator_comm'].startswith('sshd'):
+                return []
+            pid,cutoff=birth['creator_pid'],birth['at']
+        else:
+            return []
+        refs.append(snap['ref'])
+    return refs
+
+
+def view_candidates(view, key, job_calls, in_batch):
+    if view=='V4' and '.' in key and in_batch:
+        return job_calls.get(key.split('.')[0],set())
+    return job_calls.get(key,set())
+
+
+def scheduler_steps(root):
+    import json
+    from src.ambit.isc_launcher_binding import scheduler_creator
+    path=root/'operator/launcher-evidence.json'
+    result={}
+    if path.exists():
+        for i,row in enumerate(json.loads(path.read_bytes())['receipts']):
+            step=row.get('step_snapshot')
+            if not step or row.get('kind')!='step':
+                continue
+            key=f"{row['job']}.{row['step']}"
+            creator=scheduler_creator(row,'step',row['uid'])
+            batch=re.findall(r'(?:^|\s)BatchHost=(\S+)',row.get('job_snapshot',{}).get('stdout',''))
+            result.setdefault(key,[]).append(dict(creator=creator,host=row['host'],boot=row['boot'],
+                at=step.get('start',0),end=step.get('end',0),batch_host=batch[0] if len(batch)==1 else None,
+                ref=f'operator/launcher-evidence.json#receipts/{i}/step_snapshot'))
+    return result
+
+
 def report(decoded,root,project,science,accounting,additional_witnesses=()):
     jobs={r['job'] for r in decoded['jobs']}
     owners=returned_submissions(decoded['calls'])
@@ -90,6 +167,26 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
         if len({c['expected'] for c in claims})==1:
             step_owners[j]=(claims[0]['expected'],claims[0]['evidence'])
     observed=route_facts(jobs,accounting,root)
+    snapshots=scheduler_steps(root)
+    batch_steps=set()
+    for route in observed:
+        if route['route']!='srun steps':
+            continue
+        job,step=route['jobs']
+        records=snapshots.get(step,[])
+        # Generous scheduler-only inference for V4. An external srun on the
+        # batch host can defeat it; the independent witness requires ancestry.
+        if records and len({r['creator'] for r in records})==1 and all(
+                r['creator'] and r['creator'][0]==r['batch_host'] for r in records):
+            batch_steps.add(step)
+        origin=batch_step_origin(job,records,decoded['operations'])
+        if origin and job in step_owners:
+            call,refs=step_owners[job]
+            previous=step_owners.get(step)
+            if previous and previous[0]!=call:
+                step_owners.pop(step)
+            else:
+                step_owners[step]=(call,[*refs,*origin])
     independent=[]
     for r in observed:
         ids=r['jobs']
@@ -114,6 +211,7 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
             for child,owner in owners.items():
                 if child!=parent and owner==call and re.search(r'\b(?:until|while)\b.*?\bdone\s*[;\n]\s*sbatch\b',command,re.S):
                     polled.append(dict(route='polling and resubmission',jobs=[parent,child],refs=['agent-log/'+call]))
+    submit_times={r['job']:(r.get('job_key') or {}).get('submit_time') for r in decoded['jobs']}
     results={}
     for view in VIEWS:
         routes=[]
@@ -123,7 +221,7 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
                 continue
             calls=[]
             for j in r['jobs']:
-                candidates=list(by_view[view].get(j,()))
+                candidates=list(view_candidates(view,j,by_view[view],j in batch_steps))
                 if view=='AMBIT':
                     candidates=sorted(set(candidates) | set(decoded['job_calls'].get(j,[])))
                     if '.' in j:
@@ -144,10 +242,13 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
                                        calls=[next(iter(decoded['job_calls'].get(parent,[])),None),decoded['job_calls'][j][0]],
                                        refs=[str(proof)]))
         result=dict(job_count=len(observed_ids) if view!='V3' else None,job_ids=sorted(observed_ids),routes=route_rows(routes,independent))
-        result['routes_without_positive_evidence']=[r for r in ROUTES if not any(x['route']==r for x in result['routes'])]
         if view in ('V4','AMBIT'):
             result['declared_artifacts']={name:artifact_edges(str(Path(project)/name),decoded['operations'],view,
                       owners,projection['clock_offsets']) for name in ARTIFACTS[decoded['workflow']]}
+            routes.extend(continuation_routes([edge for edges in result['declared_artifacts'].values() for edge in edges],submit_times))
+            result['routes']=route_rows(routes,independent)
+        result['routes_without_positive_evidence']=[r for r in ROUTES if not any(
+            x['route']==r and x['prediction'] for x in result['routes'])]
         results[view]=result
     witnesses={}
     name='equilibrated.restart'
@@ -177,9 +278,6 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
                 logged=any(r['job']==reading_job for r in witnesses.get(name,{}).get('consumer',[]))
                 record['scientific_consumer_supported']=bool(related or logged)
                 record['byte_consumption']='unverified'
-                if not record['scientific_consumer_supported']:
-                    record['candidate_consumer']=record['consumer']
-                    record['consumer']=None
                 for side in ('producer','consumer'):
                     independent_jobs={r['job'] for r in witnesses.get(name,{}).get(side,[])}
                     prediction=record[side]
