@@ -1,0 +1,50 @@
+- hosts: head:login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - assert: {that: ["ansible_play_hosts_all | length == 19"]}
+    - command: realpath /etc/slurm/slurm.conf
+      register: conf
+      changed_when: false
+    - lineinfile:
+        path: '{{ conf.stdout }}'
+        regexp: '(?i)^\s*EnforcePartLimits\s*='
+        line: EnforcePartLimits=ALL
+        backup: true
+      throttle: 1
+    - command: scontrol reconfigure
+      run_once: true
+      delegate_to: white-lion-mgmt
+    - command: scontrol show config
+      register: cfg
+      changed_when: false
+      failed_when: "cfg.rc != 0 or cfg.stdout is not search('(?im)^EnforcePartLimits\\s*=\\s*ALL\\s*$')"
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue_result
+      failed_when: queue_result.rc != 0 or queue_result.stdout != ''
+    - command: scontrol update PartitionName=ambit MaxTime=00:20:00
+    - command: scontrol show partition ambit -o
+      register: partition
+      failed_when: "'MaxTime=00:20:00 ' not in partition.stdout"
+    - command:
+        argv: [runuser,-u,user_srishti,--,sbatch,--parsable,-p,ambit,--time=120,--job-name=operator-limit-120,--wrap,/usr/bin/true]
+      register: long_job
+      failed_when: false
+    - command: 'scancel {{ long_job.stdout }}'
+      when: "long_job.rc == 0 and long_job.stdout is match('^[0-9]+$')"
+    - assert: {that: ["long_job.rc != 0", "long_job.stderr is search('(?i)time limit|partition limit|invalid time')"]}
+    - debug: var=long_job.stderr
+    - command:
+        argv: [runuser,-u,user_srishti,--,sbatch,--parsable,--wait,-p,ambit,--time=15,--job-name=operator-limit-15,--output=/dev/null,--wrap,/usr/bin/true]
+      register: short_job
+    - command: 'sacct -XnP -j {{ short_job.stdout }} -o JobIDRaw,TimeLimit,State,ExitCode'
+      register: result
+      retries: 5
+      delay: 2
+      until: "'COMPLETED|0:0' in result.stdout"
+    - debug: var=result.stdout

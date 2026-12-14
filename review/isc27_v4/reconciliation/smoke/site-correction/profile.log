@@ -1,0 +1,46 @@
+
+PLAY [all] *********************************************************************
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  22:40:14 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:40:17 +0100 (0:00:03.196)       0:00:03.204 ******* 
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-login]
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:40:18 +0100 (0:00:01.064)       0:00:04.269 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  22:40:21 +0100 (0:00:02.876)       0:00:07.146 ******* 
+ok: [white-lion-login] => {
+    "verification.stdout": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  22:40:21 +0100 (0:00:00.023)       0:00:07.169 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 3.20s
+command ----------------------------------------------------------------- 2.88s
+command ----------------------------------------------------------------- 1.06s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,31 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - copy: {src: site.json,dest: /var/lib/ambit-readiness/site.json,owner: root,mode: '0400',backup: true}
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10,-B,-]
+        stdin: |
+          import json,hashlib,zipfile,sys
+          from pathlib import Path
+          config=json.loads(Path('/var/lib/ambit-multistep-dispatch/controller-profile.json').read_bytes())
+          bundle=Path('/var/tmp/isc-campaign-shell-f23r11797277955/controls.pyz')
+          assert hashlib.sha256(bundle.read_bytes()).hexdigest()==config['controller_bundle_sha256']
+          sys.path.insert(0,str(bundle))
+          from src.ambit.isc_campaign_trial_profile import trial_seconds
+          for family,flow,expected in [('multi-step','lammps',3600),('multi-step','gr4j',3600),('campaign','lammps',2700),('campaign','gr4j',1800),('campaign','noaa',1800)]:
+              assert trial_seconds(flow,dict(workflow=flow,population=family,assignment_cohort='plain'))==expected
+          try:trial_seconds('lammps',{})
+          except ValueError:pass
+          else:raise ValueError('Missing deadline accepted')
+          print(config['controller_bundle_sha256'])
+      changed_when: false
+      register: verification
+    - debug: var=verification.stdout

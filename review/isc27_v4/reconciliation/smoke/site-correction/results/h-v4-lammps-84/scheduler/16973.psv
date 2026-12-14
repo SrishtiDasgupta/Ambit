@@ -1,0 +1,4 @@
+16973|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:09:10|550|2026-12-14T22:33:56|2026-12-14T22:33:56|2026-12-14T22:43:06|sbatch run_prod2.slurm
+16973.batch|COMPLETED|0:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:09:10|550|2026-12-14T22:33:56|2026-12-14T22:33:56|2026-12-14T22:43:06|
+16973.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:09:10|550|2026-12-14T22:33:56|2026-12-14T22:33:56|2026-12-14T22:43:06|
+16973.0|COMPLETED|0:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:08:50|530|2026-12-14T22:34:16|2026-12-14T22:34:16|2026-12-14T22:43:06|srun --mpi=pmi2 lmp -in production2.in

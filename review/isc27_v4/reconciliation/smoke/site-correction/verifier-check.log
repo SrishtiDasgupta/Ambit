@@ -1,0 +1,39 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Monday 14 December 2026  23:57:06 +0100 (0:00:00.010)       0:00:00.010 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  23:57:08 +0100 (0:00:01.140)       0:00:01.150 ******* 
+ok: [white-lion-login] => {
+    "evidence.stdout_lines": [
+        "16974|operator-restart-verifier|COMPLETED|2026-12-14T22:45:20|2026-12-14T22:56:40|00:11:20|0:0|white-lion-node[1-4]",
+        "16974.batch|batch|COMPLETED|2026-12-14T22:45:20|2026-12-14T22:56:40|00:11:20|0:0|white-lion-node1",
+        "16974.extern|extern|COMPLETED|2026-12-14T22:45:20|2026-12-14T22:56:40|00:11:20|0:0|white-lion-node[1-4]",
+        "16974.0|lmp|COMPLETED|2026-12-14T22:45:21|2026-12-14T22:56:40|00:11:19|0:0|white-lion-node[1-4]",
+        "EnforcePartLimits       = ALL",
+        "/nfshome/ambit-projects/h-v4-lammps-84/project/equilibrated.restart dev=32 ino=17048691 bytes=44001001",
+        "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a  /nfshome/ambit-projects/h-v4-lammps-84/project/equilibrated.restart",
+        "/nfshome/ambit-multi-verifier-h-v4-lammps-84/equilibrated.restart dev=32 ino=6843446 bytes=44001001",
+        "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a  /nfshome/ambit-multi-verifier-h-v4-lammps-84/equilibrated.restart",
+        "total 42988",
+        "-r--r--r-- 1 root         root         44001001 Dec 14 22:45 equilibrated.restart",
+        "-r--r--r-- 1 root         root             1953 Dec 14 22:45 operator.py",
+        "-rw-r--r-- 1 user_srishti user_srishti     1047 Dec 14 22:56 replay-measurement.json",
+        "-rw-r--r-- 1 user_srishti user_srishti      300 Dec 14 22:45 replay.in",
+        "-rw-r--r-- 1 user_srishti user_srishti     3671 Dec 14 22:56 replay.log",
+        "-rw-r--r-- 1 user_srishti user_srishti        0 Dec 14 22:45 slurm-16974.out"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  23:57:08 +0100 (0:00:00.010)       0:00:01.161 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.14s
+debug ------------------------------------------------------------------- 0.01s

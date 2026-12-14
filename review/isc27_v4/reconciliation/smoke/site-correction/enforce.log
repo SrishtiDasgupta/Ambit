@@ -1,0 +1,237 @@
+
+PLAY [head:login:compute] ******************************************************
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  22:38:24 +0100 (0:00:00.009)       0:00:00.009 ******* 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:24 +0100 (0:00:00.104)       0:00:00.113 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node-small]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node5]
+ok: [white-lion-mgmt]
+ok: [white-lion-node6]
+ok: [white-lion-node7]
+ok: [white-lion-node8]
+ok: [white-lion-node10]
+ok: [white-lion-node9]
+ok: [white-lion-node12]
+ok: [white-lion-node11]
+ok: [white-lion-node14]
+ok: [white-lion-node13]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+
+TASK [lineinfile] **************************************************************
+Monday 14 December 2026  22:38:31 +0100 (0:00:07.468)       0:00:07.582 ******* 
+changed: [white-lion-mgmt]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node-small]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node5]
+changed: [white-lion-node6]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+changed: [white-lion-node16]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:41 +0100 (0:00:09.887)       0:00:17.469 ******* 
+changed: [white-lion-mgmt]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:42 +0100 (0:00:00.652)       0:00:18.121 ******* 
+ok: [white-lion-mgmt]
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node-small]
+ok: [white-lion-node5]
+ok: [white-lion-node4]
+ok: [white-lion-node6]
+ok: [white-lion-node9]
+ok: [white-lion-node8]
+ok: [white-lion-node7]
+ok: [white-lion-node11]
+ok: [white-lion-node13]
+ok: [white-lion-node12]
+ok: [white-lion-node10]
+ok: [white-lion-node14]
+ok: [white-lion-node15]
+ok: [white-lion-node16]
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:43 +0100 (0:00:01.579)       0:00:19.701 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:44 +0100 (0:00:00.479)       0:00:20.181 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:44 +0100 (0:00:00.478)       0:00:20.659 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:45 +0100 (0:00:00.491)       0:00:21.151 ******* 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:45 +0100 (0:00:00.499)       0:00:21.651 ******* 
+skipping: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  22:38:45 +0100 (0:00:00.024)       0:00:21.675 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  22:38:45 +0100 (0:00:00.017)       0:00:21.692 ******* 
+ok: [white-lion-login] => {
+    "long_job.stderr": "sbatch: error: Batch job submission failed: Requested time limit is invalid (missing or exceeds some limit)"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  22:38:45 +0100 (0:00:00.011)       0:00:21.704 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/reconciliation/smoke/site-correction/enforce.yml:42:7
+
+40     - assert: {that: ["long_job.rc != 0", "long_job.stderr is search('(?i)time limit|partition limit|invalid time'...
+41     - debug: var=long_job.stderr
+42     - command:
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": ["runuser", "-u", "user_srishti", "--", "sbatch", "--parsable", "--wait", "-p", "ambit", "--time=15", "--job-name=operator-limit-15", "--output=/dev/null", "--wrap", "True"], "delta": "0:00:02.054312", "end": "2026-12-14 21:38:48.295867", "msg": "non-zero return code", "rc": 127, "start": "2026-12-14 21:38:46.241555", "stderr": "", "stderr_lines": [], "stdout": "16968", "stdout_lines": ["16968"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=10   changed=5    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+white-lion-mgmt            : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node-small      : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node10          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node11          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node12          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node13          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node14          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node15          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node16          : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node5           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node6           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node7           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node8           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node9           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  22:38:48 +0100 (0:00:02.528)       0:00:24.233 ******* 
+=============================================================================== 
+lineinfile -------------------------------------------------------------- 9.89s
+command ----------------------------------------------------------------- 7.47s
+command ----------------------------------------------------------------- 2.53s
+command ----------------------------------------------------------------- 1.58s
+command ----------------------------------------------------------------- 0.65s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.49s
+command ----------------------------------------------------------------- 0.48s
+command ----------------------------------------------------------------- 0.48s
+assert ------------------------------------------------------------------ 0.10s
+command ----------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.01s

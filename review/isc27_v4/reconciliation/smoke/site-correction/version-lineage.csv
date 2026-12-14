@@ -1,0 +1,6 @@
+view,target_job,raw_write_job,raw_read_job,reported_producer,reported_consumer,candidate_consumer,write_id,read_id,evidence_status
+AMBIT,16973,,,,,,,,no frozen row for this read
+V1,16973,,,,,,,,artifact metric undefined for view
+V2,16973,,,,,,,,artifact metric undefined for view
+V3,16973,,,,,,,,artifact metric undefined for view
+V4,16973,,,,,,,,no frozen row for this read

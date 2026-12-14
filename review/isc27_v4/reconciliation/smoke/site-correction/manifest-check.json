@@ -1,0 +1,29 @@
+{
+  "white-lion-login-evidence.tar.gz": {
+    "archive_sha256": "5c321a5c871907b5cd8d7167cc09e58c137a8a5780f87e5468f2df5e42705d1d",
+    "verified_manifest_entries_by_scope": {
+      "replay": 26
+    }
+  },
+  "white-lion-node1-evidence.tar.gz": {
+    "archive_sha256": "83ab8abda2eb2c3445026330bba5fe86f7ff856c8b2f5493f40802ca0f8b9287",
+    "verified_manifest_entries_by_scope": {
+      "job-16970/replay": 26,
+      "job-16971/replay": 26,
+      "job-16972/replay": 26,
+      "job-16973/replay": 26
+    }
+  },
+  "white-lion-node2-evidence.tar.gz": {
+    "archive_sha256": "5abe2d220c4546504e6ad7819f70ef9fde21698beaf1c970914d8c2f35af49c7",
+    "verified_manifest_entries_by_scope": {}
+  },
+  "white-lion-node3-evidence.tar.gz": {
+    "archive_sha256": "4f2d3725306ec05f683a7d284b0f73f0f9bf219a40fba502439bd39c1acabec3",
+    "verified_manifest_entries_by_scope": {}
+  },
+  "white-lion-node4-evidence.tar.gz": {
+    "archive_sha256": "bd8a3aa803b0618cb7da34352c87d244c70a13479086adc3e37f8f28fad878c2",
+    "verified_manifest_entries_by_scope": {}
+  }
+}

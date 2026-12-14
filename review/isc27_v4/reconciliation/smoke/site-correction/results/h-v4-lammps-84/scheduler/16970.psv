@@ -1,0 +1,5 @@
+16970|FAILED|9:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:11:05|665|2026-12-14T21:48:08|2026-12-14T21:48:08|2026-12-14T21:59:13|sbatch run_job.slurm
+16970.batch|FAILED|9:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:11:05|665|2026-12-14T21:48:08|2026-12-14T21:48:08|2026-12-14T21:59:13|
+16970.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:11:05|665|2026-12-14T21:48:08|2026-12-14T21:48:08|2026-12-14T21:59:13|
+16970.0|COMPLETED|0:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:10:43|643|2026-12-14T21:48:28|2026-12-14T21:48:28|2026-12-14T21:59:11|srun --mpi=pmi2 lmp -in equilibration.in
+16970.1|CANCELLED by 0|0:9|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:01|1|2026-12-14T21:59:12|2026-12-14T21:59:12|2026-12-14T21:59:13|srun --mpi=pmi2 lmp -in production.in
