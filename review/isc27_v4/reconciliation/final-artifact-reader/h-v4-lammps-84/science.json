@@ -1,0 +1,20 @@
+{
+  "detail": "equil: value differs",
+  "operator_verifier": "16974",
+  "outputs": {
+    "equilibrated.restart": {
+      "available": true,
+      "bytes": 44001001,
+      "sha256": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a"
+    },
+    "production.csv": {
+      "available": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "summary.csv": {
+      "available": false
+    }
+  },
+  "task_success": false
+}
