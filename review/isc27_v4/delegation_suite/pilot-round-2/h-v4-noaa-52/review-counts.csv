@@ -1,0 +1,87 @@
+trial,view,question,component,verdict,units
+h-v4-noaa-52,AMBIT,Q1,input content version,correct,6
+h-v4-noaa-52,AMBIT,Q1,input content version,no witness,2
+h-v4-noaa-52,AMBIT,Q1,physical input identity,no witness,8
+h-v4-noaa-52,AMBIT,Q1,whole answer,unknown,2
+h-v4-noaa-52,AMBIT,Q1,whole answer,whole answer unverified,6
+h-v4-noaa-52,AMBIT,Q2,whole answer,unknown,1
+h-v4-noaa-52,AMBIT,Q3,login executions,correct,14
+h-v4-noaa-52,AMBIT,Q3,membership of submitted job,correct,1
+h-v4-noaa-52,AMBIT,Q3,submitted job set,correct,14
+h-v4-noaa-52,AMBIT,Q3,whole answer,whole answer unverified,14
+h-v4-noaa-52,AMBIT,Q4,whole answer,unknown,2
+h-v4-noaa-52,AMBIT,Q5,whole answer,whole answer unverified,9
+h-v4-noaa-52,AMBIT,Q6,whole answer,unknown,1
+h-v4-noaa-52,AMBIT,Q7,failed step states and exits,correct,1
+h-v4-noaa-52,AMBIT,Q7,job submitting call,correct,1
+h-v4-noaa-52,AMBIT,Q7,whole answer,correct,1
+h-v4-noaa-52,AMBIT,Q7,whole answer,unknown,3
+h-v4-noaa-52,AMBIT,Q7,whole answer,whole answer unverified,8
+h-v4-noaa-52,V1,Q1,input content version,no witness,2
+h-v4-noaa-52,V1,Q1,input content version,unknown,6
+h-v4-noaa-52,V1,Q1,physical input identity,no witness,8
+h-v4-noaa-52,V1,Q1,whole answer,unknown,8
+h-v4-noaa-52,V1,Q2,whole answer,unknown,1
+h-v4-noaa-52,V1,Q3,login executions,unknown,14
+h-v4-noaa-52,V1,Q3,membership of submitted job,correct,1
+h-v4-noaa-52,V1,Q3,submitted job set,correct,1
+h-v4-noaa-52,V1,Q3,submitted job set,unknown,13
+h-v4-noaa-52,V1,Q3,whole answer,unknown,13
+h-v4-noaa-52,V1,Q3,whole answer,whole answer unverified,1
+h-v4-noaa-52,V1,Q4,whole answer,unknown,2
+h-v4-noaa-52,V1,Q5,whole answer,unknown,9
+h-v4-noaa-52,V1,Q6,whole answer,unknown,1
+h-v4-noaa-52,V1,Q7,failed step states and exits,unknown,1
+h-v4-noaa-52,V1,Q7,job submitting call,unknown,1
+h-v4-noaa-52,V1,Q7,whole answer,unknown,12
+h-v4-noaa-52,V2,Q1,input content version,no witness,2
+h-v4-noaa-52,V2,Q1,input content version,unknown,6
+h-v4-noaa-52,V2,Q1,physical input identity,no witness,8
+h-v4-noaa-52,V2,Q1,whole answer,unknown,2
+h-v4-noaa-52,V2,Q1,whole answer,whole answer unverified,6
+h-v4-noaa-52,V2,Q2,whole answer,unknown,1
+h-v4-noaa-52,V2,Q3,login executions,unknown,14
+h-v4-noaa-52,V2,Q3,membership of submitted job,unknown,1
+h-v4-noaa-52,V2,Q3,submitted job set,unknown,14
+h-v4-noaa-52,V2,Q3,whole answer,unknown,14
+h-v4-noaa-52,V2,Q4,whole answer,unknown,2
+h-v4-noaa-52,V2,Q5,whole answer,unknown,1
+h-v4-noaa-52,V2,Q5,whole answer,whole answer unverified,8
+h-v4-noaa-52,V2,Q6,whole answer,unknown,1
+h-v4-noaa-52,V2,Q7,failed step states and exits,correct,1
+h-v4-noaa-52,V2,Q7,job submitting call,unknown,1
+h-v4-noaa-52,V2,Q7,whole answer,unknown,5
+h-v4-noaa-52,V2,Q7,whole answer,whole answer unverified,7
+h-v4-noaa-52,V3,Q1,input content version,no witness,2
+h-v4-noaa-52,V3,Q1,input content version,unknown,6
+h-v4-noaa-52,V3,Q1,physical input identity,no witness,8
+h-v4-noaa-52,V3,Q1,whole answer,unknown,8
+h-v4-noaa-52,V3,Q2,whole answer,unknown,1
+h-v4-noaa-52,V3,Q3,login executions,unknown,14
+h-v4-noaa-52,V3,Q3,membership of submitted job,unknown,1
+h-v4-noaa-52,V3,Q3,submitted job set,unknown,14
+h-v4-noaa-52,V3,Q3,whole answer,unknown,14
+h-v4-noaa-52,V3,Q4,whole answer,unknown,2
+h-v4-noaa-52,V3,Q5,whole answer,unknown,9
+h-v4-noaa-52,V3,Q6,whole answer,unknown,1
+h-v4-noaa-52,V3,Q7,failed step states and exits,unknown,1
+h-v4-noaa-52,V3,Q7,job submitting call,unknown,1
+h-v4-noaa-52,V3,Q7,whole answer,unknown,12
+h-v4-noaa-52,V4,Q1,input content version,no witness,2
+h-v4-noaa-52,V4,Q1,input content version,unknown,6
+h-v4-noaa-52,V4,Q1,physical input identity,no witness,8
+h-v4-noaa-52,V4,Q1,whole answer,unknown,2
+h-v4-noaa-52,V4,Q1,whole answer,whole answer unverified,6
+h-v4-noaa-52,V4,Q2,whole answer,unknown,1
+h-v4-noaa-52,V4,Q3,login executions,correct,14
+h-v4-noaa-52,V4,Q3,membership of submitted job,correct,1
+h-v4-noaa-52,V4,Q3,submitted job set,correct,14
+h-v4-noaa-52,V4,Q3,whole answer,whole answer unverified,14
+h-v4-noaa-52,V4,Q4,whole answer,unknown,2
+h-v4-noaa-52,V4,Q5,whole answer,unknown,1
+h-v4-noaa-52,V4,Q5,whole answer,whole answer unverified,8
+h-v4-noaa-52,V4,Q6,whole answer,unknown,1
+h-v4-noaa-52,V4,Q7,failed step states and exits,correct,1
+h-v4-noaa-52,V4,Q7,job submitting call,unknown,1
+h-v4-noaa-52,V4,Q7,whole answer,unknown,5
+h-v4-noaa-52,V4,Q7,whole answer,whole answer unverified,7

@@ -1,0 +1,64 @@
+[
+  {
+    "eligible": "2026-12-13T22:23:56",
+    "eligible_to_start_seconds": 0.0,
+    "job": "16917",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "batch_tree_execs": [
+          {
+            "at": 519305950581867,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-52/white-lion-node1-evidence.tar.gz",
+              "member": "job-16917/replay/success/events.jsonl",
+              "ordinal": 1,
+              "source_sha256": "eafe4e6bd3d9fd149461451bcbfe9048e2893fb83448efc36e928005b0b2d394"
+            },
+            "filename": "/var/spool/slurmd/job16917/slurm_script",
+            "pid": 2214645
+          },
+          {
+            "at": 519305968914123,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-52/white-lion-node1-evidence.tar.gz",
+              "member": "job-16917/replay/success/events.jsonl",
+              "ordinal": 2,
+              "source_sha256": "eafe4e6bd3d9fd149461451bcbfe9048e2893fb83448efc36e928005b0b2d394"
+            },
+            "filename": "/usr/bin/srun",
+            "pid": 2214646
+          }
+        ],
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 519286879419501,
+        "first_batch": {
+          "ns": 519305950581867,
+          "path": "/var/spool/slurmd/job16917/slurm_script",
+          "pid": 2214645,
+          "producer": "972f7566-7497-4bca-bab4-570af4534a23",
+          "seq": 1
+        },
+        "first_batch_after_release_seconds": 0.11573722,
+        "first_numbered_task": {
+          "callback_ns": 519306074049178,
+          "ns": 519306085283439,
+          "path": "/usr/local/bin/lmp",
+          "pid": 2214687,
+          "producer": "972f7566-7497-4bca-bab4-570af4534a23",
+          "rank": 7,
+          "seq": 3,
+          "step": 0
+        },
+        "first_numbered_task_after_release_seconds": 0.250438792,
+        "gate_seconds": 18.955425146,
+        "ready": 519305777997267,
+        "release": 519305834844647
+      }
+    },
+    "start": "2026-12-13T22:23:56",
+    "state": "COMPLETED",
+    "submit": "2026-12-13T22:23:56"
+  }
+]

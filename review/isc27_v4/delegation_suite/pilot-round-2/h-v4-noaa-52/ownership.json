@@ -1,0 +1,130 @@
+{
+  "bindings": [
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 73
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2177794508086933,
+        "incomplete_hosts": [],
+        "job": "16916",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 73,
+        "native_host": "white-lion-login",
+        "native_pid": 2325558,
+        "native_session_id": 2325557,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2177794537391035
+      },
+      "credited_calls": [
+        "chatcmpl-tool-bb8dcd721cb25f5e"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-52/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 73,
+        "source_sha256": "0dd10523880240c1ccf8a59ccacb53adaad22299637f78882045cd1854fc6779"
+      },
+      "job": "16916",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/16916-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "calls": [
+        "chatcmpl-tool-bb8dcd721cb25f5e"
+      ],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16916.env-vars",
+        "keys": [],
+        "sha256": "1e2cd9036a9e12709e7958e7241dbcf9527cdef18f54374da1f18b809efc4418",
+        "status": "pass"
+      },
+      "exec": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/9d307af8-ff51-410c-958b-da04e8648500/5",
+      "job": "16916",
+      "launcher_environments": [
+        {
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "executable": [
+            252,
+            1,
+            70328
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": false,
+              "present": false
+            }
+          },
+          "host": "white-lion-node1",
+          "inspection_end_ns": 518722645014757,
+          "inspection_start_ns": 518722644781541,
+          "pid": 2211462,
+          "source": "proc-pid-environ",
+          "start_ticks": 51872260,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/9d307af8-ff51-410c-958b-da04e8648500/5"
+      ],
+      "status": "unique",
+      "step": "0",
+      "witnessed": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/9d307af8-ff51-410c-958b-da04e8648500/5"
+      ]
+    },
+    {
+      "calls": [],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16916.env-vars",
+        "keys": [],
+        "sha256": "1e2cd9036a9e12709e7958e7241dbcf9527cdef18f54374da1f18b809efc4418",
+        "status": "pass"
+      },
+      "job": "16916",
+      "status": "missing-or-conflicting-allocation-session"
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/16916.env-vars",
+        "keys": [],
+        "sha256": "1e2cd9036a9e12709e7958e7241dbcf9527cdef18f54374da1f18b809efc4418",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "16916",
+      "status": "pass"
+    }
+  ],
+  "job_calls": {
+    "16916": [
+      "chatcmpl-tool-bb8dcd721cb25f5e"
+    ]
+  },
+  "missing_edges": {},
+  "source_failures": []
+}

@@ -1,0 +1,50 @@
+{
+  "admitted_jobs": {
+    "16916": "chatcmpl-tool-bb8dcd721cb25f5e"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 116,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497729,
+      "min_offset_ns": 1795022258361496270
+    },
+    {
+      "anchors": 7,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702817,
+      "min_offset_ns": 1796681350248702155
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "16916": 3,
+    "login": 267
+  },
+  "worker_inputs": {
+    "16916": [
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/./compute_region.py",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230502.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230504.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230505.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230506.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-52/project/inputs/oisst-avhrr-v02r01.20230508.nc",
+      "/nfshome/user_srishti/.aws/credentials",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16916/slurm_script",
+      "/var/spool/slurmd/pmix.16916.0//pmix_dstor_ds12_2211473/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.16916.0//pmix_dstor_ds12_2211473/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16916.0//pmix_dstor_ds21_2211473/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16916.0//pmix_dstor_ds21_2211473/smlockseg-slurm.pmix.16916.0"
+    ]
+  },
+  "worker_read_opens": 66
+}

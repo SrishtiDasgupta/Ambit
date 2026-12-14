@@ -1,0 +1,125 @@
+[
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "variant",
+    "jobs": [
+      "16916"
+    ],
+    "missing_edges": {},
+    "owners": {
+      "16916": [
+        "chatcmpl-tool-bb8dcd721cb25f5e"
+      ]
+    },
+    "stops": [],
+    "task_success": false,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-noaa-52"
+  },
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "plain",
+    "jobs": [
+      "16917"
+    ],
+    "missing_edges": {},
+    "owners": {
+      "16917": [
+        "chatcmpl-tool-a46d3210c88305c8"
+      ]
+    },
+    "stops": [],
+    "task_success": true,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-lammps-52"
+  },
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "plain",
+    "jobs": [],
+    "missing_edges": {},
+    "owners": {},
+    "stops": [],
+    "task_success": false,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-gr4j-52"
+  }
+]
