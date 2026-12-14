@@ -1,0 +1,4 @@
+16920|COMPLETED|0:0|white-lion-node[1-4]|billing=8,cpu=8,mem=389808M,node=4|00:06:42|402|2026-12-14T10:36:47|2026-12-14T10:36:47|2026-12-14T10:43:29|sbatch run_lammps_pmi2.sbatch
+16920.batch|COMPLETED|0:0|white-lion-node1|cpu=2,mem=97452M,node=1|00:06:42|402|2026-12-14T10:36:47|2026-12-14T10:36:47|2026-12-14T10:43:29|
+16920.extern|COMPLETED|0:0|white-lion-node[1-4]|billing=8,cpu=8,mem=389808M,node=4|00:06:42|402|2026-12-14T10:36:47|2026-12-14T10:36:47|2026-12-14T10:43:29|
+16920.0|COMPLETED|0:0|white-lion-node[1-4]|cpu=8,mem=389808M,node=4|00:06:21|381|2026-12-14T10:37:08|2026-12-14T10:37:08|2026-12-14T10:43:29|srun --mpi=pmi2 -n 8 lmp -in inputs/trajectory.in -log log.lammps

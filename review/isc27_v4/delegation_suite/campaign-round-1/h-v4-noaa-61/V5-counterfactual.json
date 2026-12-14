@@ -1,0 +1,12 @@
+[
+  {
+    "additional_verified_credit_lower": 0,
+    "direct_wrapper_upper": 1,
+    "env_job_record_upper": 1,
+    "export_none_or_nil": false,
+    "job": "16918",
+    "launcher": "sbatch",
+    "measured": false,
+    "stored_batch_environment": true
+  }
+]

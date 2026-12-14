@@ -1,0 +1,91 @@
+{
+  "end": "2026-12-14T10:58:40",
+  "jobs": [
+    {
+      "elapsed_raw": "22",
+      "eligible": "2026-12-14T10:30:33",
+      "exit_code": "16:0",
+      "job": "16919",
+      "nodes": "white-lion-node[1-4]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-14T10:30:33",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-14T10:30:33",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "402",
+      "eligible": "2026-12-14T10:36:47",
+      "exit_code": "0:0",
+      "job": "16920",
+      "nodes": "white-lion-node[1-4]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-14T10:36:47",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-14T10:36:47",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "396",
+      "eligible": "2026-12-14T10:37:19",
+      "exit_code": "0:0",
+      "job": "16921",
+      "nodes": "white-lion-node[1-4]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-14T10:43:29",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-14T10:37:19",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "400",
+      "eligible": "2026-12-14T10:37:26",
+      "exit_code": "0:0",
+      "job": "16922",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-14T10:50:05",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-14T10:37:26",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "25",
+      "eligible": "2026-12-14T10:38:42",
+      "exit_code": "16:0",
+      "job": "16923",
+      "nodes": "white-lion-node[3-4]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-14T10:50:05",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-14T10:38:42",
+      "time_limit_raw": "20"
+    }
+  ],
+  "start": "2026-12-14T10:24:47"
+}

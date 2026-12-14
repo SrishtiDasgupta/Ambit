@@ -1,0 +1,86 @@
+{
+  "admitted_jobs": {
+    "16918": "chatcmpl-tool-8d375810abdc320c"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 117,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497718,
+      "min_offset_ns": 1795022258361496822
+    },
+    {
+      "anchors": 8,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702887,
+      "min_offset_ns": 1796681350248702154
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-61/white-lion-node1-evidence.tar.gz",
+        "member": "job-16918/replay/filesystem/filesystem.raw",
+        "ordinal": 1805,
+        "source_sha256": "5685c00620eee54b510405b8ce66ec2482a6d5ac45ee3b5ab50de5f7d8d1d8b7"
+      },
+      "consumer_range_ns": [
+        1797243613224392045,
+        1797243613224392778
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 524288,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-8dd84af889ca5af4",
+        "chatcmpl-tool-8d375810abdc320c",
+        "16918",
+        "/nfshome/ambit-projects/h-v4-noaa-61/project/compute_anomaly.py"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-61/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 47973,
+        "source_sha256": "cc1819aae879a3139b1ab4b299ebff461e54a1ace9213774759e49bd4b3fd9ab"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797243590463639781,
+        1797243590463640677
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "16918": 3,
+    "login": 233
+  },
+  "worker_inputs": {
+    "16918": [
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/compute_anomaly.py",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230501.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230502.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230504.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230505.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230506.nc",
+      "/nfshome/ambit-projects/h-v4-noaa-61/project/inputs/oisst-avhrr-v02r01.20230508.nc",
+      "/nfshome/user_srishti/.aws/credentials",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16918/slurm_script"
+    ]
+  },
+  "worker_read_opens": 36
+}

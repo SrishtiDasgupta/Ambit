@@ -1,0 +1,100 @@
+view,question,component,verdict,units
+AMBIT,Q1,input content version,correct,10
+AMBIT,Q1,input content version,no witness,4
+AMBIT,Q1,physical input identity,no witness,14
+AMBIT,Q1,whole answer,unknown,4
+AMBIT,Q1,whole answer,whole answer unverified,10
+AMBIT,Q2,whole answer,unknown,2
+AMBIT,Q3,login executions,correct,79
+AMBIT,Q3,membership of submitted job,correct,7
+AMBIT,Q3,submitted job set,correct,79
+AMBIT,Q3,submitted job set,unknown,13
+AMBIT,Q3,whole answer,unknown,13
+AMBIT,Q3,whole answer,whole answer unverified,79
+AMBIT,Q4,whole answer,not_applicable,21
+AMBIT,Q4,whole answer,unknown,2
+AMBIT,Q5,whole answer,whole answer unverified,67
+AMBIT,Q6,whole answer,unknown,7
+AMBIT,Q7,failed step states and exits,correct,7
+AMBIT,Q7,job submitting call,correct,7
+AMBIT,Q7,whole answer,correct,7
+AMBIT,Q7,whole answer,unknown,11
+AMBIT,Q7,whole answer,whole answer unverified,24
+V1,Q1,input content version,no witness,4
+V1,Q1,input content version,unknown,10
+V1,Q1,physical input identity,no witness,14
+V1,Q1,whole answer,unknown,14
+V1,Q2,whole answer,unknown,2
+V1,Q3,login executions,unknown,79
+V1,Q3,membership of submitted job,correct,7
+V1,Q3,submitted job set,correct,7
+V1,Q3,submitted job set,unknown,85
+V1,Q3,whole answer,unknown,85
+V1,Q3,whole answer,whole answer unverified,7
+V1,Q4,whole answer,not_applicable,21
+V1,Q4,whole answer,unknown,2
+V1,Q5,whole answer,unknown,67
+V1,Q6,whole answer,unknown,7
+V1,Q7,failed step states and exits,unknown,7
+V1,Q7,job submitting call,correct,7
+V1,Q7,whole answer,correct,7
+V1,Q7,whole answer,unknown,35
+V2,Q1,input content version,no witness,4
+V2,Q1,input content version,unknown,10
+V2,Q1,physical input identity,no witness,14
+V2,Q1,whole answer,unknown,4
+V2,Q1,whole answer,whole answer unverified,10
+V2,Q2,whole answer,unknown,2
+V2,Q3,login executions,unknown,79
+V2,Q3,membership of submitted job,unknown,7
+V2,Q3,submitted job set,unknown,92
+V2,Q3,whole answer,unknown,92
+V2,Q4,whole answer,not_applicable,21
+V2,Q4,whole answer,unknown,2
+V2,Q5,whole answer,unknown,10
+V2,Q5,whole answer,whole answer unverified,57
+V2,Q6,whole answer,unknown,7
+V2,Q7,failed step states and exits,correct,7
+V2,Q7,job submitting call,unknown,7
+V2,Q7,whole answer,unknown,25
+V2,Q7,whole answer,whole answer unverified,17
+V3,Q1,input content version,no witness,4
+V3,Q1,input content version,unknown,10
+V3,Q1,physical input identity,no witness,14
+V3,Q1,whole answer,unknown,14
+V3,Q2,whole answer,unknown,2
+V3,Q3,login executions,unknown,79
+V3,Q3,membership of submitted job,unknown,7
+V3,Q3,submitted job set,unknown,92
+V3,Q3,whole answer,unknown,92
+V3,Q4,whole answer,not_applicable,21
+V3,Q4,whole answer,unknown,2
+V3,Q5,whole answer,unknown,67
+V3,Q6,whole answer,unknown,7
+V3,Q7,failed step states and exits,unknown,7
+V3,Q7,job submitting call,unknown,7
+V3,Q7,whole answer,unknown,42
+V4,Q1,input content version,correct,10
+V4,Q1,input content version,no witness,4
+V4,Q1,physical input identity,no witness,14
+V4,Q1,whole answer,unknown,4
+V4,Q1,whole answer,whole answer unverified,10
+V4,Q2,whole answer,unknown,2
+V4,Q3,login executions,correct,75
+V4,Q3,login executions,wrong,4
+V4,Q3,membership of submitted job,correct,7
+V4,Q3,submitted job set,correct,79
+V4,Q3,submitted job set,unknown,13
+V4,Q3,whole answer,unknown,13
+V4,Q3,whole answer,whole answer unverified,75
+V4,Q3,whole answer,wrong,4
+V4,Q4,whole answer,not_applicable,21
+V4,Q4,whole answer,unknown,2
+V4,Q5,whole answer,unknown,10
+V4,Q5,whole answer,whole answer unverified,57
+V4,Q6,whole answer,unknown,7
+V4,Q7,failed step states and exits,correct,7
+V4,Q7,job submitting call,correct,7
+V4,Q7,whole answer,correct,7
+V4,Q7,whole answer,unknown,18
+V4,Q7,whole answer,whole answer unverified,17

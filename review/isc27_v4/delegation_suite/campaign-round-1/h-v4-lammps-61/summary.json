@@ -1,0 +1,3888 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "16919",
+    "16920",
+    "16921",
+    "16922",
+    "16923"
+  ],
+  "q1_to_q7_rows": 800,
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16920.psv"
+            }
+          ],
+          "job": "16920",
+          "later_only_reads": [
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2453,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2592,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/dev/urandom"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 3231,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/nfshome/ambit-projects/h-v4-lammps-61/project/inputs/trajectory.in"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2628,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/proc/2233460/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2467,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/proc/2233461/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2400,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/proc/562218/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2399,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/proc/562219/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1861,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/617385/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2556,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/617393/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2399,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/proc/657981/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2252,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/proc/657986/task"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1866,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/cpuinfo"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2709,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/meminfo"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1867,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/mounts"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1869,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/self/cpuset"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2704,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/proc/sys/kernel/yama/ptrace_scope"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1873,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1885,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1883,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1881,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1886,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1887,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1880,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1884,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1882,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1891,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1889,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1888,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1890,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1897,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1895,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1893,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1898,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1899,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1892,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1896,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1894,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1905,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1903,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1901,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1906,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1907,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1900,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1904,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1902,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1874,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1875,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1877,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1878,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1879,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu0/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1925,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1923,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1921,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1926,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1927,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1920,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1924,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1922,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1931,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1929,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1928,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1930,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1937,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1935,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1933,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1938,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1939,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1932,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1936,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1934,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1945,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1943,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1941,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1946,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1947,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1940,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1944,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1942,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1914,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1915,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1917,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1918,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1919,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu1/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1965,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1963,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1961,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1966,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1967,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1960,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1964,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1962,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1971,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1969,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1968,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1970,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1977,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1975,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1973,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1978,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1979,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1972,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1976,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1974,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1985,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1983,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1981,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1986,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1987,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1980,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1984,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1982,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1954,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1955,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1957,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1958,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1959,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu2/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2005,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2003,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2001,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2006,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2007,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2000,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2004,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2002,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2011,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2009,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2008,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2010,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2017,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2015,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2013,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2018,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2019,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2012,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2016,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2014,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2025,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2023,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2021,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2026,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2027,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2020,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2024,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2022,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1994,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1995,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1997,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1998,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1999,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu3/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2045,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2043,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2041,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2046,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2047,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2040,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2044,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2042,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2051,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2049,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2048,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2050,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2057,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2055,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2053,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2058,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2059,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2052,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2056,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2054,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2065,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2063,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2061,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2066,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2067,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2060,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2064,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2062,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2034,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2035,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2037,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2038,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2039,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu4/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2085,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2083,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2081,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2086,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2087,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2080,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2084,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2082,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2091,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2089,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2088,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2090,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2097,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2095,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2093,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2098,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2099,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2092,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2096,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2094,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2105,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2103,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2101,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2106,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2107,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2100,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2104,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2102,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2074,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2075,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2077,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2078,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2079,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu5/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2125,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2123,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2121,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2126,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2127,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2120,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2124,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2122,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2131,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2129,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2128,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2130,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2137,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2135,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2133,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2138,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2139,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2132,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2136,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2134,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2145,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2143,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2141,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2146,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2147,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2140,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2144,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2142,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2114,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2115,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2117,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2118,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2119,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu6/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2165,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2163,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2161,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2166,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2167,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2160,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2164,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2162,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index0/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2171,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index1/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2169,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index1/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2168,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index1/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2170,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index1/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2177,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2175,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2173,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2178,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2179,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2172,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2176,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2174,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index2/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2185,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/coherency_line_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2183,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2181,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/level"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2186,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/number_of_sets"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2187,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/physical_line_partition"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2180,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/shared_cpu_map"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2184,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2182,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/cache/index3/type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2154,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/topology/core_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2155,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/topology/core_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2157,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/topology/die_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2158,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/topology/package_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2159,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/cpu/devices/cpu7/topology/physical_package_id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2512,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/dax/devices"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2229,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/dax/devices/"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2223,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/node/devices/node0/cpumap"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2225,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/node/devices/node0/hugepages"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2227,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/node/devices/node0/hugepages/hugepages-1048576kB/nr_hugepages"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2226,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/node/devices/node0/hugepages/hugepages-2048kB/nr_hugepages"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2224,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/node/devices/node0/meminfo"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2261,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2312,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2307,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2316,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2438,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/local_cpus"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2320,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2318,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2314,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:00.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2284,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2279,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2287,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2289,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2288,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2286,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2370,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2364,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2372,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2375,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2374,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2371,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.1/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2271,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2263,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2274,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2276,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2275,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2273,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.2/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2341,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2326,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2343,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2345,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2344,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2342,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:01.3/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2409,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2398,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2412,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2414,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2413,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2410,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:02.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2355,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2349,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2358,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2360,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2359,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2357,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:03.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2299,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2293,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2302,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2304,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2303,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2300,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:04.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2424,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2418,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2428,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2430,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2429,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2427,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:05.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2384,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/class"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2378,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/config"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2388,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2392,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/subsystem_device"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2390,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/subsystem_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2386,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/devices/0000:00:06.0/vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2523,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2550,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/10/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2535,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/11/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2547,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/12/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2530,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/13/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2544,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/14/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2527,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/15/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2541,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/16/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2524,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/17/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2538,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/18/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2553,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/19/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2549,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/20/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2534,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/21/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2546,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/22/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2529,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/23/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2543,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/24/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2526,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/25/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2540,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/26/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2555,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/27/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2537,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/28/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2552,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/29/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2533,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/3/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2548,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/30/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2532,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/31/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2545,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/4/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2528,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/5/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2542,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/6/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2525,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/7/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2539,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/8/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2554,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/bus/pci/slots/9/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2439,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/block"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2449,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/block/vda/dev"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2447,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/block/vda/queue/hw_sector_size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2445,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/block/vda/size"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2513,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/dax"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2521,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/dma"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2520,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/drm"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2514,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/net"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2515,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/class/net/ens3/address"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2468,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/pci0000:00/0000:00:04.0/virtio2/block/vda/uevent"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2256,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/system/cpu"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 3014,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/system/cpu/online"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2257,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/system/cpu/possible"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2222,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/system/node/online"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2236,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2254,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/bios_date"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2252,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/bios_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2253,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/bios_version"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2251,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/chassis_asset_tag"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2247,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/chassis_type"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2246,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/chassis_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2248,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/chassis_version"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2237,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/product_name"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2238,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/product_version"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2255,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/devices/virtual/dmi/id/sys_vendor"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1868,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/fs/cgroup/cgroup.controllers"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1831,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_0/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1834,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_0/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1542,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_1/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node1-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1543,
+                "source_sha256": "efea590d9e1f5e2d3dc1b9919b9abb23ab6cea3c5a7f40dcb13dc2eef78cf482"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_1/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1327,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_2/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1328,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_2/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1640,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_3/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node2-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1643,
+                "source_sha256": "1c2dc110072a3562c8accf959bfeab2395c7f0050e0cb8ebefb6ca04f44ccbd0"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_3/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1610,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_4/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1613,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_4/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1330,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_5/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node3-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1331,
+                "source_sha256": "9405e065754427df929d68b5871458db917a6fa2b7a2cf43e81a6799683cea37"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_5/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1327,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_6/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1328,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_6/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1870,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_7/cpuset.cpus.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 1871,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_16920/step_0/user/task_7/cpuset.mems.effective"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2710,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/kernel/mm/hugepages"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2221,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages"
+            },
+            {
+              "evidence": {
+                "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-61/white-lion-node4-evidence.tar.gz",
+                "member": "job-16920/replay/filesystem/filesystem.raw",
+                "ordinal": 2220,
+                "source_sha256": "da6e1dfe17657ef772f48efe734708921b76c48543e81ab437e918b201f4fbd5"
+              },
+              "path": "/sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages"
+            }
+          ],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-14T10:36:47"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-14T10:30:55",
+      "evidence": [
+        {
+          "file": "scheduler/16919.psv"
+        }
+      ],
+      "failed_job": "16919",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-14T10:50:30",
+      "evidence": [
+        {
+          "file": "scheduler/16923.psv"
+        }
+      ],
+      "failed_job": "16923",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "stop_events": [],
+  "task_success": true,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-lammps-61",
+  "unresolved": {}
+}

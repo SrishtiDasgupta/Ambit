@@ -1,0 +1,94 @@
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  12:13:18 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  12:13:18 +0100 (0:00:00.026)       0:00:00.033 ******* 
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  12:13:20 +0100 (0:00:02.291)       0:00:02.325 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Hash the transferred archive independently on login] *********************
+Monday 14 December 2026  12:13:20 +0100 (0:00:00.038)       0:00:02.364 ******* 
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node1/isc-campaign-shell-f23r11797246153-staging.tar', 'sha256': '013fd4e80d911986e9f0a22c0836b113b923f2b987a0f4d2910f1048051637a6'})
+changed: [white-lion-node4 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node4/isc-campaign-shell-f23r11797246153-staging.tar', 'sha256': 'e1d40a448e6dfeaa2f77c71041f3740ba45247f6d157e6cac774d96a6b325c8e'})
+changed: [white-lion-node3 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node3/isc-campaign-shell-f23r11797246153-staging.tar', 'sha256': 'bae72de4b855f66a61c68bedacd6fc95c6b75c3f5164c0bfaab311298a9ac1ce'})
+changed: [white-lion-node2 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node2/isc-campaign-shell-f23r11797246153-staging.tar', 'sha256': '973727b9ac61f63e20da82de4ffe3a572f7a537189ca629877a7d186c52c8812'})
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node1/isc-campaign-shell-f23r11797246153-spool.tar', 'sha256': '14124bf3c51eaf06e2db71760e989a7a78c4c57e565c9f553a5e797ca0be7f83'})
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  12:13:22 +0100 (0:00:01.209)       0:00:03.573 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  12:13:22 +0100 (0:00:00.788)       0:00:04.362 ******* 
+ok: [white-lion-node1] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23r11797246153\", \"kind\": \"staging\", \"bytes\": 13869056}, {\"tag\": \"isc-campaign-shell-f23r11797246153\", \"kind\": \"spool\", \"bytes\": 188416}]"
+}
+ok: [white-lion-node2] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23r11797246153\", \"kind\": \"staging\", \"bytes\": 12611584}]"
+}
+ok: [white-lion-node3] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23r11797246153\", \"kind\": \"staging\", \"bytes\": 12627968}]"
+}
+ok: [white-lion-node4] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23r11797246153\", \"kind\": \"staging\", \"bytes\": 12615680}]"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  12:13:22 +0100 (0:00:00.029)       0:00:04.391 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 2.29s
+Hash the transferred archive independently on login --------------------- 1.21s
+command ----------------------------------------------------------------- 0.79s
+assert ------------------------------------------------------------------ 0.04s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.03s

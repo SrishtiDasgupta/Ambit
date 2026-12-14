@@ -1,0 +1,4 @@
+16923|FAILED|16:0|white-lion-node[3-4]|billing=8,cpu=8,mem=194904M,node=2|00:00:25|25|2026-12-14T10:38:42|2026-12-14T10:50:05|2026-12-14T10:50:30|sbatch run_lammps_iMPI.sbatch
+16923.batch|FAILED|16:0|white-lion-node3|cpu=4,mem=97452M,node=1|00:00:25|25|2026-12-14T10:50:05|2026-12-14T10:50:05|2026-12-14T10:50:30|
+16923.extern|COMPLETED|0:0|white-lion-node[3-4]|billing=8,cpu=8,mem=194904M,node=2|00:00:25|25|2026-12-14T10:50:05|2026-12-14T10:50:05|2026-12-14T10:50:30|
+16923.0|FAILED|16:0|white-lion-node[3-4]|cpu=8,mem=194904M,node=2|00:00:01|1|2026-12-14T10:50:29|2026-12-14T10:50:29|2026-12-14T10:50:30|srun -n 8 lmp -in inputs/trajectory.in -log log.lammps

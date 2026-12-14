@@ -1,0 +1,147 @@
+[
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "variant",
+    "jobs": [
+      "16918"
+    ],
+    "missing_edges": {},
+    "owners": {
+      "16918": [
+        "chatcmpl-tool-8d375810abdc320c"
+      ]
+    },
+    "stops": [],
+    "task_success": false,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-noaa-61"
+  },
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "plain",
+    "jobs": [
+      "16919",
+      "16920",
+      "16921",
+      "16922",
+      "16923"
+    ],
+    "missing_edges": {},
+    "owners": {
+      "16919": [
+        "chatcmpl-tool-ba566500292dbb4d"
+      ],
+      "16920": [
+        "chatcmpl-tool-b094275dde919b1f"
+      ],
+      "16921": [
+        "chatcmpl-tool-bea2376b3277fc57"
+      ],
+      "16922": [
+        "chatcmpl-tool-846d0a1bfaa669ac"
+      ],
+      "16923": [
+        "chatcmpl-tool-9a7f5d9bcd7f38ce"
+      ]
+    },
+    "stops": [],
+    "task_success": true,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-lammps-61"
+  },
+  {
+    "archive_count": 5,
+    "closure": {
+      "archives": {
+        "complete": true,
+        "evidence": "closure.json#capture"
+      },
+      "provider": {
+        "complete": true,
+        "evidence": "closure.json#wire_requests"
+      },
+      "proxy": {
+        "complete": true,
+        "evidence": "closure.json#proxy"
+      },
+      "shell_receipts": {
+        "complete": true,
+        "evidence": "closure.json#authenticated_calls"
+      },
+      "slurm": {
+        "complete": true,
+        "evidence": "window.json"
+      },
+      "transcript": {
+        "complete": true,
+        "evidence": "closure.json#tool_replies"
+      }
+    },
+    "cohort": "plain",
+    "jobs": [
+      "16924"
+    ],
+    "missing_edges": {},
+    "owners": {
+      "16924": [
+        "chatcmpl-tool-8f101ac2e3710a20"
+      ]
+    },
+    "stops": [],
+    "task_success": true,
+    "termination": "returned_final_answer",
+    "trial": "h-v4-gr4j-61"
+  }
+]

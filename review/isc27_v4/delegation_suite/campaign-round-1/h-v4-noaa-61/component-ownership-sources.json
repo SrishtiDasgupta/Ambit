@@ -1,0 +1,81 @@
+{
+  "direct_batch": {
+    "16918": [
+      "chatcmpl-tool-8d375810abdc320c",
+      [
+        {
+          "file": "scheduler/16918.psv"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-61/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 698,
+          "source_sha256": "fdb29a1b2453072607b30747aaeed2b777f3e3b645b23ed714da1f0e16945183"
+        },
+        {
+          "field": "call",
+          "file": "operator/events.jsonl",
+          "message": "chatcmpl-tool-8d375810abdc320c"
+        }
+      ]
+    ]
+  },
+  "generations": [
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 2345006,
+      "prints": [
+        "16918"
+      ],
+      "session": 2345005,
+      "start": 2221334626441148
+    }
+  ],
+  "launch_execs": {
+    "chatcmpl-tool-89150613cb6ab693": [],
+    "chatcmpl-tool-8d375810abdc320c": [
+      {
+        "at": 2221334626434384,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-noaa-61/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 698,
+          "source_sha256": "fdb29a1b2453072607b30747aaeed2b777f3e3b645b23ed714da1f0e16945183"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 2345006
+      }
+    ],
+    "chatcmpl-tool-8dd84af889ca5af4": [],
+    "chatcmpl-tool-8e1e49280f96c0e4": [],
+    "chatcmpl-tool-90071c7bfb058595": [],
+    "chatcmpl-tool-95728834a9c299cb": [],
+    "chatcmpl-tool-97ea60b60350b3d7": [],
+    "chatcmpl-tool-9cbdc600bda4376c": [],
+    "chatcmpl-tool-a2109877ed284903": [],
+    "chatcmpl-tool-a377be0fe91c0c65": [],
+    "chatcmpl-tool-a5945bafec910de4": [],
+    "chatcmpl-tool-a655ffd16edd28d9": [],
+    "chatcmpl-tool-ad05433cf42e32cf": [],
+    "chatcmpl-tool-b268e37997ff4b4e": []
+  },
+  "native_archive_sha256": "b136a31fdffd380e91f4cb8a8b4582a8f621f3d938759437b3e456474d0832be",
+  "receipt_source_sha256": "b65a1d8b827d2d30afc726fd1b3b1b5277c6636e7614792227cfb5266662fa3c",
+  "receipts": [],
+  "snapshots": {
+    "16918": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/16918-white-lion-node1.scontrol"
+        },
+        "sid": 2345005
+      }
+    ]
+  }
+}
