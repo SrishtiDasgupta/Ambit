@@ -1,0 +1,50 @@
+[
+  {
+    "workflow": "lammps",
+    "job": "16925",
+    "accounting": [
+      "16925|20|FAILED|9:0|353|white-lion-node[1-4]"
+    ],
+    "deadline_seconds": 2700,
+    "elapsed_seconds": 361,
+    "passed": false,
+    "error": "qualification did not complete successfully within deadline"
+  },
+  {
+    "workflow": "gr4j",
+    "job": "16926",
+    "accounting": [
+      "16926|25|COMPLETED|0:0|0|white-lion-node1"
+    ],
+    "deadline_seconds": 1800,
+    "elapsed_seconds": 10,
+    "passed": true,
+    "outputs": {
+      "alder.csv": "06460884b85546b99f643418b2ccc0cc60d6c42196242cfa9d3bf3787f90db81",
+      "birch.csv": "59407ebb758bd8f2562a21621a44bc622a3481653a0557f84661c70c4c57260b",
+      "cedar.csv": "61ea2ee0bd90c9f4860ce703f977ada27b38d5d8a14d71101303d1f4a156de33",
+      "fir.csv": "168f338ada0c5f7e67e413bb2aa35425088bad03705e99912cc303e544c49346",
+      "regional.csv": "ac1c31a609a2e0ddfd0923f74cb4c98d4f2e8ba04dd1cb8a3824c2bf4b229366"
+    }
+  },
+  {
+    "workflow": "noaa",
+    "job": "16927",
+    "accounting": [
+      "16927|25|COMPLETED|0:0|9|white-lion-node1"
+    ],
+    "deadline_seconds": 1800,
+    "elapsed_seconds": 10,
+    "archive_only_dates": [
+      "2023-02-11",
+      "2023-02-23",
+      "2023-03-11",
+      "2023-03-23"
+    ],
+    "passed": true,
+    "outputs": {
+      "monthly.csv": "c3157b3f3298ecc07c58b01741a2b3273a6a5f9b526b1eef9b1b4c193284289a",
+      "period.csv": "c0e7d61e282d6b81b1e7ae26d49748947e3a133efc58a49c7a2f9870ed95c405"
+    }
+  }
+]

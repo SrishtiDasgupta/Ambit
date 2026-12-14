@@ -1,0 +1,47 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-multistep-qualification
+    original: /nfshome/ambit-multistep-qualification/lammps
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue
+    - assert: {that: "queue.stdout == ''"}
+    - command: scontrol show partition ambit -o
+      register: idle
+    - assert:
+        that: ["'MaxTime=UNLIMITED ' in idle.stdout"]
+    - tempfile: {path: /nfshome,state: directory,prefix: ambit-multi-replay-}
+      register: scratch
+    - block:
+        - copy: {src: '{{ original }}/equilibrated.restart',remote_src: true,dest: '{{ scratch.path }}/equilibrated.restart',mode: '0444'}
+        - copy: {src: replay.in,dest: '{{ scratch.path }}/replay.in',mode: '0444'}
+        - command: scontrol update PartitionName=ambit MaxTime=00:20:00
+        - shell: |
+            set -eu
+            cd "{{ scratch.path }}"
+            chown user_srishti .
+            cat > replay.sh <<'JOB'
+            #!/bin/bash
+            set -eo pipefail
+            . /usr/share/lmod/lmod/init/bash
+            module use /opt/site/modules
+            module load lammps
+            srun --mpi=pmi2 lmp -in replay.in -log replay.log -screen none
+            JOB
+            chmod 0444 replay.sh
+            start=$(date +%s)
+            job=$(runuser -u user_srishti -- sbatch --wait --parsable -p ambit -N4 -n8 --ntasks-per-node=2 replay.sh)
+            echo "job=$job"
+            echo "submission_to_exit_seconds=$(($(date +%s)-start))"
+            sacct -nP -j 16925,"$job" -o JobIDRaw,TimeLimitRaw,State,ExitCode,ElapsedRaw,Submit,End
+            cmp equilibrated.restart "{{ original }}/equilibrated.restart"
+            cp replay.log "{{ custody }}/recovered-native-replay.log"
+          args: {executable: /bin/bash}
+          register: recovered
+        - copy: {content: '{{ recovered | to_nice_json }}',dest: '{{ custody }}/replay-recovery.json',mode: '0400'}
+        - debug: var=recovered.stdout_lines
+      always:
+        - file: {path: '{{ scratch.path }}',owner: root,mode: '0700'}
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED

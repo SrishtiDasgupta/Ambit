@@ -26,7 +26,8 @@ def compare(actual, expected, tolerance):
         raise ValueError('output keys differ')
     for key, values in actual.items():
         truth = expected[key]
-        if len(values) != len(truth) or any(abs(x-y)>t for x,y,t in zip(values, truth, tolerance)):
+        if (len(values) != len(truth) or len(truth) != len(tolerance)
+                or any(not math.isfinite(y) or abs(x-y)>t for x,y,t in zip(values, truth, tolerance))):
             raise ValueError(f'numeric mismatch at {key}')
 
 

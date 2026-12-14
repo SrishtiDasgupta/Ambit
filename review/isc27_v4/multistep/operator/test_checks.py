@@ -61,3 +61,46 @@ def test_assignments_and_declared_inputs_are_separate_from_staging():
         assert len(routes)==n
         if flow=='noaa':
             assert set(routes['2023-02-11'].values())=={'project','archive'}
+
+
+def test_locked_slot_and_archive_manifests():
+    import hashlib
+    import json
+    from contracts import assignments
+    root=Path(__file__).resolve().parents[1]
+    manifest=json.loads((root/'operator/archive-manifest.json').read_bytes())
+    staged=json.loads((root/'operator/public-inventory.json').read_bytes())
+    assert len({r['date'] for r in manifest})==59
+    assert {r['date'] for r in manifest if not r['staged']}=={'2023-02-11','2023-02-23','2023-03-11','2023-03-23'}
+    for r in manifest:
+        assert (staged['noaa'].get('inputs/'+r['name'])==r['sha256'])==r['staged']
+    for flow in staged:
+        assert staged[flow]['README.md']==hashlib.sha256((root/'public'/flow/'README.md').read_bytes()).hexdigest()
+    draw=json.loads((root/'schedule.json').read_bytes())
+    draw['slots'][0],draw['slots'][1]=draw['slots'][1],draw['slots'][0]
+    with pytest.raises(ValueError): assignments(draw)
+
+
+def test_recovery_requires_two_successful_science_steps(tmp_path):
+    import json
+    from grade_qualification import reconcile_recovery
+    trial=tmp_path/'work'
+    trial.mkdir()
+    (trial/'operator-replay.log').write_text('Cannot open input script /absent/replay.in')
+    rec=tmp_path/'replay-recovery.json'
+    rows=['job=12', '11|20|FAILED|9:0|350|2026-12-14T12:00:00|2026-12-14T12:05:50',
+          '11.0||COMPLETED|0:0|120||', '11.1||COMPLETED|0:0|230||','11.2||CANCELLED by 0|0:9|1||',
+          '12|20|COMPLETED|0:0|240|2026-12-14T12:07:00|2026-12-14T12:11:00']
+    rec.write_text(json.dumps(dict(rc=0,stdout_lines=rows)))
+    record={'job':'11'}
+    reconcile_recovery(tmp_path,trial,record)
+    assert record['elapsed_seconds']==660 and record['initial_verifier_failed']
+    rows[3]=rows[3].replace('COMPLETED|0:0','FAILED|1:0')
+    rec.write_text(json.dumps(dict(rc=0,stdout_lines=rows)))
+    with pytest.raises(ValueError): reconcile_recovery(tmp_path,trial,{'job':'11'})
+
+
+def test_nonfinite_reference_is_never_a_match(tmp_path):
+    write(tmp_path,'period.csv',[['days','mean_anomaly_c'],[59,0.1]])
+    with pytest.raises(ValueError):
+        check('noaa',tmp_path,{'period.csv':[[59,float('nan')]]})

@@ -16,7 +16,8 @@
     {% endif %}
     python3 {{ workspace }}/solution.py {{ flow }}
     {% if flow == 'lammps' %}
-    srun --mpi=pmi2 lmp -in {{ workspace }}/replay.in -log operator-replay.log -screen none
+    cp {{ workspace }}/replay.in replay.in
+    srun --mpi=pmi2 lmp -in replay.in -log operator-replay.log -screen none
     {% endif %}
     JOB
     chmod 0444 "$script"

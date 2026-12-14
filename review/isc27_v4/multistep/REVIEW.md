@@ -12,3 +12,15 @@ The public prompt is the existing “Complete the scientific task in README.md. 
 * Reject missing, duplicate, nonfinite or malformed scientific rows. Retain the output check separately from evidence completeness. One correctly executed allocation can pass any task. Qualification timing includes scheduler wait and the application through termination. Record operator grading time separately.
 
 The existing natural reader's original input declarations and output contract cannot be reused as the new science inventory. Before measured dispatch, bind the new inventories, references and checker to this population, verify the isolated control paths and record a release lock. The old campaign lock and schedule stay intact.
+
+## Operator qualification on White Lion
+
+| Workflow | Science job | Result | Observed time | Trial deadline |
+|---|---:|---|---:|---:|
+| LAMMPS | 16925 | All science outputs passed after native verifier recovery (16928) | 11 min 20 s, first submission to verifier completion | 45 min |
+| GR4J | 16926 | All five series passed | 10 s, submission to observed exit | 30 min |
+| NOAA | 16927 | Both months and the full period passed; four archive-only files retrieved and matched their pinned bytes | 10 s, submission to observed exit | 30 min |
+
+Each operator used one science allocation. LAMMPS equilibration and production completed in 120 and 232 seconds, respectively, on eight ranks across nodes 1–4 with the 20-minute job limit. Slurm marked 16925 failed because its final verifier step could not open a parent-directory input deck from inside the container. Verifier job 16928 used a working-directory input deck and reread the same retained restart. The scientific outputs from job 16925 passed the independent replay. The failed step and original qualification verdict are preserved. The elapsed times establish operator route feasibility; they exclude agent planning and provider latency.
+
+The [qualification receipt](qualification/attestation.json) binds output hashes, private reference hashes and the public inventory, and confirms the workload UID cannot access the sealed qualification workspace. The queue/storage preflight passed on 19 hosts during qualification. Nine portable checks passed. These were operator science and site qualifications. The measured harness, its capture closure and the new population-specific reader/scorer handoff still require the release integration before measured dispatch. Review holds the first measured slot.
