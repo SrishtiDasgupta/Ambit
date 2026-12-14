@@ -1,0 +1,112 @@
+LAMMPS (30 Sep 2026)
+Lattice spacing in x,y,z = 1.6795962 1.6795962 1.6795962
+Created orthogonal box = (0 0 0) to (83.97981 83.97981 83.97981)
+  4 by 2 by 1 MPI processor grid
+Created 500000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (83.97981 83.97981 83.97981)
+  create_atoms CPU = 0.016 seconds
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 2.8
+  ghost atom cutoff = 2.8
+  binsize = 1.4, bins = 60 60 60
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Setting up Verlet run ...
+  Unit style    : lj
+  Current step  : 0
+  Time step     : 0.005
+Per MPI rank memory allocation (min/avg/max) = 27.38 | 27.39 | 27.39 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+         0   1.44          -6.7733681      0             -4.6133724     -5.0196717    
+      6000   0.69761728    -5.6662992      0             -4.6198754      0.75041341   
+Loop time of 641.838 on 8 procs for 6000 steps with 500000 atoms
+
+Performance: 4038.404 tau/day, 9.348 timesteps/s, 4.674 Matom-step/s
+93.7% CPU use with 8 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 461.46     | 468.47     | 477.87     |  24.7 | 72.99
+Neigh   | 89.012     | 90.809     | 92.564     |  13.4 | 14.15
+Comm    | 54.01      | 65.276     | 73.487     |  80.3 | 10.17
+Output  | 0.00051833 | 0.00059333 | 0.00063172 |   0.0 |  0.00
+Modify  | 11.042     | 11.222     | 11.48      |   4.5 |  1.75
+Other   |            | 6.061      |            |       |  0.94
+
+Nlocal:          62500 ave       62530 max       62426 min
+Histogram: 1 0 0 1 0 0 0 1 2 3
+Nghost:        33185.9 ave       33266 max       33134 min
+Histogram: 3 1 0 1 0 0 1 0 1 1
+Neighs:    2.34429e+06 ave 2.34881e+06 max 2.33866e+06 min
+Histogram: 2 0 1 0 1 0 0 0 2 2
+
+Total # of neighbors = 18754301
+Ave neighs/atom = 37.508602
+Neighbor list builds = 854
+Dangerous builds = 0
+System init for write_restart ...
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Total wall time: 0:10:42
+LAMMPS (30 Sep 2026)
+Reading restart file ...
+  restart file = 30 Sep 2026, LAMMPS = 30 Sep 2026
+  restoring atom style atomic from restart
+  orthogonal box = (0 0 0) to (83.97981 83.97981 83.97981)
+  4 by 2 by 1 MPI processor grid
+  restoring pair style lj/cut from restart
+  500000 atoms
+  read_restart CPU = 0.061 seconds
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Generated 0 of 0 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 2.8
+  ghost atom cutoff = 2.8
+  binsize = 1.4, bins = 60 60 60
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Setting up Verlet run ...
+  Unit style    : lj
+  Current step  : 6000
+  Time step     : 0.005
+ERROR on proc 0: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 1: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 4: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 6: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 7: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 3: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 5: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+ERROR on proc 2: Substitution for illegal variable step
+For more information see https://docs.lammps.org/err0013 (src/input.cpp:672)
+Abort(1) on node 7 (rank 7 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 7
+Abort(1) on node 6 (rank 6 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 6
+Abort(1) on node 0 (rank 0 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 0
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1
+Abort(1) on node 3 (rank 3 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 3
+Abort(1) on node 4 (rank 4 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 4
+Abort(1) on node 2 (rank 2 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 2
+Abort(1) on node 5 (rank 5 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 5
+[2026-12-14T21:59:12.955] error: *** STEP 16970.1 ON white-lion-node1 CANCELLED AT 2026-12-14T21:59:12 DUE to SIGNAL Killed ***
+srun: error: white-lion-node1: tasks 0-7: Killed
+srun: Force Terminated StepId=16970.1

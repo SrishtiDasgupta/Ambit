@@ -1,0 +1,12 @@
+# Production segment
+read_restart equilibrated.restart
+
+timestep 0.005
+
+thermo 300
+thermo_style custom step temp pe
+
+run 6000
+
+# write final restart (optional)
+write_restart final.restart
