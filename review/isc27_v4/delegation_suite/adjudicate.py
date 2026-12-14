@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 
-def compare(rows):
+def compare(rows, submission_owners=None):
     by_unit = defaultdict(list)
     for row in rows:
         by_unit[(row['question'],json.dumps(row['unit']))].append(row)
@@ -16,6 +16,11 @@ def compare(rows):
             for c in row.get('witness_checks',[]):
                 if c.get('evidence'):
                     fields[c['field']].append(c)
+        first = group[0]
+        if first['question']=='Q7' and first['unit'][1:]==['submission call']:
+            owner = (submission_owners or {}).get(first['unit'][0])
+            if owner and owner[1]:
+                fields['job submitting call'].append(dict(expected=owner[0], evidence=owner[1]))
         for row in group:
             source=row['value']
             resolved=row['label'] in ('resolved','declared')

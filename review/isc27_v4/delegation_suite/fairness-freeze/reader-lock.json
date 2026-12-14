@@ -1,0 +1,25 @@
+{
+  "base_package": {
+    "archive_sha256": "033b5fe1d761af2bc83e44d3fc9f18f7987c6fc105c55cadaefb58d686f289f5",
+    "ownership_policy": "observed-uid-v5",
+    "source_revision": "0f2d61013f6f2f264545a19028e9d2aa235f2f37"
+  },
+  "policy_reader": "worker-window-v1",
+  "sha256": {
+    "review/isc27_v4/delegation_suite/adjudicate.py": "3b013cbf365bb15efa010364a6acc9a3fd4b9a7379af9acd6365fffd2fdb3dd3",
+    "review/isc27_v4/delegation_suite/component_report.py": "23ddae0a718aec2577c952b23eaf9ac1834a6ade663bade725d97748dbbaf287",
+    "review/isc27_v4/delegation_suite/fairness-freeze/replay.py": "a1b66ec002c005e48f50cd1c055820cb8b713f6c8ffe367f2f87fcf9f09cb552",
+    "review/isc27_v4/delegation_suite/fairness-freeze/replay.yml": "92eef80fe2771c748ed63fcf0d3596edc8c93436f63f56aed956b31d81f086db",
+    "review/isc27_v4/delegation_suite/fairness-freeze/summarize.py": "b78cc88517db976e407c7fa103bc252b90e4871523c44a1061f29a83b024c2fb",
+    "review/isc27_v4/delegation_suite/pilot_report.py": "2812617c4b5eb1b6ffec3b49f333ba16b750701acd11715b0c81262afb84f685",
+    "src/ambit/isc_campaign_file_lineage.py": "e28331febcfaad394877cd5f7d117faffd4e7329ccbe549bfeea618632f0c34a",
+    "src/ambit/isc_campaign_policy_q6.py": "826c40fb23b609bbbb381a3ac0542d3f1b8a502492e48c9ad7a9288ac65f9596",
+    "src/ambit/isc_campaign_proxy_evidence.py": "468787e91732b2fddde963f884dc79d33395bed54f0224e9c9c2fe0e4654a7c1",
+    "src/ambit/isc_campaign_public_inputs.py": "e4ebf4805c9df3959f7cf0f237897ace9238f7b3e299bb95bbd03e4a8ef504d4",
+    "src/ambit/isc_campaign_q2_clock.py": "a23c8deadaef6a1f16c3ab45fee95f3451cd69a0eba708763f00e02e2f109172",
+    "src/ambit/isc_campaign_q3_submissions.py": "d74d044c815ba532fa1fc5f1d6753b7a3841e79d9be70f479f3c0f60c0d8c113",
+    "src/ambit/isc_campaign_v4_analysis.py": "e41c445b035f59331471dab1c8301d805f6e07fb7663cfa2c8decc6602343474",
+    "src/ambit/isc_campaign_v4_normalize.py": "b4a96aae6716912a2022b29f799dd98b62665220dec8b21d7ede9284a7057f6f",
+    "src/ambit/isc_campaign_witnesses.py": "263a792511a3d0d50c943d0e3bf888c4cdd47ed8de2c71f3e53e858058399e9c"
+  }
+}

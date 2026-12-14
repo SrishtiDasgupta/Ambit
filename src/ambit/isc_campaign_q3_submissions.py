@@ -151,3 +151,34 @@ def incomplete_submissions(units: list, jobs: list, snapshots: dict, submitted: 
                                           reason="Possible submission without a proven submitter",
                                           evidence=answer.get("evidence", []) + [
                                               ref for refs in gaps.values() for ref in refs])
+
+
+def project_submitting_calls(units: list[dict]) -> None:
+    """Invert positive Q3 submissions per view, including proved members of partial lists."""
+    claims = defaultdict(lambda: defaultdict(list))
+    for unit in units:
+        if unit["question"] != "Q3" or not unit["eligible"]:
+            continue
+        call, = unit["unit"]
+        for view, answer in unit["views"].items():
+            value = answer.get("value") or {}
+            if not isinstance(value, dict) or not answer.get("evidence"):
+                continue
+            if answer["label"] not in ("resolved", "declared") and value.get("completeness") != "unknown":
+                continue
+            for submission in value.get("submissions", []):
+                claims[submission["job"], view][call].extend(answer["evidence"])
+    for unit in units:
+        if unit["question"] != "Q7" or unit["unit"][1:] != ["submission call"]:
+            continue
+        for (job, view), owners in claims.items():
+            if job != unit["unit"][0]:
+                continue
+            prior = unit["views"].get(view, {})
+            if prior.get("label") in ("declared", "resolved"):
+                owners[prior["value"]].extend(prior["evidence"])
+            refs = [ref for sources in owners.values() for ref in sources]
+            if len(owners) == 1:
+                unit["views"][view] = dict(label="resolved", value=next(iter(owners)), evidence=refs)
+            else:
+                unit["views"][view] = dict(label="unknown", evidence=refs, reason="Conflicting submitting calls")

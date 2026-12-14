@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from adjudicate import compare
-from component_report import project_components
+from component_report import corroborated_owners, project_components
 from timing import project
 
 def read(p):
@@ -52,7 +52,8 @@ def build(work,slot,encoded,out):
     save(dst/'q2-clock.json',read(results/'reader.json')['q2_synchronised_clock_v4'])
     save(dst/'q8-descriptive.json',decoded['q8'])
     rows=decoded['questions']['rows']
-    ledger=compare(rows)
+    owners=corroborated_owners(compare(rows),decoded.get("ownership_sources",{}))
+    ledger=compare(rows,owners)
     for filename,data in [('answers',rows),('independent-checks',ledger),('operations',decoded['operations'])]:
         (dst/(filename+'.jsonl.gz')).write_bytes(gzip.compress(b''.join(json.dumps(r,separators=(',',':')).encode()+b'\n' for r in data),mtime=0))
     save(dst/'component-ownership-sources.json', decoded.get('ownership_sources',{}))

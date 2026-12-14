@@ -221,6 +221,11 @@ def attach_witnesses(units: list[dict], executions: dict, owners: dict, pins: di
                 owner,refs = owners[key[0]]
                 compare("job submitting call",value,owner,refs)
             elif q=="Q1":
+                for version in value.get("reported_input_versions", ()):
+                    path = version["path"]
+                    expected = pins.get((version["host"], path), pins.get((None, path)))
+                    if expected:
+                        compare("input content version "+path, version["sha256"], expected[0], [expected[1]])
                 for obj in value.get("objects",()):
                     if not obj.get("sha256"):
                         continue

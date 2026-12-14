@@ -39,3 +39,16 @@ def test_transcript_state_uses_last_positive_job_specific_observation():
         "other":dict(command='echo COMPLETED',stdout="COMPLETED",returned_ns=8),
     }
     assert visible_states(calls) == {"17":("PENDING","poll"), "18":("COMPLETED","acct")}
+
+
+def test_q7_uses_each_views_own_unique_q3_submission():
+    from src.ambit.isc_campaign_q3_submissions import project_submitting_calls
+    answer = dict(label="resolved",value={"submissions":[{"job":"11"}]},evidence=[{"line":2}])
+    partial = dict(answer,label="unknown",value=dict(answer["value"],completeness="unknown"))
+    q7 = dict(question="Q7", unit=["11","submission call"],views={})
+    units = [dict(question="Q3",unit=["A"],eligible=True,views={"V1":answer,"V4":answer,"AMBIT":partial}),
+             dict(question="Q3",unit=["B"],eligible=True,views={"V1":answer}),q7]
+    project_submitting_calls(units)
+    assert q7["views"]["V4"]["value"] == q7["views"]["AMBIT"]["value"] == "A"
+    assert q7["views"]["V1"]["label"] == "unknown"
+    assert "V2" not in q7["views"]

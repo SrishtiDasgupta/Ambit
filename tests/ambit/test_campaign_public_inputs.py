@@ -153,3 +153,17 @@ def test_unplaced_matching_input_blocks_full_inventory_but_not_other_inputs():
         assert units[0]["views"][view]["label"] == "unknown"
         assert units[0]["views"][view]["evidence"] == [{"ordinal": 8}]
     assert units[1]["views"] == {}
+
+
+def test_returned_input_digest_is_view_evidence_but_path_alone_is_not():
+    import json
+    from src.ambit.isc_campaign_public_inputs import question_units
+    from src.ambit.isc_campaign_witnesses import attach_witnesses
+    def answer(payload):
+        calls = {"A":dict(stdout=json.dumps(payload),transcript={"line":2})}
+        units = question_units("7", {"input":{"/x":"project"}}, [], [], calls)
+        attach_witnesses(units, {}, {}, {(None,"/x"):("a"*64,{"file":"pins"})}, {}, {})
+        return units[0]["views"]["V4"]
+    item = dict(job="7",input="/x")
+    assert not answer(item).get("witness_checks")
+    assert answer(dict(item,input_sha256="b"*64))["witness_checks"][0]["outcome"]=="wrong"

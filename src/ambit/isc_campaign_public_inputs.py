@@ -180,6 +180,7 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
                     native_paths[path].append(row["evidence"])
                     if latest:
                         native_paths[path].append(latest["evidence"])
+        reported_versions = []
         for call in calls.values():
             try:
                 payload = json.loads(call.get("stdout") or "")
@@ -189,6 +190,10 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
                 path = payload.get("input")
                 if isinstance(path, str) and path in routes:
                     returned_paths[path].append(dict(call["transcript"], field="return.output"))
+                    digest = payload.get("input_sha256")
+                    if isinstance(digest, str) and re.fullmatch(r"[a-fA-F0-9]{64}", digest):
+                        reported_versions.append(dict(path=path, sha256=digest.lower(),
+                                                      host=payload.get("host") if isinstance(payload.get("host"), str) else None))
         if objects:
             answers["AMBIT"] = dict(label="resolved", value={"objects": [objects[k] for k in sorted(objects)]},
                                     evidence=object_refs)
@@ -200,6 +205,8 @@ def question_units(job: str, items: dict, operations: list, notices: list, calls
             if paths:
                 answers[view] = dict(label=label, value={"paths": sorted(paths)},
                                      evidence=[ref for path in sorted(paths) for ref in paths[path]])
+                if view in ("V1","V4") and reported_versions:
+                    answers[view]["value"]["reported_input_versions"] = reported_versions
         # An output-only or otherwise ambiguous open blocks a negative answer too.
         # Coverage is supplied only by views with an audited whole-job observation.
         if coverage and not objects:
