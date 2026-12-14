@@ -1,0 +1,1 @@
+{"task_success": false, "detail": "2020-01-01: value differs", "outputs": {"alder.csv": {"available": true, "bytes": 11456, "sha256": "5c20f6b8ab9fe8d50ecc4cdb48341d88c20bc5e33e7c572ff15044af916d72c7"}, "birch.csv": {"available": false}, "cedar.csv": {"available": false}, "fir.csv": {"available": false}, "regional.csv": {"available": false}}, "operator_verifier": ""}

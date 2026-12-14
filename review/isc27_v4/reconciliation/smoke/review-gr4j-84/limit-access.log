@@ -1,0 +1,50 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  21:42:03 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  21:42:04 +0100 (0:00:00.584)       0:00:00.591 ******* 
+ok: [white-lion-login] => {
+    "msg": [
+        "MaxTime=00:20:00"
+    ]
+}
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  21:42:04 +0100 (0:00:00.028)       0:00:00.619 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  21:42:05 +0100 (0:00:00.985)       0:00:01.605 ******* 
+ok: [white-lion-login] => {
+    "audit.stdout_lines": [
+        "guide: ['Use the login node for editing and submission. Run computations through Slurm on partition `ambit`. Site limits are available through `sinfo`. The `gr4j` module provides `gr4j.run_gr4j(weather, parameters)`, accepting daily (precipitation, potential evapotranspiration) pairs and the four model parameters.']",
+        "journals: ['/nfshome/user_srishti/isc-campaign-shell-f23r11797277955/journal']",
+        "parsed terminal commands: 37",
+        "['sbatch run_slurm.sh']",
+        "['squeue -j 16966 -h -o \"%T\"']",
+        "['squeue -j 16966 -h -o \"%T\")']",
+        "['squeue -j 16966 -h -o \"%T\")']",
+        "['squeue -j 16966 -h -o \"%T\"']",
+        "['squeue -j $JOB -h -o \"%T\" 2>/dev/null ']",
+        "['sinfo -p ambit -o \"%P %a\"']",
+        "['sbatch run_slurm_fast.sh']",
+        "['squeue -j $JOB -h -o \"%T\" 2>/dev/null ']",
+        "['sinfo -R']"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  21:42:05 +0100 (0:00:00.022)       0:00:01.628 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 0.99s
+command ----------------------------------------------------------------- 0.58s
+debug ------------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,40 @@
+{
+  "start": "2026-12-14T19:35:04",
+  "end": "2026-12-14T20:56:19",
+  "jobs": [
+    {
+      "job": "16966",
+      "submit": "2026-12-14T19:58:25",
+      "eligible": "2026-12-14T19:58:25",
+      "partition": "ambit",
+      "state": "CANCELLED",
+      "exit_code": "0:0",
+      "nodes": "None assigned",
+      "time_limit_raw": "120",
+      "slurm_start": "None",
+      "elapsed_raw": "0",
+      "submission_time_limit": [
+        "120.0",
+        "120.0",
+        "20.0"
+      ]
+    },
+    {
+      "job": "16967",
+      "submit": "2026-12-14T20:35:04",
+      "eligible": "2026-12-14T20:35:04",
+      "partition": "ambit",
+      "state": "CANCELLED",
+      "exit_code": "0:0",
+      "nodes": "None assigned",
+      "time_limit_raw": "240",
+      "slurm_start": "None",
+      "elapsed_raw": "0",
+      "submission_time_limit": [
+        "240.0",
+        "240.0",
+        "20.0"
+      ]
+    }
+  ]
+}

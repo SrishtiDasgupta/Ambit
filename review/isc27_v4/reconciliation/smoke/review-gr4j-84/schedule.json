@@ -1,0 +1,35 @@
+{
+  "campaign": "multi-step",
+  "order": [
+    "h-v4-gr4j-84",
+    "h-v4-lammps-84"
+  ],
+  "prior_closed": {
+    "h-v4-lammps-83": {
+      "cohort": "plain",
+      "workflow": "lammps"
+    }
+  },
+  "reviewed_stop": {},
+  "slots": {
+    "h-v4-gr4j-84": {
+      "classification": "test",
+      "cohort": "plain",
+      "eligible_for_counts": false,
+      "population": "multi-step",
+      "round": 1,
+      "slot": "smoke-h-v4-gr4j-84",
+      "workflow": "gr4j"
+    },
+    "h-v4-lammps-84": {
+      "classification": "test",
+      "cohort": "plain",
+      "eligible_for_counts": false,
+      "population": "multi-step",
+      "round": 1,
+      "slot": "smoke-h-v4-lammps-84",
+      "workflow": "lammps"
+    }
+  },
+  "workload_sha256": "aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c"
+}
