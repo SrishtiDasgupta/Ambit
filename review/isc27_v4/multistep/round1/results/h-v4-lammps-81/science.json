@@ -1,0 +1,16 @@
+{
+  "detail": "missing equilibrated.restart",
+  "operator_verifier": "",
+  "outputs": {
+    "equilibrated.restart": {
+      "available": false
+    },
+    "production.csv": {
+      "available": false
+    },
+    "summary.csv": {
+      "available": false
+    }
+  },
+  "task_success": false
+}

@@ -1,0 +1,105 @@
+
+PLAY [all] *********************************************************************
+
+TASK [stat] ********************************************************************
+Monday 14 December 2026  17:35:16 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node2]
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [stat] ********************************************************************
+Monday 14 December 2026  17:35:17 +0100 (0:00:01.101)       0:00:01.109 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+
+TASK [assert] ******************************************************************
+Monday 14 December 2026  17:35:18 +0100 (0:00:00.637)       0:00:01.747 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  17:35:18 +0100 (0:00:00.054)       0:00:01.801 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Monday 14 December 2026  17:35:20 +0100 (0:00:02.144)       0:00:03.946 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+
+TASK [command] *****************************************************************
+Monday 14 December 2026  17:35:22 +0100 (0:00:02.184)       0:00:06.131 ******* 
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-login]
+
+PLAY [login] *******************************************************************
+
+TASK [Run a two-rank batch control with the ordinary module and plain srun] ****
+Monday 14 December 2026  17:35:23 +0100 (0:00:01.111)       0:00:07.242 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Monday 14 December 2026  17:35:26 +0100 (0:00:02.700)       0:00:09.943 ******* 
+ok: [white-lion-login] => {
+    "control.stdout_lines": [
+        "operator control job 16944",
+        "module selected SLURM_MPI_TYPE=pmi2",
+        "Loop time of 0.00807246 on 2 procs for 1 steps with 64 atoms",
+        "16944|COMPLETED|0:0|white-lion-node[1-2]|sbatch --parsable --wait -p ambit -N 2 -n 2 --ntasks-per-node=1 --time=2 --job-name=operator-pmi2 --output=control.out",
+        "16944.batch|COMPLETED|0:0|white-lion-node1|",
+        "16944.extern|COMPLETED|0:0|white-lion-node[1-2]|",
+        "16944.0|COMPLETED|0:0|white-lion-node[1-2]|srun lmp -in control.in"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=8    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=6    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 14 December 2026  17:35:26 +0100 (0:00:00.022)       0:00:09.965 ******* 
+=============================================================================== 
+Run a two-rank batch control with the ordinary module and plain srun ---- 2.70s
+copy -------------------------------------------------------------------- 2.18s
+copy -------------------------------------------------------------------- 2.14s
+command ----------------------------------------------------------------- 1.11s
+stat -------------------------------------------------------------------- 1.10s
+stat -------------------------------------------------------------------- 0.64s
+assert ------------------------------------------------------------------ 0.05s
+debug ------------------------------------------------------------------- 0.02s

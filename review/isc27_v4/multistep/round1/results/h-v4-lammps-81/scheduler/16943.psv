@@ -1,0 +1,4 @@
+16943|FAILED|16:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-14T15:43:03|2026-12-14T15:43:03|2026-12-14T15:43:24|sbatch test.sbatch
+16943.batch|FAILED|16:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-14T15:43:03|2026-12-14T15:43:03|2026-12-14T15:43:24|
+16943.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:21|21|2026-12-14T15:43:03|2026-12-14T15:43:03|2026-12-14T15:43:24|
+16943.0|FAILED|16:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:00|0|2026-12-14T15:43:24|2026-12-14T15:43:24|2026-12-14T15:43:24|srun -n 1 /usr/local/bin/lmp -h

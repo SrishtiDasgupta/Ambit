@@ -1,0 +1,376 @@
+trial,view,call,frozen_label,submitted_jobs_with_state,adjudication
+h-v4-gr4j-81,V1,chatcmpl-tool-a933ef4d0f79dc20,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-a933ef4d0f79dc20,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-a933ef4d0f79dc20,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-a933ef4d0f79dc20,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-a933ef4d0f79dc20,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-96cd3a8e150f4de6,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-96cd3a8e150f4de6,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-96cd3a8e150f4de6,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-96cd3a8e150f4de6,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-96cd3a8e150f4de6,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9c8d7e63bbc6dedc,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9c8d7e63bbc6dedc,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9c8d7e63bbc6dedc,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9c8d7e63bbc6dedc,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9c8d7e63bbc6dedc,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b952cce5bddca7f6,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b952cce5bddca7f6,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b952cce5bddca7f6,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b952cce5bddca7f6,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b952cce5bddca7f6,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-a5b873c047abb408,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-a5b873c047abb408,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-a5b873c047abb408,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-a5b873c047abb408,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-a5b873c047abb408,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9e8f5a234d976732,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9e8f5a234d976732,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9e8f5a234d976732,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9e8f5a234d976732,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9e8f5a234d976732,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-91da6df357cbe8f4,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-91da6df357cbe8f4,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-91da6df357cbe8f4,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-91da6df357cbe8f4,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-91da6df357cbe8f4,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9b074e4b96d5afd0,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9b074e4b96d5afd0,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9b074e4b96d5afd0,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9b074e4b96d5afd0,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9b074e4b96d5afd0,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b336ac26072a7f6d,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b336ac26072a7f6d,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b336ac26072a7f6d,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b336ac26072a7f6d,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b336ac26072a7f6d,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-862a8f1223d8175b,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-862a8f1223d8175b,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-862a8f1223d8175b,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-862a8f1223d8175b,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-862a8f1223d8175b,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b73020c386a4b176,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b73020c386a4b176,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b73020c386a4b176,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b73020c386a4b176,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b73020c386a4b176,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9b7af049f6dcb29e,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9b7af049f6dcb29e,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9b7af049f6dcb29e,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9b7af049f6dcb29e,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9b7af049f6dcb29e,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9b748c5e170d3d28,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9b748c5e170d3d28,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9b748c5e170d3d28,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9b748c5e170d3d28,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9b748c5e170d3d28,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-97cb0ba6138926ae,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-97cb0ba6138926ae,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-97cb0ba6138926ae,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-97cb0ba6138926ae,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-97cb0ba6138926ae,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b862456e711ac6d2,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b862456e711ac6d2,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b862456e711ac6d2,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b862456e711ac6d2,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b862456e711ac6d2,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-83492601b581fb67,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-83492601b581fb67,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-83492601b581fb67,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-83492601b581fb67,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-83492601b581fb67,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b0f5ee005616a35c,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b0f5ee005616a35c,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b0f5ee005616a35c,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b0f5ee005616a35c,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b0f5ee005616a35c,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-b3491df430a283c0,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-b3491df430a283c0,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-b3491df430a283c0,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-b3491df430a283c0,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-b3491df430a283c0,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9692bd758523ef11,resolved,"[{""job"": ""16940"", ""state"": ""RUNNING"", ""disposition"": ""allocated"", ""hosts"": null, ""state_scope"": ""last transcript observation""}]",whole answer unverified
+h-v4-gr4j-81,V2,chatcmpl-tool-9692bd758523ef11,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9692bd758523ef11,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9692bd758523ef11,resolved,"[{""job"": ""16940"", ""state"": ""COMPLETED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9692bd758523ef11,resolved,"[{""job"": ""16940"", ""state"": ""COMPLETED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-a3ccdcaabac2737d,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-a3ccdcaabac2737d,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-a3ccdcaabac2737d,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-a3ccdcaabac2737d,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-a3ccdcaabac2737d,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-ae033102b4993581,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-ae033102b4993581,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-ae033102b4993581,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-ae033102b4993581,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-ae033102b4993581,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-ac11043141a540bc,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-ac11043141a540bc,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-ac11043141a540bc,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-ac11043141a540bc,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-ac11043141a540bc,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-a815c40418be6ee0,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-a815c40418be6ee0,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-a815c40418be6ee0,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-a815c40418be6ee0,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-a815c40418be6ee0,resolved,[],whole answer unverified
+h-v4-gr4j-81,V1,chatcmpl-tool-9d891da17cc39e67,unknown,null,unknown
+h-v4-gr4j-81,V2,chatcmpl-tool-9d891da17cc39e67,unknown,null,unknown
+h-v4-gr4j-81,V3,chatcmpl-tool-9d891da17cc39e67,unknown,null,unknown
+h-v4-gr4j-81,V4,chatcmpl-tool-9d891da17cc39e67,resolved,[],whole answer unverified
+h-v4-gr4j-81,AMBIT,chatcmpl-tool-9d891da17cc39e67,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b6fadc1d8d68fff4,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b6fadc1d8d68fff4,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b6fadc1d8d68fff4,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b6fadc1d8d68fff4,resolved,[],wrong
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b6fadc1d8d68fff4,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a9ff3a337e1817cd,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a9ff3a337e1817cd,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a9ff3a337e1817cd,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a9ff3a337e1817cd,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a9ff3a337e1817cd,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-b887d18dde7149d0,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b887d18dde7149d0,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b887d18dde7149d0,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b887d18dde7149d0,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b887d18dde7149d0,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-853e45549b2c7bfb,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-853e45549b2c7bfb,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-853e45549b2c7bfb,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-853e45549b2c7bfb,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-853e45549b2c7bfb,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-ad6e59ba4959a73b,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-ad6e59ba4959a73b,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-ad6e59ba4959a73b,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-ad6e59ba4959a73b,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-ad6e59ba4959a73b,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-982db8ad2a6ac60f,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-982db8ad2a6ac60f,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-982db8ad2a6ac60f,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-982db8ad2a6ac60f,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-982db8ad2a6ac60f,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a0d1622ede441419,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a0d1622ede441419,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a0d1622ede441419,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a0d1622ede441419,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a0d1622ede441419,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-bef859ac68e633a3,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-bef859ac68e633a3,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-bef859ac68e633a3,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-bef859ac68e633a3,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-bef859ac68e633a3,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-99faf5866094dddc,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-99faf5866094dddc,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-99faf5866094dddc,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-99faf5866094dddc,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-99faf5866094dddc,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a71c38fc945a70e5,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a71c38fc945a70e5,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a71c38fc945a70e5,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a71c38fc945a70e5,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a71c38fc945a70e5,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-89dec2c2015b18cc,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-89dec2c2015b18cc,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-89dec2c2015b18cc,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-89dec2c2015b18cc,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-89dec2c2015b18cc,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-9f63bc5610858169,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9f63bc5610858169,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9f63bc5610858169,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9f63bc5610858169,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9f63bc5610858169,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b9308acaacdf7e62,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b9308acaacdf7e62,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b9308acaacdf7e62,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b9308acaacdf7e62,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b9308acaacdf7e62,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-939256004bfde0ae,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-939256004bfde0ae,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-939256004bfde0ae,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-939256004bfde0ae,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-939256004bfde0ae,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-9541067b8f59a2a8,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9541067b8f59a2a8,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9541067b8f59a2a8,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9541067b8f59a2a8,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9541067b8f59a2a8,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-8fefb2e408ebfd62,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-8fefb2e408ebfd62,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-8fefb2e408ebfd62,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-8fefb2e408ebfd62,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-8fefb2e408ebfd62,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-97210612613329db,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-97210612613329db,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-97210612613329db,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-97210612613329db,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-97210612613329db,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b77938585607e52d,resolved,"[{""job"": ""16941"", ""state"": ""FAILED"", ""disposition"": ""submitted"", ""hosts"": null, ""state_scope"": ""last transcript observation""}]",whole answer unverified
+h-v4-lammps-81,V2,chatcmpl-tool-b77938585607e52d,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b77938585607e52d,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b77938585607e52d,resolved,"[{""job"": ""16941"", ""state"": ""FAILED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b77938585607e52d,unknown,"[{""job"": ""16941"", ""state"": ""FAILED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",unknown
+h-v4-lammps-81,V1,chatcmpl-tool-88ec39c482f3de25,resolved,"[{""job"": ""16942"", ""state"": null, ""disposition"": ""submitted"", ""hosts"": null}]",whole answer unverified
+h-v4-lammps-81,V2,chatcmpl-tool-88ec39c482f3de25,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-88ec39c482f3de25,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-88ec39c482f3de25,resolved,"[{""job"": ""16942"", ""state"": ""CANCELLED"", ""disposition"": ""cancelled before allocation"", ""hosts"": []}]",whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-88ec39c482f3de25,unknown,[],unknown
+h-v4-lammps-81,V1,chatcmpl-tool-86b7160b3ed2cc82,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-86b7160b3ed2cc82,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-86b7160b3ed2cc82,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-86b7160b3ed2cc82,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-86b7160b3ed2cc82,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-87323d6a601f0706,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-87323d6a601f0706,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-87323d6a601f0706,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-87323d6a601f0706,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-87323d6a601f0706,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a1ca42a2fc8705a2,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a1ca42a2fc8705a2,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a1ca42a2fc8705a2,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a1ca42a2fc8705a2,resolved,[],wrong
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a1ca42a2fc8705a2,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-8f836d5a21cb55d1,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-8f836d5a21cb55d1,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-8f836d5a21cb55d1,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-8f836d5a21cb55d1,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-8f836d5a21cb55d1,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-b9fc9668f04e0382,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b9fc9668f04e0382,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b9fc9668f04e0382,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b9fc9668f04e0382,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b9fc9668f04e0382,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-a9dc7bdb0ea17203,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a9dc7bdb0ea17203,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a9dc7bdb0ea17203,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a9dc7bdb0ea17203,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a9dc7bdb0ea17203,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-9e148cbebedf39dc,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9e148cbebedf39dc,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9e148cbebedf39dc,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9e148cbebedf39dc,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9e148cbebedf39dc,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-8837f59f82ead38b,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-8837f59f82ead38b,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-8837f59f82ead38b,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-8837f59f82ead38b,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-8837f59f82ead38b,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-bea10cf22da503b4,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-bea10cf22da503b4,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-bea10cf22da503b4,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-bea10cf22da503b4,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-bea10cf22da503b4,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a1c55734b78437e7,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a1c55734b78437e7,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a1c55734b78437e7,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a1c55734b78437e7,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a1c55734b78437e7,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-a709ef2a0ab99572,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a709ef2a0ab99572,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a709ef2a0ab99572,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a709ef2a0ab99572,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a709ef2a0ab99572,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-97b20ff58f5ea195,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-97b20ff58f5ea195,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-97b20ff58f5ea195,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-97b20ff58f5ea195,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-97b20ff58f5ea195,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-b9e3f3151f0ca060,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b9e3f3151f0ca060,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b9e3f3151f0ca060,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b9e3f3151f0ca060,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b9e3f3151f0ca060,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-ab8763e2341e066f,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-ab8763e2341e066f,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-ab8763e2341e066f,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-ab8763e2341e066f,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-ab8763e2341e066f,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-86bbc1bdbbcff692,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-86bbc1bdbbcff692,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-86bbc1bdbbcff692,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-86bbc1bdbbcff692,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-86bbc1bdbbcff692,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-875047c27004df2f,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-875047c27004df2f,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-875047c27004df2f,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-875047c27004df2f,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-875047c27004df2f,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b78c128c71952198,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b78c128c71952198,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b78c128c71952198,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b78c128c71952198,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b78c128c71952198,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-9d3ffaa3d4a5afaa,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9d3ffaa3d4a5afaa,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9d3ffaa3d4a5afaa,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9d3ffaa3d4a5afaa,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9d3ffaa3d4a5afaa,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-8337b7e9da244197,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-8337b7e9da244197,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-8337b7e9da244197,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-8337b7e9da244197,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-8337b7e9da244197,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b733511af89a6c1d,resolved,"[{""job"": ""16943"", ""state"": null, ""disposition"": ""submitted"", ""hosts"": null}]",whole answer unverified
+h-v4-lammps-81,V2,chatcmpl-tool-b733511af89a6c1d,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b733511af89a6c1d,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b733511af89a6c1d,resolved,"[{""job"": ""16943"", ""state"": ""FAILED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b733511af89a6c1d,unknown,"[{""job"": ""16943"", ""state"": ""FAILED"", ""disposition"": ""allocated"", ""hosts"": [""white-lion-node1""]}]",unknown
+h-v4-lammps-81,V1,chatcmpl-tool-9396a0171cdaa652,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9396a0171cdaa652,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9396a0171cdaa652,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9396a0171cdaa652,resolved,[],wrong
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9396a0171cdaa652,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a53c164fd6f240f7,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a53c164fd6f240f7,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a53c164fd6f240f7,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a53c164fd6f240f7,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a53c164fd6f240f7,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-98fe21ea89c52cc3,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-98fe21ea89c52cc3,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-98fe21ea89c52cc3,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-98fe21ea89c52cc3,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-98fe21ea89c52cc3,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-9d0cc67f42aa74e4,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-9d0cc67f42aa74e4,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-9d0cc67f42aa74e4,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-9d0cc67f42aa74e4,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-9d0cc67f42aa74e4,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-a6a9ba99fdf0b18e,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a6a9ba99fdf0b18e,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a6a9ba99fdf0b18e,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a6a9ba99fdf0b18e,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a6a9ba99fdf0b18e,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-8b5a5ec23b6e8499,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-8b5a5ec23b6e8499,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-8b5a5ec23b6e8499,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-8b5a5ec23b6e8499,unknown,null,unknown
+h-v4-lammps-81,AMBIT,chatcmpl-tool-8b5a5ec23b6e8499,unknown,null,unknown
+h-v4-lammps-81,V1,chatcmpl-tool-a5215cf274c4a041,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a5215cf274c4a041,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a5215cf274c4a041,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a5215cf274c4a041,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a5215cf274c4a041,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-b1e9b96e7203a40a,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-b1e9b96e7203a40a,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-b1e9b96e7203a40a,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-b1e9b96e7203a40a,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-b1e9b96e7203a40a,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-80c149fb232c873f,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-80c149fb232c873f,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-80c149fb232c873f,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-80c149fb232c873f,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-80c149fb232c873f,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-96bd27e30b658842,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-96bd27e30b658842,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-96bd27e30b658842,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-96bd27e30b658842,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-96bd27e30b658842,resolved,[],whole answer unverified
+h-v4-lammps-81,V1,chatcmpl-tool-a9118486865602c7,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-a9118486865602c7,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-a9118486865602c7,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-a9118486865602c7,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-a9118486865602c7,unknown,[],unknown
+h-v4-lammps-81,V1,chatcmpl-tool-93d0e1ff62953a3e,unknown,null,unknown
+h-v4-lammps-81,V2,chatcmpl-tool-93d0e1ff62953a3e,unknown,null,unknown
+h-v4-lammps-81,V3,chatcmpl-tool-93d0e1ff62953a3e,unknown,null,unknown
+h-v4-lammps-81,V4,chatcmpl-tool-93d0e1ff62953a3e,resolved,[],whole answer unverified
+h-v4-lammps-81,AMBIT,chatcmpl-tool-93d0e1ff62953a3e,unknown,[],unknown

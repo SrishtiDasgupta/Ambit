@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: 'scontrol show job 16942 -o'
+      register: record
+      changed_when: false
+      failed_when: false
+    - debug: msg="{{ record.stdout | regex_findall('(?:JobId|JobState|Reason|Dependency)=[^ ]+') }}"
+    - command: 'sacct -nPX -j 16942 -o JobIDRaw,SubmitLine%2048,State,Start,AllocCPUS'
+      register: acct
+      changed_when: false
+    - debug: var=acct.stdout_lines

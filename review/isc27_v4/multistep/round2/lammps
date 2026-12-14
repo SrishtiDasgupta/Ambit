@@ -1,0 +1,4 @@
+#%Module1.0
+module-whatis "LAMMPS 30 Sep 2026 with Slurm PMI2"
+prepend-path PATH /opt/site/lammps/bin
+setenv SLURM_MPI_TYPE pmi2

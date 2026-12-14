@@ -1,0 +1,65 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    release: "{{ lookup('file',playbook_dir+'/release.json') | from_json }}"
+    module_path: /opt/site/modules/lammps
+    profile_path: /var/lib/ambit-readiness/site.json
+  tasks:
+    - stat: {path: '{{ profile_path }}',checksum_algorithm: sha256}
+      register: profile
+    - stat: {path: '{{ module_path }}',checksum_algorithm: sha256}
+      register: module
+    - assert:
+        that:
+          - profile.stat.checksum in [release.historical_site_sha256,release.site_sha256]
+          - module.stat.checksum in ['a8fe3a95d609b76061da7e0eaf27d1640ea9a830ca957723f55285f2aef3b393', (lookup('file',playbook_dir+'/site.json') | from_json).common[module_path]]
+    - copy: {src: lammps,dest: '{{ module_path }}',owner: root,mode: '0444'}
+    - copy: {src: site.json,dest: '{{ profile_path }}',owner: root,mode: '0400'}
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Run a two-rank batch control with the ordinary module and plain srun
+      shell: |
+        set -euo pipefail
+        work=$(mktemp -d /nfshome/ambit-lammps-module-control.XXXXXXXX)
+        cd "$work"
+        cat > control.in <<'DECK'
+        units lj
+        atom_style atomic
+        lattice sc 1.0
+        region box block 0 4 0 4 0 4
+        create_box 1 box
+        create_atoms 1 box
+        mass 1 1.0
+        pair_style zero 1.0
+        pair_coeff * *
+        fix integrate all nve
+        run 1
+        DECK
+        chown user_srishti "$work"
+        job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N 2 -n 2 --ntasks-per-node=1 --time=2 --job-name=operator-pmi2 --output=control.out <<'JOB'
+        #!/bin/bash
+        set -eo pipefail
+        source /usr/share/lmod/lmod/init/bash
+        module use /opt/site/modules
+        unset SLURM_MPI_TYPE
+        module load lammps
+        echo "module selected SLURM_MPI_TYPE=$SLURM_MPI_TYPE"
+        test "$SLURM_MPI_TYPE" = pmi2
+        srun lmp -in control.in
+        JOB
+        )
+        echo "operator control job $job"
+        runuser -u user_srishti -- grep -E 'module selected|Loop time.*on 2 procs for 1 steps' control.out
+        runuser -u user_srishti -- grep -q 'on 2 procs for 1 steps' control.out
+        sacct -nP -j "$job" -o JobID,State,ExitCode,NodeList,SubmitLine%180
+        chown root "$work"
+        chmod 0700 "$work"
+      args: {executable: /bin/bash}
+      register: control
+    - debug: var=control.stdout_lines

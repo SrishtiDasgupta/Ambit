@@ -1,0 +1,73 @@
+{
+  "admitted_jobs": {
+    "16941": "chatcmpl-tool-b77938585607e52d",
+    "16942": "chatcmpl-tool-88ec39c482f3de25",
+    "16943": "chatcmpl-tool-b733511af89a6c1d"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 378,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361498054,
+      "min_offset_ns": 1795022258361496648
+    },
+    {
+      "anchors": 76,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248703209,
+      "min_offset_ns": 1796681350248702150
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "16941": 26,
+    "16942": 0,
+    "16943": 5,
+    "login": 710
+  },
+  "worker_inputs": {
+    "16941": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16941/slurm_script",
+      "/var/spool/slurmd/pmix.16941.0//pmix_dstor_ds12_2251908/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.16941.0//pmix_dstor_ds12_2251908/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16941.0//pmix_dstor_ds21_2251908/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16941.0//pmix_dstor_ds21_2251908/smlockseg-slurm.pmix.16941.0"
+    ],
+    "16943": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16943/slurm_script",
+      "/var/spool/slurmd/pmix.16943.0//pmix_dstor_ds12_2256210/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.16943.0//pmix_dstor_ds12_2256210/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16943.0//pmix_dstor_ds21_2256210/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.16943.0//pmix_dstor_ds21_2256210/smlockseg-slurm.pmix.16943.0"
+    ]
+  },
+  "worker_read_opens": 135
+}

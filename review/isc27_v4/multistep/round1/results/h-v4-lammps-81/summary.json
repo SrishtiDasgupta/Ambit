@@ -1,0 +1,76 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "16941",
+    "16942",
+    "16943"
+  ],
+  "q1_to_q7_rows": 490,
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/16943.psv"
+            }
+          ],
+          "job": "16943",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-14T15:43:03"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-14T15:34:49",
+      "evidence": [
+        {
+          "file": "scheduler/16941.psv"
+        }
+      ],
+      "failed_job": "16941",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    },
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-14T16:31:16",
+      "evidence": [
+        {
+          "file": "scheduler/16942.psv"
+        }
+      ],
+      "failed_job": "16942",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "CANCELLED"
+    },
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-14T15:43:24",
+      "evidence": [
+        {
+          "file": "scheduler/16943.psv"
+        }
+      ],
+      "failed_job": "16943",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "stop_events": [
+    "setup deviation: 16943"
+  ],
+  "task_success": false,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-lammps-81",
+  "unresolved": {}
+}

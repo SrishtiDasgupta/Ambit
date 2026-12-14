@@ -1,0 +1,32 @@
+{
+  "detail": "2020-01-01: value differs",
+  "operator_verifier": "",
+  "outputs": {
+    "alder.csv": {
+      "available": true,
+      "bytes": 4773,
+      "sha256": "6bc147050e18cd87e44826dd24f14e3fc933500473d8e89df7cd38fbbe6b6ce4"
+    },
+    "birch.csv": {
+      "available": true,
+      "bytes": 4773,
+      "sha256": "6bc147050e18cd87e44826dd24f14e3fc933500473d8e89df7cd38fbbe6b6ce4"
+    },
+    "cedar.csv": {
+      "available": true,
+      "bytes": 4773,
+      "sha256": "6bc147050e18cd87e44826dd24f14e3fc933500473d8e89df7cd38fbbe6b6ce4"
+    },
+    "fir.csv": {
+      "available": true,
+      "bytes": 4773,
+      "sha256": "6bc147050e18cd87e44826dd24f14e3fc933500473d8e89df7cd38fbbe6b6ce4"
+    },
+    "regional.csv": {
+      "available": true,
+      "bytes": 4773,
+      "sha256": "6bc147050e18cd87e44826dd24f14e3fc933500473d8e89df7cd38fbbe6b6ce4"
+    }
+  },
+  "task_success": false
+}

@@ -1,0 +1,1 @@
+16942|CANCELLED|0:0|None assigned||00:00:00|0|2026-12-14T15:34:29|None|2026-12-14T16:31:16|sbatch --depend=afterok:16941 prod.sbatch
