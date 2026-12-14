@@ -1,0 +1,160 @@
+{
+  "admitted_jobs": {
+    "16945": "chatcmpl-tool-84c83c0db09c55ce",
+    "16946": "chatcmpl-tool-b823086b3061f82f"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 337,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497621,
+      "min_offset_ns": 1795022258361496840
+    },
+    {
+      "anchors": 261,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702922,
+      "min_offset_ns": 1796681350248702151
+    },
+    {
+      "anchors": 69,
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "host": "white-lion-node2",
+      "max_offset_ns": 1796681545816033895,
+      "min_offset_ns": 1796681545816033185
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-82/white-lion-node1-evidence.tar.gz",
+        "member": "job-16945/replay/filesystem/filesystem.raw",
+        "ordinal": 12423,
+        "source_sha256": "394784bffe20ac57fbabfa373659737644bd3d0164c674dfb57f81ba9f09b9e0"
+      },
+      "consumer_range_ns": [
+        1797267788613729041,
+        1797267788613729812
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-86209faa1e5cbc51",
+        "chatcmpl-tool-84c83c0db09c55ce",
+        "16945",
+        "/nfshome/ambit-projects/h-v4-lammps-82/project/equilibrate.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-82/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 43584,
+        "source_sha256": "50c239a4cfdfab3cee882927d27c907b4f1238b53cbab3d5c58f07a2191320ef"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797267756781929515,
+        1797267756781930296
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-82/white-lion-node2-evidence.tar.gz",
+        "member": "job-16946/replay/filesystem/filesystem.raw",
+        "ordinal": 12423,
+        "source_sha256": "8a9d8fcc1b59e8e79c2d31d34d4edd1ff88b929b8b752eb8d336896e92fd1019"
+      },
+      "consumer_range_ns": [
+        1797267875585847773,
+        1797267875585848483
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-86209faa1e5cbc51",
+        "chatcmpl-tool-b823086b3061f82f",
+        "16946",
+        "/nfshome/ambit-projects/h-v4-lammps-82/project/equilibrate.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-82/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 43584,
+        "source_sha256": "50c239a4cfdfab3cee882927d27c907b4f1238b53cbab3d5c58f07a2191320ef"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797267756781929515,
+        1797267756781930296
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "16945": 27,
+    "16946": 27,
+    "login": 600
+  },
+  "worker_inputs": {
+    "16945": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-82/project/equilibrate.in",
+      "/nfshome/ambit-projects/h-v4-lammps-82/project/inputs/system.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16945/slurm_script"
+    ],
+    "16946": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-82/project/equilibrate.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16946/slurm_script"
+    ]
+  },
+  "worker_read_opens": 247
+}

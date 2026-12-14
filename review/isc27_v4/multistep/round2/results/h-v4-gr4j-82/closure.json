@@ -1,0 +1,32 @@
+{
+  "authenticated_calls": 14,
+  "capture": {
+    "white-lion-login": {
+      "login": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node1": {},
+    "white-lion-node2": {},
+    "white-lion-node3": {},
+    "white-lion-node4": {}
+  },
+  "dispatched_replies": 14,
+  "provider_requests": 21,
+  "proxy": {
+    "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rejected_proposals": {
+    "chatcmpl-tool-b4de7fad253ae794": "search_files"
+  },
+  "tool_replies": 15,
+  "wire_requests": 21
+}

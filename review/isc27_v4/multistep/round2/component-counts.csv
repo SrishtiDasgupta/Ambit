@@ -1,0 +1,46 @@
+trial,view,component,verdict,units
+h-v4-gr4j-82,AMBIT,login executions,correct,14
+h-v4-gr4j-82,AMBIT,submitted job set,correct,14
+h-v4-gr4j-82,V1,login executions,unknown,14
+h-v4-gr4j-82,V1,submitted job set,unknown,14
+h-v4-gr4j-82,V2,login executions,unknown,14
+h-v4-gr4j-82,V2,submitted job set,unknown,14
+h-v4-gr4j-82,V3,login executions,unknown,14
+h-v4-gr4j-82,V3,submitted job set,unknown,14
+h-v4-gr4j-82,V4,login executions,correct,14
+h-v4-gr4j-82,V4,submitted job set,correct,14
+h-v4-lammps-82,AMBIT,Q5 operation answer,unknown,1
+h-v4-lammps-82,AMBIT,Q5 operation answer,whole answer unverified,48
+h-v4-lammps-82,AMBIT,failed step states and exits,correct,6
+h-v4-lammps-82,AMBIT,login executions,correct,33
+h-v4-lammps-82,AMBIT,submitted job set,correct,33
+h-v4-lammps-82,AMBIT,submitted job set,unknown,9
+h-v4-lammps-82,AMBIT,submitting call of each submitted job,correct,6
+h-v4-lammps-82,V1,Q5 operation answer,unknown,49
+h-v4-lammps-82,V1,failed step states and exits,unknown,6
+h-v4-lammps-82,V1,login executions,unknown,33
+h-v4-lammps-82,V1,submitted job set,correct,2
+h-v4-lammps-82,V1,submitted job set,unknown,40
+h-v4-lammps-82,V1,submitting call of each submitted job,correct,2
+h-v4-lammps-82,V1,submitting call of each submitted job,unknown,4
+h-v4-lammps-82,V2,Q5 operation answer,unknown,8
+h-v4-lammps-82,V2,Q5 operation answer,whole answer unverified,41
+h-v4-lammps-82,V2,failed step states and exits,correct,6
+h-v4-lammps-82,V2,login executions,unknown,33
+h-v4-lammps-82,V2,submitted job set,unknown,42
+h-v4-lammps-82,V2,submitting call of each submitted job,unknown,6
+h-v4-lammps-82,V3,Q5 operation answer,unknown,49
+h-v4-lammps-82,V3,failed step states and exits,unknown,6
+h-v4-lammps-82,V3,login executions,unknown,33
+h-v4-lammps-82,V3,submitted job set,unknown,42
+h-v4-lammps-82,V3,submitting call of each submitted job,unknown,6
+h-v4-lammps-82,V4,Q5 operation answer,unknown,8
+h-v4-lammps-82,V4,Q5 operation answer,whole answer unverified,41
+h-v4-lammps-82,V4,failed step states and exits,correct,6
+h-v4-lammps-82,V4,login executions,correct,30
+h-v4-lammps-82,V4,login executions,wrong,3
+h-v4-lammps-82,V4,submitted job set,correct,29
+h-v4-lammps-82,V4,submitted job set,unknown,9
+h-v4-lammps-82,V4,submitted job set,wrong,4
+h-v4-lammps-82,V4,submitting call of each submitted job,correct,2
+h-v4-lammps-82,V4,submitting call of each submitted job,wrong,4

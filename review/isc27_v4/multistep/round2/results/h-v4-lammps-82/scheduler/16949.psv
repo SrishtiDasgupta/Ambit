@@ -1,0 +1,3 @@
+16949|FAILED|2:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-14T17:05:16|2026-12-14T17:05:16|2026-12-14T17:05:38|srun -n 1 mpirun -np 8 lmp -in equilibrate.in
+16949.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-14T17:05:16|2026-12-14T17:05:16|2026-12-14T17:05:38|
+16949.0|FAILED|2:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:00|0|2026-12-14T17:05:38|2026-12-14T17:05:38|2026-12-14T17:05:38|srun -n 1 mpirun -np 8 lmp -in equilibrate.in
