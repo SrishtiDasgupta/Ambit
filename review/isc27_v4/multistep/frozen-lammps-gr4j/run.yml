@@ -1,0 +1,48 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: /nfshome/ambit-gr4j500-qualification
+    custody: /var/lib/ambit-gr4j500
+  tasks:
+    - command: squeue -h -p ambit
+      register: queue
+    - command: scontrol show partition ambit -o
+      register: idle
+    - assert:
+        that: ["queue.stdout == ''", "'MaxTime=UNLIMITED ' in idle.stdout"]
+    - command: 'mkdir -m 0755 {{ work }}'
+    - file: {path: '{{ custody }}',state: directory,owner: root,mode: '0700'}
+    - copy: {src: '{{ item }}',dest: '{{ work }}/{{ item }}',mode: '0444'}
+      loop: [sweep.py,job.sh]
+    - file: {path: '{{ work }}/{{ item }}',state: directory,owner: user_srishti,mode: '0700'}
+      loop: [serial,pool]
+    - copy: {src: '../public/gr4j/',dest: '{{ work }}/{{ item }}/',owner: root,mode: preserve}
+      loop: [serial,pool]
+    - file: {path: '{{ work }}/{{ item }}',owner: user_srishti,mode: '0700'}
+      loop: [serial,pool]
+    - block:
+        - command: scontrol update PartitionName=ambit MaxTime=00:20:00
+        - shell: |
+            set -eu
+            cd '{{ work }}'
+            batch() {
+              folder=$1; node=$2; cpus=$3; unit=$4
+              start=$(date +%s)
+              job=$(cd "$folder" && runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N1 -n1 -c "$cpus" -w "$node" --job-name="ms500-$unit" ../job.sh "$unit")
+              echo "$unit $job $start $(date +%s)" >> "{{ custody }}/$folder-times"
+              sacct -nP -j "$job" -o JobIDRaw,TimeLimitRaw,State,ExitCode,ElapsedRaw,AllocCPUS,NodeList >> "{{ custody }}/$folder-accounts"
+              grep -q "^$job|20|COMPLETED|0:0" "{{ custody }}/$folder-accounts"
+            }
+            batch pool white-lion-node2 8 pool &
+            poolpid=$!
+            rc=0
+            for name in alder birch cedar fir; do
+              batch serial white-lion-node1 1 "$name" || { rc=1; break; }
+            done
+            wait "$poolpid" || rc=1
+            exit "$rc"
+          args: {executable: /bin/bash}
+      always:
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED
+        - file: {path: '{{ work }}',owner: root,mode: '0700'}

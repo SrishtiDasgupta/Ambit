@@ -1,0 +1,12 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars: {custody: /var/lib/ambit-gr4j500}
+  tasks:
+    - copy: {src: '{{ item }}',dest: '{{ custody }}/{{ item | basename }}',owner: root,mode: '0400'}
+      loop: ["{{ reference }}",grade.py,../scaled/operator/score_scaled.py,configuration.json,public-inventory.json]
+    - command: 'python3 -B {{ custody }}/grade.py'
+      register: grade
+      changed_when: false
+    - copy: {content: '{{ grade.stdout }}',dest: '{{ custody }}/qualification.json',mode: '0400'}
+    - fetch: {src: '{{ custody }}/qualification.json',dest: '{{ output }}',flat: true}

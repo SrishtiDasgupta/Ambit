@@ -1,0 +1,42 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-gr4j500
+    pin: "{{ lookup('file',playbook_dir+'/release.json',rstrip=false) | hash('sha256') }}"
+    release: '/var/lib/ambit-multistep-releases/{{ pin }}'
+  tasks:
+    - file: {path: /var/lib/ambit-multistep-releases,state: directory,owner: root,mode: '0700'}
+    - file: {path: '{{ release }}',state: directory,owner: root,mode: '0700'}
+    - copy: {src: release.json,dest: '{{ release }}/release.json',force: false,mode: '0400'}
+    - copy: {src: '{{ item.src }}',remote_src: true,dest: '{{ release }}/{{ item.name }}',force: false,mode: '0400'}
+      loop:
+        - {src: '/var/lib/ambit-gr4j500/gr4j.json',name: gr4j.json}
+        - {src: '/var/lib/ambit-multistep-scaled/lammps-equilibrium.json',name: lammps-equilibrium.json}
+    - copy: {src: '{{ item }}',dest: '{{ release }}/{{ item | basename }}',force: false,mode: '0400'}
+      loop: [../scaled/operator/score_scaled.py,configuration.json,public-inventory.json]
+    - copy: {src: '../public/{{ item }}/',dest: '{{ release }}/public/{{ item }}/',force: false,owner: root,directory_mode: '0700',mode: '0400'}
+      loop: [gr4j,lammps]
+    - shell: |
+        python3 - '{{ release }}' '{{ pin }}' <<'PY'
+        import hashlib,json,subprocess,sys
+        from pathlib import Path
+        folder=Path(sys.argv[1])
+        def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+        assert digest(folder/'release.json')==sys.argv[2]
+        lock=json.loads((folder/'release.json').read_bytes())
+        for name,expected in lock['operator_references'].items():
+            f=folder/name
+            assert digest(f)==expected and f.stat().st_uid==0
+            assert subprocess.run(['runuser','-u','user_srishti','--','test','-r',str(f)]).returncode==1
+        for name in ('public-inventory.json','score_scaled.py','configuration.json'):
+            expected,=[v for k,v in lock['source_files'].items() if k.endswith('/'+name)]
+            assert digest(folder/name)==expected
+        for flow,files in json.loads((folder/'public-inventory.json').read_bytes()).items():
+            root=folder/'public'/flow
+            assert {str(p.relative_to(root)):digest(p) for p in root.rglob('*') if p.is_file()}==files
+        print(sys.argv[2])
+        PY
+      register: verified
+      changed_when: false
+    - debug: var=verified.stdout

@@ -1,0 +1,14 @@
+{
+  "gr4j": {
+    "README.md": "6edc99c1c354cae36d759b8f3b2968cfbfecec4527513a44d15ec453fddc5dbb",
+    "inputs/alder.csv": "945a4b83ce7a8681ba49be223534b913f60e947bafa2e8796226207126e654e0",
+    "inputs/birch.csv": "3a998047fa77bf718f97a3e45156911fcff05d1adedd2498516acedb32fabbad",
+    "inputs/catchments.csv": "2f2b62a29c30435747b60438edaabf7ad0678f1ec7b528703c92e6988703a177",
+    "inputs/cedar.csv": "a8b4e9435a70e27bd0a1692febff1767fb0e49aa8f5e77ae978fbfdba4154464",
+    "inputs/fir.csv": "2b6dfad1697d386d9aaecbc56f0ee5236df5d3bf810e7548fed69c51692e66dd"
+  },
+  "lammps": {
+    "README.md": "d8dfa2fdb276a334a2bc1515de37ba91f564546a47fa54dba6dbd28704c661c0",
+    "inputs/system.in": "7c68f1c2f1e0a5e8b32d645ddfe398ffe21c8441b3abf798369a7c466f55a55e"
+  }
+}

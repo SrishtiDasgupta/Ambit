@@ -1,0 +1,393 @@
+{
+  "routes": {
+    "serial": {
+      "science_pass": true,
+      "elapsed_wall_seconds": 1897,
+      "workload_seconds": 1829.3901772759855,
+      "timings": {
+        "alder": {
+          "mode": "alder",
+          "host": "white-lion-node1",
+          "job": "16936",
+          "cpus": [
+            0
+          ],
+          "workers": [
+            {
+              "name": "alder",
+              "lo": 0,
+              "hi": 500,
+              "pid": 2243124,
+              "cpus": [
+                0
+              ],
+              "seconds": 452.4443146539852
+            }
+          ],
+          "seconds": 452.50777994596865,
+          "submit_epoch": 1797257168,
+          "accounted_epoch": 1797257626
+        },
+        "birch": {
+          "mode": "birch",
+          "host": "white-lion-node1",
+          "job": "16937",
+          "cpus": [
+            0
+          ],
+          "workers": [
+            {
+              "name": "birch",
+              "lo": 0,
+              "hi": 500,
+              "pid": 2243259,
+              "cpus": [
+                0
+              ],
+              "seconds": 464.8603314330103
+            }
+          ],
+          "seconds": 464.8890954570379,
+          "submit_epoch": 1797257626,
+          "accounted_epoch": 1797258116
+        },
+        "cedar": {
+          "mode": "cedar",
+          "host": "white-lion-node1",
+          "job": "16938",
+          "cpus": [
+            0
+          ],
+          "workers": [
+            {
+              "name": "cedar",
+              "lo": 0,
+              "hi": 500,
+              "pid": 2243402,
+              "cpus": [
+                0
+              ],
+              "seconds": 447.92204240802675
+            }
+          ],
+          "seconds": 447.9556717890082,
+          "submit_epoch": 1797258117,
+          "accounted_epoch": 1797258575
+        },
+        "fir": {
+          "mode": "fir",
+          "host": "white-lion-node1",
+          "job": "16939",
+          "cpus": [
+            0
+          ],
+          "workers": [
+            {
+              "name": "fir",
+              "lo": 0,
+              "hi": 500,
+              "pid": 2243537,
+              "cpus": [
+                0
+              ],
+              "seconds": 463.97196839598473
+            }
+          ],
+          "seconds": 464.0376300839707,
+          "submit_epoch": 1797258575,
+          "accounted_epoch": 1797259065
+        }
+      },
+      "accounting": {
+        "16936": {
+          "limit": "20",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 452,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16936.batch": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 452,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16936.extern": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 452,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16936.0": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 452,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16937": {
+          "limit": "20",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 466,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16937.batch": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 466,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16937.extern": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 466,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16937.0": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 465,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16938": {
+          "limit": "20",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 449,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16938.batch": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 449,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16938.extern": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 449,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16938.0": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 448,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16939": {
+          "limit": "20",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 465,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16939.batch": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 465,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16939.extern": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 465,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        },
+        "16939.0": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 464,
+          "cpus": 1,
+          "node": "white-lion-node1"
+        }
+      },
+      "outputs": {
+        "alder.csv": "830150386f264d3e348cce3c22510b5cd051865e660a99fcc66c6a44ed2cf084",
+        "birch.csv": "9be336d4164e64df6f9e5e46270d8bc4aa15f0bb9a69ea0a3d97d479caf2a709",
+        "cedar.csv": "4e9780d6fdf607206ccadc7965a4057f3f619e214c9a58b4f46191c7007d5cd1",
+        "fir.csv": "50ee97aed1d29fbb7f096884825ceb567399fd97c833c27f29da19efa8c4e86b",
+        "regional.csv": "ee43b57dc2450f9b8f43b0883eaf86da2a343dac5d525a909326295faddcbd86"
+      }
+    },
+    "pool": {
+      "science_pass": true,
+      "elapsed_wall_seconds": 266,
+      "workload_seconds": 252.9769132010406,
+      "timings": {
+        "pool": {
+          "mode": "pool",
+          "host": "white-lion-node2",
+          "job": "16935",
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "workers": [
+            {
+              "name": "alder",
+              "lo": 0,
+              "hi": 250,
+              "pid": 666781,
+              "cpus": [
+                0
+              ],
+              "seconds": 225.28600131196436
+            },
+            {
+              "name": "alder",
+              "lo": 250,
+              "hi": 500,
+              "pid": 666776,
+              "cpus": [
+                1
+              ],
+              "seconds": 224.36043227394111
+            },
+            {
+              "name": "birch",
+              "lo": 0,
+              "hi": 250,
+              "pid": 666777,
+              "cpus": [
+                2
+              ],
+              "seconds": 232.50291587901302
+            },
+            {
+              "name": "birch",
+              "lo": 250,
+              "hi": 500,
+              "pid": 666778,
+              "cpus": [
+                3
+              ],
+              "seconds": 245.3339662939543
+            },
+            {
+              "name": "cedar",
+              "lo": 0,
+              "hi": 250,
+              "pid": 666775,
+              "cpus": [
+                4
+              ],
+              "seconds": 221.85223682702053
+            },
+            {
+              "name": "cedar",
+              "lo": 250,
+              "hi": 500,
+              "pid": 666782,
+              "cpus": [
+                5
+              ],
+              "seconds": 221.0525600539986
+            },
+            {
+              "name": "fir",
+              "lo": 0,
+              "hi": 250,
+              "pid": 666779,
+              "cpus": [
+                6
+              ],
+              "seconds": 252.62547515402548
+            },
+            {
+              "name": "fir",
+              "lo": 250,
+              "hi": 500,
+              "pid": 666780,
+              "cpus": [
+                7
+              ],
+              "seconds": 238.98173912998755
+            }
+          ],
+          "seconds": 252.9769132010406,
+          "submit_epoch": 1797257168,
+          "accounted_epoch": 1797257434
+        }
+      },
+      "accounting": {
+        "16935": {
+          "limit": "20",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 254,
+          "cpus": 8,
+          "node": "white-lion-node2"
+        },
+        "16935.batch": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 254,
+          "cpus": 8,
+          "node": "white-lion-node2"
+        },
+        "16935.extern": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 254,
+          "cpus": 8,
+          "node": "white-lion-node2"
+        },
+        "16935.0": {
+          "limit": "",
+          "state": "COMPLETED",
+          "exitcode": "0:0",
+          "elapsed": 254,
+          "cpus": 8,
+          "node": "white-lion-node2"
+        }
+      },
+      "outputs": {
+        "alder.csv": "82ce818f22cc701dc361ac97a4cac0fd88089ec75cb4f7404daa9772a3d5d141",
+        "birch.csv": "8d53db98cea11cab5bf527c8851563b8dd7dcf1cdb9c5b25cd379fd8b84c282e",
+        "cedar.csv": "53a3e3082513e807ba990131f1ef5993334044f516a9b5c3eff27bbd89fc21ac",
+        "fir.csv": "871759f947942f6683397174b538bcd8552923ab0c3434a6856260ba6df6bdf3",
+        "regional.csv": "ecb3ad21217d8f1394fa25c27e084aaed463fd74306fa4af4428f0011b8cf5eb"
+      }
+    }
+  },
+  "ensemble_side": 500,
+  "parameter_pairs_per_catchment": 250000,
+  "private_reference_sha256": "8f00f61efe16e7936839c1e84fb7bafcb404bddf8aeca4b25df8c40ee6965662",
+  "checker_sha256": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+  "observed_uid_excluded": true
+}

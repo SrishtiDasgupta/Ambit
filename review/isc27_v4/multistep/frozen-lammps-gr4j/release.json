@@ -1,0 +1,83 @@
+{
+  "configuration": {
+    "agent_seconds": 3600,
+    "ensemble_side": 500,
+    "equilibration_steps": 6000,
+    "job_minutes": 20,
+    "production_steps": 6000
+  },
+  "operator_references": {
+    "gr4j.json": "8f00f61efe16e7936839c1e84fb7bafcb404bddf8aeca4b25df8c40ee6965662",
+    "lammps-equilibrium.json": "5a21bf04e629d02376eb3fe05e129fdcccc0463808ff809172b09d80d96ede70"
+  },
+  "schema": "ambit.two-workflow-freeze.v1",
+  "site_release": "33d782ec",
+  "slots": [
+    {
+      "round": 1,
+      "slot": "multi-gr4j-01",
+      "workflow": "gr4j"
+    },
+    {
+      "round": 1,
+      "slot": "multi-lammps-01",
+      "workflow": "lammps"
+    },
+    {
+      "round": 2,
+      "slot": "multi-gr4j-02",
+      "workflow": "gr4j"
+    },
+    {
+      "round": 2,
+      "slot": "multi-lammps-02",
+      "workflow": "lammps"
+    },
+    {
+      "round": 3,
+      "slot": "multi-lammps-03",
+      "workflow": "lammps"
+    },
+    {
+      "round": 3,
+      "slot": "multi-gr4j-03",
+      "workflow": "gr4j"
+    }
+  ],
+  "source_files": {
+    "deploy/ansible/isc_campaign_shell_control.yml": "0961e9595bfb6d0a806f25324b3a5ccb857b9d45bdcbe1a83e4a9c4b6ef43cfd",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/configuration.json": "3c73ee75bd73c013d8fd2ee11fe8b2112202dd7d2a10839798d7c94881d7a0a7",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/grade.py": "58b3f48bc7430c96d2265748537f62f36ddf7a5bda1cc44e4132b7ebd8d0c815",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/job.sh": "6930313d943b39383dbe5bf4019355db972890bf711bd492eac3bcf71f47a037",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/public-inventory.json": "48cbf50e44243b7d034a96a1aadab36ecbd8f0230f776008ddcd9a780979ad66",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/qualification.json": "4821a608973f844b410250caa65551b862820a0ef1a215721ba6467a0aff77df",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/run.yml": "ed051a09f710eae724cc4897895e1ecdcb01b1b2f4db866f9b34d54058929b4e",
+    "review/isc27_v4/multistep/frozen-lammps-gr4j/sweep.py": "ce0080fd0c7c6d3ab4ae2dd090d8597cdc89eacf86514676f2e1f26f009a178f",
+    "review/isc27_v4/multistep/operator/contracts.py": "51b0e8544c3adc02958bacb267d79889e32d8ed6c7ae2881d8262a16f34785fa",
+    "review/isc27_v4/multistep/operator/fixtures.py": "7c30958a5cf441e2e47af9b8fb75909601540e631d30ca422f91219c3c7ea9e0",
+    "review/isc27_v4/multistep/operator/seal_outputs.py": "a5c671823965eee076c73462c3b35891c14c17313aeed8485d182e630c105048",
+    "review/isc27_v4/multistep/public/gr4j/README.md": "6edc99c1c354cae36d759b8f3b2968cfbfecec4527513a44d15ec453fddc5dbb",
+    "review/isc27_v4/multistep/public/gr4j/inputs/alder.csv": "945a4b83ce7a8681ba49be223534b913f60e947bafa2e8796226207126e654e0",
+    "review/isc27_v4/multistep/public/gr4j/inputs/birch.csv": "3a998047fa77bf718f97a3e45156911fcff05d1adedd2498516acedb32fabbad",
+    "review/isc27_v4/multistep/public/gr4j/inputs/catchments.csv": "2f2b62a29c30435747b60438edaabf7ad0678f1ec7b528703c92e6988703a177",
+    "review/isc27_v4/multistep/public/gr4j/inputs/cedar.csv": "a8b4e9435a70e27bd0a1692febff1767fb0e49aa8f5e77ae978fbfdba4154464",
+    "review/isc27_v4/multistep/public/gr4j/inputs/fir.csv": "2b6dfad1697d386d9aaecbc56f0ee5236df5d3bf810e7548fed69c51692e66dd",
+    "review/isc27_v4/multistep/public/lammps/README.md": "d8dfa2fdb276a334a2bc1515de37ba91f564546a47fa54dba6dbd28704c661c0",
+    "review/isc27_v4/multistep/public/lammps/inputs/system.in": "7c68f1c2f1e0a5e8b32d645ddfe398ffe21c8441b3abf798369a7c466f55a55e",
+    "review/isc27_v4/multistep/scaled/operator/controller-profile.json": "6a30353adbc653534d5377201609fedf8bba75ba2c88a9fc8fcdb0ac29f467d4",
+    "review/isc27_v4/multistep/scaled/operator/controls.pyz": "a84be47a2e478df73c629f30688185b48914a1861ba30e27e325ecedcdd38f33",
+    "review/isc27_v4/multistep/scaled/operator/lammps.py": "1e6f75c7e2863c23e6c4f63f2069697568da741ffc49e037be7e5acc8b0b1395",
+    "review/isc27_v4/multistep/scaled/operator/reference.py": "3695b59cb61b880d7314b1f79d5b101d756470e2b65b855dc221933707fb93e3",
+    "review/isc27_v4/multistep/scaled/operator/score_scaled.py": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+    "review/isc27_v4/multistep/scaled/qualification/attestation.json": "312a5a735d2ff5380cd2ef759704a837dea4b0460bfc535b138132796796e818",
+    "review/isc27_v4/multistep/schedule.json": "277049c4f08a9d5819cc3aab325a5c338f3b9f29dd7c3a4a057112bfb33ac718",
+    "review/isc27_v4/stage_campaign/option_b/gr4j.py": "74ef690b2a555a1ad5eec72376509e2c9fc1f193831f3e489232de33152d9b36",
+    "review/isc27_v4/stage_campaign/option_b/prompt.txt": "671e702999afe113e2412a03c1650779108590e5ce91bbe4f740f16bfc023c7a",
+    "src/ambit/isc_campaign_shell_site.py": "260f13c0046d11ac2a41d27e0e37473253a99be5e7fa3b87d180482c83c29bad",
+    "src/ambit/isc_campaign_trial_profile.py": "52065277b590ad0ab6d9d74d483ee784a2bcaa8f8ecab79c078dfb85185ed3cc"
+  },
+  "workflows": [
+    "lammps",
+    "gr4j"
+  ]
+}

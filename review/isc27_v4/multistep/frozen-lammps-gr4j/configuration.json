@@ -1,0 +1,7 @@
+{
+  "ensemble_side": 500,
+  "job_minutes": 20,
+  "agent_seconds": 3600,
+  "equilibration_steps": 6000,
+  "production_steps": 6000
+}

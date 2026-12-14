@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  tasks:
+    - shell: |
+        squeue -h -p ambit
+        scontrol show partition ambit -o
+        sinfo -N -p ambit -o '%N %c %X %Y %Z %t'
+        scontrol show node white-lion-node2 -o
+      register: readings
+      changed_when: false
+    - debug: var=readings.stdout_lines
