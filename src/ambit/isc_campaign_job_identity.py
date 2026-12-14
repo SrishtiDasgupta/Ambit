@@ -19,19 +19,19 @@ def job_vertex(cluster: str, job: str, times: list[str]) -> dict | None:
 
 
 def job_graph(jobs: list[dict], owners: dict, operations: list[dict]) -> dict:
-    by_job = {row["job"]: row["job_key"] for row in jobs if row["job_key"]}
+    by_job = {row["job"]: row["job_key"] for row in jobs if row.get("job_key")}
     steps = sorted({(op["job"],str(op["step"])) for op in operations
                     if op.get("job") in by_job and op.get("step") is not None})
     return dict(jobs=list(by_job.values()), steps=[dict(job_key=by_job[job],step=step) for job,step in steps],
                 owners=[dict(job_key=by_job[job],call=call) for job,calls in sorted(owners.items())
                         if job in by_job for call in calls],
-                unverified=[row["job"] for row in jobs if not row["job_key"]])
+                unverified=[row["job"] for row in jobs if not row.get("job_key")])
 
 
 def scoped_receipts(receipts: list[dict], jobs: list[dict]) -> list[dict]:
     """Bind the receipt's scheduler snapshot to the same submission as accounting."""
     import re
-    keys = {row["job"]: row["job_key"] for row in jobs}
+    keys = {row["job"]: row.get("job_key") for row in jobs}
     result = []
     for receipt in receipts:
         snapshot = receipt.get("job_snapshot", {})
