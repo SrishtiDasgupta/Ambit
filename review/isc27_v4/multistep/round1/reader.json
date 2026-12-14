@@ -1,0 +1,9 @@
+{
+  "commit": "b5630933c5eea1532e3c502076ca962da857b67b",
+  "files": {
+    "src/ambit/isc_campaign_v4_normalize.py": "817cad318d11ddf7df834a28c50862ba8b2c801d778ed33ae9c336ee285de204",
+    "src/ambit/isc_campaign_submission_guard.py": "85a62f2301bd6acad00344cf723106f1445f4d562ea528dae8020d0bdbe4ad24",
+    "src/ambit/isc_campaign_q3_submissions.py": "97532779c9cc29cc0227eff6dd33680c314a1d9275448a70dd856a6bc468ea79",
+    "src/ambit/isc_campaign_witnesses.py": "2eacd3ae5c15179bd60a4707b215aa5df6452fdeead32620944f7b0a1dafc6ce"
+  }
+}

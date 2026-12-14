@@ -1,0 +1,27 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Verify the two-workflow fixture, preceding closure and public project inventory
+      command:
+        argv: [/usr/bin/python3,-I,-B,-]
+        stdin: |
+          import hashlib,json,pathlib,subprocess
+          p=pathlib.Path
+          release=p('/var/lib/ambit-multistep-releases')/'{{ lookup("file",playbook_dir+"/../frozen-lammps-gr4j/release.json",rstrip=false) | hash("sha256") }}'
+          digest=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          assert digest(release/'release.json')==release.name
+          freeze=json.loads((release/'release.json').read_bytes())
+          for name,pin in freeze['operator_references'].items():
+              assert digest(release/name)==pin
+          for flow,inventory in json.loads((release/'public-inventory.json').read_bytes()).items():
+              for name,pin in inventory.items():
+                  assert digest(release/'public'/flow/name)==pin
+          dirs=sorted(i.name for i in p('/nfshome/ambit-projects').glob('h-v4-*'))
+          prior=p('/var/lib/ambit-option-b/trials/h-v4-gr4j-61/closure-approved.json')
+          queue=subprocess.check_output(['squeue','-h','-p','ambit'],text=True)
+          print(json.dumps(dict(public=dirs,prior_closed=prior.exists(),queue=queue,release=release.name)),flush=True)
+          assert dirs==['h-v4-gr4j-61'] and prior.is_file() and not queue.strip()
+      register: check
+      changed_when: false
+    - debug: var=check.stdout

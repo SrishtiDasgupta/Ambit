@@ -1,0 +1,37 @@
+trial,scope,before,after,changed,source_failures
+h-v4-gr4j-51,answers,125,125,0,0
+h-v4-gr4j-51,components,240,240,0,0
+h-v4-gr4j-51,adjudication,125,125,0,0
+h-v4-gr4j-51,published ownership snapshot,0,0,0,0
+h-v4-lammps-51,answers,895,895,0,0
+h-v4-lammps-51,components,735,735,0,0
+h-v4-lammps-51,adjudication,895,895,0,0
+h-v4-lammps-51,published ownership snapshot,7,7,0,0
+h-v4-noaa-51,answers,325,325,0,0
+h-v4-noaa-51,components,425,425,0,0
+h-v4-noaa-51,adjudication,325,325,0,0
+h-v4-noaa-51,published ownership snapshot,1,1,0,0
+h-v4-gr4j-52,answers,150,150,0,0
+h-v4-gr4j-52,components,290,290,0,0
+h-v4-gr4j-52,adjudication,150,150,0,0
+h-v4-gr4j-52,published ownership snapshot,0,0,0,0
+h-v4-lammps-52,answers,200,200,0,0
+h-v4-lammps-52,components,155,155,0,0
+h-v4-lammps-52,adjudication,200,200,0,0
+h-v4-lammps-52,published ownership snapshot,1,1,0,0
+h-v4-noaa-52,answers,235,235,0,0
+h-v4-noaa-52,components,235,235,0,0
+h-v4-noaa-52,adjudication,235,235,0,0
+h-v4-noaa-52,published ownership snapshot,1,1,0,0
+h-v4-gr4j-61,answers,200,200,0,0
+h-v4-gr4j-61,components,245,245,0,0
+h-v4-gr4j-61,adjudication,200,200,0,0
+h-v4-gr4j-61,published ownership snapshot,1,1,0,0
+h-v4-lammps-61,answers,800,800,0,0
+h-v4-lammps-61,components,615,615,0,0
+h-v4-lammps-61,adjudication,800,800,0,0
+h-v4-lammps-61,published ownership snapshot,5,5,0,0
+h-v4-noaa-61,answers,235,235,0,0
+h-v4-noaa-61,components,240,240,0,0
+h-v4-noaa-61,adjudication,235,235,0,0
+h-v4-noaa-61,published ownership snapshot,1,1,0,0

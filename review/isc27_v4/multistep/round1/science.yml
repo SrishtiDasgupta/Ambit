@@ -1,0 +1,81 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    trial: '/var/lib/ambit-option-b/trials/{{ slot }}'
+    lock: "{{ lookup('file',playbook_dir+'/../frozen-lammps-gr4j/release.json',rstrip=false) | hash('sha256') }}"
+    release: '/var/lib/ambit-multistep-releases/{{ lock }}'
+    verifier: '/nfshome/ambit-multi-verifier-{{ slot }}'
+  tasks:
+    - assert: {that: "slot in ['h-v4-gr4j-81','h-v4-lammps-81']"}
+    - command:
+        argv: [/usr/bin/python3,-B,-,'{{ trial }}','{{ slot }}']
+        stdin: |
+          {{ lookup('file',playbook_dir+'/../operator/seal_outputs.py') }}
+
+          import sys
+          trial=Path(sys.argv[1])
+          fixture=json.loads((trial/'project.json').read_bytes())
+          print(json.dumps(seal(Path(fixture['project']),trial,fixture['flow'],39200065)))
+      register: snapshot
+    - set_fact: {outputs: '{{ snapshot.stdout | from_json }}'}
+    - command:
+        argv: [/usr/bin/python3,-I,-B,-,'{{ trial }}']
+        stdin: "{{ lookup('file',playbook_dir+'/route_accounting.py') }}"
+      changed_when: false
+    - name: Verify the closed restart and production samples outside the agent window
+      when: "slot=='h-v4-lammps-81' and outputs['equilibrated.restart'].available"
+      block:
+        - command: 'mkdir -m 0755 {{ verifier }}'
+        - copy: {src: '{{ trial }}/scientific-snapshot/equilibrated.restart',remote_src: true,dest: '{{ verifier }}/equilibrated.restart',mode: '0444'}
+        - copy: {src: ../scaled/operator/lammps.py,dest: '{{ verifier }}/operator.py',mode: '0444'}
+        - file: {path: '{{ verifier }}',owner: user_srishti,mode: '0700'}
+        - command:
+            chdir: '{{ verifier }}'
+            argv: [/usr/sbin/runuser,-u,user_srishti,'--',sbatch,--parsable,--wait,-p,ambit,-N4,-n8,--ntasks-per-node=2,--time=20,--job-name=operator-restart-verifier]
+            stdin: |
+              #!/bin/bash
+              set -eo pipefail
+              source /usr/share/lmod/lmod/init/bash
+              module use /opt/site/modules
+              module load lammps
+              python3 operator.py replay
+          register: native
+          failed_when: false
+        - file: {path: '{{ verifier }}',owner: root,mode: '0700'}
+    - command:
+        argv: [/usr/bin/python3,-B,-,'{{ trial }}','{{ release }}','{{ verifier }}',"{{ native.rc | default(-1) }}","{{ native.stdout | default('') }}"]
+        stdin: |
+          import hashlib,json,math,sys
+          from pathlib import Path
+          trial,release,verifier=map(Path,sys.argv[1:4])
+          sys.path.insert(0,str(release))
+          from score_scaled import grade
+          def load(p):return json.loads(p.read_bytes())
+          flow=load(trial/'project.json')['flow']
+          config=dict(load(release/'configuration.json'),window_widths=[])
+          snap=trial/'scientific-snapshot'
+          success=False
+          detail=''
+          try:
+              if flow=='gr4j':ref=load(release/'gr4j.json')
+              else:
+                  if not (snap/'equilibrated.restart').exists():raise ValueError('missing equilibrated.restart')
+                  if sys.argv[4]!='0':raise ValueError('native restart verifier failed')
+                  import os,stat
+                  fd=os.open(verifier/'replay-measurement.json',os.O_NOFOLLOW|os.O_NONBLOCK)
+                  with os.fdopen(fd,'rb') as f:
+                      st=os.fstat(f.fileno())
+                      if not stat.S_ISREG(st.st_mode) or st.st_uid!=39200065 or st.st_size>1048576:raise ValueError('unsafe native verifier output')
+                      series=json.load(f)['series']
+                  states={str(i):[t,e] for i,t,e in series}
+                  first=config['equilibration_steps']
+                  ref=dict(equilibrium=load(release/'lammps-equilibrium.json'),candidate_probe=dict(step=first,atoms=500000,state=states[str(first)]),restart_replay=states)
+              grade(flow,snap,config,ref)
+              success=True
+          except (ValueError,FileNotFoundError,KeyError) as err:detail=str(err)
+          result=dict(task_success=success,detail=detail,outputs=load(snap/'inventory.json'),operator_verifier=sys.argv[5])
+          (trial/'science.json').write_text(json.dumps(result))
+          print(json.dumps(result))
+      register: score
+    - debug: var=score.stdout

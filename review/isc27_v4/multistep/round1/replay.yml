@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    pin: "{{ lookup('file',playbook_dir+'/reader.json') | from_json }}"
+    base: '/nfshome/ambit-final-releases/{{ pin.commit }}'
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10,-B,'-', '{{ slot }}']
+        stdin: |
+          import sys,base64,hashlib,pathlib
+          pins={{ pin.files | to_json }}
+          for name,digest in pins.items():
+              if hashlib.sha256((pathlib.Path('{{ base }}')/name).read_bytes()).hexdigest()!=digest:raise ValueError(name)
+          {{ lookup('file',playbook_dir+'/../../delegation_suite/fairness-freeze/replay.py') }}
+      environment: {PYTHONPATH: '{{ base }}'}
+      register: replay
+      no_log: true
+    - copy: {content: '{{ replay.stdout }}',dest: '{{ output }}',mode: '0600'}
+      become: false
+      delegate_to: localhost
+      no_log: true
