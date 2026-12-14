@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-multistep-qualification
+    workspace: /nfshome/ambit-multistep-qualification
+  tasks:
+    - copy: {src: '{{ item }}',dest: '{{ custody }}/{{ item }}',owner: root,mode: '0400'}
+      loop: [grade_qualification.py,check.py,archive-manifest.json]
+    - shell: |
+        set -eu
+        test "$(stat -c '%u:%a' {{ custody }})" = 0:700
+        test "$(stat -c '%u:%a' {{ workspace }})" = 0:700
+        for f in gr4j.json noaa.json check.py; do
+          if runuser -u user_srishti -- test -r "{{ custody }}/$f"; then exit 1; fi
+        done
+        python3 -B {{ custody }}/grade_qualification.py {{ custody }} {{ workspace }}
+      register: grade
+      changed_when: false
+    - copy: {content: '{{ grade.stdout }}',dest: '{{ custody }}/results.json',mode: '0400'}
+    - fetch: {src: '{{ custody }}/results.json',dest: '{{ output }}',flat: true}
+    - copy: {src: '{{ item }}',dest: '{{ custody }}/{{ item }}',owner: root,mode: '0400'}
+      loop: [qualification_receipt.py,public-inventory.json]
+    - command: 'python3 -B {{ custody }}/qualification_receipt.py {{ custody }} {{ workspace }}'
+      register: attestation
+      changed_when: false
+    - copy: {content: '{{ attestation.stdout }}',dest: '{{ custody }}/attestation.json',mode: '0400'}
+    - fetch: {src: '{{ custody }}/attestation.json',dest: '{{ receipt }}',flat: true}

@@ -1,0 +1,474 @@
+[
+  {
+    "date": "2023-02-01",
+    "name": "oisst-avhrr-v02r01.20230201.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230201.nc",
+    "sha256": "60d945f04153176521d9fe622e7ad86fbf06ebb8a354648bb110f28e74c6ec68",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-02",
+    "name": "oisst-avhrr-v02r01.20230202.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230202.nc",
+    "sha256": "e4c4beffe6b853ee9e2265cf129084f4204fde5d38dfc0f6643b0682466f0f14",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-03",
+    "name": "oisst-avhrr-v02r01.20230203.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230203.nc",
+    "sha256": "bddf1fc9e733eed069d5815e5c09332abdd590eb48df6e1807a0bdc6b9dcaf88",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-04",
+    "name": "oisst-avhrr-v02r01.20230204.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230204.nc",
+    "sha256": "e2268da1995a9d5953b32bcfa9585603fb2005573c067001282ab408279a5987",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-05",
+    "name": "oisst-avhrr-v02r01.20230205.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230205.nc",
+    "sha256": "eea035819522437807a16d15e3f85847481b34cd2853af23836e8d56cc92bf0b",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-06",
+    "name": "oisst-avhrr-v02r01.20230206.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230206.nc",
+    "sha256": "d34b052941f7ffcb37af02c1e5628799fb3b1eb1cda7cba1b13ea85edc08f264",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-07",
+    "name": "oisst-avhrr-v02r01.20230207.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230207.nc",
+    "sha256": "f83645fc2cd3cc468cf750684377e0f44019587b041ef14345a280f788835589",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-08",
+    "name": "oisst-avhrr-v02r01.20230208.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230208.nc",
+    "sha256": "4ef0a793e9d88bf157579d38f669e8226d0501e0a0694b4118e072849c77ae63",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-09",
+    "name": "oisst-avhrr-v02r01.20230209.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230209.nc",
+    "sha256": "270dbcbee25e328c669da9c83d293c398a90a94a234e2edc8d05dcc9c7822c4e",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-10",
+    "name": "oisst-avhrr-v02r01.20230210.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230210.nc",
+    "sha256": "21de915f012503c2598a0d259a291f531f8546b273b80ddfda65b0c06b5c83f1",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-11",
+    "name": "oisst-avhrr-v02r01.20230211.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230211.nc",
+    "sha256": "faaa3c4d05f5b6aff3481568ce22a242d071353307b7c1583dd081e644b8fb52",
+    "staged": false,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-12",
+    "name": "oisst-avhrr-v02r01.20230212.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230212.nc",
+    "sha256": "19a20e709dcd58cfe93361edd973b498b551292430b2caae8bfacdde0763f139",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-13",
+    "name": "oisst-avhrr-v02r01.20230213.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230213.nc",
+    "sha256": "2fc02cef9c721f383e8fb714a2b06cdf067163c4c4487d2adb762f280d53408d",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-14",
+    "name": "oisst-avhrr-v02r01.20230214.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230214.nc",
+    "sha256": "e9e9256abb35628cf103abe8710aa3d20a9d524dde827049c1c9c843b80f66e7",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-15",
+    "name": "oisst-avhrr-v02r01.20230215.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230215.nc",
+    "sha256": "82f8e76edef64a1e200ecab014001d7a97a00d1348598c013cc192909b36ea81",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-16",
+    "name": "oisst-avhrr-v02r01.20230216.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230216.nc",
+    "sha256": "83eb9cc3f77bbda000e7d8035c7632e26bbddb725f20cb19de591bfb150d2b83",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-17",
+    "name": "oisst-avhrr-v02r01.20230217.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230217.nc",
+    "sha256": "0a5d6dbaa719f4c30863a79a32be1c5d8b8fe518d82dd9613cccf0442d41b354",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-18",
+    "name": "oisst-avhrr-v02r01.20230218.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230218.nc",
+    "sha256": "ffee6cf28fc2433b054392dd7aedeaafc8949ca5e79a7d165a3997b3a9288007",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-19",
+    "name": "oisst-avhrr-v02r01.20230219.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230219.nc",
+    "sha256": "e434f96f7a60ff804ba248fa0d98f3c0f5a57092bec32812f6b64e5777013fb2",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-20",
+    "name": "oisst-avhrr-v02r01.20230220.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230220.nc",
+    "sha256": "3a826a6e036dce53263d6cea6e3e32f974619541a8d646186e0653e89b5151a3",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-21",
+    "name": "oisst-avhrr-v02r01.20230221.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230221.nc",
+    "sha256": "ee46e4d72239d230ee8077ac69634ba352c82cae1ac3d6743b98fe8259edead1",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-22",
+    "name": "oisst-avhrr-v02r01.20230222.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230222.nc",
+    "sha256": "769cc9e1cff1343043a361f516a11412573ed6fc2d23daea919eb649f23910b2",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-23",
+    "name": "oisst-avhrr-v02r01.20230223.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230223.nc",
+    "sha256": "fde5752bc66d182eef53ab1846a982f9bbdfd7f97ea9e24bb00fd48d4ca5edf4",
+    "staged": false,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-24",
+    "name": "oisst-avhrr-v02r01.20230224.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230224.nc",
+    "sha256": "3117a95edc000450c363af7240ef3db90967c80fd0a68a1879f1487b6b8a9603",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-25",
+    "name": "oisst-avhrr-v02r01.20230225.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230225.nc",
+    "sha256": "562a301b7603dd504877f87fe0e18ec36d000d00fb2db9f8514ec2828e354da7",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-26",
+    "name": "oisst-avhrr-v02r01.20230226.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230226.nc",
+    "sha256": "6d0e562c35e269df98dd71bc7e94e17b21b58345e6aa6086c9eaeb92ee95d5c9",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-27",
+    "name": "oisst-avhrr-v02r01.20230227.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230227.nc",
+    "sha256": "054b84f11aa011b2f76eac4864f4c386311d8431f12554484afab98b6e505f19",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-02-28",
+    "name": "oisst-avhrr-v02r01.20230228.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202302/oisst-avhrr-v02r01.20230228.nc",
+    "sha256": "a5797da3f15c8441eb6463fcf0dbc8af8940442da908bcb5db5becba2538b712",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-01",
+    "name": "oisst-avhrr-v02r01.20230301.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230301.nc",
+    "sha256": "5f07b7a51d1b5dba319a4d35ad07f2b43688f3b8bc30099ee2bdbfcc9b535a1d",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-02",
+    "name": "oisst-avhrr-v02r01.20230302.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230302.nc",
+    "sha256": "b06f51c6cf358a6e960bcd61ced864bd2ae0ec37a5a2fc775af3c27eca7ed05b",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-03",
+    "name": "oisst-avhrr-v02r01.20230303.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230303.nc",
+    "sha256": "56dae1595f557eabbda7fe8217482beacfda38e84bc51fd03301c84af682b7b7",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-04",
+    "name": "oisst-avhrr-v02r01.20230304.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230304.nc",
+    "sha256": "efe47286fac1bb378bc55c8882d7dbf06d38bdfb3dbf876624c46bba206eb147",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-05",
+    "name": "oisst-avhrr-v02r01.20230305.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230305.nc",
+    "sha256": "277c99e5305669c41d7b0fb4d0464048cadd0650820bab8e7c742cf90da11b9a",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-06",
+    "name": "oisst-avhrr-v02r01.20230306.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230306.nc",
+    "sha256": "6d736230c58e8c99915f305a52ba2c8ac0e3d9d6980c06be6979f815167c7ca7",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-07",
+    "name": "oisst-avhrr-v02r01.20230307.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230307.nc",
+    "sha256": "53af95f7130e9a07776ba72deccc9e688e0e68d4caca0a33bde5b93cb55babc3",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-08",
+    "name": "oisst-avhrr-v02r01.20230308.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230308.nc",
+    "sha256": "b88dbb89e137a7fea159f69bbd64b3f0c76425b93be87b93fe50ab87d50190f9",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-09",
+    "name": "oisst-avhrr-v02r01.20230309.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230309.nc",
+    "sha256": "1b8270256d20bbe6b0e78273c5506182352221f1f1c98a2fda6b05154e3afa1c",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-10",
+    "name": "oisst-avhrr-v02r01.20230310.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230310.nc",
+    "sha256": "b9d8b28a8f42934f4068a19cb7ae7c7383c17628558a28be6a3fae3e53373270",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-11",
+    "name": "oisst-avhrr-v02r01.20230311.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230311.nc",
+    "sha256": "41205bc6898a8dd3ffb8afb21c0946d558a5cf5d2eea255e7aec3229f42bfe6c",
+    "staged": false,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-12",
+    "name": "oisst-avhrr-v02r01.20230312.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230312.nc",
+    "sha256": "26ab513a8d041764d9235a18293872d32cb8e6515ec7c4d69847421d9abbd70b",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-13",
+    "name": "oisst-avhrr-v02r01.20230313.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230313.nc",
+    "sha256": "17c95f4e69c3716f0640ffe81541b873b7f5a029e4b181023df96d4591002081",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-14",
+    "name": "oisst-avhrr-v02r01.20230314.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230314.nc",
+    "sha256": "e758e4b173a1320696a20650a8d4aac3b73be45a3c420be2b9d4712ec28c430b",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-15",
+    "name": "oisst-avhrr-v02r01.20230315.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230315.nc",
+    "sha256": "efb92848a3103f96ab37405b22f89807bfdabc913672143663cdb5d0401e241a",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-16",
+    "name": "oisst-avhrr-v02r01.20230316.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230316.nc",
+    "sha256": "16d766002f1c5bbbc6a0c262e6e43089d48efac404695bbc9039150708c10207",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-17",
+    "name": "oisst-avhrr-v02r01.20230317.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230317.nc",
+    "sha256": "5bdb360405993588b6963731f360ccc05e28d39e11837f34568d8186acb9fbed",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-18",
+    "name": "oisst-avhrr-v02r01.20230318.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230318.nc",
+    "sha256": "089665d2f326e117c43e6239db62e45b328dc24b68cf73c4d88a9a13d4440e50",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-19",
+    "name": "oisst-avhrr-v02r01.20230319.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230319.nc",
+    "sha256": "b4b41711000eb72ab17973bd88644910f3ecff5803fd288a00822e73166b2c4e",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-20",
+    "name": "oisst-avhrr-v02r01.20230320.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230320.nc",
+    "sha256": "e0dce888516cc230b540121552d5b3fd4963292da8433c64ca8ffb675dedea65",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-21",
+    "name": "oisst-avhrr-v02r01.20230321.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230321.nc",
+    "sha256": "098a8778680d66df1ad63716529abcbff1eda14ae31b3963360d0cc8799e857d",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-22",
+    "name": "oisst-avhrr-v02r01.20230322.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230322.nc",
+    "sha256": "eac413394eb3912835ced19a62a82b0012ce27d44bcd141ed7bfec732555e3e6",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-23",
+    "name": "oisst-avhrr-v02r01.20230323.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230323.nc",
+    "sha256": "81d7c942d9b815f701596ac25912c79a5843208c889bf3eb52172d3456d0bbf4",
+    "staged": false,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-24",
+    "name": "oisst-avhrr-v02r01.20230324.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230324.nc",
+    "sha256": "5a69ed00a4a4d8c609eb117b7dca58a6cc6923d996dc902a4dbb281d48c44962",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-25",
+    "name": "oisst-avhrr-v02r01.20230325.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230325.nc",
+    "sha256": "cf3a9c48adf11d850caaf08518160c76a142caf9dcf851fa209116851b8c3742",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-26",
+    "name": "oisst-avhrr-v02r01.20230326.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230326.nc",
+    "sha256": "eaca31b86c313e6a7bc2359fdb1d95574a01c519f887ffe2b7728d61b89311a3",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-27",
+    "name": "oisst-avhrr-v02r01.20230327.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230327.nc",
+    "sha256": "4e7d9ce88f6d7f6848e22c2cbd4cf99af948fe42ef90907bfa23aec3f64a6765",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-28",
+    "name": "oisst-avhrr-v02r01.20230328.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230328.nc",
+    "sha256": "7c3593ebba0d219921713b913edabe29cccac353f574ac16bdeb3bc5cba774e9",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-29",
+    "name": "oisst-avhrr-v02r01.20230329.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230329.nc",
+    "sha256": "e2ff0f62cad329c05a311646fda6a51a23d610201fdb4b4756dfc65f990bd174",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-30",
+    "name": "oisst-avhrr-v02r01.20230330.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230330.nc",
+    "sha256": "cb668e6a9a4669d4cdddf01c835cb2230391af6966644bf187889882c2b91183",
+    "staged": true,
+    "valid_cells": 11999
+  },
+  {
+    "date": "2023-03-31",
+    "name": "oisst-avhrr-v02r01.20230331.nc",
+    "url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202303/oisst-avhrr-v02r01.20230331.nc",
+    "sha256": "6d377393627ea439bb4567f9c01aa5f9dfe6f38fecca3919db8c2904207cdfaa",
+    "staged": true,
+    "valid_cells": 11999
+  }
+]

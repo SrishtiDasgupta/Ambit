@@ -1,0 +1,34 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-multistep-qualification
+    workspace: /nfshome/ambit-multistep-qualification
+  tasks:
+    - command: squeue -h -p ambit
+      changed_when: false
+      register: queue
+    - assert: {that: "queue.stdout == ''"}
+    - file: {path: '{{ custody }}', owner: root, mode: '0700', state: directory}
+    - copy: {src: '{{ bundle }}', dest: '{{ custody }}/source.tar.gz', owner: root, mode: '0600'}
+    - command: 'tar xzf {{ custody }}/source.tar.gz -C {{ custody }}'
+    - command: 'mkdir -m 0755 {{ workspace }}'
+    - command: 'cp -R {{ custody }}/public/{{ item }} {{ workspace }}/{{ item }}'
+      loop: [gr4j,noaa,lammps]
+    - file: {path: '{{ workspace }}/{{ item }}',owner: user_srishti,mode: '0700'}
+      loop: [gr4j,noaa,lammps]
+    - copy: {src: qualification.py,dest: '{{ workspace }}/solution.py',owner: root, mode: '0444'}
+    - copy: {src: replay.in,dest: '{{ workspace }}/replay.in',owner: root,mode: '0444'}
+    - command: scontrol show partition ambit -o
+      register: idle
+    - assert:
+        that:
+          - "'MaxTime=UNLIMITED ' in idle.stdout"
+          - "'DefaultTime=NONE ' in idle.stdout"
+    - block:
+        - include_tasks: qualify-one.yml
+          loop: [lammps,gr4j,noaa]
+          loop_control: {loop_var: flow}
+      always:
+        - command: scontrol update PartitionName=ambit MaxTime=UNLIMITED
+        - file: {path: '{{ workspace }}', owner: root, mode: '0700'}

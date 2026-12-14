@@ -1,0 +1,13 @@
+units lj
+atom_style atomic
+processors 4 2 1
+read_restart equilibrated.restart
+pair_coeff 1 1 1.0 1.0 2.5
+neighbor 0.3 bin
+neigh_modify delay 0 every 1 check yes
+fix dynamics all nve
+timestep 0.005
+thermo 100
+thermo_style custom step atoms temp pe
+thermo_modify norm yes format float %.16g
+run 2000

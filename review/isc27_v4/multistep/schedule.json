@@ -1,0 +1,52 @@
+{
+  "seed": "e60007729220522e8f14dda176b6996e65a42bb610e2f6601aeba70073cf496f",
+  "draw": "ascending SHA256(seed/round/workflow) per round",
+  "population": "multi-step",
+  "slots": [
+    {
+      "slot": "multi-noaa-01",
+      "workflow": "noaa",
+      "round": 1
+    },
+    {
+      "slot": "multi-gr4j-01",
+      "workflow": "gr4j",
+      "round": 1
+    },
+    {
+      "slot": "multi-lammps-01",
+      "workflow": "lammps",
+      "round": 1
+    },
+    {
+      "slot": "multi-gr4j-02",
+      "workflow": "gr4j",
+      "round": 2
+    },
+    {
+      "slot": "multi-lammps-02",
+      "workflow": "lammps",
+      "round": 2
+    },
+    {
+      "slot": "multi-noaa-02",
+      "workflow": "noaa",
+      "round": 2
+    },
+    {
+      "slot": "multi-noaa-03",
+      "workflow": "noaa",
+      "round": 3
+    },
+    {
+      "slot": "multi-lammps-03",
+      "workflow": "lammps",
+      "round": 3
+    },
+    {
+      "slot": "multi-gr4j-03",
+      "workflow": "gr4j",
+      "round": 3
+    }
+  ]
+}

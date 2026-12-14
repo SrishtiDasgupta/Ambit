@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        date -Is
+        squeue -h -p ambit -o '%i %T %M %l %N'
+        cd /nfshome/ambit-multistep-qualification
+        for flow in lammps gr4j noaa; do
+          for log in "$flow"/slurm-*.out "$flow"/{equil,production,operator-replay}.log; do
+            if test -f "$log"; then echo "$log"; tail -2 "$log"; fi
+          done
+        done
+      args: {executable: /bin/bash}
+      changed_when: false
+      register: progress
+    - debug: var=progress.stdout_lines

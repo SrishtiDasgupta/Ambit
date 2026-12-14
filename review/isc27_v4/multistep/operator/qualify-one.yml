@@ -1,0 +1,39 @@
+- command: "scontrol update PartitionName=ambit MaxTime={{ '00:20:00' if flow == 'lammps' else 'UNLIMITED' }}"
+- shell: |
+    set -eu
+    scontrol show partition ambit -o
+    cd {{ workspace }}/{{ flow }}
+    script=$(mktemp /tmp/multistep-qualification.XXXXXXXX)
+    trap 'rm -f "$script"' EXIT
+    cat > "$script" <<'JOB'
+    #!/bin/bash
+    set -eo pipefail
+    . /usr/share/lmod/lmod/init/bash
+    module use /opt/site/modules
+    module load {{ {'gr4j':'gr4j','noaa':'python/sci','lammps':'lammps'}[flow] }}
+    {% if flow == 'noaa' %}
+    export HTTPS_PROXY=http://127.0.0.1:18381 https_proxy=http://127.0.0.1:18381
+    {% endif %}
+    python3 {{ workspace }}/solution.py {{ flow }}
+    {% if flow == 'lammps' %}
+    srun --mpi=pmi2 lmp -in {{ workspace }}/replay.in -log operator-replay.log -screen none
+    {% endif %}
+    JOB
+    chmod 0444 "$script"
+    start=$(date +%s)
+    job=$(runuser -u user_srishti -- sbatch --parsable -p ambit {{ '-N4 -n8 --ntasks-per-node=2' if flow=='lammps' else '-N1 -n1 -t 25' }} "$script")
+    echo "job=$job"
+    scontrol show job -o "$job"
+    if test '{{ flow }}' = lammps; then scontrol show job -o "$job" | grep -q 'TimeLimit=00:20:00 '; fi
+    while squeue -h -j "$job" | grep -q .; do
+      if [ $(($(date +%s)-start)) -ge {{ 2700 if flow=='lammps' else 1800 }} ]; then scancel "$job"; exit 124; fi
+      sleep 10
+    done
+    sacct -nPX -j "$job" -o JobIDRaw,TimeLimitRaw,State,ExitCode,ElapsedRaw,NodeList
+    echo "submission_to_exit_seconds=$(($(date +%s)-start))"
+    sacct -nPX -j "$job" -o State,ExitCode | grep -q '^COMPLETED|0:0'
+  args: {executable: /bin/bash}
+  register: outcome
+  failed_when: false
+- debug: var=outcome.stdout_lines
+- copy: {content: '{{ outcome | to_nice_json }}',dest: '{{ custody }}/{{ flow }}-job.json',mode: '0600'}
