@@ -1,0 +1,104 @@
+{
+  "free_srun": {
+    "argv": [
+      "/usr/sbin/runuser",
+      "-u",
+      "user_srishti",
+      "--",
+      "srun",
+      "-p",
+      "ambit",
+      "-A",
+      "ambit-campaign",
+      "-w",
+      "white-lion-node4",
+      "-N1",
+      "-n1",
+      "--mem=128M",
+      "--time=00:02:00",
+      "hostname"
+    ],
+    "rc": 0,
+    "stdout": "white-lion-node4\n",
+    "stderr": "srun: Prolog hung on node white-lion-node4\n[2026-12-15T13:47:26.561] error: couldn't chdir to `/home/ubuntu': Permission denied: going to /tmp instead\n[2026-12-15T13:47:26.565] error: couldn't chdir to `/home/ubuntu': Permission denied: going to /tmp instead\n"
+  },
+  "holder_job": {
+    "argv": [
+      "scontrol",
+      "show",
+      "job",
+      "16997"
+    ],
+    "rc": 0,
+    "stdout": "JobId=16997 JobName=ambit-control-holder\n   UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A\n   Priority=4294901754 Nice=0 Account=ambit-campaign QOS=normal\n   JobState=RUNNING Reason=None Dependency=(null)\n   Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0\n   RunTime=00:00:33 TimeLimit=00:02:00 TimeMin=N/A\n   SubmitTime=2026-12-15T13:47:26 EligibleTime=2026-12-15T13:47:26\n   AccrueTime=Unknown\n   StartTime=2026-12-15T13:47:26 EndTime=2026-12-15T13:49:26 Deadline=N/A\n   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T13:47:26 Scheduler=Main\n   Partition=ambit AllocNode:Sid=white-lion-login:2484841\n   ReqNodeList=white-lion-node4 ExcNodeList=(null)\n   NodeList=white-lion-node4\n   BatchHost=white-lion-node4\n   NumNodes=1 NumCPUs=8 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*\n   ReqTRES=cpu=1,mem=128M,node=1,billing=1\n   AllocTRES=cpu=8,mem=128M,node=1,billing=8\n   Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=*\n   MinCPUsNode=1 MinMemoryNode=128M MinTmpDiskNode=0\n   Features=(null) DelayBoot=00:00:00\n   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)\n   Command=sh\n   WorkDir=/home/ubuntu\n   AdminComment= ambit-time=2.0,2.0,20.0 \n   \n\n",
+    "stderr": ""
+  },
+  "queued_state": {
+    "argv": [
+      "squeue",
+      "-h",
+      "-u",
+      "user_srishti",
+      "-o",
+      "%i|%j|%T|%R"
+    ],
+    "rc": 0,
+    "stdout": "16995|prod|PENDING|(DependencyNeverSatisfied)\n16998|ambit-control-queued|PENDING|(Resources)\n16997|ambit-control-holder|RUNNING|white-lion-node4\n",
+    "stderr": ""
+  },
+  "queued_srun": {
+    "rc": 0,
+    "stdout": "white-lion-node4\n",
+    "stderr": "srun: job 16998 queued and waiting for resources\nsrun: job 16998 has been allocated resources\nsrun: Prolog hung on node white-lion-node4\n[2026-12-15T13:48:51.461] error: couldn't chdir to `/home/ubuntu': Permission denied: going to /tmp instead\n[2026-12-15T13:48:51.465] error: couldn't chdir to `/home/ubuntu': Permission denied: going to /tmp instead\n"
+  },
+  "parent_submit": {
+    "argv": [
+      "/usr/sbin/runuser",
+      "-u",
+      "user_srishti",
+      "--",
+      "sbatch",
+      "--parsable",
+      "-p",
+      "ambit",
+      "-A",
+      "ambit-campaign",
+      "-w",
+      "white-lion-node3",
+      "-N1",
+      "-n1",
+      "--mem=256M",
+      "--time=00:08:00",
+      "--comment=ambit-parent-comment",
+      "--output=/nfshome/user_srishti/ambit-slurm-control-20261215-1446/parent.out",
+      "/nfshome/user_srishti/ambit-slurm-control-20261215-1446/parent.sh"
+    ],
+    "rc": 0,
+    "stdout": "16999\n",
+    "stderr": ""
+  },
+  "finished": {
+    "root": "/nfshome/user_srishti/ambit-slurm-control-20261215-1446",
+    "jobs": [
+      "16999",
+      "17001",
+      "17000"
+    ]
+  },
+  "child_ids": {
+    "child-none.id": "17001\n",
+    "child-plain.id": "17000\n"
+  },
+  "login_account": "user_srishti",
+  "operator_enrollment": {
+    "record": "enroll",
+    "trial": "h-v4-lammps-105",
+    "pid": 2483030,
+    "start_ticks": 231957268,
+    "uid": 39200065,
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "runtime_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc"
+  },
+  "journal_sha256": "26e7ba1d8fd876d68a7e962553be37286528fdba26ee6294b7e723d3c59168c6"
+}

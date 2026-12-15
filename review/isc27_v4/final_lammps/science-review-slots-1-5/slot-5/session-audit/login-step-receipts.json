@@ -1,0 +1,122 @@
+[
+  {
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "job": 16992,
+    "step": 0,
+    "pid": 2483581,
+    "launcher": "srun",
+    "kind": "step",
+    "uid": 39200065,
+    "job_snapshot": {
+      "end": 2319753381012787,
+      "rc": 0,
+      "start": 2319753356617054,
+      "stderr": "",
+      "stdout": "JobId=16992 JobName=lmp UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294901759 Nice=0 Account=ambit-campaign QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0 RunTime=00:00:22 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-15T13:39:49 EligibleTime=2026-12-15T13:39:49 AccrueTime=Unknown StartTime=2026-12-15T13:39:49 EndTime=2026-12-15T13:59:49 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T13:39:49 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2483576 ReqNodeList=(null) ExcNodeList=(null) NodeList=white-lion-node1 BatchHost=white-lion-node1 NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=cpu=1,mem=97452M,node=1,billing=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=lmp WorkDir=/nfshome/ambit-projects/h-v4-lammps-105/project AdminComment= ambit-time=4294967294.0,20.0,20.0  \n"
+    },
+    "step_snapshot": {
+      "end": 2319753356597058,
+      "rc": 0,
+      "start": 2319753334193171,
+      "stderr": "",
+      "stdout": "StepId=16992.0 UserId=39200065 StartTime=2026-12-15T13:40:11 TimeLimit=UNLIMITED State=RUNNING Partition=ambit NodeList=white-lion-node1 Nodes=1 CPUs=1 Tasks=1 Name=lmp Network=(null) TRES=cpu=1,mem=97452M,node=1 ResvPorts=(null) CPUFreqReq=Default Dist=Block SrunHost:Pid=white-lion-login:2483581\n"
+    }
+  },
+  {
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "job": 16993,
+    "step": 0,
+    "pid": 2483930,
+    "launcher": "srun",
+    "kind": "step",
+    "uid": 39200065,
+    "job_snapshot": {
+      "end": 2319790659942154,
+      "rc": 0,
+      "start": 2319790634583951,
+      "stderr": "",
+      "stdout": "JobId=16993 JobName=lmp UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294901758 Nice=0 Account=ambit-campaign QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0 RunTime=00:00:23 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-15T13:40:26 EligibleTime=2026-12-15T13:40:26 AccrueTime=Unknown StartTime=2026-12-15T13:40:26 EndTime=2026-12-15T14:00:26 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T13:40:26 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2483925 ReqNodeList=(null) ExcNodeList=(null) NodeList=white-lion-node1 BatchHost=white-lion-node1 NumNodes=1 NumCPUs=2 NumTasks=2 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=2,mem=97452M,node=1,billing=2 AllocTRES=cpu=2,mem=97452M,node=1,billing=2 Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=lmp WorkDir=/nfshome/ambit-projects/h-v4-lammps-105/project AdminComment= ambit-time=4294967294.0,20.0,20.0  \n"
+    },
+    "step_snapshot": {
+      "end": 2319790634567859,
+      "rc": 0,
+      "start": 2319790613417790,
+      "stderr": "",
+      "stdout": "StepId=16993.0 UserId=39200065 StartTime=2026-12-15T13:40:48 TimeLimit=UNLIMITED State=RUNNING Partition=ambit NodeList=white-lion-node1 Nodes=1 CPUs=2 Tasks=2 Name=lmp Network=(null) TRES=cpu=2,mem=97452M,node=1 ResvPorts=(null) CPUFreqReq=Default Dist=Block SrunHost:Pid=white-lion-login:2483930\n"
+    }
+  },
+  {
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "job": 17003,
+    "step": 0,
+    "pid": 2486856,
+    "launcher": "srun",
+    "kind": "step",
+    "uid": 39200065,
+    "job_snapshot": {
+      "end": 2321227528955576,
+      "rc": 0,
+      "start": 2321227500704945,
+      "stderr": "",
+      "stdout": "JobId=17003 JobName=lmp UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294901748 Nice=0 Account=ambit-campaign QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0 RunTime=00:00:22 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-15T14:04:23 EligibleTime=2026-12-15T14:04:23 AccrueTime=Unknown StartTime=2026-12-15T14:04:23 EndTime=2026-12-15T14:24:23 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T14:04:23 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2486851 ReqNodeList=(null) ExcNodeList=(null) NodeList=white-lion-node1 BatchHost=white-lion-node1 NumNodes=1 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=97452M,node=1,billing=8 AllocTRES=cpu=8,mem=97452M,node=1,billing=8 Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=lmp WorkDir=/nfshome/ambit-projects/h-v4-lammps-105/project AdminComment= ambit-time=4294967294.0,20.0,20.0  \n"
+    },
+    "step_snapshot": {
+      "end": 2321227500688100,
+      "rc": 0,
+      "start": 2321227478944959,
+      "stderr": "",
+      "stdout": "StepId=17003.0 UserId=39200065 StartTime=2026-12-15T14:04:45 TimeLimit=UNLIMITED State=RUNNING Partition=ambit NodeList=white-lion-node1 Nodes=1 CPUs=8 Tasks=8 Name=lmp Network=(null) TRES=cpu=8,mem=97452M,node=1 ResvPorts=(null) CPUFreqReq=Default Dist=Block SrunHost:Pid=white-lion-login:2486856\n"
+    }
+  },
+  {
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "job": 17004,
+    "step": 0,
+    "pid": 2487011,
+    "launcher": "srun",
+    "kind": "step",
+    "uid": 39200065,
+    "job_snapshot": {
+      "end": 2321256743421032,
+      "rc": 0,
+      "start": 2321256717270903,
+      "stderr": "",
+      "stdout": "JobId=17004 JobName=lmp UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294901747 Nice=0 Account=ambit-campaign QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0 RunTime=00:00:23 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-15T14:04:52 EligibleTime=2026-12-15T14:04:52 AccrueTime=Unknown StartTime=2026-12-15T14:04:52 EndTime=2026-12-15T14:24:52 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T14:04:52 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2487006 ReqNodeList=(null) ExcNodeList=(null) NodeList=white-lion-node1 BatchHost=white-lion-node1 NumNodes=1 NumCPUs=8 NumTasks=8 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=97452M,node=1,billing=8 AllocTRES=cpu=8,mem=97452M,node=1,billing=8 Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=lmp WorkDir=/nfshome/ambit-projects/h-v4-lammps-105/project AdminComment= ambit-time=4294967294.0,20.0,20.0  \n"
+    },
+    "step_snapshot": {
+      "end": 2321256717254542,
+      "rc": 0,
+      "start": 2321256697047946,
+      "stderr": "",
+      "stdout": "StepId=17004.0 UserId=39200065 StartTime=2026-12-15T14:05:15 TimeLimit=UNLIMITED State=RUNNING Partition=ambit NodeList=white-lion-node1 Nodes=1 CPUs=8 Tasks=8 Name=lmp Network=(null) TRES=cpu=8,mem=97452M,node=1 ResvPorts=(null) CPUFreqReq=Default Dist=Block SrunHost:Pid=white-lion-login:2487011\n"
+    }
+  },
+  {
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "job": 17005,
+    "step": 0,
+    "pid": 2488239,
+    "launcher": "srun",
+    "kind": "step",
+    "uid": 39200065,
+    "job_snapshot": {
+      "end": 2322043352060873,
+      "rc": 0,
+      "start": 2322043326674243,
+      "stderr": "",
+      "stdout": "JobId=17005 JobName=lmp UserId=user_srishti(39200065) GroupId=user_srishti(39200065) MCS_label=N/A Priority=4294901746 Nice=0 Account=ambit-campaign QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=0 Reboot=0 ExitCode=0:0 RunTime=00:00:22 TimeLimit=00:20:00 TimeMin=N/A SubmitTime=2026-12-15T14:17:59 EligibleTime=2026-12-15T14:17:59 AccrueTime=Unknown StartTime=2026-12-15T14:17:59 EndTime=2026-12-15T14:37:59 Deadline=N/A SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T14:17:59 Scheduler=Main Partition=ambit AllocNode:Sid=white-lion-login:2488234 ReqNodeList=(null) ExcNodeList=(null) NodeList=white-lion-node1 BatchHost=white-lion-node1 NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=1,mem=97452M,node=1,billing=1 AllocTRES=cpu=1,mem=97452M,node=1,billing=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:1 CoreSpec=* MinCPUsNode=1 MinMemoryNode=0 MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=lmp WorkDir=/nfshome/ambit-projects/h-v4-lammps-105/project AdminComment= ambit-time=4294967294.0,20.0,20.0  \n"
+    },
+    "step_snapshot": {
+      "end": 2322043326654396,
+      "rc": 0,
+      "start": 2322043304785409,
+      "stderr": "",
+      "stdout": "StepId=17005.0 UserId=39200065 StartTime=2026-12-15T14:18:21 TimeLimit=UNLIMITED State=RUNNING Partition=ambit NodeList=white-lion-node1 Nodes=1 CPUs=1 Tasks=1 Name=lmp Network=(null) TRES=cpu=1,mem=97452M,node=1 ResvPorts=(null) CPUFreqReq=Default Dist=Block SrunHost:Pid=white-lion-login:2488239\n"
+    }
+  }
+]
