@@ -1,0 +1,24 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - command: sha256sum /var/lib/ambit-readiness/site.json /etc/profile.d/ambit-site-modules.sh /opt/site/modules/lammps /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5 /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe
+      register: files
+      changed_when: false
+    - debug: var=files.stdout_lines
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json
+        for path in ['/var/lib/ambit-readiness/profile.json','/var/lib/ambit-multistep-dispatch/controller-profile.json']:
+            print(path,json.load(open(path)).get('controller_bundle_sha256'))
+        PY
+        scontrol show config | grep -E 'EnforcePartLimits|SrunPortRange'
+        scontrol show partition ambit -o
+        squeue -h -p ambit
+      register: site
+      changed_when: false
+    - debug: var=site.stdout_lines

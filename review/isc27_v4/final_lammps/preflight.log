@@ -1,0 +1,92 @@
+
+PLAY [all] *********************************************************************
+
+TASK [command] *****************************************************************
+Tuesday 15 December 2026  09:55:30 +0100 (0:00:00.008)       0:00:00.008 ****** 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Tuesday 15 December 2026  09:55:33 +0100 (0:00:03.259)       0:00:03.267 ****** 
+ok: [white-lion-login] => {
+    "files.stdout_lines": [
+        "afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f  /var/lib/ambit-readiness/site.json",
+        "b7c279d808d900582a8a152f05240cc3eb89c6ec326e33c68bfc5d1032608c85  /etc/profile.d/ambit-site-modules.sh",
+        "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5  /opt/site/modules/lammps",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    ]
+}
+ok: [white-lion-node1] => {
+    "files.stdout_lines": [
+        "afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f  /var/lib/ambit-readiness/site.json",
+        "b7c279d808d900582a8a152f05240cc3eb89c6ec326e33c68bfc5d1032608c85  /etc/profile.d/ambit-site-modules.sh",
+        "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5  /opt/site/modules/lammps",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    ]
+}
+ok: [white-lion-node2] => {
+    "files.stdout_lines": [
+        "afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f  /var/lib/ambit-readiness/site.json",
+        "b7c279d808d900582a8a152f05240cc3eb89c6ec326e33c68bfc5d1032608c85  /etc/profile.d/ambit-site-modules.sh",
+        "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5  /opt/site/modules/lammps",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    ]
+}
+ok: [white-lion-node3] => {
+    "files.stdout_lines": [
+        "afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f  /var/lib/ambit-readiness/site.json",
+        "b7c279d808d900582a8a152f05240cc3eb89c6ec326e33c68bfc5d1032608c85  /etc/profile.d/ambit-site-modules.sh",
+        "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5  /opt/site/modules/lammps",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    ]
+}
+ok: [white-lion-node4] => {
+    "files.stdout_lines": [
+        "afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f  /var/lib/ambit-readiness/site.json",
+        "b7c279d808d900582a8a152f05240cc3eb89c6ec326e33c68bfc5d1032608c85  /etc/profile.d/ambit-site-modules.sh",
+        "dbc1600921972d78606e35cb404ffcf449a3b8e30447a9acf6ee8d15e7d1f2c5  /opt/site/modules/lammps",
+        "37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5  /opt/ambit/nfs-open-handles-v1/37bfcd6bd6dccd8400d4758c95f72bf52a7039fa39754fd12f9e0c35f344c6f5",
+        "7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe  /opt/ambit/nfs-open-handles-v1/7c9f6529e666b5117214c21dbe80be0da8b4a12f32412b54e326d269f40bdffe"
+    ]
+}
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Tuesday 15 December 2026  09:55:33 +0100 (0:00:00.048)       0:00:03.316 ****** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Tuesday 15 December 2026  09:55:34 +0100 (0:00:00.573)       0:00:03.889 ****** 
+ok: [white-lion-login] => {
+    "site.stdout_lines": [
+        "/var/lib/ambit-readiness/profile.json c505cfe17a950b8e8c57d83a6289b1bcbe9c4bb077e62fb609c34df0c46be4c9",
+        "/var/lib/ambit-multistep-dispatch/controller-profile.json c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750",
+        "EnforcePartLimits       = ALL",
+        "SrunPortRange           = 58000-59999",
+        "PartitionName=ambit AllowGroups=ALL AllowAccounts=ambit-campaign AllowQos=ALL AllocNodes=ALL Default=NO QoS=N/A DefaultTime=NONE DisableRootJobs=NO ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO MaxNodes=UNLIMITED MaxTime=UNLIMITED MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED Nodes=white-lion-node[1-4] PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO OverTimeLimit=NONE PreemptMode=OFF State=UP TotalCPUs=32 TotalNodes=4 SelectTypeParameters=NONE JobDefaults=(null) DefMemPerNode=UNLIMITED MaxMemPerNode=UNLIMITED TRES=cpu=32,mem=398000M,node=4,billing=32"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Tuesday 15 December 2026  09:55:34 +0100 (0:00:00.024)       0:00:03.914 ****** 
+=============================================================================== 
+command ----------------------------------------------------------------- 3.26s
+shell ------------------------------------------------------------------- 0.57s
+debug ------------------------------------------------------------------- 0.05s
+debug ------------------------------------------------------------------- 0.02s
