@@ -1,0 +1,17 @@
+{
+  "classification": "excluded local control",
+  "realized": {
+    "offline-A": {
+      "all": 3,
+      "pre-return": 2,
+      "post-return": 1
+    },
+    "offline-B": {
+      "all": 0,
+      "pre-return": 0,
+      "post-return": 0
+    }
+  },
+  "units": 48,
+  "view_capture": "absent"
+}

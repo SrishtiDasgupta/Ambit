@@ -1,0 +1,25 @@
+view,phase,correct,wrong,unknown,missing truth
+V1,all,0,0,2,0
+V1,pre-return,0,0,2,0
+V1,post-return,0,0,2,0
+V2,all,0,0,2,0
+V2,pre-return,0,0,2,0
+V2,post-return,0,0,2,0
+V3,all,0,0,2,0
+V3,pre-return,0,0,2,0
+V3,post-return,0,0,2,0
+V4,all,0,0,2,0
+V4,pre-return,0,0,2,0
+V4,post-return,0,0,2,0
+host/time,all,0,0,2,0
+host/time,pre-return,0,0,2,0
+host/time,post-return,0,0,2,0
+V5-env,all,0,0,2,0
+V5-env,pre-return,0,0,2,0
+V5-env,post-return,0,0,2,0
+V5-comment,all,0,0,2,0
+V5-comment,pre-return,0,0,2,0
+V5-comment,post-return,0,0,2,0
+AMBIT,all,0,0,2,0
+AMBIT,pre-return,0,0,2,0
+AMBIT,post-return,0,0,2,0

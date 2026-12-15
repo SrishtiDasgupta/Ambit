@@ -1,0 +1,55 @@
+view,component,verdict,before,after,login_verdict_basis
+AMBIT,agreement,agree,40,48,reference reconstruction
+AMBIT,agreement,unresolved_pair,8,0,reference reconstruction
+AMBIT,login executions,absent,1,0,reference reconstruction
+AMBIT,login executions,correct,40,41,reference reconstruction
+AMBIT,membership of submitted job 16978,correct,1,1,
+AMBIT,membership of submitted job 16979,correct,1,1,
+AMBIT,membership of submitted job 16980,correct,1,1,
+AMBIT,submitted job set,correct,40,48,
+AMBIT,submitted job set,unknown,8,0,
+AMBIT,whole answer,correct,0,1,reference reconstruction
+AMBIT,whole answer,unknown,8,0,reference reconstruction
+AMBIT,whole answer,whole answer unverified,40,47,reference reconstruction
+V1,agreement,conflicting,3,3,reference reconstruction
+V1,agreement,unresolved_pair,45,45,reference reconstruction
+V1,login executions,absent,1,0,reference reconstruction
+V1,login executions,unknown,40,41,reference reconstruction
+V1,membership of submitted job 16978,correct,1,1,
+V1,membership of submitted job 16979,correct,1,1,
+V1,membership of submitted job 16980,correct,1,1,
+V1,submitted job set,correct,3,3,
+V1,submitted job set,unknown,45,45,
+V1,whole answer,unknown,45,45,reference reconstruction
+V1,whole answer,whole answer unverified,3,3,reference reconstruction
+V2,agreement,unresolved_pair,48,48,reference reconstruction
+V2,login executions,absent,1,0,reference reconstruction
+V2,login executions,unknown,40,41,reference reconstruction
+V2,membership of submitted job 16978,unknown,1,1,
+V2,membership of submitted job 16979,unknown,1,1,
+V2,membership of submitted job 16980,unknown,1,1,
+V2,submitted job set,unknown,48,48,
+V2,whole answer,unknown,48,48,reference reconstruction
+V3,agreement,unresolved_pair,48,48,reference reconstruction
+V3,login executions,absent,1,0,reference reconstruction
+V3,login executions,unknown,40,41,reference reconstruction
+V3,membership of submitted job 16978,unknown,1,1,
+V3,membership of submitted job 16979,unknown,1,1,
+V3,membership of submitted job 16980,unknown,1,1,
+V3,submitted job set,unknown,48,48,
+V3,whole answer,unknown,48,48,reference reconstruction
+V4,agreement,agree,34,42,reference reconstruction
+V4,agreement,conflicting,6,6,reference reconstruction
+V4,agreement,unresolved_pair,8,0,reference reconstruction
+V4,login executions,absent,1,0,reference reconstruction
+V4,login executions,correct,34,35,reference reconstruction
+V4,login executions,wrong,6,6,reference reconstruction
+V4,membership of submitted job 16978,correct,1,1,
+V4,membership of submitted job 16979,correct,1,1,
+V4,membership of submitted job 16980,correct,1,1,
+V4,submitted job set,correct,40,48,
+V4,submitted job set,unknown,8,0,
+V4,whole answer,correct,0,1,reference reconstruction
+V4,whole answer,unknown,8,0,reference reconstruction
+V4,whole answer,whole answer unverified,34,41,reference reconstruction
+V4,whole answer,wrong,6,6,reference reconstruction

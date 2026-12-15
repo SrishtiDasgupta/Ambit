@@ -1,0 +1,32 @@
+{
+  "population": "excluded-local-control",
+  "repetition": 0,
+  "host": "BADWLRZ-CM29945",
+  "boot": "local-control-8c426524ffc5b3ec73371602e23c17c7",
+  "clock": "CLOCK_MONOTONIC",
+  "calls": [
+    "offline-A",
+    "offline-B"
+  ],
+  "payloads": [
+    "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload"
+  ],
+  "executable_sha256": "50bd39359929693197f39839dade5d68385c89ee957f0a5fa04a64b9b38b82c7",
+  "actions": [
+    {
+      "call": "offline-A",
+      "nonce": "bd7fe39f9478d1a7191b4ab728a7414ee6ca8de3345bcd78",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload"
+    },
+    {
+      "call": "offline-A",
+      "nonce": "c4c902f909a3247c5cf6cec2b3ec1c9193ff6c11f8fe42d9",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload"
+    },
+    {
+      "call": "offline-A",
+      "nonce": "af3b45e606b13c128d92057b35e4f61c80c1b64935265df7",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload"
+    }
+  ]
+}

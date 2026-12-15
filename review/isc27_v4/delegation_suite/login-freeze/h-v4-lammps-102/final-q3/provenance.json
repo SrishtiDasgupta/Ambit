@@ -1,0 +1,21 @@
+{
+  "slot": "h-v4-lammps-102",
+  "reader_freeze": "ac01804b",
+  "base_normalizer": "65c8bdfe",
+  "inputs": {
+    "packet.json": "6a03ffb99d39eedda1c0732e6cef636f8066e7bd43652acef64bac030e8c88be",
+    "answers.jsonl.gz": "87417be0e94ba6fdccbc83626bdef8e07cb7f75cbefb08801e0f2c48c66de8b9",
+    "review-components.jsonl.gz": "b85e94568d32ec9f82cd23d342c9ae48e80c504e275b7e8fa532e95851b53f26",
+    "independent-checks.jsonl.gz": "a6638a48ab733496f8adbe7271b77a6ed7d5397550acce9f820147d30e6cef8d",
+    "window.json": "c9eadd90493f914fe1400f3d0c2a5ce891ca8718550fc592c4fca4d4646b19da",
+    "component-ownership-sources.json": "7dcf0739e737dacb584d6540c4c6a4180c6ef0879b9f2580bfcb7add3c32d239",
+    "overlay.json": "df08d2423bf7d520e93ba99e7626c67f3b20cabcb4717af78943aed1496a88b9"
+  },
+  "outputs": {
+    "q3-answers.json.gz": "2efaacd696e9d7fab2cf9cf2c483c9f5e511cb0dfac9d1471699cc06d6035191",
+    "q3-components.json.gz": "f1f40ae1458f7e0c583ce855c32bcf6b184f84a108fcd88c561a227dd14a79d0",
+    "counts.csv": "cbcf7c48cb883969933bdd52c859e5894e68df84dffd09514327754aeb29ddaa",
+    "changed-verdicts.csv": "d2b5fcb64111a8da6d568112f5439fc6d5db4b64e35622ed0a4ff13429817942"
+  },
+  "extension_sha256": "6981748b935e7e618f4249dcbc40da8be010c9321750499e716a9fb162638903"
+}

@@ -1,0 +1,674 @@
+[
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 3
+    },
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 2
+    },
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-A",
+    "evidence": [],
+    "expected": {
+      "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload": 1
+    },
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V2"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "host/time"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-env"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "V5-comment"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "all",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "pre-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "basis": "scripted payload acknowledgements",
+    "call": "offline-B",
+    "evidence": [],
+    "expected": {},
+    "observed": null,
+    "phase": "post-return",
+    "population": "excluded-local-control",
+    "repetition": 0,
+    "truth_available": true,
+    "verdict": "unknown",
+    "view": "AMBIT"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "closed": true,
+  "host": "BADWLRZ-CM29945",
+  "boot": "local-control-8c426524ffc5b3ec73371602e23c17c7",
+  "manifest_sha256": "dd21634c94b401c00d4e1e54b1857fae3913e0374d45621850ef0ba1d1437d7a",
+  "actions": [
+    {
+      "nonce": "bd7fe39f9478d1a7191b4ab728a7414ee6ca8de3345bcd78",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload",
+      "pid": 37034,
+      "release_ns": 4938678919012000,
+      "ack_ns": 4938679091606000
+    },
+    {
+      "nonce": "c4c902f909a3247c5cf6cec2b3ec1c9193ff6c11f8fe42d9",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload",
+      "pid": 37035,
+      "release_ns": 4938679093018000,
+      "ack_ns": 4938679103230000
+    },
+    {
+      "nonce": "af3b45e606b13c128d92057b35e4f61c80c1b64935265df7",
+      "image": "/private/var/folders/hm/1qsvx7pj77nb89crns7b48_82h6z7g/T/tmp.LSRcs44v8N/control/login-payload",
+      "pid": 37036,
+      "release_ns": 4938679108385000,
+      "ack_ns": 4938679116071000
+    }
+  ],
+  "calls": {
+    "offline-A": [
+      4938678917247000,
+      4938679105763000
+    ],
+    "offline-B": [
+      4938679105765000,
+      4938679117568000
+    ]
+  }
+}

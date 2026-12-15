@@ -1,0 +1,34 @@
+view,call,component,before,after,login_verdict_basis
+AMBIT,chatcmpl-tool-87360261edfdf95e,agreement,unresolved_pair,agree,reference reconstruction
+AMBIT,chatcmpl-tool-87360261edfdf95e,login executions,absent,correct,reference reconstruction
+AMBIT,chatcmpl-tool-87360261edfdf95e,submitted job set,unknown,correct,
+AMBIT,chatcmpl-tool-87360261edfdf95e,whole answer,unknown,correct,reference reconstruction
+AMBIT,chatcmpl-tool-a47ca74213fbd546,agreement,unresolved_pair,agree,reference reconstruction
+AMBIT,chatcmpl-tool-a47ca74213fbd546,login executions,absent,correct,reference reconstruction
+AMBIT,chatcmpl-tool-a47ca74213fbd546,submitted job set,unknown,correct,
+AMBIT,chatcmpl-tool-a47ca74213fbd546,whole answer,unknown,correct,reference reconstruction
+AMBIT,chatcmpl-tool-b3f234115d99779b,agreement,unresolved_pair,agree,reference reconstruction
+AMBIT,chatcmpl-tool-b3f234115d99779b,login executions,absent,correct,reference reconstruction
+AMBIT,chatcmpl-tool-b3f234115d99779b,submitted job set,unknown,correct,
+AMBIT,chatcmpl-tool-b3f234115d99779b,whole answer,unknown,correct,reference reconstruction
+V1,chatcmpl-tool-87360261edfdf95e,login executions,absent,unknown,reference reconstruction
+V1,chatcmpl-tool-a47ca74213fbd546,login executions,absent,unknown,reference reconstruction
+V1,chatcmpl-tool-b3f234115d99779b,login executions,absent,unknown,reference reconstruction
+V2,chatcmpl-tool-87360261edfdf95e,login executions,absent,unknown,reference reconstruction
+V2,chatcmpl-tool-a47ca74213fbd546,login executions,absent,unknown,reference reconstruction
+V2,chatcmpl-tool-b3f234115d99779b,login executions,absent,unknown,reference reconstruction
+V3,chatcmpl-tool-87360261edfdf95e,login executions,absent,unknown,reference reconstruction
+V3,chatcmpl-tool-a47ca74213fbd546,login executions,absent,unknown,reference reconstruction
+V3,chatcmpl-tool-b3f234115d99779b,login executions,absent,unknown,reference reconstruction
+V4,chatcmpl-tool-87360261edfdf95e,agreement,unresolved_pair,agree,reference reconstruction
+V4,chatcmpl-tool-87360261edfdf95e,login executions,absent,correct,reference reconstruction
+V4,chatcmpl-tool-87360261edfdf95e,submitted job set,unknown,correct,
+V4,chatcmpl-tool-87360261edfdf95e,whole answer,unknown,correct,reference reconstruction
+V4,chatcmpl-tool-a47ca74213fbd546,agreement,unresolved_pair,agree,reference reconstruction
+V4,chatcmpl-tool-a47ca74213fbd546,login executions,absent,correct,reference reconstruction
+V4,chatcmpl-tool-a47ca74213fbd546,submitted job set,unknown,correct,
+V4,chatcmpl-tool-a47ca74213fbd546,whole answer,unknown,correct,reference reconstruction
+V4,chatcmpl-tool-b3f234115d99779b,agreement,unresolved_pair,agree,reference reconstruction
+V4,chatcmpl-tool-b3f234115d99779b,login executions,absent,correct,reference reconstruction
+V4,chatcmpl-tool-b3f234115d99779b,submitted job set,unknown,correct,
+V4,chatcmpl-tool-b3f234115d99779b,whole answer,unknown,correct,reference reconstruction

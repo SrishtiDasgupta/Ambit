@@ -1,0 +1,19 @@
+{
+  "host": "BADWLRZ-CM29945",
+  "boot": "local-control-8c426524ffc5b3ec73371602e23c17c7",
+  "clock": "CLOCK_MONOTONIC",
+  "calls": {
+    "offline-A": {
+      "pid": 37033,
+      "dispatch": 4938678917247000,
+      "spawn_end": 4938678918149000,
+      "returned": 4938679105763000
+    },
+    "offline-B": {
+      "pid": 37037,
+      "dispatch": 4938679105765000,
+      "spawn_end": 4938679107437000,
+      "returned": 4938679117568000
+    }
+  }
+}
