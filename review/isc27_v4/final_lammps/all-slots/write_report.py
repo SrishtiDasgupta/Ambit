@@ -49,16 +49,28 @@ def main():
             'The ordinary checker ran against each ordinary trial’s operator-held snapshot. The multi-step checker used the frozen layout catalog, verified snapshot file hashes, the retained restart probe where applicable, and the original tolerances. The per-trial science files preserve the original verdict alongside the revised one. For slot 8, all three candidate solver steps ran eight ranks on one node. The same layout reference applies regardless of which attempt supplied the retained output. [Checker rule](../layout-adjudication/RULE.md) · [Verification script](science-review.yml)','',
             '[Replacement decision](../CAPTURE_CLOSURE_REPLACEMENT.md) · [Wrong and unknown component mechanisms](mechanism.csv) · [All 104 previously unwitnessed slot 11 job sets](slot11-no-witness.csv) · [Slot 11 witness diagnosis](WITNESS.md)','',
             '## Attribution and corroboration','',
-            'The frozen revision-four replay verifies the archive hashes. It includes the requeue, cross-node lineage and empty-execution rules. For slots 1–5, comparison with the prior revision-four export reproduced each retained answer. [Changes from each original closure export](replay-deltas.csv) · [Changed units](replay-changes.csv). The published Q3 login-execution verdicts use **reference reconstruction**. Field-level witnesses and whole-answer judgments have separate counts.','',
+            'The frozen replay verifies the archive hashes and uses the V4 allocation-message extension decided from slot 11. It includes the requeue, cross-node lineage and empty-execution rules. For slots 1–5, comparison with the prior revision-four export reproduced each retained answer. [Changes from each original closure export](replay-deltas.csv) · [Changed units](replay-changes.csv). The published Q3 login-execution verdicts use **reference reconstruction**. Field-level witnesses and whole-answer judgments have separate counts.','',
             '| View | Whole answers correct | Wrong | Unknown | Whole answer unverified | Other labels |',
             '|---|---:|---:|---:|---:|---:|']
     for view in ('V1','V2','V3','V4','AMBIT'):
         c=Counter()
         for r in verdicts:
-            if r['population']=='scheduled' and r['view']==view and r['component']=='whole answer' and r['question'] in ('Q1','Q3','Q5','Q7'):
+            if r['population']=='scheduled' and r['view']==view and r['component']=='whole answer' and r['login_verdict_basis']!='scheduler- and transcript-corroborated reconstruction' and r['question'] in ('Q1','Q3','Q5','Q7'):
                 c[r['verdict']]+=int(r['units'])
         keys=('correct','wrong','unknown','whole answer unverified')
         lines.append('| '+view+' | '+' | '.join(str(c[k]) for k in keys)+' | '+(', '.join(f'{k} {v}' for k,v in c.items() if k not in keys) or '0')+' |')
+    label='scheduler- and transcript-corroborated reconstruction'
+    lines+=['','### Reference block for pending submissions','',
+            'Pending allocation ownership uses Slurm, the terminal response, the operator journal and reconstructed login process records. The following judgments depend on those bindings. The whole-answer table above excludes these rows.','',
+            '| View | Component | Correct | Wrong | Unknown | Other |','|---|---|---:|---:|---:|---:|']
+    groups={}
+    for row in verdicts:
+        if row['population']=='scheduled' and row['login_verdict_basis']==label:
+            groups.setdefault((row['view'],row['component']),Counter())[row['verdict']]+=int(row['units'])
+    for (view,component),counts in sorted(groups.items()):
+        other=sum(n for k,n in counts.items() if k not in ('correct','wrong','unknown'))
+        lines.append(f"| {view} | {component} | {counts['correct']} | {counts['wrong']} | {counts['unknown']} | {other} |")
+    lines+=['','[All V4 verdict changes under the slot 11 parser decision](v4-changed-verdicts.csv) · [Collection and frozen replay hashes](collection/frozen-replay.csv)']
     lines+=['','This table uses Q1, Q3, Q5 and Q7 for trials with a replay. Q8 is descriptive. Q2 and Q6 appear in coverage wherever eligible. “Whole answer unverified” means the available witnesses cover only part of the answer or provide no comparable whole answer. [Per-view, per-question and component totals](aggregate-verdicts.csv) · [Per-trial counts](review-counts.csv) · [V4 versus AMBIT agreement](agreement.csv) · [Conflicts and field witnesses](conflicts.csv)','',
             '| Slot | Calls with a V4/AMBIT execution discrepancy | Agreement | Contradiction | No comparable claim |',
             '|---|---:|---:|---:|---:|']
