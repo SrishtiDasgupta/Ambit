@@ -16,4 +16,6 @@ AMBIT_ANSIBLE_LIMIT=white-lion-login ./deploy/ansible/run_white_lion_ansible.sh 
 q3_export="$work/temp/$slot.final-q3.b64"
 AMBIT_ANSIBLE_LIMIT=white-lion-login ./deploy/ansible/run_white_lion_ansible.sh "$base/reader-revision-2/replay.yml" -e slot="$slot" -e output="$q3_export" -e '{"final_empty_execution_witness":true}'
 /opt/homebrew/bin/python3.11 "$base/reader-revision-2/compare_replay.py" "$base/results/$slot" "$q3_export" "$base/results/$slot/final-q3" "$base/reader-revision-3/extension.json"
+tag=$(/opt/homebrew/bin/python3.11 -c 'import json,sys; print(json.load(open(sys.argv[1]))["capture_tag"])' "$base/results/$slot/packet.json")
+/opt/homebrew/bin/python3.11 review/isc27_v4/delegation_suite/transcript_check.py "$base/results/$slot" "$work/temp/isc-campaign-shell-$tag" "$base/results/$slot/final-q3"
 /opt/homebrew/bin/python3.11 "$base/report_final.py" "$work" "$slot"

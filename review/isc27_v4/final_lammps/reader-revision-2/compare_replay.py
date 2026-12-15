@@ -10,6 +10,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[1] / 'delegation_suite'))
+from natural_login_reports import REFERENCE, field_basis
 from adjudicate import compare
 from component_report import component_rows, corroborated_owners
 
@@ -65,10 +66,19 @@ def run(package, encoded, out, extension=None, baseline=None):
         counts[key[0],key[2],right,'after']+=1
         if left!=right:
             changes.append((*key,left,right))
-    table(out/'changed-verdicts.csv',['view','call','component','before','after'],changes)
-    table(out/'counts.csv',['view','component','verdict','before','after'],
-          ((*key,counts[key+('before',)],counts[key+('after',)]) for key in sorted({k[:3] for k in counts})))
-    (out/'q3-answers.json.gz').write_bytes(compressed)
+    table(out/'changed-verdicts.csv',['view','call','component','before','after','login_verdict_basis'],
+          [(*row,field_basis(row[2])) for row in changes])
+    table(out/'counts.csv',['view','component','verdict','before','after','login_verdict_basis'],
+          ((*key,counts[key+('before',)],counts[key+('after',)],field_basis(key[1])) for key in sorted({k[:3] for k in counts})))
+    for row in after:
+        row['login_verdict_basis']=REFERENCE
+        for field in row.get('witness_checks',[]):
+            if field_basis(field['field']):
+                field['verdict_basis']=REFERENCE
+    for row in revised:
+        if field_basis(row['component']):
+            row['verdict_basis']=REFERENCE
+    (out/'q3-answers.json.gz').write_bytes(gzip.compress(json.dumps(after).encode(),mtime=0))
     (out/'q3-components.json.gz').write_bytes(gzip.compress(json.dumps(revised).encode(),mtime=0))
     pins={'slot':package.name,'reader_freeze':'ac01804b','base_normalizer':'65c8bdfe',
           'inputs':{},'outputs':{}}

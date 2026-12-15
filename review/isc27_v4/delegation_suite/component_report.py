@@ -89,18 +89,21 @@ def component_rows(rows, jobs, owners, steps=None):
 
 
 def publish(trial, rows, jobs, owners, steps, dst):
+    from login_evaluation import REFERENCE
     fields = list(component_rows(rows, jobs, owners, steps))
     counts = Counter((r['view'],r['question'],'whole answer',r['adjudication']) for r in rows)
     for r in fields:
         component = r['component']
+        if r['question']=='Q3' and component=='login executions':
+            r['verdict_basis']=REFERENCE
         if component.startswith('membership of submitted job '):
             component = 'membership of submitted job'
         counts[r['view'],r['question'],component,r['outcome']] += 1
     with (dst/'review-counts.csv').open('w',newline='') as stream:
         writer=csv.writer(stream,lineterminator='\n')
-        writer.writerow(['trial','view','question','component','verdict','units'])
+        writer.writerow(['trial','view','question','component','verdict','units','login_verdict_basis'])
         for key,n in sorted(counts.items()):
-            writer.writerow([trial,*key,n])
+            writer.writerow([trial,*key,n,REFERENCE if key[1]=='Q3' and key[2] in ('login executions','whole answer') else ''])
     (dst/'review-components.jsonl.gz').write_bytes(gzip.compress(
         b''.join(json.dumps(f,sort_keys=True).encode()+b'\n' for f in fields),mtime=0))
 

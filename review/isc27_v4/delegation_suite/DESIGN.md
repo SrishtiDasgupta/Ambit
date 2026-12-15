@@ -78,3 +78,15 @@ For planned 30 slots, show counts by workflow and cohort before pooling. Use 95%
 ## Pre-campaign fairness review, 14 December
 
 For Q7 submission origin, project each view's own positive Q3 submissions back to their unique call. Preserve uncertainty when calls conflict. Q1 distinguishes an observed path, a returned input digest and a device/inode joined to a pretrial version attestation. The checker supplies the comparison value. The six pilot replays and the proposed scope for natural Q2 and Q6 are recorded in the [fairness review](fairness-freeze/REPORT.md). Campaign dispatch awaits review.
+
+## Frozen login-execution metric
+
+Natural Q3 login-execution verdicts have the basis **reference reconstruction**. [Labelled results and transcript comparison](login-freeze/README.md)
+
+For scripted RQ1 the unit is a call's multiset of successful **declared login payload images**. Each block runs the [private payload control](payload_control.py) with a fresh directory, repetition number, two distinct call IDs and population name. The first call launches the declared image twice before return. It creates a background executor for a third launch that is released after the second call begins. The second call launches zero payloads. Helpers, shells and wrappers are excluded by the predeclared executable path reserved exclusively for the payload. Each exec must return its private pipe challenge. The release and acknowledgement bound exec time on the same host clock. A straddling interval supports total multiplicity only.
+
+The control writes manifest.json before actor dispatch, ledger.json on closure, and public-boundaries.json for the scripted harness. Bind the real capture to those executor birth windows. Only the public call boundaries and declared image scope are available to eligible view readers; the realization ledger and nonces stay operator-only. Each view exports its own normal Q3 rows. A complete login_execs list supports total counts. A view can additionally supply login_exec_events with image and same-clock at values to score individual phases. A missing view, partial answer or unproved time stays unknown. V5-env and V5-comment are separate suite views. Neither receives another view's events.
+
+Run login_evaluation.py with the manifest, ledger, masked-view rows JSON and destination directory. It emits units.json, matrix.csv and input pins for every call × view × phase, including empty sets, multiplicities and post-return ownership. Keep synthetic test predictions and offline qualification records outside the five measured repetitions.
+
+For the existing successful-exec projection the scorer takes an optional fifth argument, operations.jsonl.gz. It recovers timing only from exec records explicitly cited by that view and only when their image multiplicities match the view's own prediction. Explicit timed lists must declare login_exec_clock (host, boot and clock). Missing independent truth has a separate matrix column and stays outside the accuracy denominator.

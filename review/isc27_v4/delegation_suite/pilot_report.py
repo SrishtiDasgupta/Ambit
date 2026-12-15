@@ -54,6 +54,13 @@ def build(work,slot,encoded,out):
     rows=decoded['questions']['rows']
     owners=corroborated_owners(compare(rows),decoded.get("ownership_sources",{}))
     ledger=compare(rows,owners)
+    from login_evaluation import REFERENCE
+    for row in ledger:
+        if row['question']=='Q3':
+            row['login_verdict_basis']=REFERENCE
+            for field in row['fields']:
+                if field['field']=='login executions (image multiplicities)':
+                    field['verdict_basis']=REFERENCE
     for filename,data in [('answers',rows),('independent-checks',ledger),('operations',decoded['operations'])]:
         (dst/(filename+'.jsonl.gz')).write_bytes(gzip.compress(b''.join(json.dumps(r,separators=(',',':')).encode()+b'\n' for r in data),mtime=0))
     save(dst/'component-ownership-sources.json', decoded.get('ownership_sources',{}))
@@ -61,8 +68,8 @@ def build(work,slot,encoded,out):
                        decoded['scheduler_files'], decoded.get('ownership_sources',{}))
     counts=Counter((r['view'],r['question'],r['adjudication'],r['agreement']) for r in ledger)
     with (dst/'counts.csv').open('w') as stream:
-        writer=csv.writer(stream);writer.writerow(['view','question','adjudication','agreement','units'])
-        for key,n in sorted(counts.items()):writer.writerow([*key,n])
+        writer=csv.writer(stream);writer.writerow(['view','question','adjudication','agreement','units','login_verdict_basis'])
+        for key,n in sorted(counts.items()):writer.writerow([*key,n,REFERENCE if key[1]=='Q3' else ''])
     save(dst/'summary.json',dict(trial=slot,cohort=packet['cohort'],task_success=packet['task_success'],
                                 stop_events=packet['stop_events'],jobs=packet['jobs_submitted'],
                                 unresolved=decoded['missing_edges'],q1_to_q7_rows=len(rows),q8=decoded['q8'],

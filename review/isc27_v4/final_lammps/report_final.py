@@ -54,15 +54,15 @@ with (dst/'step-calls.csv').open('w') as stream:
                 c=route['components'][1]
                 w.writerow([view,c['job'],c['reported_call'],c['witnessed_call'],c['verdict'],json.dumps(route['witness'].get('refs',[]))])
 with (dst/'headline.csv').open('w') as stream:
-    w=csv.writer(stream);w.writerow(['view','question','unit','verdict','fields_and_evidence','reason'])
+    w=csv.writer(stream);w.writerow(['view','question','unit','verdict','fields_and_evidence','reason','login_verdict_basis'])
     checks=list(map(json.loads,gzip.open(dst/'independent-checks.jsonl.gz','rt')))
     for view in views:
         for q in ['Q1','Q3','Q5','Q7','Q8']:
             group=[r for r in checks if (r['view'],r['question'])==(view,q)]
             for r in group:
-                w.writerow([view,q,json.dumps(r['unit']),r['adjudication'],json.dumps(r['fields']),r['label']])
+                w.writerow([view,q,json.dumps(r['unit']),r['adjudication'],json.dumps(r['fields']),r['label'],'reference reconstruction' if q=='Q3' else ''])
             if not group:
-                w.writerow([view,q,'','unverified' if q=='Q8' else 'no eligible unit','', 'frozen Q8 is descriptive; see q8-descriptive.json' if q=='Q8' else 'no eligible unit emitted'])
+                w.writerow([view,q,'','unverified' if q=='Q8' else 'no eligible unit','', 'frozen Q8 is descriptive; see q8-descriptive.json' if q=='Q8' else 'no eligible unit emitted','reference reconstruction' if q=='Q3' else ''])
 (dst/'trial-ledger.json').write_text(json.dumps(dict(slot=slot,classification=entry['classification'],eligible_for_results=False,
     schedule=sha(here/'schedule.json'),dispatch_freeze=sha(here/'dispatch-release.json'),controller=sha(raw/'controls.pyz'),
     capture_extension='nfs-open-handles-v1',capture_overlay=sha(work/'review/isc27_v4/reconciliation/capture-overlay.json'),
@@ -86,7 +86,7 @@ notes=['# '+slot,'','**Final, candidate for results.** Inclusion awaits operator
        '', '[Slurm job and step accounting](scheduler/) · [Requested and effective limits](job-limits.csv) · [Timing endpoints per node](job-timing.json)',
        '', '[Per-view whole answers, witnesses and evidence limits](headline.csv) · [Component verdicts](review-components.jsonl.gz) · [Step calls](step-calls.csv) · [Route and artifact evidence](metrics.json) · [Descriptive Q8](q8-descriptive.json)']
 if (dst/'final-q3/provenance.json').is_file():
-    notes.extend(['', 'Final Q3 job sets and component verdicts use the [frozen Q3 replay](final-q3/counts.csv). The closure tables above preserve the original scoring pass.'])
+    notes.extend(['', 'Natural Q3 login-execution verdict basis: **reference reconstruction**. [Transcript corroboration](final-q3/transcript-comparison.csv).', '', 'Final Q3 job sets and component verdicts use the [frozen Q3 replay](final-q3/counts.csv). The closure tables above preserve the original scoring pass.'])
 (dst/'README.md').write_text('\n'.join(notes)+'\n')
 ledger_path=dst/'trial-ledger.json'
 ledger=load(ledger_path)
