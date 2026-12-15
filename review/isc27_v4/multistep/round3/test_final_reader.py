@@ -86,3 +86,16 @@ def test_direct_allocation_requires_consistent_independent_sources():
     assert not witness([dict(g,argv=None)])
     assert not witness([g],{'12':'srun -n 9 lmp'})
     assert not witness([dict(g,sid=101)])
+
+@pytest.mark.parametrize('view',['AMBIT','V4'])
+def test_scheduler_orders_cross_node_artifact_only_for_unique_writer(view):
+    w=op(1,'1',10000,True); r=op(2,'2',4,False,host='node2')
+    owners={'1':'call1','2':'call2'}
+    def read(rows, end='2026-12-15T12:50:00'):
+        windows={'1':{'end':end},'2':{'start':'2026-12-15T12:51:00'}}
+        return next(e for e in artifact_edges('/work/a',rows,view,owners,[],windows) if e['read']=='2')
+    assert read([w,r])['producer']==['1','call1']
+    assert read([w,r],end='2026-12-15T12:51:00')['producer'] is None
+    assert read([w,r,dict(w,id='3')])['producer'] is None
+    if view=='AMBIT':
+        assert read([dict(w,nfs_identity=None),r])['producer'] is None

@@ -318,7 +318,8 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
         result=dict(job_count=len(observed_ids) if view!='V3' else None,job_ids=sorted(observed_ids),routes=route_rows(routes,independent))
         if view in ('V4','AMBIT'):
             result['declared_artifacts']={name:artifact_edges(str(Path(project)/name),decoded['operations'],view,
-                      owners,projection['clock_offsets']) for name in ARTIFACTS[decoded['workflow']]}
+                      owners,projection['clock_offsets'],
+                      {j['job']:j for j in decoded['jobs'] if j.get('job_key')}) for name in ARTIFACTS[decoded['workflow']]}
             routes.extend(continuation_routes([edge for edges in result['declared_artifacts'].values() for edge in edges],submit_times))
             result['routes']=route_rows(routes,independent)
         result['routes_without_positive_evidence']=[r for r in ROUTES if not any(

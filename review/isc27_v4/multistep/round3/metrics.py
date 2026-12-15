@@ -1,5 +1,6 @@
 """Declared artifact edges and independently adjudicated route components."""
 from pathlib import PurePosixPath
+from datetime import datetime
 
 
 def object_match(a, b):
@@ -20,7 +21,7 @@ def before(a,b,clocks):
     return bool(x and y and a['returned_at']+x['max_offset_ns']<b['at']+y['min_offset_ns'])
 
 
-def artifact_edges(path, operations, view, owners, offsets):
+def artifact_edges(path, operations, view, owners, offsets, job_windows=None):
     """Report each read-open, including same-job uses. An open cannot witness byte transfer."""
     clocks={(r['host'],r['boot']):r for r in offsets}
     opens=[r for r in operations if r['operation']=='open' and r.get('success') and r.get('regular') is not False]
@@ -48,6 +49,21 @@ def artifact_edges(path, operations, view, owners, offsets):
         competing=[w for w in matches if local and not before(reader,w,clocks)]
         latest=[w for w in competing if before(w,reader,clocks)
                 and all(o['id']==w['id'] or before(o,w,clocks) for o in competing)]
+        if not local and len(matches)==1 and job_windows:
+            writer=matches[0]
+            producer_job=endpoint(writer)
+            consumer_job=endpoint(reader)
+            if producer_job and consumer_job and producer_job[0]!=consumer_job[0]:
+                end=job_windows.get(producer_job[0],{}).get('end')
+                start=job_windows.get(consumer_job[0],{}).get('start')
+                try:
+                    ordered=datetime.fromisoformat(end)<datetime.fromisoformat(start)
+                except (TypeError, ValueError):
+                    ordered=False
+                same_object=(view=='V4' or (reader.get('nfs_identity') and
+                             writer.get('nfs_identity')==reader['nfs_identity']))
+                if ordered and same_object:
+                    latest=[writer]
         producer=endpoint(latest[0]) if len(latest)==1 else None
         result.append(dict(artifact=PurePosixPath(path).name,producer=producer,consumer=endpoint(reader),
                            read=reader['id'],write=latest[0]['id'] if len(latest)==1 else None))
