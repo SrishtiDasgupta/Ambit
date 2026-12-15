@@ -3,8 +3,9 @@
   "export_final.py": "dd12c65b0cd55e9f3322326da9b9e8bff378e3d46e20ac1c9cad8e59c7cff4c9",
   "export-closure.yml": "eed31ad3f0f7625c9f15d9aa82e00bc4191cfb54a1d2529308d7ed0b656a08c5",
   "export-body.py.txt": "9fd88f68c7a5d0201e885f31b2d9c71a8316a42baa394ae8455b36f8fa66efa1",
-  "package.sh": "45f0d331cfdd8d18262892f9bd29dc3d4dcf3bc6e3b3dab62a1973560952a4d7",
+  "package.sh": "d9e252a9ae8089dbe055570f6f4d28c55731b2857f08ac9c065e38881fbf2523",
   "reader-revision-2/overlay.json": "df08d2423bf7d520e93ba99e7626c67f3b20cabcb4717af78943aed1496a88b9",
-  "reader-revision-2/replay.yml": "854ed7b6d3a288cc06b4cf91bd17da772cb7c21c9b83ff3c0cc43a594ac2ba6b",
-  "reader-revision-2/compare_replay.py": "3dc25cc7216e65940f8b57ea54074dd7327798a02e1ea9c9b45d765d7baefa95"
+  "reader-revision-2/replay.yml": "4b2836480fdebbe5aaced7aaa65311d3f439407c4e80c2d728f0ac91d37c20b1",
+  "reader-revision-2/compare_replay.py": "a23feee74bf6e1a0936f69794530064b1143a2e5743b103a91bfc4bd5a772c48",
+  "reader-revision-3/extension.json": "6981748b935e7e618f4249dcbc40da8be010c9321750499e716a9fb162638903"
 }

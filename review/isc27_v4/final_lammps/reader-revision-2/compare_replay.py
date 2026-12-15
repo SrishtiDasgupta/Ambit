@@ -21,7 +21,7 @@ def table(path, columns, rows):
         writer.writerows(rows)
 
 
-def run(package, encoded, out):
+def run(package, encoded, out, extension=None, baseline=None):
     def previous(name):
         return [r for r in map(json.loads,gzip.open(package/name,'rt')) if r['question']=='Q3']
 
@@ -37,7 +37,17 @@ def run(package, encoded, out):
     prior_ledger=list(map(json.loads,gzip.open(package/'independent-checks.jsonl.gz','rt')))
     owners=corroborated_owners(prior_ledger,sources)
     jobs={j['job'] for j in json.loads((package/'window.json').read_bytes())['jobs']}
-    adjudicated=compare(after,owners)
+    if baseline:
+        original=json.loads(gzip.decompress((baseline/'q3-components.json.gz').read_bytes()))
+        stored=json.loads(gzip.decompress((baseline/'q3-answers.json.gz').read_bytes()))
+        if [(r['unit'],r['view']) for r in stored] != [(r['unit'],r['view']) for r in after]:
+            raise ValueError('Frozen Q3 denominator differs')
+        prior_ledger=compare(stored,owners)
+    if extension:
+        pins=json.loads(extension.read_bytes())
+        if hashlib.sha256((here.parents[1]/'delegation_suite/adjudicate.py').read_bytes()).hexdigest()!=pins['adjudicator']:
+            raise ValueError('Q3 adjudicator freeze mismatch')
+    adjudicated=compare(after,owners,jobs if extension else None)
     revised=list(component_rows(adjudicated,jobs,owners))
     def verdicts(components,ledger):
         result={(r['view'],r['unit'][0],r['component']):r['outcome'] for r in components}
@@ -62,6 +72,10 @@ def run(package, encoded, out):
     (out/'q3-components.json.gz').write_bytes(gzip.compress(json.dumps(revised).encode(),mtime=0))
     pins={'slot':package.name,'reader_freeze':'ac01804b','base_normalizer':'65c8bdfe',
           'inputs':{},'outputs':{}}
+    if extension:
+        pins['extension_sha256']=hashlib.sha256(extension.read_bytes()).hexdigest()
+    if baseline:
+        pins['baseline_provenance_sha256']=hashlib.sha256((baseline/'provenance.json').read_bytes()).hexdigest()
     for path in (package/'packet.json',package/'answers.jsonl.gz',package/'review-components.jsonl.gz',
                  package/'independent-checks.jsonl.gz',package/'window.json',package/'component-ownership-sources.json',
                  here/'overlay.json'):

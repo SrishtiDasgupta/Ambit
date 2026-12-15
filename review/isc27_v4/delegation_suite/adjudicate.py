@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 
-def compare(rows, submission_owners=None):
+def compare(rows, submission_owners=None, trial_jobs=None):
     by_unit = defaultdict(list)
     for row in rows:
         by_unit[(row['question'],json.dumps(row['unit']))].append(row)
@@ -13,6 +13,9 @@ def compare(rows, submission_owners=None):
     for group in by_unit.values():
         fields=defaultdict(list)
         for row in group:
+            refs=(row.get('diagnostics') or {}).get('empty_login_execution_witness') if row['question']=='Q3' else None
+            if refs and row['question']=='Q3':
+                fields['login executions (image multiplicities)'].append(dict(expected={},evidence=refs))
             for c in row.get('witness_checks',[]):
                 if c.get('evidence'):
                     fields[c['field']].append(c)
@@ -49,6 +52,12 @@ def compare(rows, submission_owners=None):
                 status=row['label']
             elif any(s['outcome']=='wrong' for s in sub):
                 status='wrong'
+            elif (row['question']=='Q3' and trial_jobs is not None and
+                  (row.get('diagnostics') or {}).get('empty_login_execution_witness') and
+                  source=={'submissions':[], 'login_execs':[], 'allocations':[]} and
+                  any(s['field']=='login executions (image multiplicities)' and s['outcome']=='correct' for s in sub)
+                  and trial_jobs.issubset(submission_owners or {})):
+                status='wrong' if any(submission_owners[j][0]==row['unit'][0] for j in trial_jobs) else 'correct'
             elif row.get('truth'):
                 status=row['outcome']
             elif row['question']=='Q7' and any(s['field']=='job submitting call' and s['outcome']=='correct' for s in sub):
