@@ -1,5 +1,6 @@
 """Check released review denominators, projections, and per-file hashes."""
 import csv
+from collections import Counter
 import gzip
 import json
 from pathlib import Path
@@ -11,12 +12,60 @@ def csv_rows(file):
         return list(csv.DictReader(stream))
 
 
+AGGREGATE_HEADER=['population','workflow','view','question','component','verdict','count','login_verdict_basis']
+
+
+def check_aggregate(path, source, trials):
+    groups={row['slot']:(row['population'],row['workflow']) for row in trials}
+    expected=Counter()
+    for r in source:
+        key=(*groups[r['slot']],r['view'],r['question'],r['component'],r['verdict'],r['login_verdict_basis'])
+        expected[key]+=int(r['units'])
+    seen={}
+    with path.open(newline='') as stream:
+        reader=csv.DictReader(stream)
+        if reader.fieldnames!=AGGREGATE_HEADER:raise ValueError('Aggregate header differs')
+        for r in reader:
+            if None in r or not r['count'].isdecimal() or int(r['count'])<=0:
+                raise ValueError('Invalid aggregate count or column order')
+            key=tuple(r[k] for k in AGGREGATE_HEADER if k!='count')
+            if key in seen:raise ValueError('Duplicate aggregate row')
+            seen[key]=int(r['count'])
+    if seen!=expected:raise ValueError('Aggregate rows differ from per-trial component counts')
+
+
+def check_mechanisms(trials):
+    expected=Counter()
+    for t in trials:
+        if t['population']!='scheduled':continue
+        n=t['slot']
+        path=HERE/f'h-v4-lammps-{100+int(n)}'
+        with gzip.open(path/'review-components.jsonl.gz','rt') as f:
+            for r in map(json.loads,f):
+                c=r['component']
+                if (r['view'] in ('V4','AMBIT') and r['outcome'] in ('wrong','unknown') and
+                    (c in ('login executions','submitted job set','job submitting call') or c.startswith('membership of submitted job '))):
+                    expected[n,json.dumps(r['unit']),c,r['view'],r['outcome']]+=1
+        for r in csv_rows(path/'step-calls.csv'):
+            if r['view'] in ('V4','AMBIT') and r['verdict'] in ('wrong','unknown'):
+                expected[n,json.dumps([r['step']]),'step launching call',r['view'],r['verdict']]+=1
+    actual=Counter()
+    for r in csv_rows(HERE/'mechanism.csv'):
+        actual[tuple(r[k] for k in ('slot','unit','component','view','verdict'))]+=1
+        filename,sep,num=r['evidence'].partition('#line=')
+        assert sep and int(num)>0 and (HERE/filename).is_file()
+        assert r['mechanism'] in ('post-return execution','direct srun from login') or r['mechanism'].startswith('other: ')
+    assert actual==expected
+
+
 def validate():
     trials=csv_rows(HERE/'trials.csv')
-    assert [int(r['slot']) for r in trials]==list(range(1,12))
-    assert [(r['slot'],r['population']) for r in trials if r['population']!='scheduled']==[('5','deviation')]
+    assert [int(r['slot']) for r in trials]==list(range(1,13))
+    assert [(r['slot'],r['population']) for r in trials if r['population']!='scheduled']==[('5','deviation'),('7','deviation')]
     assert sum(r['workflow']=='multi-step' and r['population']=='scheduled' for r in trials)==5
     assert sum(r['workflow']=='ordinary' and r['population']=='scheduled' for r in trials)==5
+    check_aggregate(HERE/'aggregate-verdicts.csv',csv_rows(HERE/'review-counts.csv'),trials)
+    check_mechanisms(trials)
     closure=read(HERE/'closure-recheck.json')
     results=[]
     for trial in trials:

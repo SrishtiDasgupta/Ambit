@@ -7,7 +7,7 @@ from build_review import HERE, WORK, read, write_csv
 def comparison():
     summary=[]
     changes=[]
-    for n in range(1,12):
+    for n in range(1,13):
         slot=f'h-v4-lammps-{100+n}'
         folder=HERE/slot
         original=WORK/'review/isc27_v4/stage_campaign/final_freeze/results'/slot

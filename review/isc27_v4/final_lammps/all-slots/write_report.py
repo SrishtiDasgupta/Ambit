@@ -27,9 +27,9 @@ def main():
     trials=rows('trials.csv')
     verdicts=rows('review-counts.csv')
     reviewed=[r for r in trials if r['population']=='scheduled']
-    assert len(reviewed)==10 and len(trials)==11
+    assert len(reviewed)==10 and len(trials)==12
     lines=['# Final LAMMPS science and attribution review','',
-           'All 11 trials are reported. Slot 11 replaces slot 5 in the scheduled comparison. Slot 5 is retained separately because six jobs belonged to an external control under the agent UID. The recorded rule applies regardless of scientific outcome. [Recorded decision](../UID_EXCLUSIVITY.md) · [Deviations](deviations.csv)','',
+           'A trial whose capture closure fails is replaced by a new slot of the same population, regardless of outcome. All 12 trials are reported. Slot 12 replaces slot 7. Slot 11 replaces slot 5 in the scheduled comparison. Slot 5 is retained separately because six jobs belonged to an external control under the agent UID. The recorded rule applies regardless of scientific outcome. [Recorded decision](../UID_EXCLUSIVITY.md) · [Deviations](deviations.csv)','',
            '| Workload | Science passes / trials | 95% Wilson interval | Trials with all six closure checks |',
            '|---|---:|---:|---:|']
     for group in ('ordinary','multi-step'):
@@ -41,12 +41,13 @@ def main():
             '|---|---|---:|---:|---|---|---|']
     for r in trials:
         n=int(r['slot']); dest=f'h-v4-lammps-{100+n}'
-        group=r['workflow']+(' (deviation)' if n==5 else '')
+        group=r['workflow']+(' (deviation)' if n in (5,7) else '')
         detail=r['checker_detail'] or 'All required checks passed'
         replay='[Per-view counts]('+dest+'/review-counts.csv)' if n!=7 else 'Unavailable; incomplete login capture'
         lines.append(f"| [{n}]({dest}/science.json) | {group} | {r['account_jobs']} | {r['jobs_completed']} | {r['science']} | {detail} | {replay} |")
     lines+=['','Slot 5 has eight agent jobs and six external jobs. The table shows the full account inventory. Slot 7 retains its science result, all five transport hashes, Slurm evidence and per-node timings. A repeated cancellation interrupted the login capture shutdown, and the original sealed input manifest required by the frozen reader is unavailable. No whole-answer, component, route or transcript counts were imputed for that trial. [Slot 5 audit](../science-review-slots-1-5/slot-5/session-audit/README.md) · [Slot 7 closure](../slot7-shutdown/README.md)','',
             'The ordinary checker ran against each ordinary trial’s operator-held snapshot. The multi-step checker used the frozen layout catalog, verified snapshot file hashes, the retained restart probe where applicable, and the original tolerances. The per-trial science files preserve the original verdict alongside the revised one. For slot 8, all three candidate solver steps ran eight ranks on one node. The same layout reference applies regardless of which attempt supplied the retained output. [Checker rule](../layout-adjudication/RULE.md) · [Verification script](science-review.yml)','',
+            '[Replacement decision](../CAPTURE_CLOSURE_REPLACEMENT.md) · [Wrong and unknown component mechanisms](mechanism.csv) · [All 104 previously unwitnessed slot 11 job sets](slot11-no-witness.csv) · [Slot 11 witness diagnosis](WITNESS.md)','',
             '## Attribution and corroboration','',
             'The frozen revision-four replay verifies the archive hashes. It includes the requeue, cross-node lineage and empty-execution rules. For slots 1–5, comparison with the prior revision-four export reproduced each retained answer. [Changes from each original closure export](replay-deltas.csv) · [Changed units](replay-changes.csv). The published Q3 login-execution verdicts use **reference reconstruction**. Field-level witnesses and whole-answer judgments have separate counts.','',
             '| View | Whole answers correct | Wrong | Unknown | Whole answer unverified | Other labels |',

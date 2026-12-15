@@ -16,6 +16,8 @@ def corroborated_owners(rows, source):
                 add(row['unit'][0], field['expected'], field['evidence'])
     for job, (call, refs) in source.get('direct_batch', {}).items():
         add(job, call, refs)
+    for job,(call,refs) in source.get('acknowledged_pending_srun',{}).items():
+        add(job,call,refs)
     for r in source.get('receipts', []):
         job = str(r['job'])
         if (r['launcher'], r['kind'], r['step'], r['status']) != ('srun','step',0,'received'):

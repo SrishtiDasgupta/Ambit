@@ -29,7 +29,7 @@ def aggregate():
     differences=[]
     agreement_counts=Counter()
     lineage_text=read(TEMP/'final-layout-info.json')
-    for n in range(1,12):
+    for n in range(1,13):
         slot=f'h-v4-lammps-{100+n}'
         folder=HERE/slot
         prov=read(folder/'provenance.json')
@@ -37,7 +37,7 @@ def aggregate():
             if digest(folder/name)!=sha: raise ValueError(f'{slot}: {name}')
         packet=read(folder/'packet.json') if (folder/'packet.json').is_file() else {}
         group={'campaign':'ordinary','multi-step':'multi-step'}[prov['launch']['population']]
-        pop='deviation' if n==5 else 'scheduled'
+        pop='deviation' if n in (5,7) else 'scheduled'
         science=read(folder/'science.json')
         check=science['check']
         jobs=read(folder/'scheduler.json')['jobs']
@@ -125,7 +125,7 @@ def aggregate():
                     reason=('stored scripts and SubmitLines omit the artifact' if source else 'no independent script pair established')
                     lineage.append((n,pop,view,artifact,e.get('read'),e.get('write'),json.dumps(e.get('producer')),json.dumps(e.get('consumer')),'unverified' if e.get('read') else 'no consumer read',reason if e.get('read') else ''))
     write_csv(HERE/'trials.csv',['slot','workflow','population','account_jobs','jobs_completed','science','checker_detail','all_six_closure_checks','attribution','stop_events'],table)
-    write_csv(HERE/'aggregate-verdicts.csv',['population','workflow','view','question','component','verdict','count','login_verdict_basis'],[(*k,v) for k,v in sorted(counts.items())])
+    write_csv(HERE/'aggregate-verdicts.csv',['population','workflow','view','question','component','verdict','count','login_verdict_basis'],[(*k[:-1],v,k[-1]) for k,v in sorted(counts.items())])
     write_csv(HERE/'timing.csv',['slot','job','host','state','submit_to_eligible_s','eligible_to_start_s','gate','entry_to_release_s','release_to_batch_task_s','release_to_application_task_s'],timing)
     write_csv(HERE/'jobs.csv',['slot','population','job','state','exit','submit','eligible','allocation_start','nodes','requested_assigned_ceiling_minutes','effective_minutes'],all_jobs)
     write_csv(HERE/'routes.csv',['slot','population','view','route','jobs','verdict','components'],routes)
@@ -152,8 +152,10 @@ def aggregate():
     fields=('supplied_job_units','other_job_units','raw','failed_raw','distinct','failed_distinct')
     write_csv(HERE/'q5-category-summary.csv',['population','view','category',*fields],
         [(*k,*[v[f] if f in fields[:2] or v['supplied_job_units'] else None for f in fields]) for k,v in sorted(q5_group.items())])
-    write_csv(HERE/'deviations.csv',['slot','population','replacement_slot','reason','science'],[(5,'multi-step',11,'External control 16996–17001 under the observed UID during the trial',table[4][5])])
+    write_csv(HERE/'deviations.csv',['slot','population','replacement_slot','reason','science'],[(5,'multi-step',11,'External control 16996–17001 under the observed UID during the trial',table[4][5]),(7,'multi-step',12,'Login capture closure failed',table[6][5])])
 
 
 if __name__=='__main__':
     aggregate()
+    from mechanism import publish
+    publish()

@@ -16,6 +16,7 @@ TEMP = REPO / 'temp'
 WORK = TEMP / 'final-lammps-dispatch'
 SUITE = BASE.parent / 'delegation_suite'
 sys.path[:0] = [str(REPO), str(SUITE), str(BASE.parent / 'reconciliation/smoke')]
+from submission_review import acknowledged_owners, classify_routes, DIRECT
 from adjudicate import compare
 from component_report import corroborated_owners, project_components
 from login_evaluation import REFERENCE
@@ -83,7 +84,7 @@ def build(index):
     inputs=TEMP/'final-reviews'/slot
     orig=WORK/'review/isc27_v4/stage_campaign/final_freeze/results'/slot
     inventory=read(TEMP/'final-scheduler-inventory.json')[slot]
-    science=read(TEMP/('final-review-science-11.json' if index==11 else 'final-review-science-1-10.json'))[slot]
+    science=read(TEMP/(f'final-review-science-{index}.json' if index>=11 else 'final-review-science-1-10.json'))[slot]
     save(dst/'science.json',science)
     save(dst/'scheduler.json',inventory | {'science':science['original']})
     packet_file=orig/'packet.json'
@@ -136,6 +137,8 @@ def build(index):
         if obs['slot']!=slot: raise ValueError('Observation export mismatch')
         jobs={j['job'] for j in inventory['jobs']}
         source=obs['ownership_sources']
+        source['acknowledged_pending_srun']=acknowledged_owners(raw,outcome['messages'],{j['job']:j for j in window['jobs']},obs['scheduler_files'],source)
+        classify_routes(metrics,source,obs['scheduler_files'],rows)
         owners=corroborated_owners(compare(rows),source)
         ledger=compare(rows,owners,jobs)
         for group in (rows,ledger):
@@ -163,7 +166,7 @@ def build(index):
         steps=[]
         for view,v in metrics['views'].items():
             for route in v['routes']:
-                if route['route']=='srun steps':
+                if route['route'] in ('srun steps',DIRECT):
                     for c in route['components']:
                         if '.' in str(c['job']):steps.append((view,c['job'],c.get('reported_call'),c.get('witnessed_call'),c['verdict'],json.dumps(route['witness'])))
         write_csv(dst/'step-calls.csv',['view','step','call','witness_call','verdict','evidence'],steps)
