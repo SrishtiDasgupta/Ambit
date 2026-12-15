@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Fetch only operator reference artifacts from the locked qualification
+      fetch:
+        src: '/var/lib/ambit-uid-reservations/checker-layouts-v2/{{ item }}/scientific-snapshot/production.csv'
+        dest: '{{ playbook_dir }}/references/{{ item }}.csv'
+        flat: true
+      loop: [reference,split]
+    - name: Export stored scheduler records independently of the observer
+      shell: |
+        python3 - <<'PY'
+        import subprocess,json
+        def run(*a):
+            r=subprocess.run(a,capture_output=True,text=True)
+            return dict(text=r.stdout,rc=r.returncode,error=r.stderr)
+        ids=[*range(16982,16991),*range(16992,17006),*range(17007,17013)]
+        print(json.dumps({j:dict(script=run('sacct','-j',str(j),'--batch-script'),rows=run('sacct','-nP','-j',str(j),'-o','JobID,State,Start,End,NNodes,NTasks,NodeList,WorkDir,SubmitLine')) for j in ids}))
+        PY
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}', dest: '{{ playbook_dir }}/slurm.json', mode: '0600'}
+      delegate_to: localhost
+      become: false
