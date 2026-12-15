@@ -59,3 +59,30 @@ def test_overlapping_opens_and_same_job_are_not_continuations():
 def test_single_host_pid_does_not_override_conflicting_snapshots():
     a=dict(host='node',boot='b',at=5,end=7,creator=('node',9),ref='a')
     assert not batch_step_origin('4',[a,dict(a,creator=('node',10))],[])
+
+
+def test_step_binding_survives_failure_before_worker_exec():
+    from report_metrics import step_call
+    binding = dict(edge='step', job='12', step='0', status='unique', calls=['launch'],
+                   environment={'status':'missing-job-environment'})
+    assert step_call([binding], '12.0') == 'launch'
+    assert step_call([dict(binding, edge='allocation')], '12.0') is None
+    assert step_call([binding, dict(binding, status='ambiguous')], '12.0') is None
+    assert step_call([binding], '12.1') is None
+
+
+def test_direct_allocation_requires_consistent_independent_sources():
+    from report_metrics import direct_allocation_witnesses
+    jobs={'12':'srun -n 8 lmp'}
+    snapshots={'12':[dict(host='login',sid=100,record={'file':'snap'})]}
+    g=dict(host='login',boot='b',pid=100,sid=100,filename='/usr/bin/srun',
+           argv=['/usr/bin/srun','-n','8','lmp'],complete=True,truncated=False,id='native/42')
+    p=dict(host='login',boot='b',pid=100,filename='/usr/bin/srun',evidence={'ordinal':10})
+    def witness(gs, args=jobs):
+        return direct_allocation_witnesses(args,snapshots,gs,{'call':[p]})
+    assert witness([g])['12'][0]=='call'
+    assert not witness([g,dict(g,pid=200)])
+    assert not witness([dict(g,complete=False)])
+    assert not witness([dict(g,argv=None)])
+    assert not witness([g],{'12':'srun -n 9 lmp'})
+    assert not witness([dict(g,sid=101)])

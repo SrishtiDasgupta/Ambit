@@ -154,6 +154,76 @@ def scheduler_steps(root):
     return result
 
 
+def step_call(bindings, key):
+    """Project the verified launcher edge even when a step never execs a task."""
+    job, step = key.split('.', 1)
+    rows = [b for b in bindings if b.get('edge') == 'step' and
+            str(b['job']) == job and str(b['step']) == step]
+    if len(rows) == 1 and rows[0]['status'] == 'unique' and len(rows[0]['calls']) == 1:
+        return rows[0]['calls'][0]
+    return None
+
+
+def direct_allocation_witnesses(lines, snapshots, generations, executions):
+    """Use the accounting, kernel session and login process stream without a receipt."""
+    from src.ambit.slurm_launcher_options import parse_options
+    result = {}
+    sessions = {job: {(s['host'], s['sid']) for s in rows} for job, rows in snapshots.items()}
+    for job, line in lines.items():
+        try:
+            args = shlex.split(line or '')
+        except ValueError:
+            continue
+        if not args or args[0] not in ('srun', '/usr/bin/srun'):
+            continue
+        options = parse_options('srun', args)
+        if not options or options.values('jobid') or len(sessions.get(job, ())) != 1:
+            continue
+        session, = sessions[job]
+        if any(session in others for other, others in sessions.items() if other != job):
+            continue
+        peers = [g for g in generations if (g['host'], g['sid']) == session]
+        if len(peers) != 1:
+            continue
+        g = peers[0]
+        if (g['filename'] != '/usr/bin/srun' or g['truncated'] or not g['complete']
+                or not g['argv'] or g['argv'][0] not in ('srun', '/usr/bin/srun')
+                or g['argv'][1:] != args[1:]):
+            continue
+        keys = ('host', 'boot', 'pid', 'filename')
+        matches = [(call, r) for call, rows in executions.items() for r in rows
+                   if all(g[k] == r[k] for k in keys)]
+        if len(matches) == 1:
+            call, record = matches[0]
+            result[job] = (call, [record['evidence'], {'native_exec': g['id']},
+                                  {'file': 'scheduler/' + job + '.psv', 'field': 'SubmitLine'},
+                                  *[s['record'] for s in snapshots[job]]])
+    return result
+
+
+def direct_witnesses_from_archive(decoded, root):
+    import json
+    from src.ambit.isc_campaign_v4_normalize import scheduler_inventory
+    from src.ambit.isc_campaign_witnesses import login_execs
+    from src.ambit.isc_launcher_replay import generations
+    from src.ambit.isc_scope_replay_source import read_transport
+    lines = {j['job']: j.get('submitline') for j in decoded['jobs']}
+    if not any((v or '').split()[:1] in (['srun'], ['/usr/bin/srun']) for v in lines.values()):
+        return {}
+    manifest = json.loads((root/'manifest.json').read_bytes())
+    archives = [a for a in manifest['archives'] if a['host']=='white-lion-login' and not a['job']]
+    if len(archives) != 1:
+        return {}
+    a, = archives
+    rep = read_transport(root/a['path'], expected_host=a['host'], expected_job=None,
+                         expected_transport_sha256=a['sha256'], directory=a.get('directory', ''))
+    _, raw = scheduler_inventory(root, manifest)
+    snapshots = {j: [dict(host=s['host'], sid=s['alloc_sid'], record=ref) for s, ref in rows]
+                 for j, rows in raw.items()}
+    events = [r for r in decoded['operations'] if r['host']==a['host'] and not r.get('capture_job')]
+    return direct_allocation_witnesses(lines, snapshots, generations(rep), login_execs(events, decoded['calls']))
+
+
 def report(decoded,root,project,science,accounting,additional_witnesses=()):
     jobs={r['job'] for r in decoded['jobs']}
     owners=returned_submissions(decoded['calls'])
@@ -166,6 +236,11 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
                 if c['field']=='job submitting call' and c.get('expected') and c.get('evidence')]
         if len({c['expected'] for c in claims})==1:
             step_owners[j]=(claims[0]['expected'],claims[0]['evidence'])
+    for job, witness in direct_witnesses_from_archive(decoded,root).items():
+        if job in step_owners and step_owners[job][0] != witness[0]:
+            del step_owners[job]
+        else:
+            step_owners[job] = witness
     observed=route_facts(jobs,accounting,root)
     snapshots=scheduler_steps(root)
     batch_steps=set()
@@ -225,9 +300,8 @@ def report(decoded,root,project,science,accounting,additional_witnesses=()):
                 if view=='AMBIT':
                     candidates=sorted(set(candidates) | set(decoded['job_calls'].get(j,[])))
                     if '.' in j:
-                        job,step=j.split('.',1)
-                        candidates=sorted({c for op in decoded['operations'] if op.get('job')==job and
-                                           str((op.get('tree') or {}).get('step'))==step for c in op.get('launcher_step_calls',[])})
+                        owner=step_call(decoded.get('bindings', []), j)
+                        candidates=[owner] if owner else []
                 calls.append(candidates[0] if len(candidates)==1 else None)
             routes.append(dict(r,calls=calls))
         if view=='AMBIT':
