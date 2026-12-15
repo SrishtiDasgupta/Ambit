@@ -10,7 +10,7 @@ sys.path.insert(0,sys.argv[1])
 from final_schedule import authorize
 authorize(Path(sys.argv[1]),sys.argv[2])
 PY
-AMBIT_ANSIBLE_LIMIT=white-lion-login ./deploy/ansible/run_white_lion_ansible.sh "$base/export-closure.yml" -e slot="$slot" -e output="$work/temp/$slot.closure.b64" > "$base/slot-1.export.log" 2>&1
+AMBIT_ANSIBLE_LIMIT=white-lion-login ./deploy/ansible/run_white_lion_ansible.sh "$base/export-closure.yml" -e slot="$slot" -e output="$work/temp/$slot.closure.b64" > "$base/$slot.export.log" 2>&1
 /opt/homebrew/bin/python3.11 review/isc27_v4/delegation_suite/pilot_report.py "$work" "$slot" "$work/temp/$slot.closure.b64" "$base/results"
 # The original closure scores remain in custody. Publish the authoritative final Q3 projection.
 q3_export="$work/temp/$slot.final-q3.b64"

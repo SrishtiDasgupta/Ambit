@@ -29,6 +29,12 @@ priorpacket=load(repo/'review/isc27_v4/reconciliation/smoke/site-correction/resu
 idx=load(here/'dispatch-pins.json')['authorized_index']
 selected=list(entries.values())[idx-1]
 setup=dict(slots=entries,order=list(entries),campaign='final-lammps',prior_closed={pre:{k:priorpacket[k] for k in ('workflow','cohort')}},reviewed_stop={})
+if selected['index'] > 1:
+    predecessor = selected['previous']
+    packet = load(here/'results'/predecessor/'packet.json')
+    if packet['trial'] != predecessor:
+        raise ValueError('Predecessor packet differs from the schedule')
+    setup['prior_closed'][predecessor] = {k: packet[k] for k in ('workflow', 'cohort')}
 save(d.parent/'schedule.json',setup)
 save(d/'campaign-hold.json',dict(authorized_slots=[selected['slot']],paused=False,reason='Review after each slot'))
 for name in ['workflow.json','dispatch-pins.json','final_schedule.py']:

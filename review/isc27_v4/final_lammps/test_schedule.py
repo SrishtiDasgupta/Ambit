@@ -10,8 +10,12 @@ def test_budgets_and_release():
     for row in rows:
         result=resolve(HERE,row['slot'])
         assert result['deadline_seconds']==(2700 if row['population']=='ordinary' else 3600)
-    assert authorize(HERE,rows[0]['slot'])['index']==1
-    with pytest.raises(ValueError): authorize(HERE,rows[1]['slot'])
+    released=json.loads((HERE/'dispatch-pins.json').read_bytes())['authorized_index']
+    for row in rows:
+        if row['index']==released:
+            assert authorize(HERE,row['slot'])['index']==released
+        else:
+            with pytest.raises(ValueError): authorize(HERE,row['slot'])
     with pytest.raises(ValueError): resolve(HERE,'unscheduled')
 
 def test_schedule_tamper(tmp_path):
