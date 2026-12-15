@@ -37,3 +37,15 @@ def test_sealed_pending_ack_and_negative_controls():
     assert not acknowledged_owners(raw,messages,jobs,files,{'launch_execs':{}})
     swapped=[dict(m,content=m['content'].replace('17038','17039')) if m.get('role')=='tool' and '17038' in m.get('content','') else m for m in messages]
     assert '17038' not in acknowledged_owners(raw,swapped,jobs,files,source)
+
+
+def test_step_route_uses_launcher_host_and_handles_conflict():
+    from submission_review import classify_routes,DIRECT
+    def receipt(host,i):
+        return dict(status='received',kind='step',launcher='srun',step=1,job=50,host=host,pid=90,index=i,scheduler_step=[host,90])
+    for records,expected in [([receipt('white-lion-login',0)],DIRECT),([receipt('white-lion-node1',0)],'srun steps'),
+                             ([receipt('white-lion-login',0),receipt('white-lion-node1',1)],'srun steps')]:
+        route=dict(route='srun steps',jobs=['50','50.1'],prediction={'refs':[]},witness={'refs':[]})
+        m={'views':{'AMBIT':{'routes':[route],'routes_without_positive_evidence':[]}}}
+        classify_routes(m,{'receipts':records},{},[])
+        assert route['route']==expected

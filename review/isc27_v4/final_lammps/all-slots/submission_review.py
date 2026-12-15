@@ -1,6 +1,6 @@
 """Post-capture adjudication of foreground pending srun acknowledgements."""
 import base64
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
 import re
@@ -37,12 +37,13 @@ def acknowledged_owners(raw, messages, jobs, files, source):
             if (p.get('filename') and base64.b64decode(p['filename']['data'])==b'/usr/bin/srun'
                     and p.get('uid')==header['uid']):
                 images.append(p)
+    reply_counts=Counter(m.get('tool_call_id') for m in messages if m.get('role')=='tool')
     candidates=defaultdict(list)
     for i,m in enumerate(messages):
         if m.get('role')!='tool' or m.get('name')!='terminal':
             continue
         call=m.get('tool_call_id')
-        if len(terms[call])!=1 or terms[call][0][0]>=i:continue
+        if reply_counts[call]!=1 or len(terms[call])!=1 or terms[call][0][0]>=i:continue
         try:
             args=json.loads(terms[call][0][1]); output=json.loads(m['content']).get('output','')
         except (ValueError,TypeError,AttributeError):continue
@@ -89,12 +90,20 @@ def acknowledged_owners(raw, messages, jobs, files, source):
 def classify_routes(metrics,source,files,answers):
     # A worker srun inside another allocation is a different route, even when
     # its executable and arguments match a login command.
-    direct={}
-    for job,records in source.get('snapshots',{}).items():
-        lines=[r.split('|')[-1] for r in files.get('scheduler/'+job+'.psv','').splitlines() if r.split('|')[0]==job]
-        argv=shlex.split(lines[0]) if len(lines)==1 else []
-        if argv and argv[0] in ('srun','/usr/bin/srun') and {s['host'] for s in records}=={'white-lion-login'}:
-            direct[job]=['scheduler/'+job+'.psv',*[str(s['record']) for s in records]]
+    launch_sites=defaultdict(set)
+    direct_step_refs=defaultdict(list)
+    for receipt in source.get('receipts',[]):
+        if (receipt.get('status')!='received' or receipt.get('kind')!='step'
+                or receipt.get('launcher')!='srun'):continue
+        key=f"{receipt['job']}.{receipt['step']}"
+        creator=receipt.get('scheduler_step')
+        if creator!=[receipt['host'],receipt['pid']]:
+            launch_sites[key].add(None)
+            continue
+        launch_sites[key].add(tuple(creator))
+        direct_step_refs[key].append(f"operator/launcher-evidence.json#receipt={receipt['index']}/step_snapshot:SrunHost:Pid")
+    direct={step:direct_step_refs[step] for step,sites in launch_sites.items()
+            if len(sites)==1 and None not in sites and next(iter(sites))[0]=='white-lion-login'}
     pending=source.get('acknowledged_pending_srun',{})
     credits=defaultdict(set)
     for r in answers:
@@ -102,12 +111,12 @@ def classify_routes(metrics,source,files,answers):
             for j in r['value'].get('submissions',[]):credits[r['view'],str(j['job'])].add(r['unit'][0])
     for view,data in metrics['views'].items():
         for r in data['routes']:
-            if r['route']=='srun steps' and r['jobs'][0] in direct and r['jobs'][1]==r['jobs'][0]+'.0':
+            if r['route']=='srun steps' and r['jobs'][1] in direct:
                 r['route']=DIRECT
                 for field in ('witness','prediction'):
                     if r[field]:
                         r[field]['route']=DIRECT
-                        r[field]['refs']=r[field]['refs']+direct[r['jobs'][0]]
+                        r[field]['refs']=r[field]['refs']+direct[r['jobs'][1]]
         for j,(call,evidence) in pending.items():
             refs=[str(e) for e in evidence]
             # Scheduler-only accounting lacks the submit host here. The terminal
