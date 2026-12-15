@@ -95,6 +95,7 @@ run 'white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-l
 final=work/'review/isc27_v4/final_lammps';final.mkdir(exist_ok=True)
 shutil.copyfile(here/'route_records.yml',final/'route_records.yml')
 shutil.copyfile(repo/'review/isc27_v4/multistep/round3/route_accounting.py',final/'route_accounting.py')
+edit(multi/'science.yml',"slot in ['h-v4-gr4j-84','h-v4-lammps-84']","(lookup('file',playbook_dir+'/../../stage_campaign/final_freeze/schedule.json')|from_json).slots[slot].family=='multi-step'")
 edit(multi/'science.yml',"slot=='h-v4-lammps-84'","(lookup('file',playbook_dir+'/../../stage_campaign/final_freeze/schedule.json')|from_json).slots[slot].family=='multi-step'")
 p=d/'reader.py'
 s=p.read_text()
