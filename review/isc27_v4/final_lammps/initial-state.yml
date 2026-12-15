@@ -1,0 +1,14 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        ls -1 /nfshome/ambit-projects
+        squeue -h -p ambit
+        for p in /nfshome/ambit-projects/h-v4-*; do
+          test -s "/var/lib/ambit-option-b/trials/$(basename "$p")/closure-approved.json" && echo "closed $(basename "$p")"
+        done
+        df -h /nfshome /var/lib/ambit
+      register: state
+      changed_when: false
+    - debug: var=state.stdout_lines

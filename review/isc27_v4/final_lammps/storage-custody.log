@@ -1,0 +1,27 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Tuesday 15 December 2026  10:03:59 +0100 (0:00:00.007)       0:00:00.007 ****** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Tuesday 15 December 2026  10:04:10 +0100 (0:00:11.808)       0:00:11.816 ****** 
+ok: [white-lion-login] => {
+    "storage.stdout_lines": [
+        "verified relocation: /var/tmp/isc-campaign-shell-f23r11797201239/replay -> /nfshome/ambit-e2e-closed/final-lammps-login/f23r11797201239",
+        "verified relocation: /var/tmp/isc-campaign-shell-f23r11797154872/replay -> /nfshome/ambit-e2e-closed/final-lammps-login/f23r11797154872",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 16578932736 4022112256  81% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Tuesday 15 December 2026  10:04:10 +0100 (0:00:00.014)       0:00:11.830 ****** 
+=============================================================================== 
+shell ------------------------------------------------------------------ 11.81s
+debug ------------------------------------------------------------------- 0.01s

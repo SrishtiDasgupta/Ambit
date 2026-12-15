@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        dest=/nfshome/ambit-e2e-closed/final-lammps-login
+        install -d -m0700 "$dest"
+        for tag in f23r11797201239 f23r11797154872; do
+          base=/var/tmp/isc-campaign-shell-$tag
+          src="$base/replay"
+          target="$dest/$tag"
+          test -s "$base/qualification.json" && test -s "$base/qualification-evidence.tar.gz"
+          if test -L "$src"; then test "$(readlink "$src")" = "$target"; continue; fi
+          test -s "$src/SHA256SUMS"
+          mkdir -p "$target"
+          rsync -aHAX "$src/" "$target/"
+          (cd "$target" && sha256sum --quiet -c SHA256SUMS)
+          test -z "$(rsync -aHAXnic --delete "$src/" "$target/")"
+          mv "$src" "$base/replay.verified"
+          ln -s "$target" "$src" || { mv "$base/replay.verified" "$src"; exit 1; }
+          rm -r -- "$base/replay.verified"
+          echo "verified relocation: $src -> $target"
+        done
+        df -B1 /var/lib/ambit
+      register: storage
+    - debug: var=storage.stdout_lines

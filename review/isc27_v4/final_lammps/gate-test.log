@@ -1,0 +1,19 @@
+h-v4-lammps-84
+Traceback (most recent call last):
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py", line 40, in <module>
+    entry, previous = assignment(schedule, sys.argv[2])
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py", line 10, in assignment
+    entry=authorize(Path(__file__).parent/'policy',slot)
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/final_schedule.py", line 34, in authorize
+    raise ValueError('Slot held for review')
+ValueError: Slot held for review
+Traceback (most recent call last):
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py", line 40, in <module>
+    entry, previous = assignment(schedule, sys.argv[2])
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/gates.py", line 10, in assignment
+    entry=authorize(Path(__file__).parent/'policy',slot)
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/final_schedule.py", line 32, in authorize
+    entry=resolve(root,slot)
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/final-lammps-dispatch/review/isc27_v4/stage_campaign/final_freeze/deployment/final_schedule.py", line 28, in resolve
+    raise ValueError('Unknown final trial: '+slot)
+ValueError: Unknown final trial: unknown

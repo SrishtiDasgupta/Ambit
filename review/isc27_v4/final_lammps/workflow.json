@@ -1,0 +1,30 @@
+{
+  "workflow": "lammps",
+  "predecessor": "h-v4-lammps-84",
+  "profiles": {
+    "ordinary": {
+      "population": "campaign",
+      "cohort": "plain",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "deadline_minutes": 45,
+      "job_minutes": 20,
+      "readme_sha256": "b3f8d1a51ab7e8776ef565a3e92189396b6194d96a0e2eb1bdef2c65f710a394",
+      "prompt_sha256": "671e702999afe113e2412a03c1650779108590e5ce91bbe4f740f16bfc023c7a"
+    },
+    "multi-step": {
+      "population": "multi-step",
+      "cohort": "plain",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "deadline_minutes": 60,
+      "job_minutes": 20,
+      "workload_sha256": "aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c"
+    }
+  }
+}
