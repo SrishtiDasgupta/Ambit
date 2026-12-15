@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-B,-]
+        stdin: |
+          import hashlib,json,sys
+          from pathlib import Path
+          profile=Path('/var/lib/ambit-readiness/profile.json')
+          print('profile_sha256='+hashlib.sha256(profile.read_bytes()).hexdigest())
+          gates=Path('/var/lib/ambit-final-freeze')
+          sys.path.insert(0,str(gates))
+          from gates import assignment
+          schedule=json.loads((gates/'schedule.json').read_bytes())
+          print('installed campaign', schedule['campaign'])
+          try:print('dispatch assignment',assignment(schedule,'h-v4-lammps-101'))
+          except (ValueError,KeyError) as e:print('dispatch refused:',repr(e))
+          print('gate',hashlib.sha256((gates/'gates.py').read_bytes()).hexdigest())
+      register: result
+      changed_when: false
+    - debug: var=result.stdout_lines

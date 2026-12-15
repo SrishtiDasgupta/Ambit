@@ -1,0 +1,32 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - stat: {path: /var/lib/ambit-readiness/site.json, checksum_algorithm: sha256}
+      register: prior
+    - assert:
+        that: "prior.stat.checksum in ['afa06331757cd16baa5c2ce6a58820dbf07ca0141de1e160a0d29abc7f36802f',lookup('file',playbook_dir+'/site.json',rstrip=false)|hash('sha256')]"
+    - copy: {src: site.json,dest: /var/lib/ambit-readiness/site.json,owner: root,mode: '0400'}
+    - command: /usr/bin/python3 -I -B /var/lib/ambit-readiness/site.py /var/lib/ambit-readiness/site.json
+      changed_when: false
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-B,-]
+        stdin: |
+          import inspect,sys,json
+          sys.path.insert(0,'/var/lib/ambit-final-freeze')
+          from gates import assignment
+          print(inspect.getsource(assignment))
+          draw={{ lookup('file',playbook_dir+'/schedule.json') }}
+          projected={'campaign':'delegation-natural','order':[r['slot'] for r in draw['slots']],
+                     'slots':{r['slot']:dict(round=r['index'],workflow='lammps',cohort='plain') for r in draw['slots']}}
+          print(assignment(projected,draw['slots'][0]['slot']))
+      register: dispatch
+      failed_when: false
+      changed_when: false
+    - debug: msg='{{ [dispatch.stdout_lines,dispatch.stderr_lines] }}'
+    - assert: {that: dispatch.rc == 0}

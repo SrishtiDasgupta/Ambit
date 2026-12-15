@@ -1,0 +1,48 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    old_pin: c505cfe17a950b8e8c57d83a6289b1bcbe9c4bb077e62fb609c34df0c46be4c9
+    new_pin: c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750
+    profile: /var/lib/ambit-readiness/profile.json
+    bundle: /var/tmp/isc-campaign-shell-f23r11797284496/controls.pyz
+  tasks:
+    - slurp: {src: '{{ profile }}'}
+      register: before
+    - assert:
+        that:
+          - (before.content | b64decode | from_json).controller_bundle_sha256 in [old_pin,new_pin]
+    - command:
+        argv: [/usr/bin/python3.10,-I,-B,-,'{{ bundle }}','{{ new_pin }}']
+        stdin: |
+          import hashlib,sys
+          from pathlib import Path
+          p,pin=sys.argv[1:]
+          assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==pin
+          sys.path.insert(0,p)
+          from src.ambit.isc_campaign_trial_profile import trial_seconds
+          for family,expected in [('campaign',2700),('multi-step',3600)]:
+              seconds=trial_seconds('lammps',dict(workflow='lammps',population=family,assignment_cohort='plain'))
+              assert seconds==expected
+              print(f'{family} LAMMPS {seconds} seconds')
+      register: deadlines
+      changed_when: false
+    - debug: var=deadlines.stdout_lines
+    - replace:
+        path: '{{ profile }}'
+        regexp: '("controller_bundle_sha256"\s*:\s*"){{ old_pin }}"'
+        replace: '\g<1>{{ new_pin }}"'
+    - slurp: {src: '{{ profile }}'}
+      register: after
+    - assert:
+        that:
+          - (before.content | b64decode | from_json | combine({'controller_bundle_sha256':new_pin})) == (after.content | b64decode | from_json)
+    - command: sha256sum /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b/projects/lammps/README.md /nfshome/ambit-operator-95475e6f/review/isc27_v4/stage_campaign/option_b/prompt.txt
+      changed_when: false
+      register: content_files
+    - debug: var=content_files.stdout_lines
+    - assert:
+        that:
+          - content_files.stdout_lines[0].startswith('b3f8d1a51ab7e8776ef565a3e92189396b6194d96a0e2eb1bdef2c65f710a394 ')
+          - content_files.stdout_lines[1].startswith('671e702999afe113e2412a03c1650779108590e5ce91bbe4f740f16bfc023c7a ')
