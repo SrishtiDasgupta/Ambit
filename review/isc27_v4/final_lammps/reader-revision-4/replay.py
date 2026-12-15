@@ -59,8 +59,22 @@ def main():
     scores = score([u for u in data['question_units'] if u['question'] in SCORED_QUESTIONS],
                    questions=SCORED_QUESTIONS)
     metrics = report(data,root,fixture['project'],read(trial/'science.json'),read(trial/'route-accounting.json'))
+    window = read(trial/'accounting/window.json')
+    science = read(trial/'science.json')
+    sidecar = read(root/'operator/launcher-evidence.json')
+    import tarfile
+    with tarfile.open(root/'white-lion-login-evidence.tar.gz') as archive:
+        terminal = json.load(archive.extractfile('qualification.json'))['controller_rc']
+    stops = ['job outside campaign partition: '+j['job'] for j in window['jobs'] if j['partition'] != 'ambit']
+    stops.extend(f'Missing job-host archive: {u["item"]}' for u in manifest.get('unmatched',[]) if u.get('reason') == 'Archive terminal missing')
+    stops.extend(data['source_failures'])
+    result = dict(slot=args.slot, jobs=window['jobs'],controller_rc=terminal,stop_events=stops,fixture=fixture['cohort'],
+                  questions=scores,q2_synchronised_clock_v4=data['q2_synchronised_clock_v4'],
+                  termination={k:transcript.get(k) for k in ('completed','interrupted','failed','turn_exit_reason')},
+                  launcher_coverage=sidecar['coverage'],bindings=data.get('bindings',[]),mode=data['boundary_mode'],
+                  job_graph=data['job_graph'],input_manifest_sha256=digest(root/'manifest.json'),reader_overlay=pins)
     args.output.mkdir(mode=0o700,parents=True,exist_ok=True)
-    for name,obj in [('metrics',metrics),('job-graph',data['job_graph']),('answers',scores['rows']),
+    for name,obj in [('reader',result),('window',window),('science',science),('fixture',fixture),('metrics',metrics),('job-graph',data['job_graph']),('answers',scores['rows']),
                      ('provenance',dict(slot=args.slot,manifest=digest(root/'manifest.json'),
                                         journal=digest(journal),pins=pins,source_failures=data['source_failures']))]:
         encoded=json.dumps(obj,sort_keys=True).encode()

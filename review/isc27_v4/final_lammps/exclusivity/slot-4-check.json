@@ -1,0 +1,25 @@
+{
+  "actual": [
+    6000,
+    0.697617283163876,
+    -5.666299186979102
+  ],
+  "expected": [
+    0.6977188260523175,
+    -5.666398024913664
+  ],
+  "difference": [
+    -0.00010154288844155257,
+    9.883793456211265e-05
+  ],
+  "release": "/var/lib/ambit-multistep-releases/aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c",
+  "absolute_tolerances": [
+    1e-06,
+    1e-06
+  ],
+  "columns": [
+    "temperature",
+    "potential_energy_per_atom"
+  ],
+  "verifier_job": "16991"
+}

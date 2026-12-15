@@ -18,3 +18,7 @@
       environment: {PYTHONPATH: '{{ base }}'}
     - fetch: {src: '{{ revision }}/{{ slot }}/{{ item }}.json.gz', dest: '{{ playbook_dir }}/{{ slot }}/{{ item }}.json.gz', flat: true}
       loop: [metrics,job-graph,answers,provenance]
+
+    - fetch: {src: '{{ revision }}/{{ slot }}/{{ item }}.json.gz', dest: '{{ playbook_dir }}/{{ slot }}/{{ item }}.json.gz', flat: true}
+      loop: [reader,window,fixture,science]
+      when: slot == 'h-v4-lammps-105'

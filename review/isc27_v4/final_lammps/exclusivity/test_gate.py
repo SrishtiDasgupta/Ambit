@@ -29,3 +29,15 @@ def test_owner_allows_protocol_and_refuses_other_entrypoints(tmp_path):
     finally:
         release.set();t.join();os.close(read_fd);os.close(write_fd)
     with gate.enter(tmp_path,''): pass
+
+
+def test_incomplete_boundary_refuses_another_round(tmp_path):
+    import pytest
+    import gate
+    (tmp_path/'recovery-required').touch()
+    with pytest.raises(RuntimeError, match='operator recovery'):
+        with gate.reserve(tmp_path,'later-trial'):
+            pass
+    with pytest.raises(RuntimeError, match='operator recovery'):
+        with gate.enter(tmp_path,''):
+            pass
