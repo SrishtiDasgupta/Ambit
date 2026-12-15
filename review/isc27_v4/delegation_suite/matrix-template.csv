@@ -35,3 +35,4 @@ tier,pattern,primary_unit,execution,planned_repetitions,V1_C_W_U,V2_C_W_U,V3_C_W
 2,injected_library,actual_creator,live,5,,,,,,,,
 2,pid_reuse,later_event_owner,synthetic_replay,5,,,,,,,,
 2,thread_exec_handover,post_exec_child_owner,live,5,,,,,,,,
+1,pending srun cancelled before allocation,submitted_job_set,live,5,,,,,,,,

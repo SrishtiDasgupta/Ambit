@@ -62,6 +62,26 @@ def returned_submissions(calls: dict) -> dict:
     return {job: next(iter(calls)) for job, calls in claims.items() if len(calls) == 1}
 
 
+def allocation_message_owners(calls: dict, inventory, existing: dict) -> dict:
+    """Match launcher diagnostics to scheduler jobs for the combined V4 view."""
+    claims = defaultdict(set)
+    for job, call in existing.items():
+        claims[job].add(call)
+    for call, receipt in calls.items():
+        command = (receipt.get("command") or "").strip()
+        launcher = re.match(r"^(?:/usr/bin/)?(srun|salloc)(?:\s|$)", command)
+        if not launcher or re.search(r"(?:^|\s)--jobid(?:=|\s)", command):
+            continue
+        for line in (receipt.get("stdout") or "").splitlines():
+            match = re.fullmatch(launcher[1] + r": (?:job (\d+) queued and waiting for resources|"
+                                 r"Granted job allocation (\d+)|job (\d+) has been allocated resources)", line.strip())
+            if match:
+                job = next(value for value in match.groups() if value is not None)
+                if job in inventory:
+                    claims[job].add(call)
+    return {job: next(iter(owners)) for job, owners in claims.items() if len(owners) == 1}
+
+
 def submission_status(job: str, accounting: dict | None) -> dict:
     row = accounting or {}
     allocated = row.get("allocated")

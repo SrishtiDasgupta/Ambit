@@ -83,6 +83,12 @@ def aggregate():
                 step_inventory.append((n,pop,step,state,view,record.get('call'),record.get('witness_call'),
                     record.get('verdict','unavailable' if n==7 else 'no step-call verdict emitted')))
         if n==7:continue
+        if pop=='scheduled':
+            filename='v4-parser-changes'
+            with (folder/(filename+'.csv')).open() as stream:
+                report=csv.reader(stream)
+                header=next(report)
+                aggregate_files.setdefault('v4-changed-verdicts',(header,[]))[1].extend([[n,pop,*r] for r in report])
         paired={}
         with gzip.open(folder/'independent-checks.jsonl.gz','rt') as stream:
             for line in stream:

@@ -90,22 +90,29 @@ def component_rows(rows, jobs, owners, steps=None):
             yield check('physical input identity',None,None,[])
 
 
-def publish(trial, rows, jobs, owners, steps, dst):
+PENDING_REFERENCE = "scheduler- and transcript-corroborated reconstruction"
+
+
+def publish(trial, rows, jobs, owners, steps, dst, reconstructed=()):
     from login_evaluation import REFERENCE
     fields = list(component_rows(rows, jobs, owners, steps))
-    counts = Counter((r['view'],r['question'],'whole answer',r['adjudication']) for r in rows)
+    counts = Counter((r['view'],r['question'],'whole answer',r['adjudication'],r.get('verdict_basis') or (REFERENCE if r['question']=='Q3' else '')) for r in rows)
     for r in fields:
         component = r['component']
         if r['question']=='Q3' and component=='login executions':
             r['verdict_basis']=REFERENCE
         if component.startswith('membership of submitted job '):
             component = 'membership of submitted job'
-        counts[r['view'],r['question'],component,r['outcome']] += 1
+        if reconstructed and (component == 'submitted job set' and r['expected'] is not None or
+                component == 'job submitting call' and r['unit'][0] in reconstructed or
+                component == 'membership of submitted job' and r['component'].split()[-1] in reconstructed):
+            r['verdict_basis'] = PENDING_REFERENCE
+        counts[r['view'],r['question'],component,r['outcome'],r.get('verdict_basis','')] += 1
     with (dst/'review-counts.csv').open('w',newline='') as stream:
         writer=csv.writer(stream,lineterminator='\n')
         writer.writerow(['trial','view','question','component','verdict','units','login_verdict_basis'])
         for key,n in sorted(counts.items()):
-            writer.writerow([trial,*key,n,REFERENCE if key[1]=='Q3' and key[2] in ('login executions','whole answer') else ''])
+            writer.writerow([trial,*key[:4],n,key[4]])
     (dst/'review-components.jsonl.gz').write_bytes(gzip.compress(
         b''.join(json.dumps(f,sort_keys=True).encode()+b'\n' for f in fields),mtime=0))
 
@@ -122,4 +129,4 @@ def project_components(dst, rows, jobs, files, source):
             failed = _step_report(job,files[name],name)
             if failed is not None:
                 steps[job] = failed['value']
-    publish(dst.name,rows,jobs,corroborated_owners(rows,source),steps,dst)
+    publish(dst.name,rows,jobs,corroborated_owners(rows,source),steps,dst,source.get('acknowledged_pending_srun',{}))

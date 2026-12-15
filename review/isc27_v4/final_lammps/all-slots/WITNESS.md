@@ -11,3 +11,7 @@ For 17036, call `chatcmpl-tool-88fd2ebe5109393f` executed `srun --mpi=pmi2 lmp -
 A direct login srun and its initial step are reported under “direct srun from login.” A pending direct submission has no step. The scheduler-only view lacks a recorded submitting host for the two never-allocated jobs. Attribution and route detection are scored separately.
 
 After adjudication, AMBIT has 89 correct and 15 unknown submitted sets for slot 11. V4 has 101 correct and three wrong. V1 has eight correct and 96 unknown. V2 and V3 each have 104 unknown. All 104 witness sets are now defined.
+
+### Superseding decision from slot 11 for all final trials
+
+The figures above describe the earlier V4 parser. The revised parser recognizes standard Slurm queue and grant messages for direct srun/salloc. The replay lists all changed verdicts in v4-changed-verdicts.csv. The pending-job bindings are **scheduler- and transcript-corroborated reconstruction**. Complete submitted-set judgments that depend on either binding carry this label for every view. The AMBIT completeness prediction remains unknown for the 15 compatible calls.

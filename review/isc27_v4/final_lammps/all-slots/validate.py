@@ -91,7 +91,7 @@ def validate():
         assert all(r.get('login_verdict_basis')=='reference reconstruction' for r in rows if r['question']=='Q3')
         assert len(rows)==sum(int(r['units']) for r in counts if r['component']=='whole answer')
         historical=BASE/'reader-revision-4'/folder.name/'answers.json.gz'
-        if historical.exists():
+        if historical.exists() and not (folder/"v4-parser-changes.csv").exists():
             assert read(historical)==[{k:v for k,v in r.items() if k!='login_verdict_basis'} for r in rows]
         results.append((n,len(rows)))
     summary={'trials':len(trials),'archived_hosts':sum(len(read(HERE/f"h-v4-lammps-{100+int(r['slot'])}"/'provenance.json')['capture']) for r in trials),

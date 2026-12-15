@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    revision: /var/lib/ambit-review-slot11-allocation-messages
+  tasks:
+    - file: {path: '{{ revision }}', state: directory, owner: root, mode: '0700'}
+    - copy:
+        src: /var/lib/ambit-reader-requeue-lineage-v1/{{ item }}
+        dest: '{{ revision }}/{{ item }}'
+        remote_src: true
+        mode: '0400'
+      loop: "{{ (lookup('file',playbook_dir+'/slot11-reader-pins.json') | from_json).keys() | list | difference(['isc_campaign_q3_submissions.py','isc_campaign_v4_normalize.py']) }}"
+    - copy: {src: '../../../../../src/ambit/{{ item }}', dest: '{{ revision }}/{{ item }}', mode: '0400'}
+      loop: [isc_campaign_q3_submissions.py, isc_campaign_v4_normalize.py]
+    - copy: {src: slot11-reader-pins.json, dest: '{{ revision }}/pins.json', mode: '0400'}

@@ -52,7 +52,11 @@ def collect(folder,index):
             else:
                 value=answers[r['view'],call]['value'] or {}
                 implicated=set(value.get('possible_jobs',[])) | (set(r['expected'] or [])^set(r['observed'] or []))
-            if implicated & direct:
+            pending=set(source.get('acknowledged_pending_srun',{}))
+            if field=='submitted job set' and r['view']=='AMBIT' and implicated & pending:
+                reason='other: srun allocation cancelled before grant; no receipt path'
+                detail='possible jobs '+', '.join(sorted(implicated & pending))
+            elif implicated & direct:
                 reason=DIRECT
                 detail='jobs '+', '.join(sorted(implicated))+('; frozen view marks the set partial' if field=='submitted job set' and r['observed'] is None else '; no unique submission credited by this view')
             else:

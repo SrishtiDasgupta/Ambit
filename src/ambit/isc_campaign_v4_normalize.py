@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
-from .isc_campaign_q3_submissions import empty_job_sets, login_process_window, incomplete_submissions, printed_submissions, project_submitting_calls, returned_submissions, submission_status, visible_states
+from .isc_campaign_q3_submissions import allocation_message_owners, empty_job_sets, login_process_window, incomplete_submissions, printed_submissions, project_submitting_calls, returned_submissions, submission_status, visible_states
 from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
@@ -770,6 +770,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     # whole-return job ID to its scheduler inventory. V1 lacks that inventory.
     scheduler_returns = {job: owner for job, owner in returned.items() if not calls[owner].get("command")}
     scheduler_returns.update(visible_returns)
+    scheduler_returns = allocation_message_owners(calls, by_job, scheduler_returns)
     states_in_transcript = visible_states(calls)
     for call, receipt in calls.items():
         local = [row for row in ops if row["job"] is None and call in row["executor_calls"] and row["operation"] == "exec"]

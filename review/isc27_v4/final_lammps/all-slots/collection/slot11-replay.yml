@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Replay hash-checked inputs with frozen slot-11 extension in separate output directory
+      command:
+        argv: "{{ ['/usr/bin/python3.10','-B','/var/lib/ambit-review-slot11-allocation-messages/replay.py',slot,'/var/lib/ambit-final-review-slot11-extension/'+slot] + (['--snapshot','/var/lib/ambit-review-slot11-allocation-messages/17001.scontrol'] if slot == 'h-v4-lammps-105' else []) }}"
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c}
+    - fetch:
+        src: '/var/lib/ambit-final-review-slot11-extension/{{ slot }}/{{ item }}.json.gz'
+        dest: '{{ review_temp }}/final-reviews/{{ slot }}/{{ item }}.json.gz'
+        flat: true
+      loop: [answers,metrics,job-graph,provenance,reader,window,science]
