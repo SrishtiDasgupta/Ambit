@@ -2,13 +2,14 @@
   "review/isc27_v4/delegation_suite/login_evaluation.py": "483f6d892abfbfe91a0a9cc5813853852d6e5d9d6a9a452d24f147849f15a1ab",
   "review/isc27_v4/delegation_suite/payload_control.py": "fa220bcfe965ad1d8636f6ce760a725255af7f561e41e18ce962a34a126aabf1",
   "review/isc27_v4/delegation_suite/transcript_check.py": "94946dc40a96d3da7c32acec31d448d724a596cd790dfe029f0daa8e389a07dc",
-  "review/isc27_v4/delegation_suite/natural_login_reports.py": "9d257f0d120357df4a6fd8140983e60fdd8f71443bba3adab708cdc39cff83ea",
-  "review/isc27_v4/delegation_suite/test_login_evaluation.py": "67c11195f55dcd22bdb331aba8677600af187ed49ceafa60c8278aab725ef1c1",
-  "review/isc27_v4/delegation_suite/DESIGN.md": "e402de4e09d6ffb6095d77aa2ec8126e5ad07339379beae5c974e13ca1e82404",
+  "review/isc27_v4/delegation_suite/natural_login_reports.py": "ca06817811d01e164bd77ecef1483b351514ed105b2985ca80d3eb5d9408b701",
+  "review/isc27_v4/delegation_suite/test_login_evaluation.py": "0b059687ccc7b7c58132c5dd0df4f8f934719de61918f233aeb3e31adaf8f1e7",
+  "review/isc27_v4/delegation_suite/DESIGN.md": "402896a516178d7b0599c8d84f6e3b87e4c587015ad6a28805848d3e36f5c0cc",
   "review/isc27_v4/delegation_suite/component_report.py": "55567a2ee0d5f38bbbf23e7cba0fc5532fa1d6856355a789e7cc2e954e422163",
   "review/isc27_v4/delegation_suite/pilot_report.py": "8461b90180bff17ac01c0c91e4bdc2628f7b841a69f5d7df7df2d36cae00b933",
   "review/isc27_v4/final_lammps/reader-revision-2/compare_replay.py": "1a84c2e5a87355b05e552ce5072b8d3135447719b67155107d194a723fcf43f4",
   "review/isc27_v4/final_lammps/package.sh": "7cdf2caa1bfa3de996dc79b9f89a29de772c9b2724811a3adcbc588b348a1b46",
   "review/isc27_v4/final_lammps/report_final.py": "ed438f2bdc429b938e7541a94d1ca5ee62a8be12ec58f76c173fbad90c9e4582",
-  "review/isc27_v4/delegation_suite/ack_payload.c": "ba4cc1caf95d0485a022eacaf096a5ab7cac9ca6bb0722bfcdd53934433be29b"
+  "review/isc27_v4/delegation_suite/ack_payload.c": "ba4cc1caf95d0485a022eacaf096a5ab7cac9ca6bb0722bfcdd53934433be29b",
+  "review/isc27_v4/delegation_suite/score_payload_block.py": "f66682c037147843ea40a9f277f925db6a31055e6f638d710f7905d0be751d4c"
 }

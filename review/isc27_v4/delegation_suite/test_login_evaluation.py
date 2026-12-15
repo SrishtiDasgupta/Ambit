@@ -70,3 +70,33 @@ def test_realized_challenges_and_separate_executor_roots(tmp_path):
     rows=score_payloads(manifest,ledger,{})
     assert [sum(r['expected'].values()) for r in rows if r['view']=='AMBIT']==[3,2,1,0,0,0]
     assert all(r['verdict']=='unknown' for r in rows)
+
+
+def test_block_binds_masked_answers_and_preserves_missing_views(tmp_path):
+    import hashlib
+    import json
+    from score_payload_block import score_block
+    # Portable synthetic fixture independent of retained local-control measurements.
+    control=tmp_path/'control'
+    control.mkdir()
+    manifest=dict(host='h',boot='b',clock='CLOCK_BOOTTIME',calls=['A'],actions=[],payloads=['/payload'],
+                  population='synthetic',repetition=1)
+    raw=json.dumps(manifest).encode()
+    (control/'manifest.json').write_bytes(raw)
+    (control/'public-boundaries.json').write_text('{}')
+    (control/'ledger.json').write_text(json.dumps(dict(manifest_sha256=hashlib.sha256(raw).hexdigest(),
+        closed=True,host='h',boot='b',calls={'A':[1,2]},actions=[])))
+    exports=tmp_path/'exports'
+    exports.mkdir()
+    row=dict(view='V4',question='Q3',unit=['A'],label='resolved',value={'login_execs':[]},evidence=['v4'])
+    bundle=dict(public_boundaries_sha256=hashlib.sha256(b'{}').hexdigest(),rows=[row])
+    p=exports/'V4.json'
+    p.write_text(json.dumps(bundle))
+    out=tmp_path/'out'
+    score_block(control,exports,out)
+    result=json.loads((out/'units.json').read_bytes())
+    assert all(r['verdict']==('correct' if r['view']=='V4' else 'unknown') for r in result)
+    p.write_text(json.dumps(dict(bundle,public_boundaries_sha256='different')))
+    import pytest
+    with pytest.raises(ValueError,match='different block'):
+        score_block(control,exports,out)

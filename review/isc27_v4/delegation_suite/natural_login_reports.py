@@ -17,6 +17,7 @@ def field_basis(field):
 
 def publish_natural(root,out):
     inputs=sorted([*root.rglob('review-components.jsonl.gz'),*root.rglob('q3-components.json.gz')])
+    inputs+=sorted(p for p in root.rglob('answers.jsonl.gz') if not (p.parent/'review-components.jsonl.gz').exists())
     rows=[]
     pins={}
     for path in inputs:
@@ -24,8 +25,13 @@ def publish_natural(root,out):
         with gzip.open(path,'rt') as f:
             data=json.load(f) if path.name.startswith('q3-') else map(json.loads,f)
             for record in data:
-                if record['question']=='Q3' and record['component']=='login executions':
+                if record['question']!='Q3':
+                    continue
+                if record.get('component')=='login executions':
                     rows.append([name,record['view'],record['unit'][0],record['outcome'],REFERENCE])
+                for field in record.get('fields',[]):
+                    if field['field']=='login executions (image multiplicities)':
+                        rows.append([name,record['view'],record['unit'][0],field['outcome'],REFERENCE])
         pins[name]=hashlib.sha256(path.read_bytes()).hexdigest()
     out.mkdir(parents=True,exist_ok=True)
     stream=io.StringIO()
