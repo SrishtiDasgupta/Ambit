@@ -1,0 +1,13 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "16981"
+  ],
+  "q1_to_q7_rows": 270,
+  "q8": [],
+  "stop_events": [],
+  "task_success": true,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-lammps-103",
+  "unresolved": {}
+}

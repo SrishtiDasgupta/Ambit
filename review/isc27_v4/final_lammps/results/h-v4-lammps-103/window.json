@@ -1,0 +1,23 @@
+{
+  "end": "2026-12-15T12:07:53",
+  "jobs": [
+    {
+      "elapsed_raw": "364",
+      "eligible": "2026-12-15T12:01:26",
+      "exit_code": "0:0",
+      "job": "16981",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:01:26",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:01:26",
+      "time_limit_raw": "20"
+    }
+  ],
+  "start": "2026-12-15T11:55:45"
+}

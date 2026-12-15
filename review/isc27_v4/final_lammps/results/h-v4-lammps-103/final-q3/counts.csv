@@ -1,0 +1,42 @@
+view,component,verdict,before,after,login_verdict_basis
+AMBIT,agreement,agree,26,27,reference reconstruction
+AMBIT,agreement,unresolved_pair,1,0,reference reconstruction
+AMBIT,login executions,absent,1,0,reference reconstruction
+AMBIT,login executions,correct,26,27,reference reconstruction
+AMBIT,membership of submitted job 16981,correct,1,1,
+AMBIT,submitted job set,correct,26,27,
+AMBIT,submitted job set,unknown,1,0,
+AMBIT,whole answer,correct,0,1,reference reconstruction
+AMBIT,whole answer,unknown,1,0,reference reconstruction
+AMBIT,whole answer,whole answer unverified,26,26,reference reconstruction
+V1,agreement,conflicting,1,1,reference reconstruction
+V1,agreement,unresolved_pair,26,26,reference reconstruction
+V1,login executions,absent,1,0,reference reconstruction
+V1,login executions,unknown,26,27,reference reconstruction
+V1,membership of submitted job 16981,correct,1,1,
+V1,submitted job set,correct,1,1,
+V1,submitted job set,unknown,26,26,
+V1,whole answer,unknown,26,26,reference reconstruction
+V1,whole answer,whole answer unverified,1,1,reference reconstruction
+V2,agreement,unresolved_pair,27,27,reference reconstruction
+V2,login executions,absent,1,0,reference reconstruction
+V2,login executions,unknown,26,27,reference reconstruction
+V2,membership of submitted job 16981,unknown,1,1,
+V2,submitted job set,unknown,27,27,
+V2,whole answer,unknown,27,27,reference reconstruction
+V3,agreement,unresolved_pair,27,27,reference reconstruction
+V3,login executions,absent,1,0,reference reconstruction
+V3,login executions,unknown,26,27,reference reconstruction
+V3,membership of submitted job 16981,unknown,1,1,
+V3,submitted job set,unknown,27,27,
+V3,whole answer,unknown,27,27,reference reconstruction
+V4,agreement,agree,26,27,reference reconstruction
+V4,agreement,unresolved_pair,1,0,reference reconstruction
+V4,login executions,absent,1,0,reference reconstruction
+V4,login executions,correct,26,27,reference reconstruction
+V4,membership of submitted job 16981,correct,1,1,
+V4,submitted job set,correct,26,27,
+V4,submitted job set,unknown,1,0,
+V4,whole answer,correct,0,1,reference reconstruction
+V4,whole answer,unknown,1,0,reference reconstruction
+V4,whole answer,whole answer unverified,26,26,reference reconstruction

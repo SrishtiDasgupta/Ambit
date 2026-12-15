@@ -1,0 +1,12 @@
+view,call,component,before,after,login_verdict_basis
+AMBIT,chatcmpl-tool-b859cbee5ce67878,agreement,unresolved_pair,agree,reference reconstruction
+AMBIT,chatcmpl-tool-b859cbee5ce67878,login executions,absent,correct,reference reconstruction
+AMBIT,chatcmpl-tool-b859cbee5ce67878,submitted job set,unknown,correct,
+AMBIT,chatcmpl-tool-b859cbee5ce67878,whole answer,unknown,correct,reference reconstruction
+V1,chatcmpl-tool-b859cbee5ce67878,login executions,absent,unknown,reference reconstruction
+V2,chatcmpl-tool-b859cbee5ce67878,login executions,absent,unknown,reference reconstruction
+V3,chatcmpl-tool-b859cbee5ce67878,login executions,absent,unknown,reference reconstruction
+V4,chatcmpl-tool-b859cbee5ce67878,agreement,unresolved_pair,agree,reference reconstruction
+V4,chatcmpl-tool-b859cbee5ce67878,login executions,absent,correct,reference reconstruction
+V4,chatcmpl-tool-b859cbee5ce67878,submitted job set,unknown,correct,
+V4,chatcmpl-tool-b859cbee5ce67878,whole answer,unknown,correct,reference reconstruction

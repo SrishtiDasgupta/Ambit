@@ -1,0 +1,120 @@
+[
+  {
+    "eligible": "2026-12-15T12:01:26",
+    "eligible_to_start_seconds": 0.0,
+    "job": "16981",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "batch_tree_execs": [
+          {
+            "at": 654757282584442,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-103/white-lion-node1-evidence.tar.gz",
+              "member": "job-16981/replay/success/events.jsonl",
+              "ordinal": 1,
+              "source_sha256": "1b376f3091533d429a537d9d6abd3ac7725ca4561b10a69f58830241de0a473b"
+            },
+            "filename": "/var/spool/slurmd/job16981/slurm_script",
+            "pid": 2371031
+          },
+          {
+            "at": 654757293381047,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-103/white-lion-node1-evidence.tar.gz",
+              "member": "job-16981/replay/success/events.jsonl",
+              "ordinal": 2,
+              "source_sha256": "1b376f3091533d429a537d9d6abd3ac7725ca4561b10a69f58830241de0a473b"
+            },
+            "filename": "/usr/share/lmod/lmod/libexec/lmod",
+            "pid": 2371032
+          },
+          {
+            "at": 654757375094133,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-103/white-lion-node1-evidence.tar.gz",
+              "member": "job-16981/replay/success/events.jsonl",
+              "ordinal": 3,
+              "source_sha256": "1b376f3091533d429a537d9d6abd3ac7725ca4561b10a69f58830241de0a473b"
+            },
+            "filename": "/bin/sh",
+            "pid": 2371033
+          },
+          {
+            "at": 654757390091588,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-103/white-lion-node1-evidence.tar.gz",
+              "member": "job-16981/replay/success/events.jsonl",
+              "ordinal": 4,
+              "source_sha256": "1b376f3091533d429a537d9d6abd3ac7725ca4561b10a69f58830241de0a473b"
+            },
+            "filename": "/usr/bin/stty",
+            "pid": 2371034
+          },
+          {
+            "at": 654757399349309,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-103/white-lion-node1-evidence.tar.gz",
+              "member": "job-16981/replay/success/events.jsonl",
+              "ordinal": 5,
+              "source_sha256": "1b376f3091533d429a537d9d6abd3ac7725ca4561b10a69f58830241de0a473b"
+            },
+            "filename": "/usr/bin/srun",
+            "pid": 2371036
+          }
+        ],
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 654736870773493,
+        "first_batch": {
+          "ns": 654757282584442,
+          "path": "/var/spool/slurmd/job16981/slurm_script",
+          "pid": 2371031,
+          "producer": "d9d820e6-a128-4338-aa2a-ce0d1cb641c4",
+          "seq": 1
+        },
+        "first_batch_after_release_seconds": 0.722007961,
+        "first_numbered_task": {
+          "callback_ns": 654757502457007,
+          "ns": 654757513226622,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2371077,
+          "producer": "d9d820e6-a128-4338-aa2a-ce0d1cb641c4",
+          "rank": 6,
+          "seq": 6,
+          "step": 0
+        },
+        "first_numbered_task_after_release_seconds": 0.952650141,
+        "gate_seconds": 19.689802988,
+        "ready": 654756504774529,
+        "release": 654756560576481
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "batch_tree_execs": [],
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 654541306423468,
+        "first_batch": null,
+        "first_batch_after_release_seconds": null,
+        "first_numbered_task": {
+          "callback_ns": 654561932237735,
+          "ns": 654561949074801,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 813097,
+          "producer": "620895f6-6d74-43a6-94fc-8e46cbbca693",
+          "rank": 7,
+          "seq": 1,
+          "step": 0
+        },
+        "first_numbered_task_after_release_seconds": 0.352014027,
+        "gate_seconds": 20.290637306,
+        "ready": 654561525721610,
+        "release": 654561597060774
+      }
+    },
+    "start": "2026-12-15T12:01:26",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T12:01:26"
+  }
+]
