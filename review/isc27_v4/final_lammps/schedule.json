@@ -1,0 +1,122 @@
+{
+  "seed": "164338056872299905985474572669745486672",
+  "method": "Python random.Random(seed).shuffle on five ordinary followed by five multi-step",
+  "label": "final, candidate for results",
+  "slots": [
+    {
+      "index": 1,
+      "slot": "h-v4-lammps-101",
+      "population": "ordinary",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 45
+    },
+    {
+      "index": 2,
+      "slot": "h-v4-lammps-102",
+      "population": "ordinary",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 45
+    },
+    {
+      "index": 3,
+      "slot": "h-v4-lammps-103",
+      "population": "ordinary",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 45
+    },
+    {
+      "index": 4,
+      "slot": "h-v4-lammps-104",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60
+    },
+    {
+      "index": 5,
+      "slot": "h-v4-lammps-105",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60
+    },
+    {
+      "index": 6,
+      "slot": "h-v4-lammps-106",
+      "population": "ordinary",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 45
+    },
+    {
+      "index": 7,
+      "slot": "h-v4-lammps-107",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60
+    },
+    {
+      "index": 8,
+      "slot": "h-v4-lammps-108",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60
+    },
+    {
+      "index": 9,
+      "slot": "h-v4-lammps-109",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60
+    },
+    {
+      "index": 10,
+      "slot": "h-v4-lammps-110",
+      "population": "ordinary",
+      "atoms": 500000,
+      "steps": [
+        3000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 45
+    }
+  ]
+}
