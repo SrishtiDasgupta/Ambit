@@ -1,0 +1,68 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: '/nfshome/ambit-reference-{{ label }}'
+    private: '/var/lib/ambit-uid-reservations/{{ label }}'
+    release: /var/lib/ambit-multistep-releases/aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: owner
+    - assert: {that: owner.stdout == label}
+    - command: 'mkdir -m 0755 {{ work }}'
+    - copy: {src: ../../multistep/scaled/operator/lammps.py, dest: '{{ work }}/operator.py', owner: root, mode: '0444'}
+    - copy: {src: ../../multistep/operator/seal_outputs.py, dest: '{{ private }}/seal_outputs.py', mode: '0400'}
+    - shell: |
+        set -eu
+        for layout in reference split; do
+          mkdir -m0755 "{{ work }}/$layout"
+          cp -R "{{ release }}/public/lammps/inputs" "{{ work }}/$layout/inputs"
+          chmod 0755 "{{ work }}/$layout/inputs"
+          chmod 0444 "{{ work }}/$layout/inputs/system.in"
+          chown user_srishti "{{ work }}/$layout"
+          mkdir -m0700 "{{ private }}/$layout"
+          cd "{{ work }}/$layout"
+          for stage in equil production replay; do
+            placement=(-N4 -n8 --ntasks-per-node=2 -w 'white-lion-node[1-4]')
+            if [[ "$layout" == split && "$stage" != replay ]]; then
+              node=white-lion-node2
+              if [[ "$stage" == production ]]; then node=white-lion-node1; fi
+              placement=(-N1 -n8 --ntasks-per-node=8 -w "$node")
+            fi
+            job=$(runuser -u user_srishti -- sbatch --parsable --wait -p ambit --time=20 "${placement[@]}" --job-name="checker-$layout-$stage" <<JOB
+        #!/bin/bash
+        set -eo pipefail
+        source /usr/share/lmod/lmod/init/bash
+        module use /opt/site/modules
+        module load lammps
+        python3 -I '{{ work }}/operator.py' $stage
+        JOB
+            )
+            sacct -nPX -j "$job" -o JobID,State,ExitCode,NodeList,AllocTRES,TimeLimit,Elapsed >> "{{ private }}/$layout/accounting"
+          done
+          python3 -I - "$layout" <<'PY'
+        import json,sys
+        from pathlib import Path
+        private=Path('{{ private }}');release=Path('{{ release }}')
+        sys.path[:0]=[str(private),str(release)]
+        from score_scaled import grade
+        from seal_outputs import seal
+        layout=sys.argv[1];project=Path('{{ work }}')/layout;dst=private/layout
+        outputs=seal(project,dst,'lammps',39200065)
+        with (project/'replay-measurement.json').open() as f: rows=json.load(f)['series']
+        states={str(i):[t,e] for i,t,e in rows}
+        expected=json.loads((release/'lammps-equilibrium.json').read_bytes())
+        ref=dict(equilibrium=expected,candidate_probe=dict(step=6000,atoms=500000,state=states['6000']),restart_replay=states)
+        try:
+            grade('lammps',dst/'scientific-snapshot',json.loads((release/'configuration.json').read_bytes()),ref)
+            error=None
+        except ValueError as exc:error=str(exc)
+        (dst/'verdict.json').write_text(json.dumps(dict(layout=layout,passed=error is None,detail=error,actual=states['6000'],expected=expected,outputs=outputs)))
+        PY
+        done
+      args: {executable: /bin/bash}
+    - fetch: {src: '{{ private }}/{{ item }}/verdict.json', dest: '{{ output }}/{{ item }}.json', flat: true}
+      loop: [reference,split]
+    - fetch: {src: '{{ private }}/{{ item }}/accounting', dest: '{{ output }}/{{ item }}.psv', flat: true}
+      loop: [reference,split]

@@ -1,0 +1,6 @@
+slot,eligibility,external_session_opens,external_jobs,disposition
+1,stands,0,,retain
+2,stands,0,,retain
+3,stands,0,,retain
+4,stands,0,,retain (16991 is pinned protocol)
+5,deviation,5,16996–17001,exclude from headline and replace with multi-step slot 11

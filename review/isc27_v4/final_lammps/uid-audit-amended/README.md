@@ -1,4 +1,6 @@
-# Amended UID audit
+# Historical UID audit
+
+The final decision supersedes the presence-based conclusion below. Slots 1–4 stand. Slot 5 is excluded. Its replacement is slot 11. [Final rule](../UID_EXCLUSIVITY.md) · [Slot decisions](decisions.csv)
 
 The auth-session-open audit alone found external control activity only in slot 5. A subsequent host-wide UID check establishes a separate condition in **all five slots**. Eight user-owned processes on the same login boot began before slot 1 and were still present after slot 5. Five were live at inspection and three were zombies. Two live Codex processes belonged to pre-existing session 325, outside the trial cgroups. No matching session-open event within any trial window would be expected for these processes. Their presence is established; per-window executions, I/O and interference by those processes have not been established. Under a requirement of no other UID processes in the window, all five fail exclusivity. The science outcomes remain recorded. The slot 5 replacement is recorded in the schedule appendix. Further schedule changes and slot 6 are held at this audit checkpoint. [Process start times, state, cgroups and boot ID](persistent-processes.txt)
 

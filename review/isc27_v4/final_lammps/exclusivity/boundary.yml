@@ -1,0 +1,72 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    ledger: '/var/lib/ambit-uid-reservations/{{ label }}'
+  tasks:
+    - assert:
+        that:
+          - label is match('^[a-z0-9][a-z0-9-]+$')
+          - phase in ['begin','end']
+    - file: {path: /var/lib/ambit-uid-reservations, state: directory, owner: root, mode: '0700'}
+    - name: Acquire persistent operator reservation atomically
+      command: mkdir -m0700 /var/lib/ambit-uid-reservations/active
+      when: phase == 'begin'
+    - copy: {content: '{{ label }}', dest: /var/lib/ambit-uid-reservations/active/owner, mode: '0400'}
+      when: phase == 'begin'
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      changed_when: false
+      register: owner
+    - assert: {that: owner.stdout == label}
+    - command: 'mkdir -m0700 {{ ledger }}'
+      when: phase == 'begin'
+    - command: squeue -h -u user_srishti -o '%i|%T|%j|%N'
+      register: queue
+      changed_when: false
+    - copy: {content: '{{ queue.stdout }}', dest: '{{ ledger }}/{{ phase }}-queue.txt', mode: '0400'}
+    - assert: {that: "queue.stdout == ''"}
+    - shell: |
+        python3 - <<'PY'
+        import time
+        print(time.time_ns())
+        PY
+      register: clock
+    - copy: {content: '{{ clock.stdout }}', dest: '{{ ledger }}/start-ns', mode: '0400'}
+      when: phase == 'begin'
+    - command: 'cat {{ ledger }}/start-ns'
+      register: begin
+      changed_when: false
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-I,-B,-,'39200065',"{{ hostvars['white-lion-login'].begin.stdout }}"]
+        stdin: "{{ lookup('file',playbook_dir+'/snapshot.py') }}"
+      changed_when: false
+      register: inventory
+    - copy:
+        content: '{{ inventory.stdout }}'
+        dest: '/var/lib/ambit-uid-reservations/{{ label }}/{{ phase }}-{{ inventory_hostname }}.json'
+        mode: '0400'
+      delegate_to: white-lion-login
+    - name: Require no new UID session during the start check
+      assert: {that: "(inventory.stdout | from_json).auth | length == 0"}
+      when: phase == 'begin'
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    ledger: '/var/lib/ambit-uid-reservations/{{ label }}'
+  tasks:
+    - shell: |
+        set -eu
+        test "$(cat /var/lib/ambit-uid-reservations/active/owner)" = "{{ label }}"
+        sacct -XnP -D -u user_srishti -S "$(date -u -d @$(($(cat {{ ledger }}/start-ns) / 1000000000)) +%FT%T)" -o JobID,Submit,Start,End,State,ExitCode,SubmitLine > "{{ ledger }}/accounting.psv"
+        date -u -Ins > "{{ ledger }}/released"
+        rm /var/lib/ambit-uid-reservations/active/owner
+        rmdir /var/lib/ambit-uid-reservations/active
+      when: phase == 'end'
