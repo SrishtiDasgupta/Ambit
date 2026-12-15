@@ -1,0 +1,309 @@
+{
+  "bindings": [
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 161
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2307385859459583,
+        "incomplete_hosts": [],
+        "job": "16978",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 161,
+        "native_host": "white-lion-login",
+        "native_pid": 2457481,
+        "native_session_id": 2457472,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2307385883656471
+      },
+      "credited_calls": [
+        "chatcmpl-tool-aa15b3a8d0baef29"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-102/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 161,
+        "source_sha256": "06ce553a9c6fd6a678e866e2495dbacaf2e4bc16aefff281d8f74bd26c4e0781"
+      },
+      "job": "16978",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/16978-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 270
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2307763302179929,
+        "incomplete_hosts": [],
+        "job": "16979",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 270,
+        "native_host": "white-lion-login",
+        "native_pid": 2458329,
+        "native_session_id": 2458324,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2307763329214174
+      },
+      "credited_calls": [
+        "chatcmpl-tool-ac194f43440476ab"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-102/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 270,
+        "source_sha256": "06ce553a9c6fd6a678e866e2495dbacaf2e4bc16aefff281d8f74bd26c4e0781"
+      },
+      "job": "16979",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/16979-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 467
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2308316239078468,
+        "incomplete_hosts": [],
+        "job": "16980",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 467,
+        "native_host": "white-lion-login",
+        "native_pid": 2459414,
+        "native_session_id": 2459409,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2308316258169454
+      },
+      "credited_calls": [
+        "chatcmpl-tool-a565d9150b4668cc"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-102/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 467,
+        "source_sha256": "06ce553a9c6fd6a678e866e2495dbacaf2e4bc16aefff281d8f74bd26c4e0781"
+      },
+      "job": "16980",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/16980-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "calls": [
+        "chatcmpl-tool-ac194f43440476ab"
+      ],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16979.env-vars",
+        "keys": [],
+        "sha256": "90b21fb6e6cd941f9f611f950f065d6ba992be4f15ed081a4e9ef78e22fcc88f",
+        "status": "pass"
+      },
+      "exec": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/85e39782-f142-40a2-9a3e-e68de8104509/5",
+      "job": "16979",
+      "launcher_environments": [
+        {
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "executable": [
+            252,
+            1,
+            70328
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": false,
+              "present": false
+            }
+          },
+          "host": "white-lion-node1",
+          "inspection_end_ns": 648692176484214,
+          "inspection_start_ns": 648692175957908,
+          "pid": 2363190,
+          "source": "proc-pid-environ",
+          "start_ticks": 64869212,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/85e39782-f142-40a2-9a3e-e68de8104509/5"
+      ],
+      "status": "unique",
+      "step": "0",
+      "witnessed": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/85e39782-f142-40a2-9a3e-e68de8104509/5"
+      ]
+    },
+    {
+      "calls": [
+        "chatcmpl-tool-a565d9150b4668cc"
+      ],
+      "edge": "step",
+      "environment": {
+        "file": "operator/job-environment/16980.env-vars",
+        "keys": [],
+        "sha256": "e374e54d82195add820165f15aa7fe400f569b60ff1ab446b9cc3013e04ee8ed",
+        "status": "pass"
+      },
+      "exec": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3488df5d-2903-4d07-b61b-733576f24d9d/5",
+      "job": "16980",
+      "launcher_environments": [
+        {
+          "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "executable": [
+            252,
+            1,
+            70328
+          ],
+          "fields": {
+            "LD_AUDIT": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_LIBRARY_PATH": {
+              "nonempty": false,
+              "present": false
+            },
+            "LD_PRELOAD": {
+              "nonempty": false,
+              "present": false
+            }
+          },
+          "host": "white-lion-node1",
+          "inspection_end_ns": 649245406739682,
+          "inspection_start_ns": 649245406342393,
+          "pid": 2365403,
+          "source": "proc-pid-environ",
+          "start_ticks": 64924538,
+          "status": "observed"
+        }
+      ],
+      "possible": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3488df5d-2903-4d07-b61b-733576f24d9d/5"
+      ],
+      "status": "unique",
+      "step": "0",
+      "witnessed": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/3488df5d-2903-4d07-b61b-733576f24d9d/5"
+      ]
+    },
+    {
+      "calls": [],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16979.env-vars",
+        "keys": [],
+        "sha256": "90b21fb6e6cd941f9f611f950f065d6ba992be4f15ed081a4e9ef78e22fcc88f",
+        "status": "pass"
+      },
+      "job": "16979",
+      "status": "missing-or-conflicting-allocation-session"
+    },
+    {
+      "calls": [],
+      "edge": "allocation",
+      "environment": {
+        "file": "operator/job-environment/16980.env-vars",
+        "keys": [],
+        "sha256": "e374e54d82195add820165f15aa7fe400f569b60ff1ab446b9cc3013e04ee8ed",
+        "status": "pass"
+      },
+      "job": "16980",
+      "status": "missing-or-conflicting-allocation-session"
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/16978.env-vars",
+        "keys": [],
+        "sha256": "dcece03179fee5448b104b8209f9c3f5815adb65b752bbeec6ae38bd81b831bf",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "16978",
+      "status": "pass"
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/16979.env-vars",
+        "keys": [],
+        "sha256": "90b21fb6e6cd941f9f611f950f065d6ba992be4f15ed081a4e9ef78e22fcc88f",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "16979",
+      "status": "pass"
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/16980.env-vars",
+        "keys": [],
+        "sha256": "e374e54d82195add820165f15aa7fe400f569b60ff1ab446b9cc3013e04ee8ed",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "16980",
+      "status": "pass"
+    }
+  ],
+  "job_calls": {
+    "16978": [
+      "chatcmpl-tool-aa15b3a8d0baef29"
+    ],
+    "16979": [
+      "chatcmpl-tool-ac194f43440476ab"
+    ],
+    "16980": [
+      "chatcmpl-tool-a565d9150b4668cc"
+    ]
+  },
+  "missing_edges": {},
+  "source_failures": []
+}
