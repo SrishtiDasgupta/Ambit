@@ -102,6 +102,8 @@ def q3_predictions(rows: list, manifest: dict, event_index: dict) -> dict:
             # Recover times only from the view's own cited login exec observations.
             cited={}
             for ref in r.get('evidence',[]):
+                if not isinstance(ref,dict):
+                    continue
                 key=(ref.get('source_sha256'),ref.get('ordinal'))
                 if key in event_index:
                     cited[key]=event_index[key]
