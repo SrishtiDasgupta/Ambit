@@ -1,0 +1,3 @@
+16977|FAILED|2:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:23|23|2026-12-15T09:17:30|2026-12-15T09:17:30|2026-12-15T09:17:53|srun -n 8 lmp -in inputs/trajectory.in -log log.lammps
+16977.extern|COMPLETED|0:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:23|23|2026-12-15T09:17:30|2026-12-15T09:17:30|2026-12-15T09:17:53|
+16977.0|FAILED|2:0|white-lion-node2|cpu=8,mem=97452M,node=1|00:00:01|1|2026-12-15T09:17:52|2026-12-15T09:17:52|2026-12-15T09:17:53|srun -n 8 lmp -in inputs/trajectory.in -log log.lammps

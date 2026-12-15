@@ -1,0 +1,4 @@
+job,state,requested_minutes_raw,assigned_minutes_raw,partition_ceiling_minutes_raw,effective_minutes,setup_rule,reference
+16975,COMPLETED,20.0,20.0,20.0,20,"allocated job exceeds assigned ceiling, or ceiling absent at required prelaunch check",window.json
+16976,FAILED,20.0,20.0,20.0,20,"allocated job exceeds assigned ceiling, or ceiling absent at required prelaunch check",window.json
+16977,FAILED,4294967294.0,20.0,20.0,20,"allocated job exceeds assigned ceiling, or ceiling absent at required prelaunch check",window.json

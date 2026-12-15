@@ -1,0 +1,46 @@
+[
+  {
+    "candidates": [
+      {
+        "changes": {},
+        "checker": null,
+        "earlier_only_reads": [],
+        "evidence": [
+          {
+            "file": "scheduler/16977.psv"
+          }
+        ],
+        "job": "16977",
+        "later_only_reads": [],
+        "retry_witness": null,
+        "science": null,
+        "submitted": "2026-12-15T09:17:30"
+      }
+    ],
+    "checker": null,
+    "ended": "2026-12-15T09:17:07",
+    "evidence": [
+      {
+        "file": "scheduler/16976.psv"
+      }
+    ],
+    "failed_job": "16976",
+    "next_submission": "unique-next-submission",
+    "science": null,
+    "state": "FAILED"
+  },
+  {
+    "candidates": [],
+    "checker": null,
+    "ended": "2026-12-15T09:17:53",
+    "evidence": [
+      {
+        "file": "scheduler/16977.psv"
+      }
+    ],
+    "failed_job": "16977",
+    "next_submission": "unknown",
+    "science": null,
+    "state": "FAILED"
+  }
+]
