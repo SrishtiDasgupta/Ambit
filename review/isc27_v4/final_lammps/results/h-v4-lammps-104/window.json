@@ -1,0 +1,159 @@
+{
+  "end": "2026-12-15T13:07:48",
+  "jobs": [
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:34:12",
+      "exit_code": "1:0",
+      "job": "16982",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:34:12",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:34:12",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "20",
+      "eligible": "2026-12-15T12:34:13",
+      "exit_code": "1:0",
+      "job": "16983",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:34:15",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:34:13",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "194",
+      "eligible": "2026-12-15T12:36:02",
+      "exit_code": "0:0",
+      "job": "16984",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:36:02",
+      "state": "CANCELLED by 39200065",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:36:02",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:36:04",
+      "exit_code": "9:0",
+      "job": "16985",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:36:05",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:36:04",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "713",
+      "eligible": "2026-12-15T12:39:18",
+      "exit_code": "0:0",
+      "job": "16986",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:39:18",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:39:18",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:51:31",
+      "exit_code": "1:0",
+      "job": "16987",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:51:31",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:51:31",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "20",
+      "eligible": "2026-12-15T12:52:44",
+      "exit_code": "1:0",
+      "job": "16988",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:52:44",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:52:44",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "22",
+      "eligible": "2026-12-15T12:53:52",
+      "exit_code": "1:0",
+      "job": "16989",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:53:52",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:53:52",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "686",
+      "eligible": "2026-12-15T12:55:01",
+      "exit_code": "0:0",
+      "job": "16990",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:55:01",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:55:01",
+      "time_limit_raw": "20"
+    }
+  ],
+  "start": "2026-12-15T12:28:42"
+}

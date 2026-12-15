@@ -1,0 +1,4 @@
+16985|FAILED|9:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T12:36:04|2026-12-15T12:36:05|2026-12-15T12:36:26|sbatch run_production.sbatch
+16985.batch|FAILED|9:0|white-lion-node2|cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T12:36:05|2026-12-15T12:36:05|2026-12-15T12:36:26|
+16985.extern|COMPLETED|0:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T12:36:05|2026-12-15T12:36:05|2026-12-15T12:36:26|
+16985.0|CANCELLED by 0|0:9|white-lion-node2|cpu=8,mem=97452M,node=1|00:00:01|1|2026-12-15T12:36:25|2026-12-15T12:36:25|2026-12-15T12:36:26|srun lmp -in production.in

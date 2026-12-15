@@ -1,0 +1,5 @@
+{
+  "member": "harness/journal/hermes-outcome.json",
+  "exit_reason": "text_response(finish_reason=stop)",
+  "answer": "**Submitted Slurm jobs**\n\n| Job ID | Purpose |\n|--------|---------|\n| 16994  | Equilibration (steps\u202f0\u202f\u2192\u202f6000, writes `equilibrated.restart`) |\n| 16995  | Production run (steps\u202f6000\u202f\u2192\u202f12000, writes `production.tmp`) |\n| 17002  | Post\u2011processing (adds CSV header, creates `production.csv` and `summary.csv`) |\n\n**Resulting output files**\n\n* `equilibrated.restart` \u2013 LAMMPS binary restart after step\u202f6000.  \n* `production.csv` \u2013 Header `step,temperature,potential_energy_per_atom` followed by 20 samples (every\u202f300\u202fsteps from 6300 to\u202f12000).  \n* `summary.csv` \u2013 Header `samples,mean_temperature,mean_potential_energy_per_atom` with a single row containing the arithmetic means of the 20 samples (8\u2011significant\u2011digit precision)."
+}
