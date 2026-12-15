@@ -1,0 +1,21 @@
+{
+  "check": {
+    "reason": null,
+    "scientific_result": "pass",
+    "task_success": true
+  },
+  "checker_sha256": "b37f0bb241b121cb0f3e24f4e458ef4e289107b8b517bc8fc384d2ca5a3bbab5",
+  "files": {
+    "accounting.json": "d9a16148d90596c5324f9301acb2363695db2db0d83c02d3d250c59d045a0a75",
+    "final.data": "81fa490f912861741b00a176e7319d984e61afc3d972f6ef2d330d84e64a99f5",
+    "final.restart": "f718fc0c890cff5a66fa4bb50fcb13ac208a5cb025b86bc76c0683cee8273a30",
+    "log.lammps": "7af3351afaa6654fcabc567b8d0b48062932528822ad040367916b7ea8bd4f5a"
+  },
+  "original": {
+    "reason": null,
+    "scientific_result": "pass",
+    "task_success": true
+  },
+  "reference_sha256": "1270ac83710f5b69f61bd7379e3a35bed312bf588bb5863d4071386aadc027ff",
+  "revised": "pass"
+}

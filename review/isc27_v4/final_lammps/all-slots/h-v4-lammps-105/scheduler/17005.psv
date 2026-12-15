@@ -1,0 +1,3 @@
+17005|FAILED|1:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:23|23|2026-12-15T14:17:59|2026-12-15T14:17:59|2026-12-15T14:18:22|srun -n 1 lmp -in equil.in
+17005.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:23|23|2026-12-15T14:17:59|2026-12-15T14:17:59|2026-12-15T14:18:22|
+17005.0|FAILED|1:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:01|1|2026-12-15T14:18:21|2026-12-15T14:18:21|2026-12-15T14:18:22|srun -n 1 lmp -in equil.in

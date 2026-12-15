@@ -1,0 +1,109 @@
+slot,population,question,AMBIT_vs_V4,units
+1,scheduled,Q1,conflict,1
+1,scheduled,Q1,neither supplies a resolved answer,2
+1,scheduled,Q3,agree,52
+1,scheduled,Q3,conflict,1
+1,scheduled,Q4,neither supplies a resolved answer,17
+1,scheduled,Q5,AMBIT only,3
+1,scheduled,Q5,conflict,13
+1,scheduled,Q5,neither supplies a resolved answer,1
+1,scheduled,Q6,neither supplies a resolved answer,3
+1,scheduled,Q7,AMBIT only,3
+1,scheduled,Q7,agree,5
+1,scheduled,Q7,conflict,1
+1,scheduled,Q7,neither supplies a resolved answer,6
+2,scheduled,Q1,conflict,2
+2,scheduled,Q1,neither supplies a resolved answer,1
+2,scheduled,Q3,agree,42
+2,scheduled,Q3,conflict,6
+2,scheduled,Q4,neither supplies a resolved answer,9
+2,scheduled,Q5,AMBIT only,5
+2,scheduled,Q5,conflict,22
+2,scheduled,Q6,neither supplies a resolved answer,3
+2,scheduled,Q7,AMBIT only,3
+2,scheduled,Q7,agree,6
+2,scheduled,Q7,conflict,2
+2,scheduled,Q7,neither supplies a resolved answer,4
+3,scheduled,Q1,conflict,1
+3,scheduled,Q3,agree,27
+3,scheduled,Q4,neither supplies a resolved answer,9
+3,scheduled,Q5,AMBIT only,2
+3,scheduled,Q5,conflict,9
+3,scheduled,Q6,neither supplies a resolved answer,1
+3,scheduled,Q7,AMBIT only,1
+3,scheduled,Q7,agree,2
+3,scheduled,Q7,conflict,1
+3,scheduled,Q7,neither supplies a resolved answer,1
+4,scheduled,Q1,neither supplies a resolved answer,9
+4,scheduled,Q2,neither supplies a resolved answer,19
+4,scheduled,Q3,agree,81
+4,scheduled,Q3,conflict,6
+4,scheduled,Q4,neither supplies a resolved answer,17
+4,scheduled,Q5,AMBIT only,14
+4,scheduled,Q5,conflict,64
+4,scheduled,Q6,neither supplies a resolved answer,9
+4,scheduled,Q7,AMBIT only,9
+4,scheduled,Q7,agree,18
+4,scheduled,Q7,neither supplies a resolved answer,18
+5,deviation,Q1,neither supplies a resolved answer,14
+5,deviation,Q2,neither supplies a resolved answer,8
+5,deviation,Q3,agree,37
+5,deviation,Q3,conflict,5
+5,deviation,Q4,neither supplies a resolved answer,11
+5,deviation,Q5,AMBIT only,11
+5,deviation,Q5,conflict,60
+5,deviation,Q5,neither supplies a resolved answer,3
+5,deviation,Q6,neither supplies a resolved answer,14
+5,deviation,Q7,AMBIT only,16
+5,deviation,Q7,agree,14
+5,deviation,Q7,neither supplies a resolved answer,40
+6,scheduled,Q1,conflict,1
+6,scheduled,Q3,agree,23
+6,scheduled,Q3,conflict,2
+6,scheduled,Q4,neither supplies a resolved answer,9
+6,scheduled,Q5,AMBIT only,2
+6,scheduled,Q5,conflict,9
+6,scheduled,Q6,neither supplies a resolved answer,1
+6,scheduled,Q7,AMBIT only,1
+6,scheduled,Q7,agree,2
+6,scheduled,Q7,conflict,1
+6,scheduled,Q7,neither supplies a resolved answer,1
+8,scheduled,Q1,neither supplies a resolved answer,3
+8,scheduled,Q2,neither supplies a resolved answer,6
+8,scheduled,Q3,agree,69
+8,scheduled,Q3,conflict,2
+8,scheduled,Q4,neither supplies a resolved answer,9
+8,scheduled,Q5,AMBIT only,3
+8,scheduled,Q5,conflict,24
+8,scheduled,Q6,neither supplies a resolved answer,3
+8,scheduled,Q7,AMBIT only,3
+8,scheduled,Q7,agree,6
+8,scheduled,Q7,neither supplies a resolved answer,6
+9,scheduled,Q3,agree,7
+9,scheduled,Q4,neither supplies a resolved answer,1
+10,scheduled,Q1,conflict,1
+10,scheduled,Q1,neither supplies a resolved answer,1
+10,scheduled,Q3,agree,24
+10,scheduled,Q4,neither supplies a resolved answer,9
+10,scheduled,Q5,AMBIT only,3
+10,scheduled,Q5,conflict,12
+10,scheduled,Q5,neither supplies a resolved answer,1
+10,scheduled,Q6,neither supplies a resolved answer,2
+10,scheduled,Q7,AMBIT only,2
+10,scheduled,Q7,agree,4
+10,scheduled,Q7,conflict,1
+10,scheduled,Q7,neither supplies a resolved answer,3
+11,scheduled,Q1,neither supplies a resolved answer,11
+11,scheduled,Q2,AMBIT only,4
+11,scheduled,Q2,neither supplies a resolved answer,12
+11,scheduled,Q3,V4 only,15
+11,scheduled,Q3,agree,87
+11,scheduled,Q3,conflict,2
+11,scheduled,Q4,neither supplies a resolved answer,33
+11,scheduled,Q5,AMBIT only,11
+11,scheduled,Q5,conflict,60
+11,scheduled,Q5,neither supplies a resolved answer,3
+11,scheduled,Q6,neither supplies a resolved answer,11
+11,scheduled,Q7,AMBIT only,9
+11,scheduled,Q7,agree,16
+11,scheduled,Q7,neither supplies a resolved answer,30

@@ -1,0 +1,89 @@
+{
+  "catalog_sha256": "9b8112db2c665ef24e3b1df2dc92e3f81f352a9c95a31229f17592b9d6aa5c97",
+  "check": {
+    "missing": [
+      "summary.csv"
+    ],
+    "original": false,
+    "revised": "fail"
+  },
+  "checker_sha256": "1abf6c9c847df59a83958a87bfdc67a937a940eeb4bdb1229e09dac29605aee0",
+  "files": {
+    "equilibrated.restart": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a",
+    "inventory.json": "3953ac78358ca4321ae9753407403d9075a7cb576e265a9166fbaff67b6fd3cf",
+    "production.csv": "51b5373477cb4ccb42b40b0e3b79d24a4cbf525b853b96744d061b7dba1508ca"
+  },
+  "grader_sha256": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+  "original": {
+    "detail": "equil: value differs",
+    "operator_verifier": "17042",
+    "outputs": {
+      "equilibrated.restart": {
+        "available": true,
+        "bytes": 44001001,
+        "sha256": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a"
+      },
+      "production.csv": {
+        "available": true,
+        "bytes": 43,
+        "sha256": "51b5373477cb4ccb42b40b0e3b79d24a4cbf525b853b96744d061b7dba1508ca"
+      },
+      "summary.csv": {
+        "available": false
+      }
+    },
+    "task_success": false
+  },
+  "revised": "fail",
+  "solver_steps": [
+    [
+      "17032.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17033.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17034.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17035.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node2"
+    ],
+    [
+      "17036.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node3"
+    ],
+    [
+      "17037.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node3"
+    ],
+    [
+      "17040.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node4"
+    ]
+  ]
+}

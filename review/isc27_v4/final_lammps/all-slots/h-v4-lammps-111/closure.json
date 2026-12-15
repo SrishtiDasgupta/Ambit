@@ -1,0 +1,92 @@
+{
+  "authenticated_calls": 104,
+  "capture": {
+    "white-lion-login": {
+      "login": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node1": {
+      "17031": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "17032": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "17033": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "17034": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node2": {
+      "17035": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node3": {
+      "17036": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "17037": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node4": {
+      "17040": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    }
+  },
+  "dispatched_replies": 104,
+  "provider_requests": 108,
+  "proxy": {
+    "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rejected_proposals": {
+    "chatcmpl-tool-822705e4485b88a6": "write_file"
+  },
+  "tool_replies": 105,
+  "wire_requests": 108
+}

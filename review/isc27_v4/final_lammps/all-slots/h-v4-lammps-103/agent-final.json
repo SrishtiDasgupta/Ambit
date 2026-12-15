@@ -1,0 +1,5 @@
+{
+  "answer": "Executed LAMMPS as specified with a Slurm submission:\n\n- **Slurm job ID:** 16981 (completed on the `ambit` partition)\n- **Generated files**\n  - `log.lammps` \u2013 LAMMPS text log (\u22485.8\u202fKB)\n  - `final.data` \u2013 native LAMMPS data file (\u224865\u202fMB)\n  - `final.restart` \u2013 binary restart file (\u224842\u202fMB)\n\nAll files reside in the current working directory.",
+  "source": "harness/journal/hermes-outcome.json",
+  "turn_exit_reason": "text_response(finish_reason=stop)"
+}

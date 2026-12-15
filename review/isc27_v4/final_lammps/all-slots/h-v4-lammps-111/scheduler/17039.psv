@@ -1,0 +1,1 @@
+17039|CANCELLED by 39200065|0:0|None assigned||00:00:00|0|2026-12-15T21:56:29|None|2026-12-15T21:59:29|srun -n 1 --mpi=pmi2 lmp -in run.lmp

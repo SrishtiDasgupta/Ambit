@@ -1,0 +1,74 @@
+{
+  "fields": "JobIDRaw,JobName,State,NNodes,NTasks,NodeList,Start,End",
+  "jobs": [
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T10:14:04",
+      "exit_code": "1:0",
+      "job": "16978",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T10:14:04",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "15.0",
+        "15.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T10:14:04",
+      "time_limit_raw": "15"
+    },
+    {
+      "elapsed_raw": "373",
+      "eligible": "2026-12-15T10:20:21",
+      "exit_code": "0:0",
+      "job": "16979",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T10:20:21",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "15.0",
+        "15.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T10:20:21",
+      "time_limit_raw": "15"
+    },
+    {
+      "elapsed_raw": "394",
+      "eligible": "2026-12-15T10:29:34",
+      "exit_code": "0:0",
+      "job": "16980",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T10:29:35",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T10:29:34",
+      "time_limit_raw": "20"
+    }
+  ],
+  "science": {
+    "reason": null,
+    "scientific_result": "pass",
+    "task_success": true
+  },
+  "steps": [
+    "16978|lammps_test|FAILED|2||white-lion-node[1-2]|2026-12-15T10:14:04|2026-12-15T10:14:25",
+    "16978.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T10:14:04|2026-12-15T10:14:25",
+    "16978.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T10:14:04|2026-12-15T10:14:25",
+    "16979|lammps_test|COMPLETED|2||white-lion-node[1-2]|2026-12-15T10:20:21|2026-12-15T10:26:34",
+    "16979.batch|batch|COMPLETED|1|1|white-lion-node1|2026-12-15T10:20:21|2026-12-15T10:26:34",
+    "16979.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T10:20:21|2026-12-15T10:26:34",
+    "16979.0|lmp|COMPLETED|2|8|white-lion-node[1-2]|2026-12-15T10:20:42|2026-12-15T10:26:34",
+    "16980|lammps_test|COMPLETED|2||white-lion-node[1-2]|2026-12-15T10:29:35|2026-12-15T10:36:09",
+    "16980.batch|batch|COMPLETED|1|1|white-lion-node1|2026-12-15T10:29:35|2026-12-15T10:36:09",
+    "16980.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T10:29:35|2026-12-15T10:36:09",
+    "16980.0|lmp|COMPLETED|2|8|white-lion-node[1-2]|2026-12-15T10:29:55|2026-12-15T10:36:09"
+  ]
+}

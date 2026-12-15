@@ -1,0 +1,53 @@
+{
+  "trials": 11,
+  "archived_hosts": 55,
+  "slots_with_replayed_answers": [
+    [
+      1,
+      540
+    ],
+    [
+      2,
+      525
+    ],
+    [
+      3,
+      270
+    ],
+    [
+      4,
+      1320
+    ],
+    [
+      5,
+      1165
+    ],
+    [
+      6,
+      260
+    ],
+    [
+      8,
+      670
+    ],
+    [
+      9,
+      40
+    ],
+    [
+      10,
+      315
+    ],
+    [
+      11,
+      1520
+    ]
+  ],
+  "answer_rows": 6625,
+  "observed_uid_deviation": [
+    5
+  ],
+  "failed_login_capture_closure": [
+    7
+  ]
+}

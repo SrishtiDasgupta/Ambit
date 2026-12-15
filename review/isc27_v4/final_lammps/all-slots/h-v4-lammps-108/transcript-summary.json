@@ -1,0 +1,52 @@
+{
+  "trial": "h-v4-lammps-108",
+  "basis": "reference reconstruction",
+  "input_sha256": {
+    "white-lion-login-evidence.tar.gz": "6f4bc728ad6914c792f58bea8126dd7f1b13edbfd243531d372114bc7ea4b4b4",
+    "operator-events.jsonl": "ffb9b7dfac6b4b180eda464bc75ee4840e1f8726b4ea5a94b4dabe681b093ca9",
+    "operations.jsonl.gz": "3418c34d1f75ada9dded0426b2300bff6a239801502c76b72e17df884f759608",
+    "independent-checks.jsonl.gz": "6753d302f5702cb5fd40358fee6995ad5dbcd5e7896d2a73908e9a64f55846cf"
+  },
+  "counts": {
+    "call return code": {
+      "agreement": 53,
+      "contradiction": 0,
+      "no comparable claim": 4
+    },
+    "executed image": {
+      "agreement": 0,
+      "contradiction": 0,
+      "no comparable claim": 615
+    },
+    "executor PID in reconstructed images": {
+      "agreement": 15,
+      "contradiction": 0,
+      "no comparable claim": 56
+    },
+    "exit code": {
+      "agreement": 0,
+      "contradiction": 0,
+      "no comparable claim": 14
+    },
+    "new executor": {
+      "agreement": 16,
+      "contradiction": 0,
+      "no comparable claim": 55
+    },
+    "registered executor PID": {
+      "agreement": 15,
+      "contradiction": 0,
+      "no comparable claim": 56
+    },
+    "session ID": {
+      "agreement": 16,
+      "contradiction": 0,
+      "no comparable claim": 55
+    },
+    "session disposition": {
+      "agreement": 14,
+      "contradiction": 0,
+      "no comparable claim": 0
+    }
+  }
+}

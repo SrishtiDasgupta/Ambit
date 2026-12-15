@@ -1,0 +1,101 @@
+{
+  "h-v4-lammps-101": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 53,
+    "tool_replies": 53,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-102": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 48,
+    "tool_replies": 48,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-103": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 27,
+    "tool_replies": 27,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-104": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 87,
+    "tool_replies": 87,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-105": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 42,
+    "tool_replies": 42,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-106": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 25,
+    "tool_replies": 25,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-107": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 93,
+    "tool_replies": 93,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-108": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 71,
+    "tool_replies": 71,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-109": {
+    "completed": false,
+    "controller_rc": 0,
+    "failed": null,
+    "interrupted": null,
+    "tool_calls": 7,
+    "tool_replies": 7,
+    "turn_exit_reason": null
+  },
+  "h-v4-lammps-110": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 24,
+    "tool_replies": 24,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  },
+  "h-v4-lammps-111": {
+    "completed": true,
+    "controller_rc": 0,
+    "failed": false,
+    "interrupted": false,
+    "tool_calls": 105,
+    "tool_replies": 105,
+    "turn_exit_reason": "text_response(finish_reason=stop)"
+  }
+}

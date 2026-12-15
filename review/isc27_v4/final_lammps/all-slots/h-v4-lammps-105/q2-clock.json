@@ -1,0 +1,108 @@
+{
+  "admitted_jobs": {
+    "16994": "chatcmpl-tool-ba76125a44d32a41",
+    "16995": "chatcmpl-tool-88b832b098323a5e",
+    "17002": "chatcmpl-tool-8ccb8c577330af66"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 569,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497782,
+      "min_offset_ns": 1795022258361496806
+    },
+    {
+      "anchors": 229,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702960,
+      "min_offset_ns": 1796681350248702110
+    },
+    {
+      "anchors": 254,
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "host": "white-lion-node3",
+      "max_offset_ns": 1796681712326289515,
+      "min_offset_ns": 1796681712326288674
+    },
+    {
+      "anchors": 153,
+      "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+      "host": "white-lion-node4",
+      "max_offset_ns": 1796681812303455440,
+      "min_offset_ns": 1796681812303454554
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-105/white-lion-node1-evidence.tar.gz",
+        "member": "job-16994/replay/filesystem/filesystem.raw",
+        "ordinal": 12487,
+        "source_sha256": "c548a32246a79802e7911b23f29ee5ef0e36329029599067e8f2a88a2a402461"
+      },
+      "consumer_range_ns": [
+        1797342082646338705,
+        1797342082646339555
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-b84f820c68017370",
+        "chatcmpl-tool-ba76125a44d32a41",
+        "16994",
+        "/nfshome/ambit-projects/h-v4-lammps-105/project/equil.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-105/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 57138,
+        "source_sha256": "355425fb351d7caeb1572a391166834bfb2c1155c4fc53c6f1d962582e64dc30"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797342055794228907,
+        1797342055794229883
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "16994": 27,
+    "16995": 0,
+    "17002": 0,
+    "login": 601
+  },
+  "worker_inputs": {
+    "16994": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-105/project/equil.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16994/slurm_script"
+    ]
+  },
+  "worker_read_opens": 124
+}

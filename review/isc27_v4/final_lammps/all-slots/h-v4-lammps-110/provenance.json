@@ -1,0 +1,181 @@
+{
+  "analysis_status": "replayed",
+  "capture": {
+    "white-lion-login-evidence.tar.gz": {
+      "scopes": [
+        {
+          "closed": true,
+          "directory": "login",
+          "domain_sha256": "bed929a07d3fd2e8fad8dc75f243342d34cba4b18cb5213bfae6cd78330244c2",
+          "profile": "78b9416fdfffaab676a35448274b802a5cb4a27a6fd6fb0fcbf41f1a7f1c8eb7",
+          "scope": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "cgroup_id": 736606,
+            "host": "white-lion-login",
+            "kind": "controller",
+            "subject": "isc-campaign-shell-f23r11797367046"
+          },
+          "sealed_manifest": "1706d36c6153340b8b6ef001ca56b39b698630d9d8e93faccdd7fdcc221c08eb",
+          "selected": true,
+          "sidecar_sha256": "4198e241e44ebf36769d6feec8d7015094d988fe80ee69268978e812c5d47a2e"
+        }
+      ],
+      "sha256": "35280bd6b1023dcb449ae099f468ee3c10fb378d3888e40edf4c769a5c75cb25"
+    },
+    "white-lion-node1-evidence.tar.gz": {
+      "scopes": [
+        {
+          "closed": true,
+          "directory": "job-17029",
+          "domain_sha256": "c8771a5d7e413959c953223bc2df6fcdeb9777091cd6e780e85efc5357068e19",
+          "profile": "a958a4154761c8eee82489a3b20c500d863f108a283fc4052e19e450f95f1d87",
+          "scope": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "cgroup_id": 496555,
+            "host": "white-lion-node1",
+            "kind": "slurm-job",
+            "subject": "17029"
+          },
+          "sealed_manifest": "f348ee63a5ecf7330065034d7feb468bc9b8a756a2e571b949e12d86f111aa64",
+          "selected": true,
+          "sidecar_sha256": "4860fc72633238e39f3a6b2af977d2ce18b240701e76b51a6b822b07a480bcf0"
+        },
+        {
+          "closed": true,
+          "directory": "job-17030",
+          "domain_sha256": "c8771a5d7e413959c953223bc2df6fcdeb9777091cd6e780e85efc5357068e19",
+          "profile": "52a2e2f296a96aed7b4939b8829a7de7a6bcf4a1b2495386103f2267a032f483",
+          "scope": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "cgroup_id": 496933,
+            "host": "white-lion-node1",
+            "kind": "slurm-job",
+            "subject": "17030"
+          },
+          "sealed_manifest": "7aa63e8ce8eb19a8380dc20745c9a81cb4be75dc5bf98176f75c4dbd78f2c80c",
+          "selected": true,
+          "sidecar_sha256": "a82f4a1d77fd56c1b69690985645fa33be659a866c50a203b100b1ee4cd7e0c5"
+        }
+      ],
+      "sha256": "e86be90f8a46d48e8e07e17989a463674ee2c9c83620bc5192081f9627b1cada"
+    },
+    "white-lion-node2-evidence.tar.gz": {
+      "scopes": [
+        {
+          "closed": true,
+          "directory": "job-17029",
+          "domain_sha256": "eb1acec709f4b53a4b1d289c85a89560312eb1a01dd94c93f055b339c8fedabe",
+          "profile": "d23105bbe5cbaac865bbe801dec4f9eff249699afc99c47002769c8834bfd893",
+          "scope": {
+            "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+            "cgroup_id": 300426,
+            "host": "white-lion-node2",
+            "kind": "slurm-job",
+            "subject": "17029"
+          },
+          "sealed_manifest": "17bf3b4ac873b3d6ab194390aa64f70f41c3fcec5a992371a9f62b4835fb7adf",
+          "selected": true,
+          "sidecar_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "closed": true,
+          "directory": "job-17030",
+          "domain_sha256": "eb1acec709f4b53a4b1d289c85a89560312eb1a01dd94c93f055b339c8fedabe",
+          "profile": "a3ae190e503e5e27414a6f0217b4a614caee8cf6753c9f7ea13a7667b0b1c6bb",
+          "scope": {
+            "boot_id": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+            "cgroup_id": 300594,
+            "host": "white-lion-node2",
+            "kind": "slurm-job",
+            "subject": "17030"
+          },
+          "sealed_manifest": "e88e776c2e57c294e6160d920e769a5bd98dc3f5f8ca856add86afcfb3e3511f",
+          "selected": true,
+          "sidecar_sha256": "780a65490fdd7b7d09b20cb53eb98d68feb386bdc1c627dc872465cf08379cdb"
+        }
+      ],
+      "sha256": "d2d78e42106be4f370ccab97d743ae5e51161810a99814e55322cb6bbef82448"
+    },
+    "white-lion-node3-evidence.tar.gz": {
+      "scopes": [],
+      "sha256": "8001135166b6425804ca22b4076b55d8389a6c83f2245249bff506ccadc96c71"
+    },
+    "white-lion-node4-evidence.tar.gz": {
+      "scopes": [],
+      "sha256": "201c53a67471ffdb852f19e37ea448c66a91748634cf2f4ec1f21ace051c3cab"
+    }
+  },
+  "controller_bundle_sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750",
+  "first_metrics_sha256": "ec3f8fc071259e62a57036f9b4a8854206e20d3a5bcf00942f20787861ccc6a9",
+  "first_reader_sha256": "d752ae7c688bee0bccce19c4898e9b2b87d3f193c4b55841e72b944004307200",
+  "launch": {
+    "agent_deadline_seconds": 2700,
+    "assignment_cohort": "plain",
+    "classification": "final, candidate for results",
+    "cohort": "option-b",
+    "eligible_for_counts": false,
+    "launch_authorized": true,
+    "launcher_binding_policy": "observed-uid-v2",
+    "partition_minutes": 20,
+    "population": "campaign",
+    "protocol": "cohort-walltime-v2",
+    "reader_policy": "observed-uid-v5",
+    "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+    "site_policy_sha256": "ece0db97891db5bc8c819b9668dda903f6554735c9a1f8e50ee2314b9da4655a",
+    "slot": "h-v4-lammps-110",
+    "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+    "task_sha256": {
+      "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+    },
+    "workflow": "lammps"
+  },
+  "operator_journal_sha256": "da73ffa8bc983800348dc331c040969f86f1f90fe8e1251a83ff52b6d45e8436",
+  "outputs": {
+    "agent-final.json": "a21fe563627c9b86ad76bfdec3ff537cad268cee5c2154d949e55519f619a2a0",
+    "answers.jsonl.gz": "2eaa777b407b16c25c666cbbb242bc0524af1e9d76ff911a096f2c57c4767d23",
+    "closure.json": "578ed9f7e385021b3e9bfb8066410e80d06d710bbbfb5f5de1c87b04ebc7668c",
+    "execution-disagreements.csv": "b0c12c6497896fe1ae1005bf7c6734e047a07feed817e8d725dbfb857fdc0736",
+    "independent-checks.jsonl.gz": "4dbb698becd42632dd6fb880f47f996642222ff19f0649f3920522359e2c3501",
+    "job-graph.json": "1a5cdb6d9a8e075dd2450fdf9d7a0aeffc0fcbe1278408b388fb514fbfa44204",
+    "metrics.json": "2d48b4523ae459e20110309f937da1489c1329f9072ff061a7222805ba5ddd46",
+    "operations.jsonl.gz": "3422ba60868faf2b8bbb69ad93672c3e66e5e9d717608d9de5de19d6e58ae97e",
+    "ownership-sources.json": "ba6021e9ae95ec310cb064ceb7a1998b0bfb0cb28e0caa086afdd7360cfb66ac",
+    "ownership.json": "0d5192753de5d25542a9845b7ce137c4dfbf6060c164000b9211ab2bc8dbfe5c",
+    "packet.json": "4ce2bc57069e367f56973c11513f325a00a4b04db0303d4b2b7c79e9279f0c4e",
+    "q2-clock.json": "2463aeff71752aeedc33081153ded6ee8dc1e9c6abc5fdcd4221f7fa83fe462e",
+    "q5.csv": "ec40c271fe125dafde48c5dd5239012e3e16134911fa0c3c3eb597039199fb81",
+    "q8-descriptive.json": "f62b906df50e3cf61d5aad86ab44cc94dc39fc0b12a54cba2ed14acb770f9a50",
+    "result-provenance.json": "767feea4010c7efcec4b77f1b966730f21e2b192ef61dc31898d59196c7735d0",
+    "review-components.jsonl.gz": "2d5cc0c5a2e888495cdd4871a3afeb217fc5e7a6fa9e05c54a2af4f0203567c2",
+    "review-counts.csv": "83feed53c01535379ba8d7e474901706d16669902494690c553c953dc7f11750",
+    "scheduler.json": "6b4ceabcfa6ab4e7505f7648837c22bff838b224ef348bd388d71b34f190ceee",
+    "scheduler/17029.psv": "b2e4de08c54f870861e00971320628e58853ff38d426cdb52ac84eeeadc0cfc1",
+    "scheduler/17030.psv": "d128e0754429ee8c6e89810cfb1903534078d14420bceb8ad47370dd6c613344",
+    "science.json": "18dc804795a53eb15c83c7d82a29fb7fd82bde88cd4502d3cf1a4ec03f2a6d74",
+    "step-calls.csv": "a40bcaea6028468ffbc64d9cd41673e9a6a1c0c30edb0f62fb3c71598cd884fd",
+    "timing.json": "2ce75d28556c123f0c96ebdf9de57bd94090921bd8aa848263829147b004ed0a",
+    "transcript-comparison.csv": "e83342aab4016a5176531bc6c2905dc8a61ab081a47d637b1554dfc8bf318551",
+    "transcript-summary.json": "69a95e5394de0e14858f0e1ef1e291c65f88fe3b2d16c138ac16293b5bc864d5",
+    "unattributed.csv": "165d4a5124cf97b039d49428918878f71c52b6a72753b81f18f83e5598b95c95"
+  },
+  "replay": {
+    "journal": "da73ffa8bc983800348dc331c040969f86f1f90fe8e1251a83ff52b6d45e8436",
+    "manifest": "25243b127259397ed671eb40a99bdf1d3c6eb0fb824b845e4eef4a6a564c174c",
+    "pins": {
+      "17001.scontrol": "474a7f5c83c2c2bbfc9567c171c7bd20ea059b825804b36ce02f2559dceb5c92",
+      "isc_campaign_call_witness.py": "35dbaf9f721f384ad67303fad53d9842edb5c525625156504406f778895198b8",
+      "isc_campaign_job_identity.py": "0d802dd6185521a915796a506271ad62c4b956412fe9737d4ba345430c36572e",
+      "isc_campaign_q3_submissions.py": "68245de56115ac7bb9bd8a35420d524a8a7f6396e23b5fb4adb50bcafdc5c2df",
+      "isc_campaign_v4_normalize.py": "46078d133c4f2fa18d0688ea99579390742e8270c17c062fe2b090f8e47925d5",
+      "isc_e1a_binding.py": "f099263fb8fa571e773d2a64e02145a2f7910a3cf441d7bfc9c3dc9243187670",
+      "isc_q3_empty_execution.py": "fdc028e818d19d07e363718dca7e7e6016957a44ad39ccdfa350614ac964a2b0",
+      "metrics.py": "aafb6dbac3a7116e06d542dc18fb9526197038f09563c9d675417d9d7f7d1455",
+      "replay.py": "b572b05b44cc12957b4d9696ac99e2ca281a208f98c8cc92c527200151e5b5c5",
+      "report_metrics.py": "50c47b290c3c0f43718ba5bf80c15abcbe1f4e865a772ff3067a64c8da7a0dbf",
+      "slurm_25_05_options.json": "ec213fc5deba86c54e7d30ffc004f1c89fcddeed38ee315d56030cc9fc3ff363",
+      "slurm_launcher_options.py": "53180b2b093880af2f605b0cd5368354c781f99b117bafd3f55b6e462db4c2f5"
+    },
+    "slot": "h-v4-lammps-110",
+    "source_failures": []
+  }
+}

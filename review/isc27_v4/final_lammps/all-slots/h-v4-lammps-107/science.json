@@ -1,0 +1,110 @@
+{
+  "catalog_sha256": "9b8112db2c665ef24e3b1df2dc92e3f81f352a9c95a31229f17592b9d6aa5c97",
+  "check": {
+    "missing": [
+      "summary.csv"
+    ],
+    "original": false,
+    "revised": "fail"
+  },
+  "checker_sha256": "1abf6c9c847df59a83958a87bfdc67a937a940eeb4bdb1229e09dac29605aee0",
+  "files": {
+    "equilibrated.restart": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a",
+    "inventory.json": "f483ac706397c9dc60a6800dc24b34bc2bb673959e7f51bf3481f6d090d0c426",
+    "production.csv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "grader_sha256": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+  "original": {
+    "detail": "equil: value differs",
+    "operator_verifier": "17024",
+    "outputs": {
+      "equilibrated.restart": {
+        "available": true,
+        "bytes": 44001001,
+        "sha256": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a"
+      },
+      "production.csv": {
+        "available": true,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "summary.csv": {
+        "available": false
+      }
+    },
+    "task_success": false
+  },
+  "revised": "fail",
+  "solver_steps": [
+    [
+      "17014.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17015.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17016.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node2"
+    ],
+    [
+      "17017.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node2"
+    ],
+    [
+      "17018.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node3"
+    ],
+    [
+      "17019.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node3"
+    ],
+    [
+      "17020.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node4"
+    ],
+    [
+      "17021.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node1"
+    ],
+    [
+      "17022.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node1"
+    ],
+    [
+      "17023.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node1"
+    ]
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "fields": "JobIDRaw,JobName,State,NNodes,NTasks,NodeList,Start,End",
+  "jobs": [
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:34:12",
+      "exit_code": "1:0",
+      "job": "16982",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:34:12",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:34:12",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "20",
+      "eligible": "2026-12-15T12:34:13",
+      "exit_code": "1:0",
+      "job": "16983",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:34:15",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:34:13",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "194",
+      "eligible": "2026-12-15T12:36:02",
+      "exit_code": "0:0",
+      "job": "16984",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:36:02",
+      "state": "CANCELLED by 39200065",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:36:02",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:36:04",
+      "exit_code": "9:0",
+      "job": "16985",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:36:05",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:36:04",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "713",
+      "eligible": "2026-12-15T12:39:18",
+      "exit_code": "0:0",
+      "job": "16986",
+      "nodes": "white-lion-node2",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:39:18",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:39:18",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T12:51:31",
+      "exit_code": "1:0",
+      "job": "16987",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:51:31",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:51:31",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "20",
+      "eligible": "2026-12-15T12:52:44",
+      "exit_code": "1:0",
+      "job": "16988",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:52:44",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:52:44",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "22",
+      "eligible": "2026-12-15T12:53:52",
+      "exit_code": "1:0",
+      "job": "16989",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:53:52",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:53:52",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "686",
+      "eligible": "2026-12-15T12:55:01",
+      "exit_code": "0:0",
+      "job": "16990",
+      "nodes": "white-lion-node1",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T12:55:01",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "4294967294.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T12:55:01",
+      "time_limit_raw": "20"
+    }
+  ],
+  "science": {
+    "detail": "equil: value differs",
+    "operator_verifier": "16991",
+    "outputs": {
+      "equilibrated.restart": {
+        "available": true,
+        "bytes": 44001001,
+        "sha256": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a"
+      },
+      "production.csv": {
+        "available": true,
+        "bytes": 696,
+        "sha256": "613e79fe26017ebe3dfbacb244d54d8c349ae6c16acfafbfc8adad9372e5c4fe"
+      },
+      "summary.csv": {
+        "available": true,
+        "bytes": 82,
+        "sha256": "1d01b273d4aee294c1adf6a94e796b617e35c7b7ed03cd20cd12887b866b9247"
+      }
+    },
+    "task_success": false
+  },
+  "steps": [
+    "16982|eq_lj|FAILED|1||white-lion-node1|2026-12-15T12:34:12|2026-12-15T12:34:33",
+    "16982.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T12:34:12|2026-12-15T12:34:33",
+    "16982.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:34:12|2026-12-15T12:34:33",
+    "16983|prod_lj|FAILED|1||white-lion-node2|2026-12-15T12:34:15|2026-12-15T12:34:35",
+    "16983.batch|batch|FAILED|1|1|white-lion-node2|2026-12-15T12:34:15|2026-12-15T12:34:35",
+    "16983.extern|extern|COMPLETED|1|1|white-lion-node2|2026-12-15T12:34:15|2026-12-15T12:34:35",
+    "16984|eq_lj|CANCELLED by 39200065|1||white-lion-node1|2026-12-15T12:36:02|2026-12-15T12:39:16",
+    "16984.batch|batch|CANCELLED|1|1|white-lion-node1|2026-12-15T12:36:02|2026-12-15T12:39:17",
+    "16984.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:36:02|2026-12-15T12:39:19",
+    "16984.0|lmp|CANCELLED|1|8|white-lion-node1|2026-12-15T12:36:23|2026-12-15T12:39:18",
+    "16985|prod_lj|FAILED|1||white-lion-node2|2026-12-15T12:36:05|2026-12-15T12:36:26",
+    "16985.batch|batch|FAILED|1|1|white-lion-node2|2026-12-15T12:36:05|2026-12-15T12:36:26",
+    "16985.extern|extern|COMPLETED|1|1|white-lion-node2|2026-12-15T12:36:05|2026-12-15T12:36:26",
+    "16985.0|lmp|CANCELLED by 0|1|8|white-lion-node2|2026-12-15T12:36:25|2026-12-15T12:36:26",
+    "16986|eq_lj|COMPLETED|1||white-lion-node2|2026-12-15T12:39:18|2026-12-15T12:51:11",
+    "16986.batch|batch|COMPLETED|1|1|white-lion-node2|2026-12-15T12:39:18|2026-12-15T12:51:11",
+    "16986.extern|extern|COMPLETED|1|1|white-lion-node2|2026-12-15T12:39:18|2026-12-15T12:51:11",
+    "16986.0|lmp|COMPLETED|1|8|white-lion-node2|2026-12-15T12:39:39|2026-12-15T12:51:11",
+    "16987|prod_lj|FAILED|1||white-lion-node1|2026-12-15T12:51:31|2026-12-15T12:51:52",
+    "16987.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T12:51:31|2026-12-15T12:51:52",
+    "16987.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:51:31|2026-12-15T12:51:52",
+    "16987.0|lmp|FAILED|1|8|white-lion-node1|2026-12-15T12:51:51|2026-12-15T12:51:52",
+    "16988|prod_lj|FAILED|1||white-lion-node1|2026-12-15T12:52:44|2026-12-15T12:53:04",
+    "16988.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T12:52:44|2026-12-15T12:53:04",
+    "16988.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:52:44|2026-12-15T12:53:04",
+    "16988.0|lmp|FAILED|1|8|white-lion-node1|2026-12-15T12:53:03|2026-12-15T12:53:04",
+    "16989|prod_lj|FAILED|1||white-lion-node1|2026-12-15T12:53:52|2026-12-15T12:54:14",
+    "16989.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T12:53:52|2026-12-15T12:54:14",
+    "16989.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:53:52|2026-12-15T12:54:14",
+    "16989.0|lmp|FAILED|1|8|white-lion-node1|2026-12-15T12:54:13|2026-12-15T12:54:14",
+    "16990|prod_lj|COMPLETED|1||white-lion-node1|2026-12-15T12:55:01|2026-12-15T13:06:27",
+    "16990.batch|batch|COMPLETED|1|1|white-lion-node1|2026-12-15T12:55:01|2026-12-15T13:06:27",
+    "16990.extern|extern|COMPLETED|1|1|white-lion-node1|2026-12-15T12:55:01|2026-12-15T13:06:27",
+    "16990.0|lmp|COMPLETED|1|8|white-lion-node1|2026-12-15T12:55:22|2026-12-15T13:06:27"
+  ]
+}

@@ -1,0 +1,354 @@
+[
+  {
+    "eligible": "2026-12-15T13:39:49",
+    "job": "16992",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 660639362628720,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 660661563445232,
+          "ns": 660661590085203,
+          "path": "/usr/local/bin/lmp",
+          "pid": 2391191,
+          "producer": "ff6436a6-b8f0-4328-8cbf-2b9d3d29e547",
+          "rank": 0,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 660659382874606,
+        "release": 660659449136605
+      }
+    },
+    "start": "2026-12-15T13:39:49",
+    "state": "FAILED",
+    "submit": "2026-12-15T13:39:49"
+  },
+  {
+    "eligible": "2026-12-15T13:40:26",
+    "job": "16993",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 660676663258969,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 660698784899376,
+          "ns": 660698791084912,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2391455,
+          "producer": "950364fe-33c1-4d9f-9a1d-585722ac1ab2",
+          "rank": 1,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 660696048415323,
+        "release": 660696095005251
+      }
+    },
+    "start": "2026-12-15T13:40:26",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:40:26"
+  },
+  {
+    "eligible": "2026-12-15T13:41:01",
+    "job": "16994",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 660711864252299,
+        "first_batch": {
+          "ns": 660731693185454,
+          "path": "/var/spool/slurmd/job16994/slurm_script",
+          "pid": 2391740,
+          "producer": "136990fa-88f5-472e-a141-2aa03f7970e3",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 660731919686756,
+          "ns": 660731932118280,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2391786,
+          "producer": "136990fa-88f5-472e-a141-2aa03f7970e3",
+          "rank": 7,
+          "seq": 6,
+          "step": 0
+        },
+        "ready": 660731535190856,
+        "release": 660731590951101
+      }
+    },
+    "start": "2026-12-15T13:41:01",
+    "state": "FAILED",
+    "submit": "2026-12-15T13:41:01"
+  },
+  {
+    "eligible": "Unknown",
+    "job": "16995",
+    "nodes": {},
+    "start": "None",
+    "state": "CANCELLED",
+    "submit": "2026-12-15T13:41:02"
+  },
+  {
+    "eligible": "2026-12-15T13:47:04",
+    "job": "16996",
+    "nodes": {
+      "white-lion-node4": {
+        "batch_host": "white-lion-node4",
+        "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+        "disposition": "ready",
+        "entry": 660612076166199,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 660634261596230,
+          "ns": 660634264597410,
+          "path": "/usr/bin/hostname",
+          "pid": 813348,
+          "producer": "7f7766d2-85aa-4dbd-a9d9-496164b65006",
+          "rank": 0,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 660632519175958,
+        "release": 660632569601777
+      }
+    },
+    "start": "2026-12-15T13:47:04",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:47:04"
+  },
+  {
+    "eligible": "2026-12-15T13:47:26",
+    "job": "16997",
+    "nodes": {
+      "white-lion-node4": {
+        "batch_host": "white-lion-node4",
+        "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+        "disposition": "ready",
+        "entry": 660634465587694,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 660661667491017,
+          "ns": 660661673630754,
+          "path": "/usr/bin/sh",
+          "pid": 813493,
+          "producer": "c2a968d9-fd6f-41b7-a839-4c3f28a8e1f8",
+          "rank": 0,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 660657949234265,
+        "release": 660658027239476
+      }
+    },
+    "start": "2026-12-15T13:47:26",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:47:26"
+  },
+  {
+    "eligible": "2026-12-15T13:47:59",
+    "job": "16998",
+    "nodes": {
+      "white-lion-node4": {
+        "batch_host": "white-lion-node4",
+        "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+        "disposition": "ready",
+        "entry": 660691973664880,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 660719161798958,
+          "ns": 660719165483197,
+          "path": "/usr/bin/hostname",
+          "pid": 813828,
+          "producer": "69b84d5a-12ad-4b5c-9a48-81f74d36af96",
+          "rank": 0,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 660715487193272,
+        "release": 660715526694091
+      }
+    },
+    "start": "2026-12-15T13:48:24",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:47:59"
+  },
+  {
+    "eligible": "2026-12-15T13:48:51",
+    "job": "16999",
+    "nodes": {
+      "white-lion-node3": {
+        "batch_host": "white-lion-node3",
+        "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+        "disposition": "ready",
+        "entry": 660819780439574,
+        "first_batch": {
+          "ns": 660839842064857,
+          "path": "/var/spool/slurmd/job16999/slurm_script",
+          "pid": 757918,
+          "producer": "f4821e98-9347-4eee-8c43-f49f9eca299b",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 660840073098073,
+          "ns": 660840076515553,
+          "path": "/bin/sh",
+          "pid": 757960,
+          "producer": "f4821e98-9347-4eee-8c43-f49f9eca299b",
+          "rank": 0,
+          "seq": 7,
+          "step": 0
+        },
+        "ready": 660839656249761,
+        "release": 660839717822977
+      }
+    },
+    "start": "2026-12-15T13:48:51",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:48:51"
+  },
+  {
+    "eligible": "2026-12-15T13:49:24",
+    "job": "17000",
+    "nodes": {
+      "white-lion-node4": {
+        "batch_host": "white-lion-node4",
+        "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+        "disposition": "ready",
+        "entry": 660752796934264,
+        "first_batch": {
+          "ns": 660773244094687,
+          "path": "/var/spool/slurmd/job17000/slurm_script",
+          "pid": 814181,
+          "producer": "47a5126d-f50f-467d-89b5-676a1601974a",
+          "seq": 1
+        },
+        "first_numbered_task": null,
+        "ready": 660773077808339,
+        "release": 660773140239875
+      }
+    },
+    "start": "2026-12-15T13:49:24",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T13:49:24"
+  },
+  {
+    "eligible": "2026-12-15T13:52:17",
+    "job": "17001",
+    "nodes": {
+      "white-lion-node4": {
+        "batch_host": "white-lion-node4",
+        "boot": "841fc13b-c2fc-4bc7-8213-aea01bcdc514",
+        "disposition": "ready",
+        "entry": 660783801047703,
+        "first_batch": null,
+        "first_numbered_task": null,
+        "ready": 660802554992981,
+        "release": 660802625220966
+      }
+    },
+    "start": "None",
+    "state": "CANCELLED by 39200065",
+    "submit": "2026-12-15T13:50:16"
+  },
+  {
+    "eligible": "Unknown",
+    "job": "17002",
+    "nodes": {},
+    "start": "None",
+    "state": "CANCELLED",
+    "submit": "2026-12-15T13:54:18"
+  },
+  {
+    "eligible": "2026-12-15T14:04:23",
+    "job": "17003",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 662113531885110,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 662135693443635,
+          "ns": 662135709995968,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2402923,
+          "producer": "fa80feb1-f436-43e5-a331-9c0ad41ae7c5",
+          "rank": 5,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 662133285755150,
+        "release": 662133350367044
+      }
+    },
+    "start": "2026-12-15T14:04:23",
+    "state": "FAILED",
+    "submit": "2026-12-15T14:04:23"
+  },
+  {
+    "eligible": "2026-12-15T14:04:52",
+    "job": "17004",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 662142746400506,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 662164896372316,
+          "ns": 662164913664485,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2403439,
+          "producer": "b4ed29b8-3756-4434-b1d8-10fa2d6409c4",
+          "rank": 3,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 662162351487372,
+        "release": 662162383648497
+      }
+    },
+    "start": "2026-12-15T14:04:52",
+    "state": "FAILED",
+    "submit": "2026-12-15T14:04:52"
+  },
+  {
+    "eligible": "2026-12-15T14:17:59",
+    "job": "17005",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 662929348904010,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 662951476885433,
+          "ns": 662951492189929,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2408803,
+          "producer": "82f47573-c652-498a-ac3b-d74e2ce0ccc4",
+          "rank": 0,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 662947495392028,
+        "release": 662947563713814
+      }
+    },
+    "start": "2026-12-15T14:17:59",
+    "state": "FAILED",
+    "submit": "2026-12-15T14:17:59"
+  }
+]

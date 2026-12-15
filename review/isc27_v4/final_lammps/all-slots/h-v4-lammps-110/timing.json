@@ -1,0 +1,90 @@
+[
+  {
+    "eligible": "2026-12-15T20:43:06",
+    "job": "17029",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 686036870575256,
+        "first_batch": {
+          "ns": 686057078488203,
+          "path": "/var/spool/slurmd/job17029/slurm_script",
+          "pid": 2464223,
+          "producer": "d808a9d1-2323-4a88-952d-5065adbd3b23",
+          "seq": 1
+        },
+        "first_numbered_task": null,
+        "ready": 686056565135792,
+        "release": 686056641167424
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 685841299216099,
+        "first_batch": null,
+        "first_numbered_task": null,
+        "ready": 685861341773629,
+        "release": 685861393358374
+      }
+    },
+    "start": "2026-12-15T20:43:06",
+    "state": "FAILED",
+    "submit": "2026-12-15T20:43:06"
+  },
+  {
+    "eligible": "2026-12-15T20:49:49",
+    "job": "17030",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 686439863636807,
+        "first_batch": {
+          "ns": 686459898509726,
+          "path": "/var/spool/slurmd/job17030/slurm_script",
+          "pid": 2467301,
+          "producer": "502c57d9-c3fc-4349-b871-f68cd165a9ef",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 686460102824063,
+          "ns": 686460114747755,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2467341,
+          "producer": "502c57d9-c3fc-4349-b871-f68cd165a9ef",
+          "rank": 0,
+          "seq": 6,
+          "step": 0
+        },
+        "ready": 686459754756532,
+        "release": 686459793076501
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 686244297462159,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 686264538125991,
+          "ns": 686264547745976,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 935516,
+          "producer": "0b4b3389-57ab-402e-9f77-baa2239f567f",
+          "rank": 6,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 686264161295836,
+        "release": 686264197870221
+      }
+    },
+    "start": "2026-12-15T20:49:49",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T20:49:49"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "admitted_jobs": {},
+  "clock_offsets": [
+    {
+      "anchors": 85,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497654,
+      "min_offset_ns": 1795022258361496834
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "login": 165
+  },
+  "worker_inputs": {},
+  "worker_read_opens": 0
+}

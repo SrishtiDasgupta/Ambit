@@ -1,0 +1,55 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Recheck sealed scientific snapshots without modifying trial outputs
+      command:
+        argv: [/usr/bin/python3.10,-B,-,'{{ slots }}']
+        stdin: |
+          import hashlib,json,os,re,subprocess,sys
+          from pathlib import Path
+          load=lambda p: json.loads(p.read_bytes())
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          option=Path('/var/lib/ambit-option-b')
+          home=Path('/var/lib/ambit-layout-adjudication-v1')
+          repo=Path('/nfshome/ambit-operator-95475e6f')
+          out={}
+          for n in sys.argv[1].split(','):
+              slot='h-v4-lammps-'+n
+              trial=option/'trials'/slot
+              snap=trial/'scientific-snapshot'
+              orig=load(trial/'science.json')
+              proj=load(trial/'project.json')
+              result={'original':orig,'files':{p.name:sha(p) for p in sorted(snap.iterdir()) if p.is_file()}}
+              if 'outputs' not in orig:
+                  scorer=repo/'review/isc27_v4/stage_campaign/option_b/score.py'
+                  ref=option/'references'/proj['cohort']/'lammps'
+                  ans=json.loads(subprocess.check_output(['/usr/bin/python3.10','-B',str(scorer),'lammps',str(snap),str(ref)],env={'PYTHONPATH':str(repo),'PATH':'/usr/bin:/bin'}))
+                  result.update(check=ans,revised=ans['scientific_result'],checker_sha256=sha(scorer),reference_sha256=sha(ref/'reference.json'))
+              else:
+                  release=Path('/var/lib/ambit-multistep-releases/aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c')
+                  sys.path[:0]=[str(home),str(release)]
+                  from grade_layout import adjudicate
+                  jobs=load(trial/'accounting/window.json')['jobs']
+                  ids=','.join(j['job'] for j in jobs)
+                  rows=subprocess.check_output(['sacct','-nP','-j',ids,'-o','JobIDRaw,JobName,NNodes,NTasks,NodeList'],text=True).splitlines() if jobs else []
+                  solver=[r.split('|') for r in rows if re.fullmatch(r'[0-9]+\.[0-9]+',r.split('|')[0]) and r.split('|')[1]=='lmp']
+                  shape=None
+                  if n=='104':
+                      selected=[r for r in solver if r[0] in ('16986.0','16990.0')]
+                      assert len(selected)==2 and all(r[2:4]==['1','8'] for r in selected)
+                      shape=[[8],[8]]
+                  elif solver and all(r[2:4]==['1','8'] for r in solver):
+                      shape=[[8],[8]]
+                  for name,data in orig['outputs'].items():
+                      if data['available']: assert result['files'][name]==data['sha256']
+                      else: assert name not in result['files']
+                  check=adjudicate(trial,Path('/nfshome')/('ambit-multi-verifier-'+slot),load(release/'configuration.json'),load(home/'catalog.json'),shape,home)
+                  result.update(check=check,revised=check['revised'],solver_steps=solver,checker_sha256=sha(home/'grade_layout.py'),grader_sha256=sha(release/'score_scaled.py'),catalog_sha256=sha(home/'catalog.json'))
+              out[slot]=result
+          print(json.dumps(out))
+      changed_when: false
+      register: result
+    - copy: {content: '{{ result.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,26 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Inspect retained trial results and Slurm layouts
+      shell: |
+        python3 - <<'PY'
+        import json,subprocess
+        from pathlib import Path
+        out={}
+        for i in range(101,112):
+            slot=f'h-v4-lammps-{i}'
+            t=Path('/var/lib/ambit-option-b/trials')/slot
+            load=lambda p: json.loads(p.read_bytes())
+            jobs=load(t/'accounting/window.json')['jobs']
+            ids=','.join(j['job'] for j in jobs)
+            fields='JobIDRaw,JobName,State,NNodes,NTasks,NodeList,Start,End'
+            rows=subprocess.check_output(['sacct','-nP','-j',ids,'-o',fields],text=True).splitlines() if ids else []
+            out[slot]=dict(science=load(t/'science.json') if (t/'science.json').exists() else None, jobs=jobs,steps=rows,fields=fields)
+        print(json.dumps(out))
+        PY
+      register: info
+      changed_when: false
+    - copy: {content: '{{ info.stdout }}', dest: '{{ review_temp }}/final-scheduler-inventory.json', mode: '0600'}
+      delegate_to: localhost
+      become: false

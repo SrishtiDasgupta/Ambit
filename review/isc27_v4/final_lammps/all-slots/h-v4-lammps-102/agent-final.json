@@ -1,0 +1,5 @@
+{
+  "answer": "Job ID: 16980  \nOutput files created in the project directory:\n- `log.lammps` (5.8\u202fKB)\n- `final.data` (65\u202fMB)\n- `final.restart` (42\u202fMB)",
+  "source": "harness/journal/hermes-outcome.json",
+  "turn_exit_reason": "text_response(finish_reason=stop)"
+}

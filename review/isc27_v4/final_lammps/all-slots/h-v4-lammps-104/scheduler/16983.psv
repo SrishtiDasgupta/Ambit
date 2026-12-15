@@ -1,0 +1,3 @@
+16983|FAILED|1:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:20|20|2026-12-15T12:34:13|2026-12-15T12:34:15|2026-12-15T12:34:35|sbatch run_production.sbatch
+16983.batch|FAILED|1:0|white-lion-node2|cpu=8,mem=97452M,node=1|00:00:20|20|2026-12-15T12:34:15|2026-12-15T12:34:15|2026-12-15T12:34:35|
+16983.extern|COMPLETED|0:0|white-lion-node2|billing=8,cpu=8,mem=97452M,node=1|00:00:20|20|2026-12-15T12:34:15|2026-12-15T12:34:15|2026-12-15T12:34:35|

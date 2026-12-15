@@ -1,0 +1,20 @@
+{
+  "archives": {
+    "white-lion-login": "aed3c991ce45358f74c18aafac8a85ccd2a4436ba4ebe88faf5d43ab4597de65",
+    "white-lion-node1": "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc",
+    "white-lion-node2": "e72151c55caa36527b23133c92ad2db7873a62ec05cdc20a7bf3b3514a8e5ab5",
+    "white-lion-node3": "dbb1b4aeb9838fdb28a80d17dfd02aa0055ef41d3e8f1aadb6a517767018783b",
+    "white-lion-node4": "822e7203a44951d51eb0e5010b171486b70b7df3005d9f36ab64641276607217"
+  },
+  "capture_lifecycle_complete": false,
+  "capture_tag": "f23r11797355294",
+  "disposition": "retain failed login closure; operator authorized the next slot after a prospective shutdown correction",
+  "errors": [
+    {
+      "detail": "scancel: error: Kill job error on job id 17023: Invalid job id specified\n",
+      "error_type": "RuntimeError"
+    }
+  ],
+  "successor": "h-v4-lammps-108",
+  "trial": "h-v4-lammps-107"
+}

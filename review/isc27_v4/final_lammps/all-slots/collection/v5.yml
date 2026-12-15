@@ -1,0 +1,33 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import hashlib,json,shlex
+        from pathlib import Path
+        out=[]
+        for i in range(101,112):
+            slot=f'h-v4-lammps-{i}'
+            t=Path('/var/lib/ambit-option-b/trials')/slot/'accounting'
+            jobs=json.loads((t/'window.json').read_bytes())['jobs']
+            for row in jobs:
+                j=row['job']
+                p=t/(j+'.steps')
+                env=t/(j+'.env-vars')
+                stored=env.is_file() and any('=' in l for l in env.read_text(errors='replace').splitlines())
+                lines=[l.split('|')[-1] for l in p.read_text(errors='replace').splitlines() if l.split('|')[0]==j] if p.is_file() else []
+                try:args=shlex.split(lines[0]) if len(lines)==1 else []
+                except ValueError:args=[]
+                launcher=Path(args[0]).name if args else None
+                blocked=any(x in ('--export=NONE','--export=NIL') or (x=='--export' and i+1<len(args) and args[i+1] in ('NONE','NIL')) for i,x in enumerate(args))
+                out.append(dict(slot=slot,job=j,launcher=launcher,stored_batch_environment=stored,export_none_or_nil=blocked,
+                   additional_verified_credit_lower=0,env_job_record_upper=0 if blocked or launcher in ('srun','salloc') else 1,
+                   direct_wrapper_upper=1 if launcher in ('sbatch','srun','salloc',None) else 0,measured=False))
+        print(json.dumps(out))
+        PY
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}',dest: '{{ output }}',mode: '0600'}
+      delegate_to: localhost
+      become: false

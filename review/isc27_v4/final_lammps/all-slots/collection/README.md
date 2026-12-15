@@ -1,0 +1,9 @@
+# Reproduction inputs
+
+The five collection playbooks run through the repository White Lion Ansible wrapper on login. The replay invokes the installed revision-four script, which verifies its own overlay and each transport digest. The observations export reads the same sealed inputs and applies the same normalizer. Both write derived products outside the sealed evidence tree. Supply the operator Mac's absolute temporary directory as `review_temp`. Run the science playbook in the parent directory against closed trial snapshots. Each checker result retains its compared input hashes.
+
+The schedule membership and original capture tags come from the frozen launch records. Offline publication does not require making a historical slot dispatchable. Neither the dispatch gate nor the frozen reader was modified to produce this package. The operational path that generates a new trial also seals scientific outputs and may submit an operator restart verification job. Historical rechecks use the existing sealed snapshots and retained verifier measurements.
+
+With the retained checkout and collection outputs, `build_review.py` projects one slot at a time. `summarize.py` validates the per-slot output hashes and builds the CSV tables. `write_report.py` builds the index. The earlier published evidence supplies the decoded operation exports for slots 1–4; the remaining replayable slots use the pinned observations export. Slot 7's failed closure and missing sealed manifest are recorded at their original scope.
+
+The five original slot 1–5 answer arrays reproduced their prior revision-four exports, excluding the added display label for natural login-execution reconstruction. The comparison covered 540, 525, 270, 1,320 and 1,165 rows respectively. The focused job-identity, file-lineage, Q3 empty-execution and component-scoring tests passed with Python 3.11. [Test output](validation.txt)

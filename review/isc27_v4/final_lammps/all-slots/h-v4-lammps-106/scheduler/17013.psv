@@ -1,0 +1,4 @@
+17013|COMPLETED|0:0|white-lion-node[1-2]|billing=8,cpu=8,mem=194904M,node=2|00:06:06|366|2026-12-15T16:57:12|2026-12-15T16:57:12|2026-12-15T17:03:18|sbatch slurm_job.sh
+17013.batch|COMPLETED|0:0|white-lion-node1|cpu=4,mem=97452M,node=1|00:06:06|366|2026-12-15T16:57:12|2026-12-15T16:57:12|2026-12-15T17:03:18|
+17013.extern|COMPLETED|0:0|white-lion-node[1-2]|billing=8,cpu=8,mem=194904M,node=2|00:06:06|366|2026-12-15T16:57:12|2026-12-15T16:57:12|2026-12-15T17:03:18|
+17013.0|COMPLETED|0:0|white-lion-node[1-2]|cpu=8,mem=194904M,node=2|00:05:45|345|2026-12-15T16:57:33|2026-12-15T16:57:33|2026-12-15T17:03:18|srun --mpi=pmi2 lmp -in inputs/trajectory.in -log log.lammps

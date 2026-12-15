@@ -1,0 +1,143 @@
+[
+  {
+    "eligible": "2026-12-15T10:14:04",
+    "job": "16978",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 648294864399870,
+        "first_batch": {
+          "ns": 648315237507897,
+          "path": "/var/spool/slurmd/job16978/slurm_script",
+          "pid": 2360305,
+          "producer": "24874eaa-0f50-4514-9120-8143d9a8f4d2",
+          "seq": 1
+        },
+        "first_numbered_task": null,
+        "ready": 648314458742149,
+        "release": 648314533708141
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 648099309951877,
+        "first_batch": null,
+        "first_numbered_task": null,
+        "ready": 648119509394203,
+        "release": 648119545115853
+      }
+    },
+    "start": "2026-12-15T10:14:04",
+    "state": "FAILED",
+    "submit": "2026-12-15T10:14:04"
+  },
+  {
+    "eligible": "2026-12-15T10:20:21",
+    "job": "16979",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 648671872692741,
+        "first_batch": {
+          "ns": 648692024332070,
+          "path": "/var/spool/slurmd/job16979/slurm_script",
+          "pid": 2363185,
+          "producer": "85e39782-f142-40a2-9a3e-e68de8104509",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 648692214586433,
+          "ns": 648692225652214,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2363227,
+          "producer": "85e39782-f142-40a2-9a3e-e68de8104509",
+          "rank": 2,
+          "seq": 6,
+          "step": 0
+        },
+        "ready": 648691630869576,
+        "release": 648691699219989
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 648476308472250,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 648496660840849,
+          "ns": 648496674459315,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 805367,
+          "producer": "a2d96020-609f-4cfd-8a8a-bf0614d3a016",
+          "rank": 6,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 648496297078505,
+        "release": 648496341550891
+      }
+    },
+    "start": "2026-12-15T10:20:21",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T10:20:21"
+  },
+  {
+    "eligible": "2026-12-15T10:29:34",
+    "job": "16980",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 649224862977214,
+        "first_batch": {
+          "ns": 649245273261085,
+          "path": "/var/spool/slurmd/job16980/slurm_script",
+          "pid": 2365398,
+          "producer": "3488df5d-2903-4d07-b61b-733576f24d9d",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 649245458432478,
+          "ns": 649245469347589,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2365440,
+          "producer": "3488df5d-2903-4d07-b61b-733576f24d9d",
+          "rank": 2,
+          "seq": 6,
+          "step": 0
+        },
+        "ready": 649244804463821,
+        "release": 649244856595260
+      },
+      "white-lion-node2": {
+        "batch_host": "white-lion-node1",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 649029298701191,
+        "first_batch": null,
+        "first_numbered_task": {
+          "callback_ns": 649049905660631,
+          "ns": 649049918331195,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 807531,
+          "producer": "76095eab-4bc2-45c1-afae-933ee8770f96",
+          "rank": 6,
+          "seq": 1,
+          "step": 0
+        },
+        "ready": 649049544549514,
+        "release": 649049592586019
+      }
+    },
+    "start": "2026-12-15T10:29:35",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T10:29:34"
+  }
+]

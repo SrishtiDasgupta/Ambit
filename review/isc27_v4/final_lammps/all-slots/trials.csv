@@ -1,0 +1,12 @@
+slot,workflow,population,account_jobs,jobs_completed,science,checker_detail,all_six_closure_checks,attribution,stop_events
+1,ordinary,scheduled,3,1,pass,,True,replayed,[]
+2,ordinary,scheduled,3,2,pass,,True,replayed,[]
+3,ordinary,scheduled,1,1,pass,,True,replayed,[]
+4,multi-step,scheduled,9,2,fail,6000: value differs,True,replayed,[]
+5,multi-step,deviation,14,6,fail,"equilibrated.restart, production.csv, summary.csv",True,replayed,[]
+6,ordinary,scheduled,1,1,pass,,True,replayed,[]
+7,multi-step,scheduled,10,3,fail,summary.csv,False,"unavailable: incomplete login closure, no sealed replay manifest","[""failed login capture closure""]"
+8,multi-step,scheduled,3,0,fail,production.csv: header,True,replayed,[]
+9,multi-step,scheduled,0,0,fail,"equilibrated.restart, production.csv, summary.csv",True,replayed,[]
+10,ordinary,scheduled,2,1,pass,,True,replayed,[]
+11,multi-step,scheduled,11,0,fail,summary.csv,True,replayed,[]

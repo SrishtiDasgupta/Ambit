@@ -1,0 +1,25 @@
+call,image,AMBIT,V4,agreement,contradiction,no comparable claim
+chatcmpl-tool-9254ee9554bfe839,/bin/sh,2,1,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/basename,2,0,0,0,2
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/dircolors,1,0,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/dirname,1,0,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/expr,1,0,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/grep,32,0,0,0,32
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/lesspipe,1,0,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/readlink,1,0,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/sleep,32,0,0,0,32
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/squeue,32,0,0,0,32
+chatcmpl-tool-9254ee9554bfe839,/usr/bin/stty,2,1,0,0,1
+chatcmpl-tool-9254ee9554bfe839,/usr/share/lmod/lmod/libexec/lmod,2,1,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/bin/sh,2,1,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/basename,2,0,0,0,2
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/dircolors,1,0,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/dirname,1,0,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/expr,1,0,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/grep,26,0,0,0,26
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/lesspipe,1,0,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/readlink,1,0,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/sleep,26,0,0,0,26
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/squeue,26,0,0,0,26
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/bin/stty,2,1,0,0,1
+chatcmpl-tool-9d0db6e42b3be2e9,/usr/share/lmod/lmod/libexec/lmod,2,1,0,0,1

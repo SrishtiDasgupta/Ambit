@@ -1,0 +1,57 @@
+{
+  "admitted_jobs": {
+    "17013": "chatcmpl-tool-ba68d34f46313915"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 365,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497767,
+      "min_offset_ns": 1795022258361470999
+    },
+    {
+      "anchors": 37,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702881,
+      "min_offset_ns": 1796681350248702151
+    },
+    {
+      "anchors": 32,
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "host": "white-lion-node2",
+      "max_offset_ns": 1796681545816033865,
+      "min_offset_ns": 1796681545816033189
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "17013": 35,
+    "login": 361
+  },
+  "worker_inputs": {
+    "17013": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-106/project/inputs/trajectory.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17013/slurm_script"
+    ]
+  },
+  "worker_read_opens": 125
+}

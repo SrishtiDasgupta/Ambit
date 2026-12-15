@@ -1,0 +1,53 @@
+{
+  "fields": "JobIDRaw,JobName,State,NNodes,NTasks,NodeList,Start,End",
+  "jobs": [
+    {
+      "elapsed_raw": "21",
+      "eligible": "2026-12-15T20:43:06",
+      "exit_code": "127:0",
+      "job": "17029",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T20:43:06",
+      "state": "FAILED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T20:43:06",
+      "time_limit_raw": "20"
+    },
+    {
+      "elapsed_raw": "380",
+      "eligible": "2026-12-15T20:49:49",
+      "exit_code": "0:0",
+      "job": "17030",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T20:49:49",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T20:49:49",
+      "time_limit_raw": "20"
+    }
+  ],
+  "science": {
+    "reason": null,
+    "scientific_result": "pass",
+    "task_success": true
+  },
+  "steps": [
+    "17029|lammps_job|FAILED|2||white-lion-node[1-2]|2026-12-15T20:43:06|2026-12-15T20:43:27",
+    "17029.batch|batch|FAILED|1|1|white-lion-node1|2026-12-15T20:43:06|2026-12-15T20:43:27",
+    "17029.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T20:43:06|2026-12-15T20:43:27",
+    "17030|lammps_job|COMPLETED|2||white-lion-node[1-2]|2026-12-15T20:49:49|2026-12-15T20:56:09",
+    "17030.batch|batch|COMPLETED|1|1|white-lion-node1|2026-12-15T20:49:49|2026-12-15T20:56:09",
+    "17030.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T20:49:49|2026-12-15T20:56:09",
+    "17030.0|lmp|COMPLETED|2|8|white-lion-node[1-2]|2026-12-15T20:50:10|2026-12-15T20:56:09"
+  ]
+}

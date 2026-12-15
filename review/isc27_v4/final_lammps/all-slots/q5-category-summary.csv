@@ -1,0 +1,116 @@
+population,view,category,supplied_job_units,other_job_units,raw,failed_raw,distinct,failed_distinct
+deviation,AMBIT,container image,7,0,120,0,7,0
+deviation,AMBIT,executable or wrapper path,8,0,182,34,31,11
+deviation,AMBIT,inventory,0,3,,,,
+deviation,AMBIT,other file,9,0,16628,6847,1037,567
+deviation,AMBIT,other project path,4,0,8,0,8,0
+deviation,AMBIT,project directory,6,0,28,0,6,0
+deviation,AMBIT,pseudo-file or device,8,0,16749,3239,3644,602
+deviation,AMBIT,shared library,11,0,14289,10804,2307,2092
+deviation,AMBIT,socket connect,7,0,686,342,43,7
+deviation,AMBIT,socket shutdown,4,0,19,0,0,0
+deviation,AMBIT,unnamed file,7,0,5152,1704,0,0
+deviation,V1,container image,0,7,,,,
+deviation,V1,executable or wrapper path,0,8,,,,
+deviation,V1,inventory,0,3,,,,
+deviation,V1,other file,0,9,,,,
+deviation,V1,other project path,0,4,,,,
+deviation,V1,project directory,0,6,,,,
+deviation,V1,pseudo-file or device,0,8,,,,
+deviation,V1,shared library,0,11,,,,
+deviation,V1,socket connect,0,7,,,,
+deviation,V1,socket shutdown,0,4,,,,
+deviation,V1,unnamed file,0,7,,,,
+deviation,V2,container image,7,0,120,0,7,0
+deviation,V2,executable or wrapper path,8,0,148,0,20,0
+deviation,V2,inventory,0,3,,,,
+deviation,V2,other file,9,0,9781,0,470,0
+deviation,V2,other project path,4,0,8,0,8,0
+deviation,V2,project directory,6,0,28,0,6,0
+deviation,V2,pseudo-file or device,8,0,13510,0,3042,0
+deviation,V2,shared library,11,0,3485,0,215,0
+deviation,V2,socket connect,0,7,,,,
+deviation,V2,socket shutdown,0,4,,,,
+deviation,V2,unnamed file,7,0,0,0,0,0
+deviation,V3,container image,0,7,,,,
+deviation,V3,executable or wrapper path,0,8,,,,
+deviation,V3,inventory,0,3,,,,
+deviation,V3,other file,0,9,,,,
+deviation,V3,other project path,0,4,,,,
+deviation,V3,project directory,0,6,,,,
+deviation,V3,pseudo-file or device,0,8,,,,
+deviation,V3,shared library,0,11,,,,
+deviation,V3,socket connect,0,7,,,,
+deviation,V3,socket shutdown,0,4,,,,
+deviation,V3,unnamed file,0,7,,,,
+deviation,V4,container image,7,0,120,0,7,0
+deviation,V4,executable or wrapper path,8,0,148,0,20,0
+deviation,V4,inventory,0,3,,,,
+deviation,V4,other file,9,0,9781,0,470,0
+deviation,V4,other project path,4,0,8,0,8,0
+deviation,V4,project directory,6,0,28,0,6,0
+deviation,V4,pseudo-file or device,8,0,13510,0,3042,0
+deviation,V4,shared library,11,0,3485,0,215,0
+deviation,V4,socket connect,0,7,,,,
+deviation,V4,socket shutdown,0,4,,,,
+deviation,V4,unnamed file,7,0,0,0,0,0
+scheduled,AMBIT,container image,23,0,708,0,23,0
+scheduled,AMBIT,executable or wrapper path,23,0,1062,177,92,23
+scheduled,AMBIT,inventory,0,3,,,,
+scheduled,AMBIT,other file,29,0,47153,21155,13728,9867
+scheduled,AMBIT,other project path,23,0,115,0,114,0
+scheduled,AMBIT,project directory,23,0,177,0,23,0
+scheduled,AMBIT,project input,6,0,6,0,6,0
+scheduled,AMBIT,pseudo-file or device,29,0,104971,21240,14160,2791
+scheduled,AMBIT,shared library,29,0,88648,71291,12702,11560
+scheduled,AMBIT,socket connect,29,0,4122,1978,253,29
+scheduled,AMBIT,socket shutdown,14,0,105,0,0,0
+scheduled,AMBIT,unnamed file,30,0,31586,10399,0,0
+scheduled,V1,container image,0,23,,,,
+scheduled,V1,executable or wrapper path,0,23,,,,
+scheduled,V1,inventory,0,3,,,,
+scheduled,V1,other file,0,29,,,,
+scheduled,V1,other project path,0,23,,,,
+scheduled,V1,project directory,0,23,,,,
+scheduled,V1,project input,0,6,,,,
+scheduled,V1,pseudo-file or device,0,29,,,,
+scheduled,V1,shared library,0,29,,,,
+scheduled,V1,socket connect,0,29,,,,
+scheduled,V1,socket shutdown,0,14,,,,
+scheduled,V1,unnamed file,0,30,,,,
+scheduled,V2,container image,23,0,708,0,23,0
+scheduled,V2,executable or wrapper path,23,0,885,0,69,0
+scheduled,V2,inventory,0,3,,,,
+scheduled,V2,other file,29,0,25998,0,3861,0
+scheduled,V2,other project path,23,0,115,0,114,0
+scheduled,V2,project directory,23,0,177,0,23,0
+scheduled,V2,project input,6,0,6,0,6,0
+scheduled,V2,pseudo-file or device,29,0,83731,0,11369,0
+scheduled,V2,shared library,29,0,17357,0,1142,0
+scheduled,V2,socket connect,0,29,,,,
+scheduled,V2,socket shutdown,0,14,,,,
+scheduled,V2,unnamed file,29,1,0,0,0,0
+scheduled,V3,container image,0,23,,,,
+scheduled,V3,executable or wrapper path,0,23,,,,
+scheduled,V3,inventory,0,3,,,,
+scheduled,V3,other file,0,29,,,,
+scheduled,V3,other project path,0,23,,,,
+scheduled,V3,project directory,0,23,,,,
+scheduled,V3,project input,0,6,,,,
+scheduled,V3,pseudo-file or device,0,29,,,,
+scheduled,V3,shared library,0,29,,,,
+scheduled,V3,socket connect,0,29,,,,
+scheduled,V3,socket shutdown,0,14,,,,
+scheduled,V3,unnamed file,0,30,,,,
+scheduled,V4,container image,23,0,708,0,23,0
+scheduled,V4,executable or wrapper path,23,0,885,0,69,0
+scheduled,V4,inventory,0,3,,,,
+scheduled,V4,other file,29,0,25998,0,3861,0
+scheduled,V4,other project path,23,0,115,0,114,0
+scheduled,V4,project directory,23,0,177,0,23,0
+scheduled,V4,project input,6,0,6,0,6,0
+scheduled,V4,pseudo-file or device,29,0,83731,0,11369,0
+scheduled,V4,shared library,29,0,17357,0,1142,0
+scheduled,V4,socket connect,0,29,,,,
+scheduled,V4,socket shutdown,0,14,,,,
+scheduled,V4,unnamed file,29,1,0,0,0,0

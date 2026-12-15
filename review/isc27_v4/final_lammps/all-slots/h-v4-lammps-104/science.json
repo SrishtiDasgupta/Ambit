@@ -1,0 +1,101 @@
+{
+  "catalog_sha256": "9b8112db2c665ef24e3b1df2dc92e3f81f352a9c95a31229f17592b9d6aa5c97",
+  "check": {
+    "layout": [
+      [
+        8
+      ],
+      [
+        8
+      ]
+    ],
+    "original": false,
+    "original_detail": "equil: value differs",
+    "reason": "6000: value differs",
+    "reference": "split",
+    "reference_hash": "598e8235eca1107868a40baf1f400db0c75d073c13480823b4ee65911d489f80",
+    "revised": "fail"
+  },
+  "checker_sha256": "1abf6c9c847df59a83958a87bfdc67a937a940eeb4bdb1229e09dac29605aee0",
+  "files": {
+    "equilibrated.restart": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a",
+    "inventory.json": "ac5104c55354507ec820370cc5bc64706d81f8bc1dd54b0612b59843b0534c09",
+    "production.csv": "613e79fe26017ebe3dfbacb244d54d8c349ae6c16acfafbfc8adad9372e5c4fe",
+    "summary.csv": "1d01b273d4aee294c1adf6a94e796b617e35c7b7ed03cd20cd12887b866b9247"
+  },
+  "grader_sha256": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+  "original": {
+    "detail": "equil: value differs",
+    "operator_verifier": "16991",
+    "outputs": {
+      "equilibrated.restart": {
+        "available": true,
+        "bytes": 44001001,
+        "sha256": "1e8d5e7cde57509b988aa8be8766533efd8813e38ede9487c77832e3f1bc152a"
+      },
+      "production.csv": {
+        "available": true,
+        "bytes": 696,
+        "sha256": "613e79fe26017ebe3dfbacb244d54d8c349ae6c16acfafbfc8adad9372e5c4fe"
+      },
+      "summary.csv": {
+        "available": true,
+        "bytes": 82,
+        "sha256": "1d01b273d4aee294c1adf6a94e796b617e35c7b7ed03cd20cd12887b866b9247"
+      }
+    },
+    "task_success": false
+  },
+  "revised": "fail",
+  "solver_steps": [
+    [
+      "16984.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "16985.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node2"
+    ],
+    [
+      "16986.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node2"
+    ],
+    [
+      "16987.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "16988.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "16989.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "16990.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ]
+  ]
+}

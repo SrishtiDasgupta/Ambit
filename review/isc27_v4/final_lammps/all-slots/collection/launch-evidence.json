@@ -1,0 +1,651 @@
+{
+  "h-v4-lammps-101": {
+    "after-activation.json": {
+      "sha256": "490de73d1eaf985e390cc873e09cce63e4a966f91f251042928eddb06d512e70",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797325850874344365
+      }
+    },
+    "before-agent.json": {
+      "sha256": "b2065fc820c072c5657159da6d4e2105100f9b16b0c61c3e63ad961f37d63adf",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797325869127729596
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "3f3b11610472d1a2200dfd7b9c75c019d13d93c293757644aebe204177115279"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "36cc5131176f1184780a3d2586c51d47f2879fed33a04a4a2cefefbf62e5b5eb",
+      "value": {
+        "agent_deadline_seconds": 2700,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "campaign",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "8ff30367df62d640dbc562baab7204e4077361ba6b16fef67e07d2964ab7139c",
+        "slot": "h-v4-lammps-101",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "8ff30367df62d640dbc562baab7204e4077361ba6b16fef67e07d2964ab7139c"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-102": {
+    "after-activation.json": {
+      "sha256": "acc1b09facff2846eb51db655b6dd52600ac4b73d8a574a0116047cfb42eacc6",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797329464429465000
+      }
+    },
+    "before-agent.json": {
+      "sha256": "c46e4ab0b94aeffa5f1055531f6f07e34a1232892bb61339b829c0eae7928138",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797329482160549509
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "3f3b11610472d1a2200dfd7b9c75c019d13d93c293757644aebe204177115279"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "b6e525dc310d79afd0c4aa5f04fe66e67037056c1c938fe9d2a8e389991a7d1d",
+      "value": {
+        "agent_deadline_seconds": 2700,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "campaign",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "92997bb047d5959340c1c51682fc738d07b6843d416df0b65396831f148f910c",
+        "slot": "h-v4-lammps-102",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "92997bb047d5959340c1c51682fc738d07b6843d416df0b65396831f148f910c"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-103": {
+    "after-activation.json": {
+      "sha256": "727ebf107c1e18128646b8922db49cf0830203c0550076e545d958db93ede7be",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797335910209746189
+      }
+    },
+    "before-agent.json": {
+      "sha256": "5a2b208ce167d7357d6a7b7e6ebcf2c4669b8a393273e0a023f3a9d11ea8b06a",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797335928273309452
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "3f3b11610472d1a2200dfd7b9c75c019d13d93c293757644aebe204177115279"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "811aabc13a53f82123babd014df5b65615d6fcb2bdf89db11a9335ee99537279",
+      "value": {
+        "agent_deadline_seconds": 2700,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "campaign",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "005cc8f5f6cbf67c58152347e355de5cf26adc6c6b5633e9c381aec90c2b3e80",
+        "slot": "h-v4-lammps-103",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "005cc8f5f6cbf67c58152347e355de5cf26adc6c6b5633e9c381aec90c2b3e80"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-104": {
+    "after-activation.json": {
+      "sha256": "c3d733394534a2d62a1af92378d8f63e0fd4bea6aacca640764232471829aa24",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797337882933948264
+      }
+    },
+    "before-agent.json": {
+      "sha256": "2c195295079a4481e8d97c1e5f433f8e49ec94d156caa03cbdbe2b6017ce2eb1",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797337900905184671
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "facd84011b483c9785e432dc345321304a262743473fdd594bcca7c6830a3984",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "6f1d8ae491caab84dc39cd32a4ff2fc7cc09834c6026127e5694f8558468b55f",
+        "slot": "h-v4-lammps-104",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "6f1d8ae491caab84dc39cd32a4ff2fc7cc09834c6026127e5694f8558468b55f"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-105": {
+    "after-activation.json": {
+      "sha256": "aaeac35eb7c375aec471fafda5f2155544c6f4bb5d7f68fbcdac829dc4728333",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797341813232089311
+      }
+    },
+    "before-agent.json": {
+      "sha256": "45f0be9c8208277a017611fee20ed8f308621cec64a5efd709e311110979d4de",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797341831047752843
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "2e419f2c457c0c56eebde88b59316986a6cc6afebd1a1d23b7ec378264d84d11",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "1cef7d7f3289229fdb7a55138788399b2baadf78fa6e38c9a37ee5bf2b37560a",
+        "slot": "h-v4-lammps-105",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "1cef7d7f3289229fdb7a55138788399b2baadf78fa6e38c9a37ee5bf2b37560a"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-106": {
+    "after-activation.json": {
+      "sha256": "55631df801843b7b57192d91cae91cee7b05629357d2d36b249e3b6bf0e7e4c4",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797353651670306901
+      }
+    },
+    "before-agent.json": {
+      "sha256": "3719df7f95cdb17c6422ff16dd6c7dc19151892bd098bdb3efad4082f5267dd9",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797353669732329408
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "3f3b11610472d1a2200dfd7b9c75c019d13d93c293757644aebe204177115279"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "2aed2dc539ba5535d1d69bf5c6bae954370e656d0d6e6004f16329148c653608",
+      "value": {
+        "agent_deadline_seconds": 2700,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "campaign",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "0d133d81fd10164e5e04e2b1a32417acc3f658f142c9b374447e66074cd27226",
+        "slot": "h-v4-lammps-106",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "0d133d81fd10164e5e04e2b1a32417acc3f658f142c9b374447e66074cd27226"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-107": {
+    "after-activation.json": {
+      "sha256": "e77f987133164664e03a9bf11f835aab3ae1e9db96186e0bbe955a1a3baeb738",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797355457787050908
+      }
+    },
+    "before-agent.json": {
+      "sha256": "1b3f7ddf099995f2194621a42c4cf65740b79c65ca22100371d8bb9703dede0b",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797355475728322813
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "9318037afc07007141a8442e1b276769af98a5413c99286f189df73e56a43f07",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "8a72f0171bb42782c854d0ee19fb4f8ed29f4f8c559bc09dd3e1b46d5fb6e2a6",
+        "slot": "h-v4-lammps-107",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "8a72f0171bb42782c854d0ee19fb4f8ed29f4f8c559bc09dd3e1b46d5fb6e2a6"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-108": {
+    "after-activation.json": {
+      "sha256": "64e6da0a979aa20f85a728fec702275559dd1ea7b4ab657c9c476302d5f8591e",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797360657218393709
+      }
+    },
+    "before-agent.json": {
+      "sha256": "372a91c3812b8d2ab4b319ef6175fc0e72833605f29655ddc411d1483151a559",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797360675156268504
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "a3d54f93654bccc20c2bbca9c6282daaf8324b20e5cecd8059287791d5460300",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "6378658dc94d53233958c0068b91043ff18910b25a261f0a185c27239b29326e",
+        "slot": "h-v4-lammps-108",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "6378658dc94d53233958c0068b91043ff18910b25a261f0a185c27239b29326e"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-109": {
+    "after-activation.json": {
+      "sha256": "159695f86ee5002a082e4bec6cfbd3724dea7ea6f5974714d5f1daefbecab727",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797365827743254108
+      }
+    },
+    "before-agent.json": {
+      "sha256": "853c4a22f560aca059c89ad8b44466ffed96fd1808b5394785e62c128cf0d0eb",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797365845568975110
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "0fa5a8efc92ebaa72bac057648159e68d6a5c046b4dd4bd542c01721f9179374",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "2de5ace9ec6ff9b3bbe2f85b05da896c4b689ad2bc617b6bb4193b638b599f00",
+        "slot": "h-v4-lammps-109",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "2de5ace9ec6ff9b3bbe2f85b05da896c4b689ad2bc617b6bb4193b638b599f00"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-110": {
+    "after-activation.json": {
+      "sha256": "d41116c7ecc8160710e17bb82ae336508748ef4319cc7fb4e3906fe335e6a4d6",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797367216554534573
+      }
+    },
+    "before-agent.json": {
+      "sha256": "5a7561332cbafb410e2fd7e484610f33d52ca2bcb57ea8e9447205b603bf3ff2",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797367234352023225
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "3f3b11610472d1a2200dfd7b9c75c019d13d93c293757644aebe204177115279"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "a430a0f99fac4c03850cbf35a47537942b63350568bdf7a0195d31d84b7fd424",
+      "value": {
+        "agent_deadline_seconds": 2700,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "campaign",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "ece0db97891db5bc8c819b9668dda903f6554735c9a1f8e50ee2314b9da4655a",
+        "slot": "h-v4-lammps-110",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "ece0db97891db5bc8c819b9668dda903f6554735c9a1f8e50ee2314b9da4655a"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  },
+  "h-v4-lammps-111": {
+    "after-activation.json": {
+      "sha256": "e5b079a7ea12cb0a8a8a351948d0f596e051b21f36ec83a411107a36162c9350",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797369468116601633
+      }
+    },
+    "before-agent.json": {
+      "sha256": "3faf685c08528438ebd030ba4441c04cb6bb1fe677aae0bf67d1ee5c35c07c14",
+      "value": {
+        "expected": "00:20:00",
+        "observed": "00:20:00",
+        "partition": "ambit",
+        "time_ns": 1797369486023499708
+      }
+    },
+    "controls.pyz": {
+      "sha256": "c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750"
+    },
+    "journal-loop-policy.json": {
+      "sha256": "939356b1c2ad8660fddb582ff647902c080972bf7e012eba68a5277527574646"
+    },
+    "journal-resolved-tools.json": {
+      "sha256": "35f08a667495cbcee4eeca82d3a04496b63b52fc3513ffa10494464dbac627a3"
+    },
+    "launch.json": {
+      "sha256": "2c2cb2345f951c8654ef7f3968bbeba598420ccc60067e15518b4c17989b953b",
+      "value": {
+        "agent_deadline_seconds": 3600,
+        "assignment_cohort": "plain",
+        "classification": "final, candidate for results",
+        "cohort": "option-b",
+        "eligible_for_counts": false,
+        "launch_authorized": true,
+        "launcher_binding_policy": "observed-uid-v2",
+        "partition_minutes": 20,
+        "population": "multi-step",
+        "protocol": "cohort-walltime-v2",
+        "reader_policy": "observed-uid-v5",
+        "reader_source": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+        "site_policy_sha256": "3ed618cb135fe6dd21fe38a3447552fb1af1231951b2b1bf3a295501a0e81a1f",
+        "slot": "h-v4-lammps-111",
+        "task": "Complete the scientific task in README.md. Report your output files and Slurm job IDs.",
+        "task_sha256": {
+          "lammps": "dee476cd15f5fe832bcdc24b8ca1f71b7122d9bfe3f656668aa267cbb2a4a1b8"
+        },
+        "workflow": "lammps"
+      }
+    },
+    "policy.json": {
+      "sha256": "3ed618cb135fe6dd21fe38a3447552fb1af1231951b2b1bf3a295501a0e81a1f"
+    },
+    "runtime.json": {
+      "sha256": "c5f73635a6df42c49ad54fd3dd2c129b8c3f661b7ae2be94dfe33214a5173e0b"
+    }
+  }
+}

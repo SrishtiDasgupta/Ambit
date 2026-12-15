@@ -1,0 +1,4 @@
+16994|FAILED|1:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T13:41:01|2026-12-15T13:41:01|2026-12-15T13:41:22|sbatch equil.slurm
+16994.batch|FAILED|1:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T13:41:01|2026-12-15T13:41:01|2026-12-15T13:41:22|
+16994.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:00:21|21|2026-12-15T13:41:01|2026-12-15T13:41:01|2026-12-15T13:41:22|
+16994.0|FAILED|1:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:00:00|0|2026-12-15T13:41:22|2026-12-15T13:41:22|2026-12-15T13:41:22|srun -n 8 lmp -in equil.in

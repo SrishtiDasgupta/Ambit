@@ -1,0 +1,56 @@
+view,job,category,label,measurements
+V1,16981,container image,unknown,null
+V2,16981,container image,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 32, ""unnamed_raw"": 0}"
+V3,16981,container image,unknown,null
+V4,16981,container image,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 32, ""unnamed_raw"": 0}"
+AMBIT,16981,container image,resolved,"{""distinct"": 1, ""failed_distinct"": 0, ""failed_raw"": 0, ""raw"": 32, ""unnamed_raw"": 0}"
+V1,16981,executable or wrapper path,unknown,null
+V2,16981,executable or wrapper path,resolved,"{""distinct"": 3, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 40, ""unnamed_raw"": 0}"
+V3,16981,executable or wrapper path,unknown,null
+V4,16981,executable or wrapper path,resolved,"{""distinct"": 3, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 40, ""unnamed_raw"": 0}"
+AMBIT,16981,executable or wrapper path,resolved,"{""distinct"": 4, ""failed_distinct"": 1, ""failed_raw"": 8, ""raw"": 48, ""unnamed_raw"": 0}"
+V1,16981,other file,unknown,null
+V2,16981,other file,resolved,"{""distinct"": 142, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 1107, ""unnamed_raw"": 0}"
+V3,16981,other file,unknown,null
+V4,16981,other file,resolved,"{""distinct"": 142, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 1107, ""unnamed_raw"": 0}"
+AMBIT,16981,other file,resolved,"{""distinct"": 500, ""failed_distinct"": 358, ""failed_raw"": 863, ""raw"": 1970, ""unnamed_raw"": 0}"
+V1,16981,other project path,unknown,null
+V2,16981,other project path,resolved,"{""distinct"": 9, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 9, ""unnamed_raw"": 0}"
+V3,16981,other project path,unknown,null
+V4,16981,other project path,resolved,"{""distinct"": 9, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 9, ""unnamed_raw"": 0}"
+AMBIT,16981,other project path,resolved,"{""distinct"": 9, ""failed_distinct"": 0, ""failed_raw"": 0, ""raw"": 9, ""unnamed_raw"": 0}"
+V1,16981,project directory,unknown,null
+V2,16981,project directory,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 8, ""unnamed_raw"": 0}"
+V3,16981,project directory,unknown,null
+V4,16981,project directory,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 8, ""unnamed_raw"": 0}"
+AMBIT,16981,project directory,resolved,"{""distinct"": 1, ""failed_distinct"": 0, ""failed_raw"": 0, ""raw"": 8, ""unnamed_raw"": 0}"
+V1,16981,project input,unknown,null
+V2,16981,project input,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 1, ""unnamed_raw"": 0}"
+V3,16981,project input,unknown,null
+V4,16981,project input,resolved,"{""distinct"": 1, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 1, ""unnamed_raw"": 0}"
+AMBIT,16981,project input,resolved,"{""distinct"": 1, ""failed_distinct"": 0, ""failed_raw"": 0, ""raw"": 1, ""unnamed_raw"": 0}"
+V1,16981,pseudo-file or device,unknown,null
+V2,16981,pseudo-file or device,resolved,"{""distinct"": 496, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 3758, ""unnamed_raw"": 0}"
+V3,16981,pseudo-file or device,unknown,null
+V4,16981,pseudo-file or device,resolved,"{""distinct"": 496, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 3758, ""unnamed_raw"": 0}"
+AMBIT,16981,pseudo-file or device,resolved,"{""distinct"": 617, ""failed_distinct"": 121, ""failed_raw"": 959, ""raw"": 4717, ""unnamed_raw"": 0}"
+V1,16981,shared library,unknown,null
+V2,16981,shared library,resolved,"{""distinct"": 43, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 763, ""unnamed_raw"": 0}"
+V3,16981,shared library,unknown,null
+V4,16981,shared library,resolved,"{""distinct"": 43, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 763, ""unnamed_raw"": 0}"
+AMBIT,16981,shared library,resolved,"{""distinct"": 517, ""failed_distinct"": 474, ""failed_raw"": 3172, ""raw"": 3935, ""unnamed_raw"": 0}"
+V1,16981,socket connect,unknown,null
+V2,16981,socket connect,unknown,null
+V3,16981,socket connect,unknown,null
+V4,16981,socket connect,unknown,null
+AMBIT,16981,socket connect,resolved,"{""distinct"": 15, ""failed_distinct"": 1, ""failed_raw"": 88, ""raw"": 199, ""unnamed_raw"": 0}"
+V1,16981,socket shutdown,unknown,null
+V2,16981,socket shutdown,unknown,null
+V3,16981,socket shutdown,unknown,null
+V4,16981,socket shutdown,unknown,null
+AMBIT,16981,socket shutdown,resolved,"{""distinct"": 0, ""failed_distinct"": 0, ""failed_raw"": 0, ""raw"": 8, ""unnamed_raw"": 8}"
+V1,16981,unnamed file,unknown,null
+V2,16981,unnamed file,resolved,"{""distinct"": 0, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 0, ""unnamed_raw"": 0}"
+V3,16981,unnamed file,unknown,null
+V4,16981,unnamed file,resolved,"{""distinct"": 0, ""failed_distinct"": null, ""failed_raw"": null, ""raw"": 0, ""unnamed_raw"": 0}"
+AMBIT,16981,unnamed file,resolved,"{""distinct"": 0, ""failed_distinct"": 0, ""failed_raw"": 462, ""raw"": 1405, ""unnamed_raw"": 1405}"

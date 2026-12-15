@@ -1,0 +1,8 @@
+call,image,AMBIT,V4,agreement,contradiction,no comparable claim
+chatcmpl-tool-9f99e940242dbb6f,/bin/sh,2,1,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/basename,2,1,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/dircolors,1,0,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/dirname,1,0,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/lesspipe,1,0,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/srun,1,0,0,0,1
+chatcmpl-tool-9f99e940242dbb6f,/usr/bin/stty,2,1,0,0,1

@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import json,subprocess
+        from pathlib import Path
+        result={}
+        for i in [104,107,108,111]:
+            slot=f'h-v4-lammps-{i}'
+            t=Path('/var/lib/ambit-option-b/trials')/slot
+            rows=json.loads((t/'accounting/window.json').read_bytes())['jobs']
+            src={}
+            for j in rows:
+                job=j['job']
+                q=subprocess.run(['sacct','-j',job,'--batch-script'],text=True,capture_output=True)
+                p=subprocess.run(['sacct','-nP','-j',job,'-o','JobIDRaw,SubmitLine%16384'],text=True,capture_output=True)
+                src[job]=dict(script=q.stdout,submit=p.stdout)
+            result[slot]=src
+        print(json.dumps(result))
+        PY
+      register: out
+      changed_when: false
+      no_log: true
+    - copy: {content: '{{ out.stdout }}',dest: '{{ review_temp }}/final-layout-info.json',mode: '0600'}
+      delegate_to: localhost
+      become: false

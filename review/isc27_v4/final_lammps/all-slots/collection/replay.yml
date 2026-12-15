@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Replay hash-checked inputs with frozen revision four in separate output directory
+      command:
+        argv: "{{ ['/usr/bin/python3.10','-B','/var/lib/ambit-reader-requeue-lineage-v1/replay.py',slot,'/var/lib/ambit-final-review-dec15/'+slot] + (['--snapshot','/var/lib/ambit-reader-requeue-lineage-v1/17001.scontrol'] if slot == 'h-v4-lammps-105' else []) }}"
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c}
+    - fetch:
+        src: '/var/lib/ambit-final-review-dec15/{{ slot }}/{{ item }}.json.gz'
+        dest: '{{ review_temp }}/final-reviews/{{ slot }}/{{ item }}.json.gz'
+        flat: true
+      loop: [answers,metrics,job-graph,provenance,reader,window,science]

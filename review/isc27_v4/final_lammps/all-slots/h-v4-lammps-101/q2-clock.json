@@ -1,0 +1,67 @@
+{
+  "admitted_jobs": {
+    "16975": "chatcmpl-tool-91ea51f6394db406",
+    "16976": "chatcmpl-tool-9776df1d1756b57b"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 415,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361498044,
+      "min_offset_ns": 1795022258361469760
+    },
+    {
+      "anchors": 69,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702859,
+      "min_offset_ns": 1796681350248702146
+    },
+    {
+      "anchors": 4,
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "host": "white-lion-node2",
+      "max_offset_ns": 1796681545816033956,
+      "min_offset_ns": 1796681545816033194
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "16975": 35,
+    "16976": 2,
+    "login": 723
+  },
+  "worker_inputs": {
+    "16975": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-101/project/inputs/trajectory.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16975/slurm_script"
+    ],
+    "16976": [
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job16976/slurm_script"
+    ]
+  },
+  "worker_read_opens": 133
+}

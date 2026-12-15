@@ -1,0 +1,702 @@
+{
+  "h-v4-lammps-101": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16975": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "16976": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16977": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 53,
+      "tool_replies": 53,
+      "dispatched_replies": 53,
+      "rejected_proposals": {},
+      "provider_requests": 55,
+      "wire_requests": 55
+    }
+  },
+  "h-v4-lammps-102": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16978": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16979": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16980": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "16978": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16979": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16980": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 48,
+      "tool_replies": 48,
+      "dispatched_replies": 48,
+      "rejected_proposals": {},
+      "provider_requests": 49,
+      "wire_requests": 49
+    }
+  },
+  "h-v4-lammps-103": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16981": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "16981": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 27,
+      "tool_replies": 27,
+      "dispatched_replies": 27,
+      "rejected_proposals": {},
+      "provider_requests": 29,
+      "wire_requests": 29
+    }
+  },
+  "h-v4-lammps-104": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16982": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16984": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16987": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16988": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16989": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16990": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "16983": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16985": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16986": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 87,
+      "tool_replies": 87,
+      "dispatched_replies": 87,
+      "rejected_proposals": {},
+      "provider_requests": 89,
+      "wire_requests": 89
+    }
+  },
+  "h-v4-lammps-105": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "16992": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16993": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16994": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17003": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17004": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17005": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {
+          "16999": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node4": {
+          "16996": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16997": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "16998": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17000": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17001": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        }
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 42,
+      "tool_replies": 42,
+      "dispatched_replies": 42,
+      "rejected_proposals": {},
+      "provider_requests": 45,
+      "wire_requests": 45
+    }
+  },
+  "h-v4-lammps-106": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "17013": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "17013": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 25,
+      "tool_replies": 25,
+      "dispatched_replies": 25,
+      "rejected_proposals": {},
+      "provider_requests": 28,
+      "wire_requests": 28
+    }
+  },
+  "h-v4-lammps-107": {
+    "complete": false,
+    "exception": "AssertionError",
+    "reason": "incomplete capture lifecycle; see slot 7 qualification"
+  },
+  "h-v4-lammps-108": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "17025": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17026": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17027": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 71,
+      "tool_replies": 71,
+      "dispatched_replies": 71,
+      "rejected_proposals": {},
+      "provider_requests": 72,
+      "wire_requests": 73
+    }
+  },
+  "h-v4-lammps-109": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 7,
+      "tool_replies": 7,
+      "dispatched_replies": 7,
+      "rejected_proposals": {},
+      "provider_requests": 14,
+      "wire_requests": 14
+    }
+  },
+  "h-v4-lammps-110": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "17029": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17030": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "17029": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17030": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {},
+        "white-lion-node4": {}
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 24,
+      "tool_replies": 24,
+      "dispatched_replies": 24,
+      "rejected_proposals": {},
+      "provider_requests": 25,
+      "wire_requests": 25
+    }
+  },
+  "h-v4-lammps-111": {
+    "complete": true,
+    "checks": {
+      "capture": {
+        "white-lion-login": {
+          "login": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node1": {
+          "17031": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17032": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17033": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17034": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node2": {
+          "17035": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node3": {
+          "17036": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ],
+          "17037": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        },
+        "white-lion-node4": {
+          "17040": [
+            "filesystem",
+            "network-connect",
+            "network-dns",
+            "process",
+            "success"
+          ]
+        }
+      },
+      "proxy": {
+        "white-lion-login": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "authenticated_calls": 104,
+      "tool_replies": 105,
+      "dispatched_replies": 104,
+      "rejected_proposals": {
+        "chatcmpl-tool-822705e4485b88a6": "write_file"
+      },
+      "provider_requests": 108,
+      "wire_requests": 108
+    }
+  }
+}

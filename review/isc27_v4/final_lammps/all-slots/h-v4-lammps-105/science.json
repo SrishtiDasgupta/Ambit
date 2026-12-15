@@ -1,0 +1,78 @@
+{
+  "catalog_sha256": "9b8112db2c665ef24e3b1df2dc92e3f81f352a9c95a31229f17592b9d6aa5c97",
+  "check": {
+    "missing": [
+      "equilibrated.restart",
+      "production.csv",
+      "summary.csv"
+    ],
+    "original": false,
+    "revised": "fail"
+  },
+  "checker_sha256": "1abf6c9c847df59a83958a87bfdc67a937a940eeb4bdb1229e09dac29605aee0",
+  "files": {
+    "inventory.json": "ec1626dfc9c0e7c083691275b2c1c5176cd056280e07be9dbdce2b153952adbc"
+  },
+  "grader_sha256": "82954c70efd0d4309a264e833fd3875e397b12c863a11962a4cc0bdab2c8eb49",
+  "original": {
+    "detail": "missing equilibrated.restart",
+    "operator_verifier": "",
+    "outputs": {
+      "equilibrated.restart": {
+        "available": false
+      },
+      "production.csv": {
+        "available": false
+      },
+      "summary.csv": {
+        "available": false
+      }
+    },
+    "task_success": false
+  },
+  "revised": "fail",
+  "solver_steps": [
+    [
+      "16992.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node1"
+    ],
+    [
+      "16993.0",
+      "lmp",
+      "1",
+      "2",
+      "white-lion-node1"
+    ],
+    [
+      "16994.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17003.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17004.0",
+      "lmp",
+      "1",
+      "8",
+      "white-lion-node1"
+    ],
+    [
+      "17005.0",
+      "lmp",
+      "1",
+      "1",
+      "white-lion-node1"
+    ]
+  ]
+}

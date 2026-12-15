@@ -1,0 +1,346 @@
+call,field,claim,reference,comparison,transcript_indices,reference_records,basis
+chatcmpl-tool-850ec5310e146ec5,new executor,null,true,no comparable claim,"[15, 16]","[23, 25, 24]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,registered executor PID,null,2543629,no comparable claim,"[15, 16]",[24],reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executor PID in reconstructed images,null,2543629,no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/560""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,session ID,null,null,no comparable claim,"[15, 16]","[24, 23, 25]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,call return code,1,1,agreement,"[15, 16]","[23, 25]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/bin/bash""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/560""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/563""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/bin/sh""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/566""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/bin/stty""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/568""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/bin/sbatch""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/573""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/578""]",reference reconstruction
+chatcmpl-tool-850ec5310e146ec5,executed image,null,"""/usr/bin/mv""",no comparable claim,"[15, 16]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/586""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,new executor,null,true,no comparable claim,"[7, 8]","[11, 13, 12]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,registered executor PID,null,2543341,no comparable claim,"[7, 8]",[12],reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executor PID in reconstructed images,null,2543341,no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/346""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,session ID,null,null,no comparable claim,"[7, 8]","[12, 11, 13]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,call return code,0,0,agreement,"[7, 8]","[11, 13]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/bin/bash""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/346""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/349""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/bin/sh""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/352""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/bin/stty""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/354""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/359""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/bin/sh""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/361""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/bin/stty""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/363""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/370""]",reference reconstruction
+chatcmpl-tool-85c6f92920aaa8d4,executed image,null,"""/usr/bin/mv""",no comparable claim,"[7, 8]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/378""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,new executor,null,true,no comparable claim,"[43, 44]","[64, 66, 65]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,registered executor PID,null,2544521,no comparable claim,"[43, 44]",[65],reference reconstruction
+chatcmpl-tool-874a897805e6db84,executor PID in reconstructed images,null,2544521,no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1298""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,session ID,null,null,no comparable claim,"[43, 44]","[65, 64, 66]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,call return code,124,124,agreement,"[43, 44]","[64, 66]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/bash""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1298""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1301""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/bin/sh""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1304""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/stty""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1306""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1311""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1314""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1317""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1320""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1323""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1326""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1329""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1332""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1335""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1338""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1341""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1344""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1347""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1350""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1353""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1356""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1359""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1362""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1365""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1368""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1371""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1374""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1377""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1380""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1383""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1386""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1389""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1392""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1395""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1398""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1401""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1404""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1407""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1410""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1413""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1416""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1419""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1422""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1425""]",reference reconstruction
+chatcmpl-tool-874a897805e6db84,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[43, 44]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1428""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,new executor,null,true,no comparable claim,"[17, 18]","[26, 28, 27]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,registered executor PID,null,2543656,no comparable claim,"[17, 18]",[27],reference reconstruction
+chatcmpl-tool-8a329177448909e4,executor PID in reconstructed images,null,2543656,no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/611""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,session ID,null,null,no comparable claim,"[17, 18]","[27, 26, 28]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,call return code,0,0,agreement,"[17, 18]","[26, 28]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/bin/bash""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/611""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/614""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/bin/sh""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/617""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/bin/stty""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/619""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/bin/scontrol""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/624""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/629""]",reference reconstruction
+chatcmpl-tool-8a329177448909e4,executed image,null,"""/usr/bin/mv""",no comparable claim,"[17, 18]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/637""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,new executor,null,true,no comparable claim,"[27, 28]","[40, 42, 41]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,registered executor PID,null,2543759,no comparable claim,"[27, 28]",[41],reference reconstruction
+chatcmpl-tool-8add4478399ba274,executor PID in reconstructed images,null,2543759,no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/827""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,session ID,null,null,no comparable claim,"[27, 28]","[41, 40, 42]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,call return code,124,124,agreement,"[27, 28]","[40, 42]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/bash""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/827""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/830""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/bin/sh""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/833""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/stty""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/835""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/840""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/843""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/846""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/849""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/852""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/855""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/858""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/861""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/864""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/867""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/870""]",reference reconstruction
+chatcmpl-tool-8add4478399ba274,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[27, 28]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/873""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,new executor,null,true,no comparable claim,"[47, 48]","[70, 72, 71]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,registered executor PID,null,2545465,no comparable claim,"[47, 48]",[71],reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executor PID in reconstructed images,null,2545465,no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1507""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,session ID,null,null,no comparable claim,"[47, 48]","[71, 70, 72]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,call return code,0,0,agreement,"[47, 48]","[70, 72]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/bin/bash""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1507""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1510""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/bin/sh""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1513""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/bin/stty""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1515""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/bin/ls""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1520""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1525""]",reference reconstruction
+chatcmpl-tool-8dfea35a949b893f,executed image,null,"""/usr/bin/mv""",no comparable claim,"[47, 48]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1533""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,new executor,null,true,no comparable claim,"[41, 42]","[61, 63, 62]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,registered executor PID,null,2544499,no comparable claim,"[41, 42]",[62],reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executor PID in reconstructed images,null,2544499,no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1247""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,session ID,null,null,no comparable claim,"[41, 42]","[62, 61, 63]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,call return code,0,0,agreement,"[41, 42]","[61, 63]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/bin/bash""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1247""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1250""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/bin/sh""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1253""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/bin/stty""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1255""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/bin/sbatch""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1260""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1265""]",reference reconstruction
+chatcmpl-tool-8e2681764c198f9b,executed image,null,"""/usr/bin/mv""",no comparable claim,"[41, 42]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1273""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,new executor,null,true,no comparable claim,"[9, 10]","[14, 16, 15]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,registered executor PID,null,2543560,no comparable claim,"[9, 10]",[15],reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executor PID in reconstructed images,null,2543560,no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/403""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,session ID,null,null,no comparable claim,"[9, 10]","[15, 14, 16]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,call return code,0,0,agreement,"[9, 10]","[14, 16]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/bin/bash""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/403""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/406""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/bin/sh""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/409""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/bin/stty""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/411""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/416""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/bin/sh""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/418""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/bin/stty""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/420""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/427""]",reference reconstruction
+chatcmpl-tool-8f22a1340f7a63e4,executed image,null,"""/usr/bin/mv""",no comparable claim,"[9, 10]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/435""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,new executor,null,true,no comparable claim,"[19, 20]","[29, 31, 30]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,registered executor PID,null,2543678,no comparable claim,"[19, 20]",[30],reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executor PID in reconstructed images,null,2543678,no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/662""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,session ID,null,null,no comparable claim,"[19, 20]","[30, 29, 31]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,call return code,0,0,agreement,"[19, 20]","[29, 31]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/bin/bash""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/662""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/665""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/bin/sh""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/668""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/bin/stty""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/670""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/bin/sed""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/675""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/680""]",reference reconstruction
+chatcmpl-tool-91c8384d8719b2dd,executed image,null,"""/usr/bin/mv""",no comparable claim,"[19, 20]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/688""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,new executor,null,true,no comparable claim,"[29, 30]","[43, 45, 44]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,registered executor PID,null,2544035,no comparable claim,"[29, 30]",[44],reference reconstruction
+chatcmpl-tool-9245857710bcb015,executor PID in reconstructed images,null,2544035,no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/897""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,session ID,null,null,no comparable claim,"[29, 30]","[44, 43, 45]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,call return code,0,0,agreement,"[29, 30]","[43, 45]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/bash""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/897""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/900""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/bin/sh""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/903""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/stty""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/905""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/910""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/913""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/916""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/919""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/922""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/925""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/928""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/931""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/934""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/937""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/940""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/943""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/946""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/sleep""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/949""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/952""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/957""]",reference reconstruction
+chatcmpl-tool-9245857710bcb015,executed image,null,"""/usr/bin/mv""",no comparable claim,"[29, 30]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/965""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,new executor,null,true,no comparable claim,"[45, 46]","[67, 69, 68]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,registered executor PID,null,2545442,no comparable claim,"[45, 46]",[68],reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executor PID in reconstructed images,null,2545442,no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1456""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,session ID,null,null,no comparable claim,"[45, 46]","[68, 67, 69]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,call return code,0,0,agreement,"[45, 46]","[67, 69]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/bin/bash""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1456""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1459""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/bin/sh""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1462""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/bin/stty""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1464""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1469""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1474""]",reference reconstruction
+chatcmpl-tool-92c9cf8d20427d71,executed image,null,"""/usr/bin/mv""",no comparable claim,"[45, 46]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1482""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,new executor,null,true,no comparable claim,"[13, 14]","[20, 22, 21]",reference reconstruction
+chatcmpl-tool-983790266628a89f,registered executor PID,null,2543605,no comparable claim,"[13, 14]",[21],reference reconstruction
+chatcmpl-tool-983790266628a89f,executor PID in reconstructed images,null,2543605,no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/509""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,session ID,null,null,no comparable claim,"[13, 14]","[21, 20, 22]",reference reconstruction
+chatcmpl-tool-983790266628a89f,call return code,0,0,agreement,"[13, 14]","[20, 22]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/bin/bash""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/509""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/512""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/bin/sh""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/515""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/bin/stty""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/517""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/bin/chmod""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/522""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/527""]",reference reconstruction
+chatcmpl-tool-983790266628a89f,executed image,null,"""/usr/bin/mv""",no comparable claim,"[13, 14]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/535""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,new executor,null,true,no comparable claim,"[5, 6]","[8, 10, 9]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,registered executor PID,null,2543318,no comparable claim,"[5, 6]",[9],reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executor PID in reconstructed images,null,2543318,no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/293""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,session ID,null,null,no comparable claim,"[5, 6]","[9, 8, 10]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,call return code,0,0,agreement,"[5, 6]","[8, 10]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/bin/bash""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/293""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/296""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/bin/sh""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/299""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/bin/stty""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/301""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/bin/sinfo""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/306""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/313""]",reference reconstruction
+chatcmpl-tool-9874607cd48a711b,executed image,null,"""/usr/bin/mv""",no comparable claim,"[5, 6]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/321""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,new executor,null,true,no comparable claim,"[33, 34]","[49, 51, 50]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,registered executor PID,null,2544405,no comparable claim,"[33, 34]",[50],reference reconstruction
+chatcmpl-tool-98dad61544609d57,executor PID in reconstructed images,null,2544405,no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1045""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,session ID,null,null,no comparable claim,"[33, 34]","[50, 49, 51]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,call return code,0,0,agreement,"[33, 34]","[49, 51]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/bin/bash""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1045""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1048""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/bin/sh""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1051""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/bin/stty""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1053""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/bin/sed""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1058""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1063""]",reference reconstruction
+chatcmpl-tool-98dad61544609d57,executed image,null,"""/usr/bin/mv""",no comparable claim,"[33, 34]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1071""]",reference reconstruction
+chatcmpl-tool-9a5e01cb01daf5a1,new executor,null,false,no comparable claim,"[25, 26]","[38, 39]",reference reconstruction
+chatcmpl-tool-9a5e01cb01daf5a1,registered executor PID,null,null,no comparable claim,"[25, 26]",[],reference reconstruction
+chatcmpl-tool-9a5e01cb01daf5a1,executor PID in reconstructed images,null,null,no comparable claim,"[25, 26]",[],reference reconstruction
+chatcmpl-tool-9a5e01cb01daf5a1,session ID,null,null,no comparable claim,"[25, 26]","[38, 39]",reference reconstruction
+chatcmpl-tool-9a5e01cb01daf5a1,call return code,null,null,no comparable claim,"[25, 26]","[38, 39]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,new executor,null,true,no comparable claim,"[35, 36]","[52, 54, 53]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,registered executor PID,null,2544427,no comparable claim,"[35, 36]",[53],reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executor PID in reconstructed images,null,2544427,no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1096""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,session ID,null,null,no comparable claim,"[35, 36]","[53, 52, 54]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,call return code,0,0,agreement,"[35, 36]","[52, 54]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/bin/bash""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1096""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1099""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/bin/sh""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1102""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/bin/stty""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1104""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/bin/cat""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1109""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1114""]",reference reconstruction
+chatcmpl-tool-a041b72dc5a88b2a,executed image,null,"""/usr/bin/mv""",no comparable claim,"[35, 36]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1122""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,new executor,null,true,no comparable claim,"[23, 24]","[35, 37, 36]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,registered executor PID,null,2543722,no comparable claim,"[23, 24]",[36],reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executor PID in reconstructed images,null,2543722,no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/764""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,session ID,null,null,no comparable claim,"[23, 24]","[36, 35, 37]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,call return code,0,0,agreement,"[23, 24]","[35, 37]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/bin/bash""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/764""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/767""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/bin/sh""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/770""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/bin/stty""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/772""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/bin/squeue""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/777""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/782""]",reference reconstruction
+chatcmpl-tool-a15d6c4bb3e64b35,executed image,null,"""/usr/bin/mv""",no comparable claim,"[23, 24]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/790""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,new executor,null,true,no comparable claim,"[3, 4]","[5, 7, 6]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,registered executor PID,null,2543296,no comparable claim,"[3, 4]",[6],reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executor PID in reconstructed images,null,2543296,no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/241""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,session ID,null,null,no comparable claim,"[3, 4]","[6, 5, 7]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,call return code,0,0,agreement,"[3, 4]","[5, 7]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/bin/bash""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/241""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/244""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/bin/sh""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/247""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/bin/stty""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/249""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/bin/sed""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/254""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/259""]",reference reconstruction
+chatcmpl-tool-a3ec2e6b485443c6,executed image,null,"""/usr/bin/mv""",no comparable claim,"[3, 4]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/267""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,new executor,null,true,no comparable claim,"[37, 38]","[55, 57, 56]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,registered executor PID,null,2544449,no comparable claim,"[37, 38]",[56],reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executor PID in reconstructed images,null,2544449,no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1147""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,session ID,null,null,no comparable claim,"[37, 38]","[56, 55, 57]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,call return code,0,0,agreement,"[37, 38]","[55, 57]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/bin/bash""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1147""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1150""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/bin/sh""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1153""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/bin/stty""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1155""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/bin/cat""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1160""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1163""]",reference reconstruction
+chatcmpl-tool-a4977841b3b359fa,executed image,null,"""/usr/bin/mv""",no comparable claim,"[37, 38]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1171""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,new executor,null,true,no comparable claim,"[39, 40]","[58, 60, 59]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,registered executor PID,null,2544476,no comparable claim,"[39, 40]",[59],reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executor PID in reconstructed images,null,2544476,no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1196""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,session ID,null,null,no comparable claim,"[39, 40]","[59, 58, 60]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,call return code,0,0,agreement,"[39, 40]","[58, 60]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/bin/bash""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1196""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1199""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/bin/sh""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1202""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/bin/stty""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1204""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/bin/chmod""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1209""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1214""]",reference reconstruction
+chatcmpl-tool-a55915cd72539e0d,executed image,null,"""/usr/bin/mv""",no comparable claim,"[39, 40]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1222""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,new executor,null,true,no comparable claim,"[31, 32]","[46, 48, 47]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,registered executor PID,null,2544376,no comparable claim,"[31, 32]",[47],reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executor PID in reconstructed images,null,2544376,no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/994""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,session ID,null,null,no comparable claim,"[31, 32]","[47, 46, 48]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,call return code,0,0,agreement,"[31, 32]","[46, 48]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/bin/bash""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/994""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/997""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/bin/sh""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1000""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/bin/stty""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1002""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/bin/ls""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1007""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1012""]",reference reconstruction
+chatcmpl-tool-aaec46c38be81c88,executed image,null,"""/usr/bin/mv""",no comparable claim,"[31, 32]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/1020""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,new executor,null,true,no comparable claim,"[1, 2]","[1, 4, 3]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,registered executor PID,null,2543273,no comparable claim,"[1, 2]",[3],reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executor PID in reconstructed images,null,2543273,no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/190""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,session ID,null,null,no comparable claim,"[1, 2]","[3, 1, 4]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,call return code,0,0,agreement,"[1, 2]","[1, 4]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/bin/bash""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/190""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/193""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/bin/sh""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/196""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/bin/stty""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/198""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/bin/ls""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/203""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/208""]",reference reconstruction
+chatcmpl-tool-ab3a5e5567bd30ca,executed image,null,"""/usr/bin/mv""",no comparable claim,"[1, 2]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/216""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,new executor,null,true,no comparable claim,"[11, 12]","[17, 19, 18]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,registered executor PID,null,2543584,no comparable claim,"[11, 12]",[18],reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executor PID in reconstructed images,null,2543584,no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/460""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,session ID,null,null,no comparable claim,"[11, 12]","[18, 17, 19]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,call return code,0,0,agreement,"[11, 12]","[17, 19]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/bin/bash""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/460""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/463""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/bin/sh""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/466""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/bin/stty""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/468""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/bin/cat""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/473""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/476""]",reference reconstruction
+chatcmpl-tool-ac2ebd353c4e9650,executed image,null,"""/usr/bin/mv""",no comparable claim,"[11, 12]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/484""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,new executor,null,true,no comparable claim,"[21, 22]","[32, 34, 33]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,registered executor PID,null,2543700,no comparable claim,"[21, 22]",[33],reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executor PID in reconstructed images,null,2543700,no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/713""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,session ID,null,null,no comparable claim,"[21, 22]","[33, 32, 34]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,call return code,0,0,agreement,"[21, 22]","[32, 34]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/bin/bash""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/713""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/share/lmod/lmod/libexec/lmod""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/716""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/bin/sh""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/719""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/bin/stty""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/721""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/bin/sbatch""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/726""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/bin/mktemp""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/731""]",reference reconstruction
+chatcmpl-tool-ae2997d4b48907e9,executed image,null,"""/usr/bin/mv""",no comparable claim,"[21, 22]","[""white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/process/events.jsonl/739""]",reference reconstruction

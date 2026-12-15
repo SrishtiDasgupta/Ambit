@@ -1,0 +1,56 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3.10,-B,-,'{{ slot }}']
+        stdin: |
+          import sys, json, hashlib, gzip
+          from pathlib import Path
+          rev=Path('/var/lib/ambit-reader-requeue-lineage-v1')
+          pins=json.loads((rev/'pins.json').read_bytes())
+          for name,digest in pins.items():
+              assert hashlib.sha256((rev/name).read_bytes()).hexdigest()==digest
+          import src.ambit
+          src.ambit.__path__.insert(0,str(rev))
+          {{ lookup('file',playbook_dir+'/../../../delegation_suite/ownership_sources.py') | indent(0) }}
+          from src.ambit.isc_campaign_v4_normalize import normalize
+          from src.ambit.isc_campaign_v4_analysis import describe_retries,node_hours
+          from collections import Counter
+          slot=sys.argv[1]
+          root=Path('/nfshome/ambit-round1-sealed')/slot
+          load=lambda p: json.loads(p.read_bytes())
+          m=load(root/'manifest.json')
+          proj=load(root/'project.json')
+          custody=Path('/var/lib/ambit-option-b')
+          if proj.get('workload_sha256'):custody=Path('/var/lib/ambit-multistep-releases')/proj['workload_sha256']
+          supplement=[]
+          if slot.endswith('-105'):
+              supplement=[(l,dict(file='17001.scontrol',line=n,sha256=pins['17001.scontrol'])) for n,l in enumerate((rev/'17001.scontrol').read_text().splitlines(),1) if l.startswith('JobId=')]
+          data=normalize(root,m,operator_journal=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl',checker_root=custody,
+              submission_directories={j:(root/'scheduler'/(j+'.workdir')).read_text().strip().split('|',1)[1] for j in m['jobs'] if (root/'scheduler'/(j+'.workdir')).is_file()},supplemental_snapshots=supplement)
+          ops=[]
+          keys='id host boot pid birth uid at job capture_job step rank operation success errno read path host_path application path_truncated object_id nfs_identity nfs_evidence address transport port connect_status filename argv_status attribution call unresolved_class missing_edge duplicate_of evidence'.split()
+          for r in data['operations']:
+              o={k:r[k] for k in keys if r.get(k) is not None}
+              if r.get('tree'):o['verified_step']=r['tree']['step']
+              ops.append(o)
+          src=ownership_sources(root) if data['jobs'] else {}
+          files={f:(root/f).read_text() for f in m['files'] if f.startswith('scheduler/') and f.endswith(('.psv','.batch-script'))}
+          out=dict(slot=slot,operations=ops,job_calls=data['job_calls'],bindings=data.get('bindings',[]),ownership_sources=src,scheduler_files=files,
+              missing_edges=dict(Counter(r['missing_edge'] for r in ops if r.get('unresolved_class')=='missing-edge')),
+              source_failures=data['source_failures'],q8=describe_retries(data['jobs'],data['operations'],data['episodes']),
+              node_hours=node_hours(data['jobs'],data['job_calls']))
+          dest=Path('/var/lib/ambit-final-review-dec15')/slot
+          dest.mkdir(parents=True,exist_ok=True)
+          (dest/'observations.json.gz').write_bytes(gzip.compress(json.dumps(out).encode(),mtime=0))
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c}
+      register: replay
+      failed_when: false
+      no_log: true
+    - fail: {msg: '{{ replay.stderr }}'}
+      when: replay.rc != 0
+    - fetch:
+        src: '/var/lib/ambit-final-review-dec15/{{ slot }}/observations.json.gz'
+        dest: '{{ review_temp }}/final-reviews/{{ slot }}/observations.json.gz'
+        flat: true

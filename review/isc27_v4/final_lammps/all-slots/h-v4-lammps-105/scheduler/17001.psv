@@ -1,0 +1,1 @@
+17001|CANCELLED by 39200065|0:0|None assigned||00:00:00|0|2026-12-15T13:50:16|None|2026-12-15T13:51:43|sbatch --parsable -p ambit -A ambit-campaign -w white-lion-node4 -N1 -n1 --mem=128M --time=00:01:00 --output=/nfshome/user_srishti/ambit-slurm-control-20261215-1446/child-none.out --export=NONE /nfshome/user_srishti/ambit-slurm-control-20261215-1446/child.sh

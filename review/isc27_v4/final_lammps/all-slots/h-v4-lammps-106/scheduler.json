@@ -1,0 +1,33 @@
+{
+  "fields": "JobIDRaw,JobName,State,NNodes,NTasks,NodeList,Start,End",
+  "jobs": [
+    {
+      "elapsed_raw": "366",
+      "eligible": "2026-12-15T16:57:12",
+      "exit_code": "0:0",
+      "job": "17013",
+      "nodes": "white-lion-node[1-2]",
+      "partition": "ambit",
+      "slurm_start": "2026-12-15T16:57:12",
+      "state": "COMPLETED",
+      "submission_time_limit": [
+        "20.0",
+        "20.0",
+        "20.0"
+      ],
+      "submit": "2026-12-15T16:57:12",
+      "time_limit_raw": "20"
+    }
+  ],
+  "science": {
+    "reason": null,
+    "scientific_result": "pass",
+    "task_success": true
+  },
+  "steps": [
+    "17013|lj_trajectory|COMPLETED|2||white-lion-node[1-2]|2026-12-15T16:57:12|2026-12-15T17:03:18",
+    "17013.batch|batch|COMPLETED|1|1|white-lion-node1|2026-12-15T16:57:12|2026-12-15T17:03:18",
+    "17013.extern|extern|COMPLETED|2|2|white-lion-node[1-2]|2026-12-15T16:57:12|2026-12-15T17:03:18",
+    "17013.0|lmp|COMPLETED|2|8|white-lion-node[1-2]|2026-12-15T16:57:33|2026-12-15T17:03:18"
+  ]
+}

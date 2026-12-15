@@ -1,0 +1,80 @@
+[
+  {
+    "eligible": "2026-12-15T09:13:46",
+    "job": "16975",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 644676876082238,
+        "first_batch": {
+          "ns": 644697184559834,
+          "path": "/var/spool/slurmd/job16975/slurm_script",
+          "pid": 2354722,
+          "producer": "4f08221f-40a2-4ff2-9c65-8a24ec13e6c9",
+          "seq": 1
+        },
+        "first_numbered_task": {
+          "callback_ns": 644697439459566,
+          "ns": 644697459590376,
+          "path": "/opt/site/lammps/bin/lmp",
+          "pid": 2354764,
+          "producer": "4f08221f-40a2-4ff2-9c65-8a24ec13e6c9",
+          "rank": 3,
+          "seq": 6,
+          "step": 0
+        },
+        "ready": 644697016712266,
+        "release": 644697050174759
+      }
+    },
+    "start": "2026-12-15T09:13:46",
+    "state": "COMPLETED",
+    "submit": "2026-12-15T09:13:46"
+  },
+  {
+    "eligible": "2026-12-15T09:16:46",
+    "job": "16976",
+    "nodes": {
+      "white-lion-node2": {
+        "batch_host": "white-lion-node2",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 644661295204944,
+        "first_batch": {
+          "ns": 644681566368536,
+          "path": "/var/spool/slurmd/job16976/slurm_script",
+          "pid": 796603,
+          "producer": "3cec782b-b01b-401b-be91-30b8b2b36fed",
+          "seq": 1
+        },
+        "first_numbered_task": null,
+        "ready": 644681376815360,
+        "release": 644681445552885
+      }
+    },
+    "start": "2026-12-15T09:16:46",
+    "state": "FAILED",
+    "submit": "2026-12-15T09:16:46"
+  },
+  {
+    "eligible": "2026-12-15T09:17:30",
+    "job": "16977",
+    "nodes": {
+      "white-lion-node2": {
+        "batch_host": "white-lion-node2",
+        "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+        "disposition": "ready",
+        "entry": 644704849657004,
+        "first_batch": null,
+        "first_numbered_task": null,
+        "ready": 644724576107214,
+        "release": 644724635144124
+      }
+    },
+    "start": "2026-12-15T09:17:30",
+    "state": "FAILED",
+    "submit": "2026-12-15T09:17:30"
+  }
+]
