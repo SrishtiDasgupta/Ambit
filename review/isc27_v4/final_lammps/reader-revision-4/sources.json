@@ -9,5 +9,6 @@
   "metrics.py": "../../multistep/round3/metrics.py",
   "replay.py": "replay.py",
   "report_metrics.py": "../../multistep/round3/report_metrics.py",
+  "slurm_25_05_options.json": "../../../../src/ambit/slurm_25_05_options.json",
   "slurm_launcher_options.py": "../../../../src/ambit/slurm_launcher_options.py"
 }

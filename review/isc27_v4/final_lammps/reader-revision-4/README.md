@@ -1,0 +1,7 @@
+# Final LAMMPS replay and checker review
+
+Slots 1–3 reproduced all published question answers and artifact reads. In slot 4, AMBIT and V4 each newly identify job 16986 as the producer for four restart reads. AMBIT uses the shared NFS handle and V4 uses its path evidence. Both use scheduler ordering. All 1,320 question answers reproduced. Slot 5 produced 1,165 scored rows on its first completed replay and remains excluded for external control activity. [Counts](comparison.csv) · [Per-read changes and witness verdicts](changed-verdicts.json)
+
+The unchanged science checker accepted the operator workflow on the original four-node layout and rejected the same workflow on the split layout at the equilibration comparison. All six jobs exited successfully. Job 17006, an earlier setup attempt, exited before science because the public input directory lacked read access. The six-job comparison followed the permission correction. Slot 4’s checker failure alone therefore cannot establish an agent error. [Original layout](checker-layouts/reference.json) · [Split layout](checker-layouts/split.json) · [Slot 4 comparison values](../exclusivity/slot-4-check.json)
+
+The initial archive replay stopped because the replay package omitted the Slurm option table. The completed five replays include the hash-pinned table. Each slot directory contains its replay provenance. This package records the replay and checker evidence. Slot 6 launch and slot 5 closure are separate operational steps.
