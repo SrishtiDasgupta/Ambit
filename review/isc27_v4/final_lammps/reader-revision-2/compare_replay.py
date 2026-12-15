@@ -1,0 +1,75 @@
+"""Publish the final Q3 overlay and compare every component with the original package."""
+import base64
+import csv
+import gzip
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+import sys
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parents[1] / 'delegation_suite'))
+from adjudicate import compare
+from component_report import component_rows, corroborated_owners
+
+
+def table(path, columns, rows):
+    with path.open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(columns)
+        writer.writerows(rows)
+
+
+def run(package, encoded, out):
+    def previous(name):
+        return [r for r in map(json.loads,gzip.open(package/name,'rt')) if r['question']=='Q3']
+
+    out.mkdir(parents=True,exist_ok=True)
+    before = previous('answers.jsonl.gz')
+    compressed = base64.b64decode(encoded.read_bytes(),validate=True)
+    after = json.loads(gzip.decompress(compressed))
+    if [(r['unit'],r['view']) for r in before] != [(r['unit'],r['view']) for r in after]:
+        raise ValueError('Replay denominator differs')
+    original = previous('review-components.jsonl.gz')
+    sources=json.loads((package/'component-ownership-sources.json').read_bytes())
+    # Keep the allocation witnesses from every question, including Q7.
+    prior_ledger=list(map(json.loads,gzip.open(package/'independent-checks.jsonl.gz','rt')))
+    owners=corroborated_owners(prior_ledger,sources)
+    jobs={j['job'] for j in json.loads((package/'window.json').read_bytes())['jobs']}
+    adjudicated=compare(after,owners)
+    revised=list(component_rows(adjudicated,jobs,owners))
+    def verdicts(components,ledger):
+        result={(r['view'],r['unit'][0],r['component']):r['outcome'] for r in components}
+        for r in ledger:
+            if r['question']=='Q3':
+                result[r['view'],r['unit'][0],'whole answer']=r['adjudication']
+                result[r['view'],r['unit'][0],'agreement']=r['agreement']
+        return result
+    old,new=verdicts(original,prior_ledger),verdicts(revised,adjudicated)
+    changes=[]
+    counts=Counter()
+    for key in sorted(old.keys() | new.keys()):
+        left,right=old.get(key,'absent'),new.get(key,'absent')
+        counts[key[0],key[2],left,'before']+=1
+        counts[key[0],key[2],right,'after']+=1
+        if left!=right:
+            changes.append((*key,left,right))
+    table(out/'changed-verdicts.csv',['view','call','component','before','after'],changes)
+    table(out/'counts.csv',['view','component','verdict','before','after'],
+          ((*key,counts[key+('before',)],counts[key+('after',)]) for key in sorted({k[:3] for k in counts})))
+    (out/'q3-answers.json.gz').write_bytes(compressed)
+    (out/'q3-components.json.gz').write_bytes(gzip.compress(json.dumps(revised).encode(),mtime=0))
+    pins={'slot':package.name,'reader_freeze':'ac01804b','base_normalizer':'65c8bdfe',
+          'inputs':{},'outputs':{}}
+    for path in (package/'packet.json',package/'answers.jsonl.gz',package/'review-components.jsonl.gz',
+                 package/'independent-checks.jsonl.gz',package/'window.json',package/'component-ownership-sources.json',
+                 here/'overlay.json'):
+        pins['inputs'][path.name]=hashlib.sha256(path.read_bytes()).hexdigest()
+    for name in ('q3-answers.json.gz','q3-components.json.gz','counts.csv','changed-verdicts.csv'):
+        pins['outputs'][name]=hashlib.sha256((out/name).read_bytes()).hexdigest()
+    (out/'provenance.json').write_text(json.dumps(pins,indent=2)+'\n')
+
+
+if __name__=='__main__':
+    run(*map(Path,sys.argv[1:]))

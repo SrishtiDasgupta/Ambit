@@ -1,0 +1,49 @@
+view,component,verdict,before,after
+AMBIT,agreement,agree,50,53
+AMBIT,agreement,unresolved_pair,3,0
+AMBIT,login executions,correct,50,50
+AMBIT,membership of submitted job 16975,correct,1,1
+AMBIT,membership of submitted job 16976,correct,1,1
+AMBIT,membership of submitted job 16977,correct,1,1
+AMBIT,submitted job set,correct,50,53
+AMBIT,submitted job set,unknown,3,0
+AMBIT,whole answer,unknown,3,0
+AMBIT,whole answer,whole answer unverified,50,53
+V1,agreement,conflicting,2,2
+V1,agreement,unresolved_pair,51,51
+V1,login executions,unknown,50,50
+V1,membership of submitted job 16975,correct,1,1
+V1,membership of submitted job 16976,correct,1,1
+V1,membership of submitted job 16977,unknown,1,1
+V1,submitted job set,correct,2,2
+V1,submitted job set,unknown,51,51
+V1,whole answer,unknown,51,51
+V1,whole answer,whole answer unverified,2,2
+V2,agreement,unresolved_pair,53,53
+V2,login executions,unknown,50,50
+V2,membership of submitted job 16975,unknown,1,1
+V2,membership of submitted job 16976,unknown,1,1
+V2,membership of submitted job 16977,unknown,1,1
+V2,submitted job set,unknown,53,53
+V2,whole answer,unknown,53,53
+V3,agreement,unresolved_pair,53,53
+V3,login executions,unknown,50,50
+V3,membership of submitted job 16975,unknown,1,1
+V3,membership of submitted job 16976,unknown,1,1
+V3,membership of submitted job 16977,unknown,1,1
+V3,submitted job set,unknown,53,53
+V3,whole answer,unknown,53,53
+V4,agreement,agree,49,52
+V4,agreement,conflicting,1,1
+V4,agreement,unresolved_pair,3,0
+V4,login executions,correct,49,49
+V4,login executions,wrong,1,1
+V4,membership of submitted job 16975,correct,1,1
+V4,membership of submitted job 16976,correct,1,1
+V4,membership of submitted job 16977,wrong,1,1
+V4,submitted job set,correct,49,52
+V4,submitted job set,unknown,3,0
+V4,submitted job set,wrong,1,1
+V4,whole answer,unknown,3,0
+V4,whole answer,whole answer unverified,49,52
+V4,whole answer,wrong,1,1

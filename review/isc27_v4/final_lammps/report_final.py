@@ -85,6 +85,8 @@ notes=['# '+slot,'','**Final, candidate for results.** Inclusion awaits operator
        '', '[Closure and stop events](packet.json) · [Science checker](science.json) · [Agent final answer](agent-final.json) · [Host capture hashes, NFS sidecars, reader and export pins](trial-ledger.json)',
        '', '[Slurm job and step accounting](scheduler/) · [Requested and effective limits](job-limits.csv) · [Timing endpoints per node](job-timing.json)',
        '', '[Per-view whole answers, witnesses and evidence limits](headline.csv) · [Component verdicts](review-components.jsonl.gz) · [Step calls](step-calls.csv) · [Route and artifact evidence](metrics.json) · [Descriptive Q8](q8-descriptive.json)']
+if (dst/'final-q3/provenance.json').is_file():
+    notes.extend(['', 'Final Q3 job sets and component verdicts use the [frozen Q3 replay](final-q3/counts.csv). The closure tables above preserve the original scoring pass.'])
 (dst/'README.md').write_text('\n'.join(notes)+'\n')
 ledger_path=dst/'trial-ledger.json'
 ledger=load(ledger_path)
