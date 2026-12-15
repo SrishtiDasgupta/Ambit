@@ -15,7 +15,7 @@ def parse_snapshot(text: str) -> dict:
     tokens = list(FIELDS.finditer(text))
     parts: dict[str, str] = {}
     relevant = {"JobId", "JobName", "UserId", "JobState", "Dependency",
-                "SubmitTime", "AllocNode:Sid", "AllocNodeSid", "Command", "WorkDir"}
+                "SubmitTime", "Restarts", "AllocNode:Sid", "AllocNodeSid", "Command", "WorkDir"}
     for index, field in enumerate(tokens):
         key = field[1]
         if key in relevant:
@@ -39,6 +39,7 @@ def parse_snapshot(text: str) -> dict:
         raise ValueError("invalid Slurm identity")
     return dict(job=parts["JobId"], host=identity[1], alloc_sid=int(identity[2]), uid=int(user[2]),
                 name=parts["JobName"], command=parts["Command"], workdir=parts["WorkDir"], dependency=dependency,
+                submit_time=parts["SubmitTime"], restarts=int(parts["Restarts"]) if parts.get("Restarts", "").isdecimal() else None,
                 submit_ns=int(stamp.timestamp()) * NANOSECOND, state=parts["JobState"])
 
 

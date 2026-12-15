@@ -225,7 +225,7 @@ def report_job_claims(jobs: list[dict], final: dict | None) -> None:
 
 
 
-def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
+def scheduler_inventory(root: Path, manifest: dict, supplemental_snapshots=()) -> tuple[list[dict], dict]:
     jobs, snapshots = [], {}
     for job, row in sorted(manifest["jobs"].items()):
         paths = row.get("scontrol", []) + [
@@ -241,6 +241,14 @@ def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
                     accepted.append((snap, evidence(name)))
             except (ValueError, KeyError):
                 continue
+        # Supplemental scheduler exports are operator-held and hash-checked by the caller.
+        for text, ref in supplemental_snapshots:
+            try:
+                snap = parse_snapshot(text)
+            except (ValueError, KeyError, OverflowError):
+                continue
+            if snap["job"] == job:
+                accepted.append((snap, ref))
         snapshots[job] = accepted
         from datetime import datetime, timezone
         from .isc_campaign_job_identity import job_vertex
@@ -254,7 +262,9 @@ def scheduler_inventory(root: Path, manifest: dict) -> tuple[list[dict], dict]:
         times = [entry["submit"] for entry in entries]
         times.extend(datetime.fromtimestamp(snap["submit_ns"] // 10**9, timezone.utc).isoformat()
                      for snap, _ in accepted)
-        key = job_vertex("white-lion", job, times)
+        key = job_vertex("white-lion", job, times, [snap for snap, _ in accepted])
+        if key is None:
+            snapshots[job] = []
         refs = [evidence(row["sacct"])] if main else [source for _, source in accepted]
         job_result = retained(root, manifest, f"scheduler/jobs/{job}/science.json", {})
         science = job_result.get("scientific_result")
@@ -1004,7 +1014,7 @@ def make_units(root, manifest, calls, jobs, ops, notices, links, creators, *, op
     return units
 
 
-def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None, stable_guard=False, writable_guard=False, submission_directories=None) -> dict:
+def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=None, checker_root=None, stable_guard=False, writable_guard=False, submission_directories=None, supplemental_snapshots=()) -> dict:
     for name, metadata in manifest["files"].items():
         # These private exports are verified individually before reading. A gap
         # vetoes the affected job, including cross-job exclusion evidence.
@@ -1035,7 +1045,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 failures.append("Untrusted or unavailable launcher evidence path")
     launches, all_images = [], []
     calls, transcript, final = call_inventory(root, manifest, historical=historical, operator_journal=operator_journal, trial_id=trial.get("id"))
-    jobs, snapshots = scheduler_inventory(root, manifest)
+    jobs, snapshots = scheduler_inventory(root, manifest, supplemental_snapshots)
     if client.get("receipts"):
         from .isc_campaign_job_identity import scoped_receipts
         client["receipts"] = scoped_receipts(client["receipts"], jobs)
@@ -1234,6 +1244,9 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     public_ops = operations if historical else [
         dict(row, capture_job=row["job"], job=row["attributed_job"]) for row in operations]
     submitted = printed_submissions(native, operations, links, failures, jobs)
+    for job in jobs:
+        if job.get("job_key") is None:
+            submitted.pop(job["job"], None)
     if guarded:
         for j in set(creators) & set(allocation_edges):
             submitted.pop(j, None)
