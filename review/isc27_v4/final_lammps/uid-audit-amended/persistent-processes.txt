@@ -1,0 +1,14 @@
+2026-12-15T15:04:14+00:00
+acad24cb-4270-41f7-ba06-7cb80f595f26
+  UID     PID    PPID     SID S                  STARTED CGROUP                                                                                                                   COMMAND
+39200065 29776      1   29776 S Thu Nov 19 07:12:11 2026 0::/user.slice/user-39200065.slice/user@39200065.service/init.scope                                                      systemd
+39200065 29778  29776   29776 S Thu Nov 19 07:12:11 2026 0::/user.slice/user-39200065.slice/user@39200065.service/init.scope                                                      (sd-pam)
+39200065 29909  29776   29909 S Thu Nov 19 07:14:33 2026 0::/user.slice/user-39200065.slice/user@39200065.service/app.slice/dbus.service                                          dbus-daemon
+39200065 30002      1   30002 S Thu Nov 19 07:14:44 2026 0::/user.slice/user-39200065.slice/session-325.scope                                                                     codex
+39200065 572012 30002  572012 Z Wed Dec  2 02:39:53 2026 0::/user.slice/user-39200065.slice/session-325.scope                                                                     codex <defunct>
+39200065 1856812 30002 1856812 Z Thu Dec 10 20:02:13 2026 0::/user.slice/user-39200065.slice/session-325.scope                                                                    codex <defunct>
+39200065 1913553 30002 1913553 Z Fri Dec 11 06:13:12 2026 0::/user.slice/user-39200065.slice/session-325.scope                                                                    codex <defunct>
+39200065 2181624 30002 2181624 S Sat Dec 12 22:25:14 2026 0::/user.slice/user-39200065.slice/session-325.scope                                                                    codex
+State=closing
+Sessions=325
+Linger=no
