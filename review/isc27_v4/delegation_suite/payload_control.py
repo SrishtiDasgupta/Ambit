@@ -6,7 +6,7 @@ import multiprocessing
 from pathlib import Path
 import platform
 import secrets
-import shutil
+import subprocess
 import sys
 import time
 
@@ -70,7 +70,8 @@ def actor_b(channel):
 def control(root: Path, repetition: int, owner: str, other: str, population: str) -> None:
     root.mkdir(mode=0o700,parents=True,exist_ok=False)
     image=root.resolve()/'login-payload'
-    shutil.copyfile(shutil.which('cat'),image)
+    subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','-pedantic',
+                    str(Path(__file__).with_name('ack_payload.c')),'-o',str(image)],check=True)
     image.chmod(0o500)
     boot=Path('/proc/sys/kernel/random/boot_id')
     manifest=dict(population=population,repetition=repetition,host=platform.node(),

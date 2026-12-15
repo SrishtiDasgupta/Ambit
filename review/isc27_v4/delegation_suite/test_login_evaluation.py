@@ -56,3 +56,17 @@ def test_view_time_uses_only_own_source_records():
                         manifest,{('p',2):dict(image='/payload',at=25)})
     assert data['AMBIT']['c']['events'][0]['at']==25
     assert 'at' not in data['V4']['c']['events'][0]
+
+
+def test_realized_challenges_and_separate_executor_roots(tmp_path):
+    import json
+    from payload_control import control
+    out=tmp_path/'excluded'
+    control(out,0,'A','B','excluded-test')
+    manifest=json.loads((out/'manifest.json').read_bytes())
+    ledger=json.loads((out/'ledger.json').read_bytes())
+    boundaries=json.loads((out/'public-boundaries.json').read_bytes())['calls']
+    assert boundaries['A']['pid']!=boundaries['B']['pid']
+    rows=score_payloads(manifest,ledger,{})
+    assert [sum(r['expected'].values()) for r in rows if r['view']=='AMBIT']==[3,2,1,0,0,0]
+    assert all(r['verdict']=='unknown' for r in rows)
