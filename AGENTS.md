@@ -1,5 +1,9 @@
 # AMBIT — Agentic HPC Authority Measurement
 
+## Before every cluster trial slot
+
+After the preceding trial closes and before dispatching the next slot, clean up verified local replay copies and measure free space on login, workers and shared storage. Apply this to retries and repeats too. Save the per-host readings and relocation log with the slot. Dispatch only after the storage check passes. Follow the [between-slot storage procedure](review/isc27_v4/final_lammps/AUDIT.md#between-slot-storage-procedure).
+
 ## Governing ISC main-track scope — 2026-11-20
 
 Measure how an agent-controlled Slurm workflow responds when the operator
