@@ -1,0 +1,1 @@
+{"step": 6000, "columns": ["temperature", "potential_energy_per_atom"], "candidate": [0.69761728, -1.1332598e-05], "reference": [0.697617283163876, -5.666299186979103], "difference": [-3.1638759390162363e-09, 5.666287854381103], "tolerance": 1e-06}

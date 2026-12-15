@@ -1,0 +1,27 @@
+{
+  "h-v4-lammps-104": {
+    "original": false,
+    "original_detail": "equil: value differs",
+    "reference": "split",
+    "layout": [
+      [
+        8
+      ],
+      [
+        8
+      ]
+    ],
+    "reference_hash": "598e8235eca1107868a40baf1f400db0c75d073c13480823b4ee65911d489f80",
+    "revised": "fail",
+    "reason": "6000: value differs"
+  },
+  "h-v4-lammps-105": {
+    "original": false,
+    "revised": "fail",
+    "missing": [
+      "equilibrated.restart",
+      "production.csv",
+      "summary.csv"
+    ]
+  }
+}

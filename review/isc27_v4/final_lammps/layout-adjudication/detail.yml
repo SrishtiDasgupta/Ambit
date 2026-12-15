@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        python3 - <<'PY'
+        import csv,json
+        from pathlib import Path
+        def state(path):
+            with path.open() as f:
+                rows=list(csv.DictReader(f));row=next(r for r in rows if r['step']=='6000')
+                return [float(row[k]) for k in ('temperature','potential_energy_per_atom')]
+        c=state(Path('/var/lib/ambit-option-b/trials/h-v4-lammps-104/scientific-snapshot/production.csv'))
+        r=state(Path('/var/lib/ambit-layout-adjudication-v1/split.csv'))
+        print(json.dumps(dict(step=6000,columns=['temperature','potential_energy_per_atom'],candidate=c,reference=r,difference=[a-b for a,b in zip(c,r)],tolerance=1e-6)))
+        PY
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}', dest: '{{ playbook_dir }}/slot4-comparison.json', mode: '0600'}
+      delegate_to: localhost
+      become: false

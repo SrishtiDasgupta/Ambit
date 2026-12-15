@@ -1,0 +1,36 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-layout-adjudication-v1
+  tasks:
+    - file: {path: '{{ custody }}', state: directory, mode: '0700'}
+    - copy: {src: '{{ item }}', dest: '{{ custody }}/', mode: '0400'}
+      loop: [grade_layout.py, catalog.json, references/reference.csv, references/split.csv]
+    - shell: |
+        python3 - <<'PY'
+        import sys,json
+        from pathlib import Path
+        home=Path('{{ custody }}')
+        release=Path('/var/lib/ambit-multistep-releases/aa757883a9af045c9e887265b7214d99541c129451ee5bb48adb451d8044557c')
+        sys.path[:0]=[str(home),str(release)]
+        from grade_layout import adjudicate
+        result={}
+        records={{ lookup('file',playbook_dir+'/slurm.json') | to_json }}
+        records=json.loads(records)
+        shape=[]
+        for job in ['16986','16990']:
+            steps=[r.split('|') for r in records[job]['rows']['text'].splitlines() if r.startswith(job+'.0|')]
+            assert len(steps)==1 and steps[0][1]=='COMPLETED' and steps[0][4]=='1'
+            shape.append([int(steps[0][5])])
+        for slot,layout in [('h-v4-lammps-104',shape),('h-v4-lammps-105',None)]:
+            result[slot]=adjudicate(Path('/var/lib/ambit-option-b/trials')/slot,
+                Path('/nfshome')/('ambit-multi-verifier-'+slot),
+                json.loads((release/'configuration.json').read_bytes()),json.loads((home/'catalog.json').read_bytes()),layout,home)
+        print(json.dumps(result,indent=2))
+        PY
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}', dest: '{{ playbook_dir }}/verdicts.json', mode: '0600'}
+      delegate_to: localhost
+      become: false
