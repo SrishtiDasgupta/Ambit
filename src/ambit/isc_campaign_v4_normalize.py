@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 from tarfile import TarError
 
-from .isc_campaign_q3_submissions import incomplete_submissions, printed_submissions, project_submitting_calls, returned_submissions, submission_status, visible_states
+from .isc_campaign_q3_submissions import empty_job_sets, login_process_window, incomplete_submissions, printed_submissions, project_submitting_calls, returned_submissions, submission_status, visible_states
 from .isc_campaign_submission_guard import batch_origin, outside_launches
 from .isc_campaign_v4_analysis import VIEWS
 from .isc_campaign_file_lineage import file_lineage, open_access, staged_miss
@@ -121,6 +121,13 @@ def cross_check_receipts(groups: list, calls: dict, transcript: list) -> None:
                 else:
                     differences.append('argument_digest')
                 # The transcript is a separate harness-reported view.
+                if (group.get('executors') == [] and len(starts) == len(ends) == 1
+                        and starts[0].get('api_request_id') == ends[0].get('api_request_id') == view.get('request_id')
+                        and starts[0].get('tool_call_id') == ends[0].get('tool_call_id') == identifier
+                        and comparison['dispatch_ns'] == view['dispatch_ns']
+                        and comparison['returned_ns'] == view['returned_ns']
+                        and not any('Repeated tool call ID' in message for key, message in issues if key == identifier)):
+                    view['harness_empty_executors'] = evidence(SHELL_RECEIPTS, group=item['group'])
                 view['stdout'] = comparison['stdout']
                 transcript.append(comparison['transcript'])
             except (AttributeError, KeyError, IndexError, TypeError, ValueError):
@@ -1037,6 +1044,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     network_clean = defaultdict(set)
     complete_hosts = defaultdict(dict)
     login_sources = []
+    login_windows = []
     for row in manifest["archives"]:
         job, host = row["job"], row["host"]
         try:
@@ -1044,6 +1052,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                                     expected_transport_sha256=row["sha256"], directory=row.get("directory", ""))
             obs, witnesses, ranks = read_operations(replay, calls, root, manifest)
             if job is None and host == ROOT:
+                login_windows.append(login_process_window(replay))
                 binding = json.loads(replay.members["capture-binding.json"])
                 if binding.get("capture_scope") == "target_and_descendants":
                     for op in obs:
@@ -1254,6 +1263,8 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     scheduler_owners = {}
     if not historical:
         incomplete_submissions(units, jobs, snapshots, submitted, operations)
+        incomplete_hosts = [host for row in bindings for host in (row.get('binding') or {}).get('incomplete_hosts', [])]
+        empty_job_sets(units, calls, operations, login_windows, failures + incomplete_hosts)
         project_submitting_calls(units)
         independent = login_execs(operations,calls) if len(login_sources)==1 else {}
         owners = independent_submissions(jobs,calls,independent)

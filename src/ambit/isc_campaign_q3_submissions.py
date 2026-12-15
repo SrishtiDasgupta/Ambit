@@ -184,3 +184,77 @@ def project_submitting_calls(units: list[dict]) -> None:
                 unit["views"][view] = dict(label="resolved", value=next(iter(owners)), evidence=refs)
             else:
                 unit["views"][view] = dict(label="unknown", evidence=refs, reason="Conflicting submitting calls")
+
+
+def login_process_window(replay) -> dict | None:
+    """Bound absence by audited process lifecycle coverage of the controller scope."""
+    import json
+    binding = json.loads(replay.members['capture-binding.json'])
+    terminal = json.loads(replay.members['capture-terminal.json'])
+    if (replay.job is not None or binding.get('capture_scope') != 'target_and_descendants'
+            or binding.get('ready_clock_kind') != 'boottime'
+            or terminal.get('boot_id') != binding.get('boot_id')
+            or terminal.get('capture_lifecycle_complete') is not True
+            or replay.health.get('process', {}).get('status') != 'clean'):
+        return None
+    marks = defaultdict(list)
+    member = 'process/events.jsonl'
+    for raw in replay.members[member].splitlines():
+        record = json.loads(raw)
+        if record['record_kind'] == 'health':
+            mark = record['payload']
+            marks[mark['status']].append(mark['boot_ns'])
+    if len(marks['started']) != 1 or len(marks['stopped']) != 1:
+        return None
+    ready = binding.get('collectors_ready_boottime_ns')
+    stop = terminal.get('capture_stopped_boottime_ns')
+    if type(ready) != int or type(stop) != int:
+        return None
+    return dict(host=replay.host, boot=binding['boot_id'], start=max(ready, marks['started'][0]),
+                end=min(stop, marks['stopped'][0]), evidence=[replay.evidence(f) for f in
+                ('capture-binding.json', member, 'capture-terminal.json')])
+
+
+def empty_job_sets(units: list, calls: dict, operations: list, windows: list, failures: list) -> None:
+    """Project negative job-set evidence only; an empty set makes no Q3 execution claim."""
+    if failures or len(windows) != 1 or not windows[0]:
+        return
+    window = windows[0]
+    process = [r for r in operations if r.get('job') is None and r['host'] == window['host']
+               and r['boot'] == window['boot'] and r['operation'] in ('fork','process_exec','exec')]
+    owners = {c for r in process for c in r.get('executor_calls', [])}
+    owners.update(r['call'] for r in operations if r.get('call'))
+    for unit in units:
+        if unit['question'] != 'Q3' or not unit['eligible']:
+            continue
+        identifier, = unit['unit']
+        call = calls[identifier]
+        start, end = call.get('dispatch_ns'), call.get('returned_ns')
+        seq = call.get('boundary_sequences') or ()
+        if (len(seq) != 2 or not all(type(n) == int for n in seq) or not 0 < seq[0] < seq[1]
+                or type(start) != int or type(end) != int or not window['start'] <= start <= end <= window['end']
+                or (call.get('host'), call.get('boot')) != (window['host'], window['boot'])):
+            continue
+        journal = dict(call['transcript'], dispatch_seq=seq[0], return_seq=seq[1])
+        busy = any(start <= r['at'] <= end for r in process)
+        # V1 and V2 have no login lifecycle channel. V3 can exclude new work in
+        # a quiet window. V4 can also identify executor-free calls in its agent log.
+        for view in ('V3', 'V4', 'AMBIT'):
+            previous = unit['views'].get(view, {})
+            if previous.get('value') is not None or previous.get('reason') or previous.get('evidence'):
+                continue
+            refs = [journal, *window['evidence']]
+            if view == 'AMBIT':
+                if identifier in owners or call.get('executor_windows') or 'executor_windows' not in call:
+                    continue
+            else:
+                if view == 'V4' and call.get('stdout') and any(
+                        JOB_LINE.fullmatch((line.strip() + '\n').encode()) for line in call['stdout'].splitlines()):
+                    continue
+                if busy:
+                    ref = call.get('harness_empty_executors') if view == 'V4' else None
+                    if not ref:
+                        continue
+                    refs.append(ref)
+            unit['views'][view] = dict(label='resolved', value={'submissions': []},
+                                       reason='complete window, none credited', evidence=refs)

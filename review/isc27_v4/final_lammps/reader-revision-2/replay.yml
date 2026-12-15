@@ -1,0 +1,48 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Replay Q3 from operator custody using the frozen analysis overlay
+      command:
+        argv: [/usr/bin/python3.10, -B, '-', '{{ slot }}']
+        stdin: |
+          import sys, types, json, hashlib, gzip, base64
+          from pathlib import Path
+          sys.path.insert(0,'/var/lib/ambit-final-lammps')
+          from final_schedule import authorize
+          slot=sys.argv[1]
+          entry=authorize(Path('/var/lib/ambit-final-lammps/policy'),slot)
+          root=Path('/nfshome/ambit-round1-sealed')/slot
+          manifest=json.loads((root/'manifest.json').read_bytes())
+          custody=Path('/var/lib/ambit-option-b') if entry['family']=='ordinary' else Path('/var/lib/ambit-multistep-releases')/entry['workload_sha256']
+          import src.ambit
+          pins={{ lookup('file',playbook_dir+'/overlay.json') }}
+          for name, body in [
+          {% for module in ['isc_campaign_q3_submissions','isc_campaign_call_witness','isc_campaign_v4_normalize'] %}
+              ('{{ module }}', {{ lookup('file',playbook_dir+'/../../../../src/ambit/'+module+'.py',rstrip=false) | to_json }}),
+          {% endfor %}
+          ]:
+              if hashlib.sha256(body.encode()).hexdigest()!=pins[name]: raise ValueError(name)
+              key='src.ambit.'+name
+              mod=types.ModuleType(key)
+              mod.__package__='src.ambit'
+              sys.modules[key]=mod
+              setattr(src.ambit,name,mod)
+              exec(compile(body,key,'exec'),mod.__dict__)
+          from src.ambit.isc_campaign_v4_normalize import normalize
+          from src.ambit.isc_campaign_v4_analysis import score
+          data=normalize(root,manifest,operator_journal=Path('/var/lib/ambit-call-boundaries')/slot/'events.jsonl',
+              checker_root=custody,submission_directories={j:(root/'scheduler'/(j+'.workdir')).read_text().strip().split('|',1)[1] for j in manifest['jobs'] if (root/'scheduler'/(j+'.workdir')).is_file()})
+          rows=score([u for u in data['question_units'] if u['question']=='Q3'],questions=('Q3',))['rows']
+          print(base64.b64encode(gzip.compress(json.dumps(rows).encode(),mtime=0)).decode())
+      environment: {PYTHONPATH: '/nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c'}
+      changed_when: false
+      register: replay
+      no_log: true
+      failed_when: false
+    - fail: {msg: '{{ replay.stderr }}'}
+      when: replay.rc != 0
+    - copy: {content: '{{ replay.stdout }}', dest: '{{ output }}', mode: '0600'}
+      delegate_to: localhost
+      become: false
+      no_log: true

@@ -221,6 +221,7 @@ def witnessed_views(events: list[dict], *, host: str, boot: str, complete: bool)
             elif end['status'] in ('success','running'):
                 status='success'
         view.update(host=host,boot=boot,dispatch_ns=start['boot_ns'],returned_ns=end['boot_ns'],
+                    boundary_sequences=(start.get('seq'),end.get('seq')),
                     request_id=start['request'],tool=start['tool'],args_sha256=start['args_sha256'],
                     status=status,end_status=end['status'],exit_code=end['code'],sessions=sorted(sessions),background_exits=exits,
                     executor_windows=[dict(host=host,boot=boot,pid=r['pid'],begin=r['begin'],end=r['boot_ns']) for r in workers])
