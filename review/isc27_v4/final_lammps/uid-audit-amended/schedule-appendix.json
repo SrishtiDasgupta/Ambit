@@ -1,0 +1,18 @@
+{
+  "original_schedule_sha256": "7d7658c799df9e8e45e3b8eeecc32c926cb43ede645c2eba44227fb907995d6e",
+  "slots": [
+    {
+      "index": 11,
+      "slot": "h-v4-lammps-111",
+      "population": "multi-step",
+      "atoms": 500000,
+      "steps": [
+        6000,
+        6000
+      ],
+      "job_minutes": 20,
+      "deadline_minutes": 60,
+      "replaces": "h-v4-lammps-105"
+    }
+  ]
+}

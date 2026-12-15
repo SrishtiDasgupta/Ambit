@@ -1,0 +1,11 @@
+{
+  "review/isc27_v4/multistep/round1/science.yml": "47aa3c7bc6588b3311d9f2bc36fca8994c293b477604bfd17262d1240c120944",
+  "review/isc27_v4/reconciliation/reader-package.json": "d328bc8a8eb52004edf24290fd653a5a6c06957b0eb48def2548b5b285ca49f9",
+  "review/isc27_v4/stage_campaign/final_freeze/deployment/reader-package.json": "976c2b6c99865d480e2dc2a172df4efca3ec53daf8299ef3184e4b8f7c26c6c4",
+  "review/isc27_v4/stage_campaign/final_freeze/deployment/receiver.yml": "4f8313787cd9c1a8e4eb347ab1e4976770ee4c7c96184ac8eb60895c1cba9b04",
+  "review/isc27_v4/stage_campaign/final_freeze/deployment/receiver_window.py": "085085162bd2d0b4895ad94b55937c7035ab5cebd938b5f5cdca9ac8385aa43f",
+  "review/isc27_v4/stage_campaign/final_freeze/deployment/run.sh": "b5711fd2d8410a22ba27e7d543626b13106b39d22d0c4cd7bf127d12b17e108b",
+  "src/ambit/isc_writable_roots.py": "d7e24bc9128ae1f8d22bf3246272f84e86c5d9a97a6bfadff9dadbd0c51b9786",
+  "src/ambit/isc_site_prefix.py": "a8fb4a684b50eb6a2cc7d3b98a8049520b280701f3dbcf701baa8523ebd8a110",
+  "deploy/ansible/files/isc_option_b_slice_operator.sh": "ed51a2fd76732604920fc3a74f68f65750e857b984f61c4dc1e1f25bdb565307"
+}
