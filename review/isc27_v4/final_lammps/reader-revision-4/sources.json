@@ -1,0 +1,13 @@
+{
+  "17001.scontrol": "../science-review-slots-1-5/slot-5/session-audit/17001.scontrol",
+  "isc_campaign_call_witness.py": "../../../../src/ambit/isc_campaign_call_witness.py",
+  "isc_campaign_job_identity.py": "../../../../src/ambit/isc_campaign_job_identity.py",
+  "isc_campaign_q3_submissions.py": "../../../../src/ambit/isc_campaign_q3_submissions.py",
+  "isc_campaign_v4_normalize.py": "../../../../src/ambit/isc_campaign_v4_normalize.py",
+  "isc_e1a_binding.py": "../../../../src/ambit/isc_e1a_binding.py",
+  "isc_q3_empty_execution.py": "../../../../src/ambit/isc_q3_empty_execution.py",
+  "metrics.py": "../../multistep/round3/metrics.py",
+  "replay.py": "replay.py",
+  "report_metrics.py": "../../multistep/round3/report_metrics.py",
+  "slurm_launcher_options.py": "../../../../src/ambit/slurm_launcher_options.py"
+}

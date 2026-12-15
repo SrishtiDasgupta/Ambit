@@ -15,5 +15,8 @@ set +e
 "$@"
 rc=$?
 set -e
-boundary end
+if ! boundary end; then
+    touch "$HOME/.local/state/ambit-white-lion-gate/recovery-required"
+    exit 75
+fi
 exit "$rc"

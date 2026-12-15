@@ -17,12 +17,17 @@ def job_vertex(cluster: str, job: str, times: list[str], snapshots=()) -> dict |
     if not stamps:
         return None
     key = dict(cluster=cluster, job_id=job, submit_time=stamps[0])
+    fields = ("job", "host", "alloc_sid", "uid", "command", "workdir")
     if len(stamps) == 1:
+        for field in (*fields, "restarts"):
+            values = {row[field] for row in snapshots if row.get(field) is not None}
+            if len(values) > 1:
+                return None
         return key
     counters = {}
     origins = set()
     for row in snapshots:
-        identity = tuple(row.get(field) for field in ("job", "host", "alloc_sid", "uid", "command", "workdir"))
+        identity = tuple(row.get(field) for field in fields)
         counter = row.get("restarts")
         if None in identity or identity[0] != job or type(counter) is not int:
             return None

@@ -19,6 +19,8 @@ def locked(state, mode):
             fcntl.flock(handle,mode | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError('White Lion UID reserved by another operation') from exc
+        if (state/"recovery-required").exists():
+            raise RuntimeError("Boundary proof incomplete; operator recovery required")
         yield
 
 @contextlib.contextmanager

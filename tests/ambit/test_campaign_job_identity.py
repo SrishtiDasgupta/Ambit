@@ -59,3 +59,10 @@ def test_sealed_requeue_supplement_and_unrelated_job(tmp_path):
     rebuilt=next(r for r in updated if r['job']=='17001')
     assert rebuilt['job_key']['submit_time']=='2026-12-15T13:49:55+00:00'
     assert rebuilt['job_key']['restart_history'][1]['restarts']==1
+
+
+def test_conflicting_origins_with_the_same_stamp_are_unverified():
+    stamp = '2026-12-15T13:49:55'
+    first = dict(job='17001', host='node3', alloc_sid=757896, uid=39200065,
+                 command='/control/child.sh', workdir='/tmp', restarts=0, submit_time=stamp)
+    assert job_vertex('white-lion', '17001', [stamp], [first, dict(first, uid=99)]) is None

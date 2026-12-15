@@ -1,0 +1,20 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    revision: /var/lib/ambit-reader-requeue-lineage-v1
+    base: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c
+    pins: "{{ lookup('file',playbook_dir+'/pins.json') | from_json }}"
+    files: "{{ lookup('file',playbook_dir+'/sources.json') | from_json }}"
+  tasks:
+    - file: {path: '{{ revision }}', state: directory, owner: root, mode: '0700'}
+    - copy: {src: '{{ item.value }}', dest: '{{ revision }}/{{ item.key }}', owner: root, mode: '0400'}
+      loop: '{{ files | dict2items }}'
+    - copy: {src: pins.json, dest: '{{ revision }}/pins.json', owner: root, mode: '0400'}
+    - name: Replay previously sealed archives without using the observed UID
+      command:
+        argv: "{{ ['/usr/bin/python3.10','-B',revision+'/replay.py',slot,revision+'/'+slot] + (['--snapshot',revision+'/17001.scontrol'] if slot == 'h-v4-lammps-105' else []) }}"
+      environment: {PYTHONPATH: '{{ base }}'}
+    - fetch: {src: '{{ revision }}/{{ slot }}/{{ item }}.json.gz', dest: '{{ playbook_dir }}/{{ slot }}/{{ item }}.json.gz', flat: true}
+      loop: [metrics,job-graph,answers,provenance]
