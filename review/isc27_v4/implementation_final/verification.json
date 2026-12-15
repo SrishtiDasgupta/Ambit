@@ -1,0 +1,20 @@
+{
+  "source_revision": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+  "verified_primary_files": 36,
+  "verified_native_source_files": 64,
+  "scope": "Source census and retained local pins only; no binary equivalence or cluster requalification claim",
+  "evidence": {
+    "review/isc27_v4/reconciliation/capture-overlay.json": "cc55f3e2bb240a38e9143c5fee5a3bb770051d6e2e939a3995e5aa5b9b8254e2",
+    "review/isc27_v4/reconciliation/reader-package.json": "d328bc8a8eb52004edf24290fd653a5a6c06957b0eb48def2548b5b285ca49f9",
+    "review/isc27_v4/final_lammps/dispatch-release.json": "a58da4348951144136fe0ea873bff7f78744d22d66cd0b92046cdb33832fcfc6",
+    "review/isc27_v4/final_lammps/report-freeze.json": "05b09a1b17d6d4fde634d6103ad697ffb265c11b4fbc218984ae98f6dcc43995",
+    "review/isc27_v4/final_lammps/reader-revision-2/overlay.json": "df08d2423bf7d520e93ba99e7626c67f3b20cabcb4717af78943aed1496a88b9",
+    "review/isc27_v4/final_lammps/reader-revision-3/extension.json": "6981748b935e7e618f4249dcbc40da8be010c9321750499e716a9fb162638903",
+    "review/isc27_v4/final_lammps/reader-revision-4/pins.json": "70604cc921be05ede0b393391868fb7c0db5ee245f7d3a32eaf80a6ed75d65f1"
+  },
+  "files": {
+    "engineering_summary.md": "8f6a3d72a56214a2bda994145d4a8322856b920cfa9e9c7e731f2b462688fb81",
+    "source-size.json": "b7bfdf8125f2da2e5e9f24740456614d0c761a4bc9c98630dd17847a5a18a36c",
+    "verify.py": "74aa0c3673d953325daca12a9262bea9b42cfc549a8780540ade312f772c411a"
+  }
+}

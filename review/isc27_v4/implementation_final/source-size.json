@@ -1,0 +1,308 @@
+{
+  "source_revision": "65c8bdfe5bbd1767d2f6a538f9a57040edcc763c",
+  "scope": "Primary implementation units, including generated NFS replacements. Physical lines include comments/blanks. Excludes tests, experiment orchestration and question scoring. This is not a complete transitive deployed-source census; includes the necessary composer normalization.",
+  "files": {
+    "src/ambit/sensors/process_lifecycle/process_lifecycle_v01.bpf.c": {
+      "group": "process",
+      "lines": 245,
+      "sha256": "5772be2c19a7ca97e79765776c34f392f7e107cf9170ac57fbc8d34d27eb8c64",
+      "generated": false
+    },
+    "src/ambit/sensors/process_lifecycle/collector_main_v01.c": {
+      "group": "process",
+      "lines": 469,
+      "sha256": "8333bf4bfabf2058104ee5dfb7f6a0c724550176b79a58e9b06d4b378eca718e",
+      "generated": false
+    },
+    "src/ambit/sensors/process_lifecycle/successful_exec_identity_v01.bpf.c": {
+      "group": "success_E1",
+      "lines": 408,
+      "sha256": "106f0faa28a81713db47616cb45efc660b1f1341e324f331a885b0c0af41280a",
+      "generated": false
+    },
+    "src/ambit/sensors/process_lifecycle/successful_exec_collector_v01.c": {
+      "group": "success_E1",
+      "lines": 1214,
+      "sha256": "2b3a4556c4f347cdca9afc8f2494ac077b6be629c470a1825fc5549595d021a7",
+      "generated": false
+    },
+    "src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c": {
+      "group": "filesystem_NFS",
+      "lines": 372,
+      "sha256": "5abb47b8c698d27b282968b08b74fc9c13769b1156e008d89e7589fa3c1a3996",
+      "generated": true
+    },
+    "src/ambit/sensors/filesystem/filesystem_collector_v01.c": {
+      "group": "filesystem_NFS",
+      "lines": 716,
+      "sha256": "87b56178d2e340e4fc1220b9a7017f9bae12682d3e5743fe8faf817031210314",
+      "generated": true
+    },
+    "src/ambit/sensors/network/network_socket_shutdown_v03.bpf.c": {
+      "group": "connect",
+      "lines": 140,
+      "sha256": "1a62631293293acba514095490f30fb4470165f768d11fa5026e1a7e67112611",
+      "generated": false
+    },
+    "src/ambit/sensors/network/network_socket_shutdown_collector_v03.c": {
+      "group": "connect",
+      "lines": 2,
+      "sha256": "31dd4cffe7cb0717a2cfbf5f7b399af2d100566d9416e15d8467a292f26a2ddb",
+      "generated": false
+    },
+    "src/ambit/sensors/network/network_dns_dynamic_v02.bpf.c": {
+      "group": "DNS",
+      "lines": 566,
+      "sha256": "d09b243cb83c6c54ba275cca34513899e5ff96ef5fa4009d40aea38ad65060a5",
+      "generated": false
+    },
+    "src/ambit/sensors/network/network_dns_dynamic_collector_v02.c": {
+      "group": "DNS",
+      "lines": 329,
+      "sha256": "5c58fe09de12bcbcd91d3e7cbe6669daa7da256c116b7d9ff2e05c5555f902e3",
+      "generated": false
+    },
+    "src/ambit/slurm_spank/observer_v01.c": {
+      "group": "SPANK_observer",
+      "lines": 245,
+      "sha256": "a91b638e9a2560fc65a2343dd0334c9dace32d0cb112e9a282bedf0223a5f37b",
+      "generated": false
+    },
+    "src/ambit/slurm_spank/observer_notice_v01.c": {
+      "group": "SPANK_observer",
+      "lines": 79,
+      "sha256": "f765760b7e3313c0f70307d0b203ae2ba7987770e836d59d201ca75f307f668f",
+      "generated": false
+    },
+    "src/ambit/slurm_spank/launcher_receipt.c": {
+      "group": "launcher_plugins",
+      "lines": 72,
+      "sha256": "db12402bcbb23bdf6efd708cb5bf88d15f789cb714cdede9481d82e403b01a55",
+      "generated": false
+    },
+    "src/ambit/isc_f23_prolog.py": {
+      "group": "gate",
+      "lines": 144,
+      "sha256": "e4f3cee099e1049439903475e1f6e6386649ea3d3f450990d7a2ccb6a9d70035",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_shell_receipts.py": {
+      "group": "harness_adapter",
+      "lines": 229,
+      "sha256": "890102cd9adf38343e3aaf0b00c09c1082a6fb66e3a256fcb37670433894caa5",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_call_witness.py": {
+      "group": "harness_adapter",
+      "lines": 243,
+      "sha256": "81137dd9e010e457e97a25393e7c0f5af361f86ed2480d5630705ff1f54b0c21",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_pinned_plugin.py": {
+      "group": "harness_adapter",
+      "lines": 35,
+      "sha256": "ffe5c1e8a7fd34c9b3e578785764f9464e9563fbd30964e51412d1106ae1dd87",
+      "generated": false
+    },
+    "src/ambit/isc_launcher_receiver.py": {
+      "group": "receiver",
+      "lines": 129,
+      "sha256": "c35c451043f5ec9b140c47d1eb58b00318d3535878970b6a1035b90099c85586",
+      "generated": false
+    },
+    "src/ambit/slurm_observer_service.py": {
+      "group": "receiver",
+      "lines": 322,
+      "sha256": "c102ec7c4d156ae1240c68367d8ff984ca84a91415f615e05918ba01b99677e7",
+      "generated": false
+    },
+    "src/ambit/slurm_observer_capture.py": {
+      "group": "capture_delivery",
+      "lines": 818,
+      "sha256": "3451b9d6e17efee5de79dafc350018d4eb1dbddeb8617cb0e5748d1692dd287d",
+      "generated": false
+    },
+    "src/ambit/isc_scope_e1_live.py": {
+      "group": "capture_delivery",
+      "lines": 342,
+      "sha256": "0f8c9ecc61b452b2d7fd855e2634b214d7d5afa343558b876106050a43797dbd",
+      "generated": false
+    },
+    "src/ambit/isc_scope_s1_live.py": {
+      "group": "capture_delivery",
+      "lines": 218,
+      "sha256": "2abc9dfbca30d39ece193e97ebd81eb8aa8f344ec8dbbf6b8d8a60d66ebad630",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_capture_release.py": {
+      "group": "capture_delivery",
+      "lines": 23,
+      "sha256": "ce82f214f56442ff433bd7b45a6e9a4d2ef9ebb3f5283e3980bdcdca2b2232ae",
+      "generated": false
+    },
+    "src/ambit/observer_segment_storage.py": {
+      "group": "capture_delivery",
+      "lines": 911,
+      "sha256": "9314c708c9162ae9870ddac8f04c8f667c2e1ebd932a712410eaf159ecb1dfdb",
+      "generated": false
+    },
+    "src/ambit/observer_delivery_worker.py": {
+      "group": "capture_delivery",
+      "lines": 305,
+      "sha256": "8cab744eed62e23f3f03225630b6e9b4963cd8f3c3cb231aa87e7f09c17ed7bb",
+      "generated": false
+    },
+    "src/ambit/observer_capture_storage.py": {
+      "group": "capture_delivery",
+      "lines": 451,
+      "sha256": "1b653b4def14d9d02606066da2a1770061d9987c5a8d3847ffdd34f9caa8841e",
+      "generated": false
+    },
+    "src/ambit/observer_capture_replay.py": {
+      "group": "capture_delivery",
+      "lines": 382,
+      "sha256": "f213b9a5ec2fefd3e17bb0d9337d4cee44b4de64a0ef60ac67bfbb26c2fb1de1",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_v4_normalize.py": {
+      "group": "composer",
+      "lines": 1278,
+      "sha256": "ef58582118ea440cc38f568690b5d5003ec243fd668a7d85962c4210545657c3",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_worker_tree.py": {
+      "group": "composer",
+      "lines": 199,
+      "sha256": "855ffbc1714c5ae20023691a7b72c947dd5a2ed4c53a26907ceb9629d422ae06",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_process_groups.py": {
+      "group": "composer",
+      "lines": 122,
+      "sha256": "b1302a4b5c089bfbef8da789d6aba76adfb7d429389993bb4a705c570004e444",
+      "generated": false
+    },
+    "src/ambit/isc_launcher_replay.py": {
+      "group": "composer",
+      "lines": 138,
+      "sha256": "255e96eda40e2069b556422416e9f9989695dbbd7486517f5d32238d48e9ba67",
+      "generated": false
+    },
+    "src/ambit/isc_launcher_binding.py": {
+      "group": "composer",
+      "lines": 294,
+      "sha256": "803b264993593b590c404cef0825a754987a739e1bece93831281c9af1537304",
+      "generated": false
+    },
+    "src/ambit/isc_launcher_guard.py": {
+      "group": "composer",
+      "lines": 325,
+      "sha256": "5eb2b9e6ba38de0e02b7abdbbfb2f1badce62ff7c7a152d0e2d47bc1ce9e65ad",
+      "generated": false
+    },
+    "src/ambit/isc_e1_native.py": {
+      "group": "composer",
+      "lines": 222,
+      "sha256": "929ce26989b52d529bc84b3767b4298004248cff70e1fef3f7e81e37896fdaf2",
+      "generated": false
+    },
+    "src/ambit/isc_campaign_job_identity.py": {
+      "group": "composer",
+      "lines": 50,
+      "sha256": "b31f80c0132e1ed090dcccdbed2e150f8f3643453224ebf5d76fdcfe764bff86",
+      "generated": false
+    },
+    "src/ambit/nfs_open_identity.py": {
+      "group": "composer",
+      "lines": 94,
+      "sha256": "2f2a198769810d9342e0494b9d531a379ea108d305d2bdabfb60e000756db7ef",
+      "generated": false
+    }
+  },
+  "groups": {
+    "process": 714,
+    "success_E1": 1622,
+    "filesystem_NFS": 1088,
+    "connect": 142,
+    "DNS": 895,
+    "SPANK_observer": 324,
+    "launcher_plugins": 72,
+    "gate": 144,
+    "harness_adapter": 507,
+    "receiver": 451,
+    "capture_delivery": 3450,
+    "composer": 2722
+  },
+  "selected_native_closure_lines": {
+    "review/isc27_v4/nfs_fh/prototype/handle.h": 28,
+    "review/isc27_v4/nfs_fh/prototype/read_handle.bpf.h": 38,
+    "review/isc27_v4/nfs_fh/prototype/write_handle.h": 70,
+    "src/ambit/sensors/collector_async_output_v01.h": 296,
+    "src/ambit/sensors/collector_delivery_batch_v01.h": 122,
+    "src/ambit/sensors/collector_record_output_v01.h": 84,
+    "src/ambit/sensors/filesystem/filesystem_abi_v01.h": 83,
+    "src/ambit/sensors/filesystem/filesystem_bpf_load_v01.c": 86,
+    "src/ambit/sensors/filesystem/filesystem_bpf_load_v01.h": 33,
+    "src/ambit/sensors/filesystem/filesystem_collector_v01.c": 716,
+    "src/ambit/sensors/filesystem/filesystem_device_identity_v01.h": 18,
+    "src/ambit/sensors/filesystem/filesystem_open_v01.bpf.c": 372,
+    "src/ambit/sensors/filesystem/filesystem_runtime_v01.c": 414,
+    "src/ambit/sensors/filesystem/filesystem_runtime_v01.h": 81,
+    "src/ambit/sensors/network/connect_qualification_abi_v01.h": 74,
+    "src/ambit/sensors/network/connect_qualification_abi_v02.h": 74,
+    "src/ambit/sensors/network/network_connect_qualification_collector_v01.c": 1297,
+    "src/ambit/sensors/network/network_dns_dynamic_abi_v02.h": 95,
+    "src/ambit/sensors/network/network_dns_dynamic_collector_v02.c": 329,
+    "src/ambit/sensors/network/network_dns_dynamic_v02.bpf.c": 566,
+    "src/ambit/sensors/network/network_socket_listen_accept_v03.bpf.c": 1640,
+    "src/ambit/sensors/network/network_socket_operation_abi_v03.h": 151,
+    "src/ambit/sensors/network/network_socket_shutdown_collector_v03.c": 2,
+    "src/ambit/sensors/network/network_socket_shutdown_v03.bpf.c": 140,
+    "src/ambit/sensors/process_lifecycle/abi_v01.h": 98,
+    "src/ambit/sensors/process_lifecycle/bpf_contract_v01.h": 20,
+    "src/ambit/sensors/process_lifecycle/bpf_load_v01.c": 94,
+    "src/ambit/sensors/process_lifecycle/bpf_load_v01.h": 37,
+    "src/ambit/sensors/process_lifecycle/bpf_runtime_v01.c": 417,
+    "src/ambit/sensors/process_lifecycle/bpf_runtime_v01.h": 85,
+    "src/ambit/sensors/process_lifecycle/calibration_cgroup_id_v01.c": 66,
+    "src/ambit/sensors/process_lifecycle/collector_main_v01.c": 469,
+    "src/ambit/sensors/process_lifecycle/collector_v01.c": 393,
+    "src/ambit/sensors/process_lifecycle/collector_v01.h": 99,
+    "src/ambit/sensors/process_lifecycle/control_jsonl_v01.c": 313,
+    "src/ambit/sensors/process_lifecycle/control_jsonl_v01.h": 81,
+    "src/ambit/sensors/process_lifecycle/decoder_v01.c": 239,
+    "src/ambit/sensors/process_lifecycle/decoder_v01.h": 79,
+    "src/ambit/sensors/process_lifecycle/event_jsonl_v01.c": 196,
+    "src/ambit/sensors/process_lifecycle/event_jsonl_v01.h": 33,
+    "src/ambit/sensors/process_lifecycle/health_builder_v01.c": 112,
+    "src/ambit/sensors/process_lifecycle/health_builder_v01.h": 36,
+    "src/ambit/sensors/process_lifecycle/json_writer_v01.c": 133,
+    "src/ambit/sensors/process_lifecycle/json_writer_v01.h": 30,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_system_provider_v01.c": 34,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_system_provider_v01.h": 23,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_system_v01.c": 305,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_system_v01.h": 17,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_v01.c": 246,
+    "src/ambit/sensors/process_lifecycle/linux_metadata_v01.h": 64,
+    "src/ambit/sensors/process_lifecycle/metadata_v01.c": 320,
+    "src/ambit/sensors/process_lifecycle/metadata_v01.h": 85,
+    "src/ambit/sensors/process_lifecycle/process_lifecycle_v01.bpf.c": 245,
+    "src/ambit/sensors/process_lifecycle/readiness_v01.c": 37,
+    "src/ambit/sensors/process_lifecycle/readiness_v01.h": 18,
+    "src/ambit/sensors/process_lifecycle/stream_writer_v01.c": 616,
+    "src/ambit/sensors/process_lifecycle/stream_writer_v01.h": 103,
+    "src/ambit/sensors/process_lifecycle/successful_exec_abi_v01.h": 112,
+    "src/ambit/sensors/process_lifecycle/successful_exec_collector_v01.c": 1214,
+    "src/ambit/sensors/process_lifecycle/successful_exec_identity_v01.bpf.c": 408,
+    "src/ambit/slurm_spank/launcher_receipt.c": 72,
+    "src/ambit/slurm_spank/observer_notice_v01.c": 79,
+    "src/ambit/slurm_spank/observer_notice_v01.h": 25,
+    "src/ambit/slurm_spank/observer_v01.c": 245
+  },
+  "selected_native_totals": {
+    "BPF_sources": 3409,
+    "user_C_sources": 8444,
+    "other_headers": 2254
+  },
+  "selected_native_missing": []
+}
