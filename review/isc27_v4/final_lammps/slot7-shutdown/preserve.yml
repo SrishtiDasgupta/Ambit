@@ -1,0 +1,26 @@
+- hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    review: "{{ lookup('file',playbook_dir+'/reviewed-incomplete.json') | from_json }}"
+    retained: '/nfshome/ambit-round1-sealed/{{ review.trial }}'
+  tasks:
+    - file: {path: '{{ retained }}', state: directory, owner: root, mode: '0700'}
+      run_once: true
+    - stat: {path: '{{ retained }}/{{ inventory_hostname }}-evidence.tar.gz'}
+      register: existing
+    - copy: {src: '/var/tmp/isc-campaign-shell-{{ review.capture_tag }}/qualification-evidence.tar.gz', remote_src: true, dest: '{{ retained }}/{{ inventory_hostname }}-evidence.tar.gz', mode: '0400', force: false}
+      when: not existing.stat.exists
+    - stat: {path: '{{ retained }}/{{ inventory_hostname }}-evidence.tar.gz', checksum_algorithm: sha256}
+      register: pin
+    - assert: {that: "pin.stat.checksum == review.archives[inventory_hostname]"}
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: squeue -hu user_srishti
+      register: queue
+      changed_when: false
+    - assert: {that: "queue.stdout == ''"}
+    - copy: {src: reviewed-incomplete.json, dest: /var/lib/ambit-option-b/trials/h-v4-lammps-107/reviewed-incomplete.json, owner: root, mode: '0400', force: false}

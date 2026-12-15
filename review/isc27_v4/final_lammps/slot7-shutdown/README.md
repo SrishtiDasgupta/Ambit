@@ -1,0 +1,5 @@
+Slot 7's sealed login terminal records a failed lifecycle. Slurm cancelled allocation 17023 at 18:24:36 UTC and its application step ended at 18:24:39. A repeated cancellation raised an exception before the supervisor could confirm retirement. The five stored archive digests and the reviewed transition to slot 8 are in reviewed-incomplete.json. Slot 7 has no successful closure packet.
+
+For slot 8, the deadline callback and final drain share one cancellation set within the trial's supervisor process. An invalid-job response requires subsequent terminal proof. The drain checks the dedicated queue, Slurm allocation and step states and their end timestamps. Failure to establish retirement within the confirmation interval raises a closure error. The original slot 7 records are preserved.
+
+The slot 8 reservation required an empty queue, the five-host baseline, checksum-verified custody of all five slot 7 archives and storage checks on all 19 hosts. Node 1 initially fell short by 25,055,232 bytes. The retry reclaimed worker-local data after checksum verification.

@@ -15,7 +15,16 @@ def stage_final(slot,previous):
     archive=Path('/nfshome/ambit-readiness-closed-projects')
     if archive.is_symlink() or archive.stat().st_uid or archive.stat().st_mode & 0o077:
         raise PermissionError(archive)
-    approve(schedule,prior,json.loads((trials/prior/'closure-approved.json').read_bytes()))
+    transition = schedule.get('reviewed_incomplete', {}).get(slot)
+    if transition is None:
+        approve(schedule,prior,json.loads((trials/prior/'closure-approved.json').read_bytes()))
+    else:
+        disposition = (trials/prior/'reviewed-incomplete.json').read_bytes()
+        if hashlib.sha256(disposition).hexdigest() != transition:
+            raise ValueError('Predecessor review digest differs')
+        reviewed = json.loads(disposition)
+        if (reviewed['trial'], reviewed['successor'], reviewed['capture_lifecycle_complete']) != (prior, slot, False):
+            raise ValueError('Predecessor review does not authorize this transition')
     if sorted(p.name for p in public.glob('h-v4-*'))!=[prior] or (archive/prior).exists():
         raise ValueError('Active project differs from closed predecessor')
     target=trials/slot
