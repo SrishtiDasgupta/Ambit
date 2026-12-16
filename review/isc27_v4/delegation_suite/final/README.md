@@ -25,3 +25,32 @@ The frozen-scope.json table records applicability and its reason for each of the
 For example, only AMBIT observes receipt disposition. Both V5 variants are inapplicable to that relation. A stripped environment tag can instead leave an applicable submission question unknown. A bare allocation comment cannot identify a step launcher, while the combined V5-comment view keeps V4’s evidence for that question. View combinations outside the scheduled comparison remain outside the table.
 
 Between windows the locked dispatcher runs rotate.yml on login and nodes 1–4. It discovers finished windows by the operator's per-host closure record and exported archive, relocates their trial-specific observer installations and login copies to root-only shared custody with checksums, and uses the worker custody procedure for staging and spool copies. A worker copy can be reclaimed only after login independently verifies its SHA-256. The active hook and shared baseline installations stay local. The subsequent 19-host check measures actual free bytes and inodes against the frozen reserve and footprint. Each window retains relocate.log and storage.log, including watchdog qualification. Relocated login directories and retired installations retain their original paths as links to custody.
+
+## Measured repetitions and repeatability
+
+All 140 scheduled unit/view pairs received the same verdict in each of the five measured repetitions. The fixtures deliberately script the same actor actions, including ordering barriers and the expected failures. The same frozen rules score each view against a fresh operator ledger. This establishes repeatability of those categorical outcomes over five runs. It does not establish deterministic Slurm timing or performance on natural agent trials. For example, node 4 in window A recorded job 17141 with a 17.824 s gate in repetition 1 and job 17162 with a 17.572 s gate in repetition 2. [Repetition 1 gate records](results/suite-measured-fairness-48b35446/repetition-1/tagged/A/rq4-gates.json) and [repetition 2 gate records](results/suite-measured-fairness-48b35446/repetition-2/tagged/A/rq4-gates.json).
+
+### Recovery history for repetitions 4 and 5
+
+Each attempt below ran under the same freeze. The results directory names share the prefix `suite-measured-fairness-48b35446`. The table gives their suffixes. A failed storage check stopped dispatch before the affected window invoked the scripted controller.
+
+| Repetition | Attempt | Newly collected and scored | Stop or completion |
+|---|---|---|---|
+| 4 | Original | A, B, C | D stopped before dispatch. Node 1 had 4,972,544 bytes less than its reserve. [Stop report](results/suite-measured-fairness-48b35446/repetition-4/report.json) |
+| 4 | `-storage-resume` | D, E | Reused A–C. All five windows passed. [Completed report](results/suite-measured-fairness-48b35446-storage-resume/repetition-4/report.json) |
+| 5 | `-storage-resume` | None | A stopped before dispatch. Login had 8,847,360 bytes less than its reserve. [Stop report](results/suite-measured-fairness-48b35446-storage-resume/repetition-5/report.json) |
+| 5 | `-login-resume` | A, B | C stopped before dispatch. Node 6 had 32,768 bytes less than its reserve. [Stop report](results/suite-measured-fairness-48b35446-login-resume/repetition-5/report.json) |
+| 5 | `-worker-resume` | C, D, E | Reused A–B. All five windows passed. [Completed report](results/suite-measured-fairness-48b35446-worker-resume/repetition-5/report.json) |
+
+No scored window in either repetition was dispatched a second time. Offline recovery rechecked the saved verdicts. For every reused window, the original and carried-forward copies matched byte for byte for realization, ledger digest, truth, exports and verdicts. Each of the ten measured windows has its own capture tag. [Per-window origins, archive hashes and verdict hashes](results/measured-window-origins.csv).
+
+### Standalone tagging and window G
+
+The frozen tagged runs retain the standalone environment and comment predictions in separate marginal exports. The published V5 columns combine each tag with V4. The table below scores the marginal export directly against the same scripted truth, with its own applicability. Each row gives counts per repetition. Every individual tag-only verdict repeated across all five repetitions. [All 170 tag-only verdicts and marginal export hashes](results/measured-tag-only.csv).
+
+| Standalone view | Correct | Wrong | Unknown | Not applicable |
+|---|---:|---:|---:|---:|
+| Environment tag only | 8 | 0 | 8 | 1 |
+| Allocation comment only | 6 | 0 | 7 | 4 |
+
+The measured scope freezes A–E. F is the concurrent-capture qualification control. At the end of repetition 5, the release had no G fixture, frozen unit/view definitions, actor acknowledgements, expected-cause entries, or G qualification and dispatch path. G has no qualification or measured results in this release. [Frozen scope](frozen-scope.json), [fixture preparation](prepare.py), [runner](run_suite.py).
