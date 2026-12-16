@@ -1,4 +1,5 @@
 """Start the next phase on the preceding package's successful push."""
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -16,7 +17,7 @@ def await_workers():
     directory=subprocess.check_output(['git','rev-parse','--git-path','refs/remotes/private'],cwd=REPO,text=True).strip()
     fd=os.open(REPO/directory,os.O_RDONLY)
     try:
-        with select.kqueue() as queue:
+        with closing(select.kqueue()) as queue:
             queue.control([select.kevent(fd,filter=select.KQ_FILTER_VNODE,flags=select.KQ_EV_ADD|select.KQ_EV_CLEAR,fflags=select.KQ_NOTE_WRITE)],0)
             def exists(path):
                 return subprocess.run(['git','cat-file','-e',tracking+':review/isc27_v4/rq4_final/results/'+path],cwd=REPO,stderr=subprocess.DEVNULL).returncode==0

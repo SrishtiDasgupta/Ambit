@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        test "$(cat /var/lib/ambit-uid-reservations/active/owner)" = rq4-sizing-custody
+        d=/nfshome/ambit-rq4-final-size-01
+        test "$(stat -c '%U' "$d")" = root
+        test ! -L "$d"
+        test -f "$d/data/sizing.json"
+        sha256sum "$d/data/sizing.json"
+        chmod 0700 "$d"
+        ! runuser -u user_srishti -- test -x "$d"
+      register: seal
+    - debug: var=seal.stdout
