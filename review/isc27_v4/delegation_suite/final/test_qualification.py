@@ -26,3 +26,26 @@ def test_three_job_limit_measured_from_intervals():
     assert check_scheduler(policy,rows,False)==3
     with pytest.raises(ValueError):check_scheduler(policy,rows+[dict(rows[0],job='extra')],False)
     with pytest.raises(ValueError):check_scheduler(policy,rows,True)
+
+def test_guard_denial_is_never_relabelled_as_missing_receipt():
+    from view_adapter import allocation_prediction
+    d=dict(view='AMBIT',job='3',receipt_count=0,receipt_required=True,guard_rejected=True,refs=['guard:7'])
+    r=allocation_prediction('AMBIT',[],'3',d)
+    with pytest.raises(ValueError,match='guard rejection'):check_cause('missing_receipt/actual_creator','AMBIT',r['unknown_cause'],r['refs'])
+
+def test_live_site_record():
+    from policy import site_policy
+    from pathlib import Path
+    raw=Path(__file__).with_name('qualification-site.txt').read_text()
+    assert site_policy(raw)['cores']==8
+    with pytest.raises(ValueError):site_policy(raw.replace('|ambit|3|','|ambit|4|'))
+
+def test_tag_export_preserves_observed_absence(tmp_path):
+    import json
+    from tag_export import export
+    d=tmp_path/'V5-env';d.mkdir()
+    (d/'issued.json').write_text('{}')
+    (d/'observations.jsonl').write_text('')
+    row=export('V5-env',d,[dict(unit_id='x',subject='3',level='allocation')])[0]
+    assert row['prediction']['unknown_cause']=='no eligible environment tag'
+    assert row['prediction']['refs']

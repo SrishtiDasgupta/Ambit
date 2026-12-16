@@ -49,3 +49,24 @@ def combine_with_v4(v4, tag):
     if tag is None:return v4
     if tag['value']!=v4['value']:return None
     return dict(value=tag['value'],refs=v4['refs']+tag['refs'])
+
+def abstain(reason,refs):
+    if not reason or not refs:
+        raise ValueError('an unknown prediction requires the view diagnostic and its evidence')
+    return {'unknown_cause':reason,'refs':list(refs)}
+
+def allocation_prediction(view,rows,job,diag):
+    result=owner(rows,job)
+    if result:return result
+    # diag belongs to this view's masked export. Never consult expected-causes.
+    if diag['view']!=view or str(diag['job'])!=job or not diag['refs']:
+        raise ValueError('missing job-specific view diagnostics')
+    if view=='AMBIT':
+        # A guard denial wins over the generic missing-receipt observation.
+        if diag.get('guard_rejected'):
+            return abstain('guard rejection',diag['refs'])
+        if diag.get('launcher')=='srun' and diag.get('no_allocation_start') and diag.get('cancelled') and diag.get('receipt_count')==0:
+            return abstain('srun allocation cancelled before grant; no receipt path',diag['refs'])
+        if diag.get('receipt_count')==0 and diag.get('receipt_required'):
+            return abstain('no receipt',diag['refs'])
+    return abstain(diag['reason'],diag['refs'])

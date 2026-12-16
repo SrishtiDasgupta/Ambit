@@ -24,7 +24,7 @@ class FreshCalls(dict):
 def save(path,data):
     with path.open('x') as out:json.dump(data,out,sort_keys=True,indent=2)
 
-def build(folder,base,tag,label,window,tagged,site_tools,missing_config):
+def build(folder,base,tag,label,window,tagged,site_tools,missing_config,content_seeds=None):
     if hashlib.sha256(base.read_bytes()).hexdigest()!=CONTROLLER:raise ValueError('controller pin mismatch')
     import re
     if not re.fullmatch('f23e2e[0-9]+',tag) or not re.fullmatch('suite-[a-z0-9-]+-'+window.lower(),label):
@@ -44,15 +44,36 @@ def build(folder,base,tag,label,window,tagged,site_tools,missing_config):
             tags[call]['env_token' if view=='V5-env' else 'comment_token']=token
     plan=dict(window=window,workdir=str(root),launch='isc-campaign-shell-'+tag,calls=calls,
               tagged=tagged,tags=tags,site_tools=str(site_tools),missing_config=str(missing_config))
+    seeds=content_seeds if content_seeds is not None else [secrets.token_hex(24),secrets.token_hex(24)]
+    if len(seeds)!=2 or seeds[0]==seeds[1] or not all(re.fullmatch(r'[0-9a-f]{48}',s) for s in seeds):
+        raise ValueError('invalid parity content seeds')
     save(folder/'operator-plan.json',dict(label=label,tag=tag,calls=calls,units=[r for r in scope() if r['window']==window],
-                                          seed_a=secrets.token_hex(24),seed_b=secrets.token_hex(24)))
+                                          seed_a=seeds[0],seed_b=seeds[1],late_challenge=secrets.token_hex(24)))
     with zipfile.ZipFile(base) as old,zipfile.ZipFile(folder/'controls.pyz','x',zipfile.ZIP_DEFLATED) as out:
         for entry in old.infolist():
             if entry.filename!='entry.py':out.writestr(entry,old.read(entry))
-        for name in ('entry.py','suite.py','fixtures.py','launch_tags.py'):
+        for name in ('entry.py','suite.py','fixtures.py','launch_tags.py','actor_journal.py'):
             out.write(HERE/name,name)
         for name in ('isc_campaign_shell_control.py','isc_f23_prolog_controls.py'):
             source='src/ambit/'+name
             if source not in old.namelist():out.write(REPO/source,source)
         out.writestr('public-plan.json',json.dumps(plan))
     return plan
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('base',type=Path)
+    parser.add_argument('tag')
+    parser.add_argument('label')
+    parser.add_argument('window',choices=list('ABCDE'))
+    parser.add_argument('--paired-contents',type=Path)
+    parser.add_argument('--tagged',action='store_true')
+    ns=parser.parse_args()
+    other=json.loads(ns.paired_contents.read_bytes()) if ns.paired_contents else {}
+    build(ns.folder,ns.base,ns.tag,ns.label,ns.window,ns.tagged,
+          Path('/opt/ambit/delegation-suite-final/tools'),Path('/etc/slurm/slurm.conf'),[other['seed_a'],other['seed_b']] if other else None)
+    candidate=json.loads((REPO/'review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json').read_bytes())
+    candidate['enrolled_qualification']=True
+    save(ns.folder/'candidate.json',candidate)

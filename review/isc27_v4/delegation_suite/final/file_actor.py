@@ -44,7 +44,7 @@ def act(root, action):
     return dict(action=action,job=os.environ['SLURM_JOB_ID'],host=socket.gethostname(),
                 boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                 boot_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME),pid=os.getpid(),dev=st.st_dev,
-                inode=st.st_ino,sha256=hashlib.sha256(actual).hexdigest(),failure_errno=failure)
+                inode=st.st_ino,path=str(target),source='node-local cache' if failure else 'shared',sha256=hashlib.sha256(actual).hexdigest(),failure_errno=failure)
 
 if __name__=='__main__':
     root=Path(sys.argv[1])

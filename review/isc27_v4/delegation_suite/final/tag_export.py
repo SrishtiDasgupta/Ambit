@@ -19,6 +19,15 @@ def export(view, directory, queries):
         if answer is not None:
             answer['refs']=[{'channel':view,'row':i} for i,r in enumerate(records,1)
                             if (r['subject'],r['level'])==(q['subject'],q['level'])]
+        else:
+            tokens={r['token'] for r in records if (r['subject'],r['level'])==(q['subject'],q['level'])}
+            if view=='V5-comment' and q['level']=='step':
+                cause='no step-specific launcher-to-call link'
+            elif len(tokens)>1:
+                cause='conflicting tags'
+            else:
+                cause='no eligible environment tag' if view=='V5-env' else 'no eligible allocation comment'
+            answer=dict(unknown_cause=cause,refs=[{'channel':view,'source':'observations.jsonl','subject':q['subject'],'level':q['level']}])
         result.append(dict(unit_id=q['unit_id'],prediction=answer))
     return result
 

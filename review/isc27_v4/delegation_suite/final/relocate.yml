@@ -1,0 +1,28 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -euo pipefail
+        test -z "$(squeue -h -p ambit)"
+        dest=/nfshome/ambit-e2e-closed/final-lammps-login/staging
+        install -d -m0700 "$dest"
+        for src in /var/tmp/isc-campaign-shell-f23r1[0-9]*; do
+          avail=$(df -B1 --output=avail /var/lib/ambit | tail -1)
+          if (( avail >= 4100000000 )); then break; fi
+          [[ -d "$src" && ! -L "$src" && -s "$src/qualification.json" && -s "$src/qualification-evidence.tar.gz" ]] || continue
+          test "$(stat -c %u "$src")" = 0
+          target="$dest/${src##*/}"
+          test ! -e "$src.verified"
+          mkdir -p "$target"
+          rsync -aHAX "$src/" "$target/"
+          test -z "$(rsync -aHAXnic --delete "$src/" "$target/")"
+          mv "$src" "$src.verified"
+          ln -s "$target" "$src" || { mv "$src.verified" "$src"; exit 1; }
+          rm -r --one-file-system -- "$src.verified"
+          echo "Verified relocation $src"
+        done
+        df -B1 /var/lib/ambit
+      args: {executable: /bin/bash}
+      register: result
+    - debug: var=result.stdout_lines

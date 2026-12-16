@@ -19,7 +19,7 @@ def main():
         raise RuntimeError('operator reservation required')
     if root.name!=args.label:
         raise ValueError('window directory mismatch')
-    deadline=time.monotonic()+180
+    deadline=time.monotonic()+1600
     while not (root/'foreign-open').exists():
         if time.monotonic()>deadline:raise TimeoutError('no active A window')
         time.sleep(0.25)

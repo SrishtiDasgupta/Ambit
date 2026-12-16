@@ -1,0 +1,7 @@
+- import_playbook: ../../../../deploy/ansible/campaign_storage_preflight.yml
+  vars:
+    footprint_profile: "{{ playbook_dir }}/../../stage_campaign/final_freeze/deployment/storage-footprint.json"
+    campaign_require_storage: true
+    campaign_expected_storage_hosts: 19
+    observer_free_minimum: "{{ 2147483648 + (lookup('file', footprint_profile) | from_json)[inventory_hostname] | int }}"
+    shared_free_minimum: 10737418240

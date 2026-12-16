@@ -1,0 +1,31 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Verify the deployed reader can load every required module from the pinned release
+      command:
+        argv: [/usr/bin/python3.10, -IB, '-', "{{ lookup('file', playbook_dir+'/../../final_lammps/all-slots/collection/slot11-reader-pins.json') }}"]
+        stdin: |
+          import hashlib, json, pathlib, sys
+          release = pathlib.Path('/var/lib/ambit-review-slot11-allocation-messages')
+          base = pathlib.Path('/nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c')
+          pins = json.loads(sys.argv[1])
+          for name, pin in pins.items():
+              if hashlib.sha256((release/name).read_bytes()).hexdigest() != pin:
+                  raise ValueError(f'wrong reader pin for {name}')
+          if json.loads((release/'pins.json').read_bytes()) != pins:
+              raise ValueError('deployed pin manifest differs')
+          sys.path.insert(0,str(base))
+          import src.ambit
+          src.ambit.__path__.insert(0,str(release))
+          sys.path.insert(0,str(release))
+          from src.ambit.isc_campaign_v4_normalize import normalize,source_view
+          from src.ambit.isc_campaign_v4_analysis import score,SCORED_QUESTIONS
+          from src.ambit.isc_q3_empty_execution import execution_witnesses,project_answers
+          from report_metrics import scheduler_steps,step_call
+          from metrics import artifact_edges
+          print('Verified', len(pins), 'pins and all suite decoder imports')
+      register: preflight
+      changed_when: false
+    - debug: var=preflight.stdout

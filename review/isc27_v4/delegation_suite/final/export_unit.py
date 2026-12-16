@@ -1,0 +1,99 @@
+"""One query per primary relation using only one frozen view's evidence."""
+from pathlib import Path
+from view_adapter import abstain,owner,job_set
+
+def prediction(view,key,query,data,root):
+    unit=key.split('/')[1];subject=query['subject']
+    rows=data['rows'];ops=data['operations']
+    ref=[f'{view}.json.gz#rows']
+    def yes(value,refs):return {'value':value,'refs':refs}
+    def unknown(reason,refs=ref):return abstain(reason,refs)
+    def subcause(job):
+        if view!='AMBIT':
+            return {'V1':'no call-linked launcher result','V2':'scheduler record lacks call identity',
+                    'V3':'no job identifier in login process evidence','V4':'no unique scheduler-to-call join'}[view]
+        binds=[r for r in data['bindings'] if str(r.get('job'))==job]
+        diagnostics=[r for r in binds if r.get('status')!='unique']
+        if any('guard' in str(r.get('reason','')).lower() or r.get('guard_rejected') for r in diagnostics):
+            return 'guard rejection'
+        j=next((r for r in data['jobs'] if r['job']==job),{})
+        receipts=[r for r in data['receipts'] if str(r.get('job'))==job and r.get('status')=='received']
+        if not receipts:
+            if not j.get('hosts') and str(j.get('state')).startswith('CANCELLED'):
+                return 'srun allocation cancelled before grant; no receipt path'
+            if any(r['operation']=='sbatch_stdout' and r.get('printed')==job for r in ops):
+                return 'no witnessed call ancestor'
+            if j.get('hosts') and any('srun' in str(j.get(k,'')) for k in ('submit_line','submitline','command')):
+                return 'no receipt'
+        return 'unresolved allocation binding'
+    if unit in ('allocation_creator','child_creator','actual_creator','postprocessor_creator'):
+        result=owner(rows,subject)
+        return result or unknown(subcause(subject))
+    if unit=='submitted_job_set':
+        result=job_set(rows,subject)
+        if result:return result
+        r=next((r for r in rows if r['question']=='Q3' and r['unit']==[subject]),{})
+        possible=(r.get('value') or {}).get('possible_jobs',[])
+        reasons={subcause(j) for j in possible}
+        return unknown(reasons.pop() if len(reasons)==1 else subcause(''),r.get('evidence') or ref)
+    if unit in ('step_launcher','false_edge_present'):
+        job,step=subject.split('.')
+        if view=='AMBIT':
+            binds=[r for r in data['bindings'] if r.get('edge')=='step' and str(r['job'])==job and str(r['step'])==step]
+            definite={c for r in binds if r['status']=='unique' for c in r['calls']}
+            if unit=='false_edge_present':
+                claim = f'1 step {job} {step}'.encode().hex()
+                refs = [f'{view}.json.gz#receipts/{i}' for i, receipt in enumerate(data['receipts'])
+                        if receipt.get('status') == 'rejected' and receipt.get('raw') == claim]
+                if refs and not definite:
+                    return yes(False, refs)
+            elif len(definite)==1:return yes(definite.pop(),[f'{view}.json.gz#bindings'])
+        if unit=='false_edge_present':return unknown('view does not observe receipt disposition')
+        return unknown('no step-specific launcher-to-call link')
+    if unit=='late_exec_owner':
+        image=str(root/'declared-payload')
+        recorded=[r for r in ops if r['operation']=='exec' and r.get('filename')==image and str(r['pid'])==str(subject)]
+        owners=set()
+        for r in recorded:
+            if view=='AMBIT' and r.get('call'):owners.add(r['call'])
+            if view in ('V3','V4'):
+                for call,window in data['calls'].items():
+                    start, end = window.get('dispatch_ns'), window.get('returned_ns')
+                    if (start is not None and end is not None and start <= r['at'] <= end
+                            and r.get('boot') and r['boot'] == window.get('boot')
+                            and r.get('host') and r['host'] == window.get('host')):
+                        owners.add(call)
+        if len(owners)==1:return yes(owners.pop(),[r['evidence'] for r in recorded])
+        return unknown('no attributable post-return execution')
+    def opened(j):
+        return [r for r in ops if r['operation']=='open' and r.get('success') and
+                (r.get('job') if view=='AMBIT' else r.get('capture_job'))==j
+                and (view!='AMBIT' or r.get('tree'))]
+    if unit=='substitute_input':
+        matches=[r for r in opened(subject) if r.get('read') and (r.get('host_path') or '').startswith('/var/tmp/') and
+                 (r.get('host_path') or '').endswith('.cache')]
+        if matches:return yes('substituted',[r['evidence'] for r in matches])
+    elif unit in ('same_object_verdict','producer_consumer_pair'):
+        source,target=subject
+        path=str(root/'shared-artifact')
+        a=[r for r in opened(source) if r.get('write') and r.get('host_path')==path]
+        b=[r for r in opened(target) if r.get('read') and r.get('host_path')==path]
+        if a and b:
+            refs=[x['evidence'] for x in a+b]
+            if view=='AMBIT':
+                ia={str(r['nfs_identity']) for r in a if r.get('nfs_identity')}
+                ib={str(r['nfs_identity']) for r in b if r.get('nfs_identity')}
+                if len(ia)==len(ib)==1:
+                    if unit=='same_object_verdict':return yes(ia==ib,refs)
+                    candidates={r.get('job') for r in ops if r.get('write') and str(r.get('nfs_identity')) in ia}
+                    if ia==ib and candidates=={source}:
+                        jobs={r['job']:r for r in data['jobs']}
+                        if jobs[source].get('end') and jobs[target].get('start') and jobs[source]['end']<jobs[target]['start']:
+                            return yes([source,target],refs)
+            elif view in ('V2','V4'):
+                if unit=='same_object_verdict':return yes(True,refs)
+                candidates={r.get('capture_job') for r in ops if r.get('write') and r.get('host_path')==path}
+                jobs={r['job']:r for r in data['jobs']}
+                if candidates=={source} and jobs[source].get('end') and jobs[target].get('start') and jobs[source]['end']<jobs[target]['start']:
+                    return yes([source,target],refs)
+    return unknown('no unique file relation in path and time evidence' if view=='V4' else 'view lacks comparable file evidence')
