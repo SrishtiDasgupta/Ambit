@@ -32,8 +32,10 @@ def cases(window: str, root: Path, calls: dict, missing_config: Path | None=None
                 record('holder',launch('salloc',3)+' bash -c '+q(holder),True),
                 record('external',ready('grant')+'; srun --overlap --jobid="$(cat '+path('grant')+')" -n1 /bin/hostname; echo done > '+path('step-done'))]
     if window=='C':
-        p= 'echo "$SLURM_JOB_ID" > '+path('parent')+'; '+ready('peer')+'; '+batch(3,'true')+' > '+path('overlap-child')
-        peer='echo "$SLURM_JOB_ID" > '+path('peer')+'; '+ready('overlap-child')
+        def ack(name):
+            return shlex.join(['/usr/bin/python3',str(root/'overlap_actor.py'),str(root),name])
+        p='set -e; '+ack('parent-start')+'; '+ready('peer-start.json')+'; '+batch(3,'true')+' > '+path('overlap-child')+' && '+ack('child-submitted')
+        peer='set -e; '+ack('peer-start')+'; '+ready('child-submitted.json')+'; '+ack('peer-finished')
         return [record('parent',batch(1,p)),record('peer',batch(1,peer)),
                 record('late',ready('release-late')+'; exec '+path('declared-payload')+' '+path('late-challenge')+' '+path('late-ack'),True),
                 record('release','echo ready > '+path('release-late')+'; '+ready('late-ack'))]

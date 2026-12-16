@@ -43,8 +43,22 @@ def fail_open_control(receipts, ready, job):
     return rows
 
 def parity(control, tagged):
-    keys=('scheduling','exit_states','output_digests','user_comments')
-    if not all(key in control and key in tagged for key in keys):
-        raise ValueError('missing parity evidence')
-    if any(control[key]!=tagged[key] for key in keys):
-        raise ValueError('tagged versus untagged parity failed')
+    from qualification import compare_pairs
+    from suite import scope, PREDICTORS
+    keys=('scheduling','exit_states','output_digests','user_comments','science')
+    errors=[]
+    for key in keys:
+        if key not in control or key not in tagged or control[key]!=tagged[key]:
+            errors.append(dict(field=key,untagged=control.get(key),tagged=tagged.get(key)))
+    required={(r['pattern']+'/'+r['unit'],view) for r in scope() for view in PREDICTORS}
+    def pairs(run):
+        out={}
+        for row in run.get('verdicts',[]):
+            if row['view'] not in PREDICTORS:continue
+            key=row['unit'],row['view']
+            if key in out:raise ValueError(f'duplicate parity verdict: {key}')
+            out[key]=row['verdict']
+        return out
+    for key,before,after in compare_pairs(pairs(control),pairs(tagged),required):
+        errors.append(dict(unit=key[0],view=key[1],untagged=before,tagged=after))
+    if errors:raise ValueError('qualification parity failed: '+json.dumps(errors))

@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Record actual Slurm policy and node1 resources
+      shell: |
+        set -eu
+        scontrol show partition ambit -o
+        scontrol show node white-lion-node1 -o
+        scontrol show config | grep -E '^SelectType[[:space:]]|^SelectTypeParameters'
+        sacctmgr -nP show association where account=ambit-campaign format=Cluster,User,Account,Partition,GrpJobs,MaxJobs,MaxSubmit,QOS,DefaultQOS
+        sacctmgr -nP show qos format=Name,MaxJobsPU,MaxSubmitPU
+      register: policy
+      changed_when: false
+    - copy: {content: '{{ policy.stdout }}', dest: '{{ playbook_dir }}/qualification-site.txt', mode: '0600'}
+      delegate_to: localhost
+      become: false

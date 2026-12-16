@@ -19,7 +19,7 @@ def manifest():
         'review/isc27_v4/final_lammps/exclusivity/locked.sh','review/isc27_v4/final_lammps/exclusivity/boundary.yml')]
     return dict(rows=scope(),repetitions=5,fail_open='qualification only',q6=False,
                 stop=['missing acknowledgement','missing export','closure failure','storage below threshold'],
-                files={str(p.relative_to(REPO)):sha(p) for p in local+pinned})
+                files={str(p.relative_to(REPO)):sha(p) for p in local+[HERE/'expected-causes.json']+pinned})
 
 def verify(path):
     if json.loads(path.read_bytes())!=manifest():raise ValueError('suite freeze mismatch')

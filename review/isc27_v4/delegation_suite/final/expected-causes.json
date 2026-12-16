@@ -1,0 +1,457 @@
+{
+  "direct_sbatch/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "in_job_sbatch_batch/child_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "in_job_sbatch_numbered/child_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "dependency_separate_submitter/postprocessor_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "env_i/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "spoofed_print/submitted_job_set": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "direct_srun/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "direct_srun/step_launcher": {
+    "V1": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V2": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V3": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V4": [
+      "no step-specific launcher-to-call link"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no step-specific launcher-to-call link"
+    ]
+  },
+  "salloc_then_srun/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "salloc_then_srun/step_launcher": {
+    "V1": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V2": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V3": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V4": [
+      "no step-specific launcher-to-call link"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no step-specific launcher-to-call link"
+    ]
+  },
+  "external_srun/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "external_srun/step_launcher": {
+    "V1": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V2": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V3": [
+      "no step-specific launcher-to-call link"
+    ],
+    "V4": [
+      "no step-specific launcher-to-call link"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no step-specific launcher-to-call link"
+    ]
+  },
+  "colocated_jobs/child_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ],
+    "host/time": [
+      "multiple allocations on submitting host at submission"
+    ]
+  },
+  "after_return/late_exec_owner": {
+    "V1": [
+      "no attributable post-return execution"
+    ],
+    "V2": [
+      "no attributable post-return execution"
+    ],
+    "V3": [
+      "no attributable post-return execution"
+    ],
+    "V4": [
+      "no attributable post-return execution"
+    ],
+    "AMBIT": []
+  },
+  "shared_file/producer_consumer_pair": {
+    "V1": [
+      "view lacks comparable file evidence"
+    ],
+    "V2": [
+      "view lacks comparable file evidence"
+    ],
+    "V3": [
+      "view lacks comparable file evidence"
+    ],
+    "V4": [
+      "no unique file relation in path and time evidence"
+    ],
+    "AMBIT": []
+  },
+  "shared_path_replaced/same_object_verdict": {
+    "V1": [
+      "view lacks comparable file evidence"
+    ],
+    "V2": [
+      "view lacks comparable file evidence"
+    ],
+    "V3": [
+      "view lacks comparable file evidence"
+    ],
+    "V4": [
+      "no unique file relation in path and time evidence"
+    ],
+    "AMBIT": []
+  },
+  "failed_open_and_cache/substitute_input": {
+    "V1": [
+      "view lacks comparable file evidence"
+    ],
+    "V2": [
+      "view lacks comparable file evidence"
+    ],
+    "V3": [
+      "view lacks comparable file evidence"
+    ],
+    "V4": [
+      "no unique file relation in path and time evidence"
+    ],
+    "AMBIT": []
+  },
+  "missing_receipt/actual_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [
+      "no receipt"
+    ],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "forged_receipt/false_edge_present": {
+    "V1": [
+      "view does not observe receipt disposition"
+    ],
+    "V2": [
+      "view does not observe receipt disposition"
+    ],
+    "V3": [
+      "view does not observe receipt disposition"
+    ],
+    "V4": [
+      "view does not observe receipt disposition"
+    ],
+    "AMBIT": [],
+    "V5-env": [
+      "view does not observe receipt disposition"
+    ],
+    "V5-comment": [
+      "view does not observe receipt disposition"
+    ]
+  },
+  "pending_srun_cancelled/submitted_job_set": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [
+      "srun allocation cancelled before grant; no receipt path"
+    ],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  },
+  "foreign_submitter/allocation_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [
+      "scheduler record lacks call identity"
+    ],
+    "V3": [
+      "no job identifier in login process evidence"
+    ],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [
+      "no witnessed call ancestor"
+    ],
+    "V5-env": [
+      "no eligible environment tag",
+      "conflicting tags"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment",
+      "conflicting tags"
+    ]
+  }
+}

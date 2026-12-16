@@ -14,7 +14,7 @@ def test_missing_view_and_ack_stop():
     with pytest.raises(ValueError,match='export'):
         score_window([row],{key:dict(value=[],refs=['operator:1'])},{})
     exports={v:{key:None} for v in row['views']}
-    assert all(r['verdict']=='unknown' for r in score_window([row],{key:dict(value=[],refs=['operator:1'])},exports))
+    with pytest.raises(ValueError,match='without a stated cause'):score_window([row],{key:dict(value=[],refs=['operator:1'])},exports)
 
 def test_shell_plans_parse(tmp_path):
     from collections import defaultdict
@@ -60,6 +60,8 @@ def test_gate_fail_open_and_parity():
     with pytest.raises(ValueError):fail_open_control(raw,[dict(job=3)],3)
     with pytest.raises(ValueError):fail_open_control([dict(raw[0],gap=False)],[],3)
     sample=dict(scheduling=['p'],exit_states=['COMPLETED'],output_digests=['sha'],user_comments=['original'])
+    from suite import scope,PREDICTORS
+    sample.update(science=['pass'],verdicts=[dict(unit=r['pattern']+'/'+r['unit'],view=v,verdict='correct') for r in scope() for v in PREDICTORS])
     parity(sample,sample)
     with pytest.raises(ValueError):parity(sample,dict(sample,user_comments=['changed']))
 
