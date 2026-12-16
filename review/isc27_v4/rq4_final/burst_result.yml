@@ -1,0 +1,8 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/nfshome/ambit-projects/{{ label }}/timing.json'
+        dest: '{{ output }}/sample.json'
+        flat: true

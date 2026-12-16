@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: '/nfshome/ambit-projects/{{ label }}/ack-{{ item }}.json'
+        dest: '{{ output }}/ack-{{ item }}.json'
+        flat: true
+      loop: '{{ range(0,width|int)|list }}'

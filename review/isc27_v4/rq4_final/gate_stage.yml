@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+  tasks:
+    - assert: {that: ['width | int in [1,2,3,4,8]']}
+    - copy: {src: gate_worker.py,dest: '{{ shared }}/gate_worker.py',mode: '0444'}
+    - copy: {content: RQ4,dest: '{{ shared }}/open-target',mode: '0444'}
+    - copy:
+        dest: '{{ shared }}/submit.sh'
+        mode: '0555'
+        content: |
+          #!/bin/bash
+          set -eu
+          pids=()
+          for ((i=0;i<{{ width }};i++)); do
+            sbatch --parsable --wait -p ambit -N1 -n1 -c1 --mem=128M -w white-lion-node1 --time=5 --chdir={{ shared }} --output={{ shared }}/%j.out --wrap="/usr/bin/python3 {{ shared }}/gate_worker.py {{ shared }} {{ width }} $i" &
+            pids+=("$!")
+          done
+          rc=0
+          for p in "${pids[@]}"; do wait "$p" || rc=1; done
+          exit "$rc"

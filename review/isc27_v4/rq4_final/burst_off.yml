@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+  tasks:
+    - assert: {that: ["label is match('^suite-rq4-[0-9]+-g$')"]}
+    - file: {path: '{{ shared }}',state: directory,owner: user_srishti,mode: '0700'}
+    - copy: {src: burst.py,dest: '{{ shared }}/burst.py',mode: '0444'}
+    - copy: {src: ../../../src/ambit/isc_hermes_login_burst.py,dest: '{{ shared }}/burst_mix.py',mode: '0444'}
+    - shell: |
+        set -eu
+        test "$(cat /var/lib/ambit-uid-reservations/active/owner)" = "{{ label }}"
+        test ! -e /run/ambit-slurm-observer/owner.json
+        test "$(cat /sys/fs/cgroup/user.slice/user-39200065.slice/cpu.max)" = '200000 100000'
+        systemd-run --quiet --wait --collect --property=User=user_srishti --slice=user-39200065.slice --working-directory={{ shared }} --setenv=HOME=/nfshome/user_srishti --unit={{ label }} /nfshome/ambit-site-runtime/hermes/source/.venv/bin/python -B {{ shared }}/burst.py {{ shared }}
