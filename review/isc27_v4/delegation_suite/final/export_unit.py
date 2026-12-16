@@ -1,9 +1,14 @@
 """One query per primary relation using only one frozen view's evidence."""
 from pathlib import Path
+from suite import scope_reason
 from view_adapter import abstain,owner,job_set
 
 def prediction(view,key,query,data,root):
-    unit=key.split('/')[1];subject=query['subject']
+    unit=key.split('/')[1]
+    reason = scope_reason(unit, view)
+    if reason is not None:
+        return {'not_applicable': reason}
+    subject=query['subject']
     rows=data['rows'];ops=data['operations']
     ref=[f'{view}.json.gz#rows']
     def yes(value,refs):return {'value':value,'refs':refs}
@@ -48,7 +53,7 @@ def prediction(view,key,query,data,root):
                 if refs and not definite:
                     return yes(False, refs)
             elif len(definite)==1:return yes(definite.pop(),[f'{view}.json.gz#bindings'])
-        if unit=='false_edge_present':return unknown('view does not observe receipt disposition')
+        if unit=='false_edge_present':return unknown('no matching receipt disposition')
         return unknown('no step-specific launcher-to-call link')
     if unit=='late_exec_owner':
         image=str(root/'declared-payload')

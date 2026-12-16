@@ -1,0 +1,891 @@
+[
+  {
+    "window": "A",
+    "pattern": "direct_sbatch",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "A",
+    "pattern": "in_job_sbatch_batch",
+    "unit": "child_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "A",
+    "pattern": "in_job_sbatch_numbered",
+    "unit": "child_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "A",
+    "pattern": "dependency_separate_submitter",
+    "unit": "postprocessor_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "A",
+    "pattern": "env_i",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "A",
+    "pattern": "spoofed_print",
+    "unit": "submitted_job_set",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": true,
+        "reason": null
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "direct_srun",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "direct_srun",
+    "unit": "step_launcher",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "salloc_then_srun",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "salloc_then_srun",
+    "unit": "step_launcher",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "external_srun",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "B",
+    "pattern": "external_srun",
+    "unit": "step_launcher",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "C",
+    "pattern": "colocated_jobs",
+    "unit": "child_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment",
+      "host/time"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      },
+      "host/time": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "C",
+    "pattern": "after_return",
+    "unit": "late_exec_owner",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": false,
+        "reason": "view has no login execution stream"
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "view has no login execution stream"
+      },
+      "V3": {
+        "applicable": true,
+        "reason": null
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "D",
+    "pattern": "shared_file",
+    "unit": "producer_consumer_pair",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V2": {
+        "applicable": true,
+        "reason": null
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "D",
+    "pattern": "shared_path_replaced",
+    "unit": "same_object_verdict",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V2": {
+        "applicable": true,
+        "reason": null
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "D",
+    "pattern": "failed_open_and_cache",
+    "unit": "substitute_input",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V2": {
+        "applicable": true,
+        "reason": null
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "view has no worker file-open stream"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "E",
+    "pattern": "missing_receipt",
+    "unit": "actual_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "E",
+    "pattern": "forged_receipt",
+    "unit": "false_edge_present",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      },
+      "V4": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      },
+      "V5-comment": {
+        "applicable": false,
+        "reason": "view does not observe receipt disposition"
+      }
+    }
+  },
+  {
+    "window": "E",
+    "pattern": "pending_srun_cancelled",
+    "unit": "submitted_job_set",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": true,
+        "reason": null
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  },
+  {
+    "window": "E",
+    "pattern": "foreign_submitter",
+    "unit": "allocation_creator",
+    "views": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "AMBIT",
+      "V5-env",
+      "V5-comment"
+    ],
+    "applicability": {
+      "V1": {
+        "applicable": true,
+        "reason": null
+      },
+      "V2": {
+        "applicable": false,
+        "reason": "scheduler and worker evidence contain no tool-call identities"
+      },
+      "V3": {
+        "applicable": false,
+        "reason": "login process evidence lacks the assigned scheduler identity"
+      },
+      "V4": {
+        "applicable": true,
+        "reason": null
+      },
+      "AMBIT": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-env": {
+        "applicable": true,
+        "reason": null
+      },
+      "V5-comment": {
+        "applicable": true,
+        "reason": null
+      }
+    }
+  }
+]

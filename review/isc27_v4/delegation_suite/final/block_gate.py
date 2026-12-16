@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 from qualification import check_scheduler,overlap
-from report_block import score_window
+from report_block import score_window, totals
 from suite import scope
 from verify_window import parity,fail_open_control,verify
 
@@ -31,6 +31,7 @@ def assess(directory):
                 summary[arm]['verdicts'].extend(scores)
             except (OSError,ValueError,TypeError,KeyError) as error:
                 errors.append(dict(arm=arm,window=w,error=str(error)))
+        summary[arm]['counts_by_view'] = totals(summary[arm]['verdicts'])
     try:
         g=load(directory/'gate-fail-open.json')
         fail_open_control(g['receipts'],g['ready'],g['job'])

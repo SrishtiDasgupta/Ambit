@@ -45,6 +45,11 @@ def host_time(submitter,records,job_to_call):
 
 def combine_with_v4(v4, tag):
     """Combine already-exported predictions, outside either tag export process."""
+    if tag is not None and 'not_applicable' in tag:
+        # A comment has no step-level field. The combined view still gets V4.
+        if v4 is None:
+            raise ValueError('missing V4 export for combined tag view')
+        return v4
     if v4 is None:return tag
     if tag is None:return v4
     if tag['value']!=v4['value']:return None

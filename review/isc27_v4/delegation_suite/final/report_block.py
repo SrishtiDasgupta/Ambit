@@ -13,6 +13,16 @@ def score_window(rows, truth, exports):
             if key not in exports.get(view,{}):
                 raise ValueError('missing export for '+view+' '+key)
             pred=exports[view][key]
+            capability = row['applicability'][view]
+            if not capability['applicable']:
+                if pred != {'not_applicable': capability['reason']}:
+                    raise ValueError(f'{key} {view}: expected frozen not applicable export')
+                results.append(dict(unit=key, view=view, verdict='not applicable', eligible=False,
+                                    expected=fact['value'], reported=pred, unknown_cause=None,
+                                    truth_refs=fact['refs']))
+                continue
+            if pred is not None and 'not_applicable' in pred:
+                raise ValueError(f'{key} {view}: applicable unit cannot be excluded')
             if pred is None:
                 raise ValueError('unknown without a stated cause for '+view+' '+key)
             if 'unknown_cause' in pred:
@@ -25,6 +35,16 @@ def score_window(rows, truth, exports):
                 raise ValueError('expected AMBIT receipt gap for '+key)
             if answer is not None and ('value' not in pred or not pred.get('refs')):
                 raise ValueError('unsupported prediction for '+key)
-            results.append(dict(unit=key,view=view,verdict=verdict(fact,answer),
+            results.append(dict(unit=key,view=view,eligible=True,verdict=verdict(fact,answer),
                                 expected=fact['value'],reported=pred,unknown_cause=pred.get('unknown_cause'),truth_refs=fact['refs']))
     return results
+
+
+def totals(results: list[dict]) -> dict:
+    by_view = {}
+    for row in results:
+        counts = by_view.setdefault(row['view'], dict.fromkeys(
+            ('correct', 'wrong', 'unknown', 'not applicable', 'eligible'), 0))
+        counts[row['verdict']] += 1
+        counts['eligible'] += row['verdict'] != 'not applicable'
+    return by_view

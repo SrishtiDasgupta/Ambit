@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from suite import tag_answer
+from suite import tag_answer, scope_reason
 
 def export(view, directory, queries):
     # The caller mounts only this view's directory. No transcript, ownership,
@@ -15,12 +15,12 @@ def export(view, directory, queries):
     for q in queries:
         if set(q)!={'unit_id','subject','level'}:
             raise ValueError('expected public query coordinates')
-        if q['unit_id'].endswith('/false_edge_present'):
-            # A tag identifies a call. Neither tag channel records receiver decisions.
-            result.append(dict(unit_id=q['unit_id'], prediction=dict(
-                unknown_cause='view does not observe receipt disposition',
-                refs=[dict(channel=view, source='observations.jsonl', level=q['level'],
-                           subject=q['subject'])])))
+        unit = q['unit_id'].split('/')[-1]
+        reason = scope_reason(unit, view)
+        if view == 'V5-comment' and unit == 'step_launcher':
+            reason = 'allocation comment has no step launcher identity'
+        if reason is not None:
+            result.append(dict(unit_id=q['unit_id'], prediction=dict(not_applicable=reason)))
             continue
         answer=tag_answer(view,q['subject'],q['level'],records,issued)
         if answer is not None:

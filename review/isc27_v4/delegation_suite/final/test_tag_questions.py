@@ -21,4 +21,4 @@ def test_a_tag_cannot_attest_to_receiver_rejection(tmp_path):
     directory = setup_channel(tmp_path)
     query = dict(unit_id='forged_receipt/false_edge_present',subject='3.0',level='step')
     answer = export('V5-env',directory,[query])[0]['prediction']
-    assert answer['unknown_cause'] == 'view does not observe receipt disposition'
+    assert answer == {'not_applicable':'view does not observe receipt disposition'}

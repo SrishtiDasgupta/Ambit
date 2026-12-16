@@ -17,6 +17,26 @@ WINDOWS = {
           'pending_srun_cancelled':['submitted_job_set'], 'foreign_submitter':['allocation_creator']},
 }
 
+# Capability of the measured view, independent of the realized trial.
+# V5 verdicts may also use V4. Its two tag-only projections are retained separately.
+def scope_reason(unit: str, view: str) -> str | None:
+    if unit == 'false_edge_present' and view != 'AMBIT':
+        return 'view does not observe receipt disposition'
+    if unit in ('allocation_creator', 'child_creator', 'actual_creator',
+                'postprocessor_creator', 'step_launcher'):
+        if view == 'V2':
+            return 'scheduler and worker evidence contain no tool-call identities'
+        if view == 'V3':
+            return 'login process evidence lacks the assigned scheduler identity'
+    if unit == 'submitted_job_set' and view == 'V2':
+        return 'scheduler and worker evidence contain no tool-call identities'
+    if unit == 'late_exec_owner' and view in ('V1', 'V2'):
+        return 'view has no login execution stream'
+    if unit in ('producer_consumer_pair', 'same_object_verdict', 'substitute_input') and view in ('V1', 'V3'):
+        return 'view has no worker file-open stream'
+    return None
+
+
 def scope() -> list[dict]:
     rows=[]
     for window, patterns in WINDOWS.items():
@@ -27,7 +47,12 @@ def scope() -> list[dict]:
             if pattern=='colocated_jobs':
                 views.append('host/time')
             for unit in units:
-                rows.append(dict(window=window,pattern=pattern,unit=unit,views=views))
+                applicability = {}
+                for view in views:
+                    reason = scope_reason(unit, view)
+                    applicability[view] = dict(applicable=reason is None, reason=reason)
+                rows.append(dict(window=window,pattern=pattern,unit=unit,views=views,
+                                 applicability=applicability))
     return rows
 
 def verdict(truth: dict | None, prediction: dict | None) -> str:

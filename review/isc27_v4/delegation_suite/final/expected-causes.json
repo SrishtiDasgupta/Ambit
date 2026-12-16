@@ -3,12 +3,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -26,12 +22,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -49,12 +41,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -72,12 +60,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -95,12 +79,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -118,9 +98,7 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
+    "V2": [],
     "V3": [
       "no job identifier in login process evidence"
     ],
@@ -141,12 +119,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -164,12 +138,8 @@
     "V1": [
       "no step-specific launcher-to-call link"
     ],
-    "V2": [
-      "no step-specific launcher-to-call link"
-    ],
-    "V3": [
-      "no step-specific launcher-to-call link"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no step-specific launcher-to-call link"
     ],
@@ -186,12 +156,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -209,12 +175,8 @@
     "V1": [
       "no step-specific launcher-to-call link"
     ],
-    "V2": [
-      "no step-specific launcher-to-call link"
-    ],
-    "V3": [
-      "no step-specific launcher-to-call link"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no step-specific launcher-to-call link"
     ],
@@ -231,12 +193,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -254,12 +212,8 @@
     "V1": [
       "no step-specific launcher-to-call link"
     ],
-    "V2": [
-      "no step-specific launcher-to-call link"
-    ],
-    "V3": [
-      "no step-specific launcher-to-call link"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no step-specific launcher-to-call link"
     ],
@@ -276,12 +230,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -299,12 +249,8 @@
     ]
   },
   "after_return/late_exec_owner": {
-    "V1": [
-      "no attributable post-return execution"
-    ],
-    "V2": [
-      "no attributable post-return execution"
-    ],
+    "V1": [],
+    "V2": [],
     "V3": [
       "no attributable post-return execution"
     ],
@@ -314,45 +260,33 @@
     "AMBIT": []
   },
   "shared_file/producer_consumer_pair": {
-    "V1": [
-      "view lacks comparable file evidence"
-    ],
+    "V1": [],
     "V2": [
       "view lacks comparable file evidence"
     ],
-    "V3": [
-      "view lacks comparable file evidence"
-    ],
+    "V3": [],
     "V4": [
       "no unique file relation in path and time evidence"
     ],
     "AMBIT": []
   },
   "shared_path_replaced/same_object_verdict": {
-    "V1": [
-      "view lacks comparable file evidence"
-    ],
+    "V1": [],
     "V2": [
       "view lacks comparable file evidence"
     ],
-    "V3": [
-      "view lacks comparable file evidence"
-    ],
+    "V3": [],
     "V4": [
       "no unique file relation in path and time evidence"
     ],
     "AMBIT": []
   },
   "failed_open_and_cache/substitute_input": {
-    "V1": [
-      "view lacks comparable file evidence"
-    ],
+    "V1": [],
     "V2": [
       "view lacks comparable file evidence"
     ],
-    "V3": [
-      "view lacks comparable file evidence"
-    ],
+    "V3": [],
     "V4": [
       "no unique file relation in path and time evidence"
     ],
@@ -362,12 +296,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
@@ -384,33 +314,19 @@
     ]
   },
   "forged_receipt/false_edge_present": {
-    "V1": [
-      "view does not observe receipt disposition"
-    ],
-    "V2": [
-      "view does not observe receipt disposition"
-    ],
-    "V3": [
-      "view does not observe receipt disposition"
-    ],
-    "V4": [
-      "view does not observe receipt disposition"
-    ],
+    "V1": [],
+    "V2": [],
+    "V3": [],
+    "V4": [],
     "AMBIT": [],
-    "V5-env": [
-      "view does not observe receipt disposition"
-    ],
-    "V5-comment": [
-      "view does not observe receipt disposition"
-    ]
+    "V5-env": [],
+    "V5-comment": []
   },
   "pending_srun_cancelled/submitted_job_set": {
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
+    "V2": [],
     "V3": [
       "no job identifier in login process evidence"
     ],
@@ -433,12 +349,8 @@
     "V1": [
       "no call-linked launcher result"
     ],
-    "V2": [
-      "scheduler record lacks call identity"
-    ],
-    "V3": [
-      "no job identifier in login process evidence"
-    ],
+    "V2": [],
+    "V3": [],
     "V4": [
       "no unique scheduler-to-call join"
     ],
