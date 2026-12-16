@@ -8,7 +8,7 @@
         import json,subprocess
         from pathlib import Path
         out={}
-        for i in range(101,112):
+        for i in range(101,113):
             slot=f'h-v4-lammps-{i}'
             t=Path('/var/lib/ambit-option-b/trials')/slot
             load=lambda p: json.loads(p.read_bytes())

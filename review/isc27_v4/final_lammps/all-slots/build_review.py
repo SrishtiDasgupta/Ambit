@@ -160,15 +160,15 @@ def build(index):
             def results(answer_rows):
                 judged=compare(answer_rows,owners,jobs)
                 fields=component_rows(judged,jobs,owners)
-                scores={(r['view'],r['question'],tuple(r['unit']),r['component']):r['outcome'] for r in fields}
-                scores.update({(r['view'],r['question'],tuple(r['unit']),'whole answer'):r['adjudication'] for r in judged})
+                scores={(r['view'],r['question'],json.dumps(r['unit'],sort_keys=True),r['component']):r['outcome'] for r in fields}
+                scores.update({(r['view'],r['question'],json.dumps(r['unit'],sort_keys=True),'whole answer'):r['adjudication'] for r in judged})
                 return scores
             old,new=results(previous),results(rows)
             changes=[]
             for key in sorted(old.keys() | new.keys()):
                 if old.get(key)!=new.get(key):
                     assert key[0]=='V4',key
-                    changes.append((key[1],json.dumps(key[2]),key[3],old.get(key),new.get(key)))
+                    changes.append((key[1],key[2],key[3],old.get(key),new.get(key)))
             write_csv(dst/'v4-parser-changes.csv',['question','unit','component','before','after'],changes)
         project_components(dst,ledger,jobs,obs['scheduler_files'],source)
         save(dst/'ownership.json',{k:obs[k] for k in ('job_calls','bindings','source_failures','missing_edges')})

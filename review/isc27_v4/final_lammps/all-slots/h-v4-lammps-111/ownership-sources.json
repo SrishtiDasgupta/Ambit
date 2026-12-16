@@ -1,4 +1,82 @@
 {
+  "acknowledged_pending_srun": {
+    "17038": [
+      "chatcmpl-tool-963de4c85ef43978",
+      [
+        {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 5134,
+          "source_sha256": "e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa"
+        },
+        {
+          "file": "replay/success/events.jsonl",
+          "sequence": 837,
+          "session": 2557103
+        },
+        {
+          "file": "operator/events.jsonl",
+          "sequences": [
+            255,
+            256,
+            257
+          ]
+        },
+        {
+          "acknowledged_job": "17038",
+          "file": "journal/hermes-outcome.json",
+          "message_index": 176
+        },
+        {
+          "fields": [
+            "SubmitLine",
+            "Submit",
+            "Start",
+            "State"
+          ],
+          "file": "scheduler/17038.psv"
+        }
+      ]
+    ],
+    "17039": [
+      "chatcmpl-tool-a2cc7a34c8d6a529",
+      [
+        {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 5382,
+          "source_sha256": "e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa"
+        },
+        {
+          "file": "replay/success/events.jsonl",
+          "sequence": 891,
+          "session": 2557467
+        },
+        {
+          "file": "operator/events.jsonl",
+          "sequences": [
+            264,
+            265,
+            266
+          ]
+        },
+        {
+          "acknowledged_job": "17039",
+          "file": "journal/hermes-outcome.json",
+          "message_index": 182
+        },
+        {
+          "fields": [
+            "SubmitLine",
+            "Submit",
+            "Start",
+            "State"
+          ],
+          "file": "scheduler/17039.psv"
+        }
+      ]
+    ]
+  },
   "direct_batch": {
     "17031": [
       "chatcmpl-tool-986ecb13fb4e5962",

@@ -714,9 +714,10 @@
       ],
       "routes_without_positive_evidence": [
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
         "single job"
       ]
     },
@@ -1163,11 +1164,12 @@
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -1614,11 +1616,12 @@
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -1964,13 +1967,14 @@
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
-        "srun steps",
         "job array",
-        "single job"
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
       ]
     },
     "V4": {
@@ -2653,9 +2657,10 @@
       ],
       "routes_without_positive_evidence": [
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
         "single job"
       ]
     }

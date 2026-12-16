@@ -105,5 +105,17 @@ slot,population,question,AMBIT_vs_V4,units
 11,scheduled,Q5,neither supplies a resolved answer,3
 11,scheduled,Q6,neither supplies a resolved answer,11
 11,scheduled,Q7,AMBIT only,9
+11,scheduled,Q7,V4 only,2
 11,scheduled,Q7,agree,16
-11,scheduled,Q7,neither supplies a resolved answer,30
+11,scheduled,Q7,neither supplies a resolved answer,28
+12,scheduled,Q1,neither supplies a resolved answer,4
+12,scheduled,Q2,neither supplies a resolved answer,8
+12,scheduled,Q3,agree,55
+12,scheduled,Q3,conflict,8
+12,scheduled,Q4,neither supplies a resolved answer,17
+12,scheduled,Q5,AMBIT only,8
+12,scheduled,Q5,conflict,32
+12,scheduled,Q6,neither supplies a resolved answer,4
+12,scheduled,Q7,AMBIT only,4
+12,scheduled,Q7,agree,8
+12,scheduled,Q7,neither supplies a resolved answer,8

@@ -1,6 +1,6 @@
 {
-  "trials": 11,
-  "archived_hosts": 55,
+  "trials": 12,
+  "archived_hosts": 60,
   "slots_with_replayed_answers": [
     [
       1,
@@ -41,9 +41,13 @@
     [
       11,
       1520
+    ],
+    [
+      12,
+      780
     ]
   ],
-  "answer_rows": 6625,
+  "answer_rows": 7405,
   "observed_uid_deviation": [
     5
   ],

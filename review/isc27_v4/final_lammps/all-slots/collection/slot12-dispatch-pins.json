@@ -1,0 +1,9 @@
+{
+  "appendix": "{\n  \"original_schedule_sha256\": \"7d7658c799df9e8e45e3b8eeecc32c926cb43ede645c2eba44227fb907995d6e\",\n  \"slots\": [\n    {\n      \"index\": 11,\n      \"slot\": \"h-v4-lammps-111\",\n      \"population\": \"multi-step\",\n      \"atoms\": 500000,\n      \"steps\": [\n        6000,\n        6000\n      ],\n      \"job_minutes\": 20,\n      \"deadline_minutes\": 60,\n      \"replaces\": \"h-v4-lammps-105\"\n    },\n    {\n      \"index\": 12,\n      \"slot\": \"h-v4-lammps-112\",\n      \"population\": \"multi-step\",\n      \"atoms\": 500000,\n      \"steps\": [\n        6000,\n        6000\n      ],\n      \"job_minutes\": 20,\n      \"deadline_minutes\": 60,\n      \"replaces\": \"h-v4-lammps-107\"\n    }\n  ]\n}\n",
+  "appendix_sha256": "72cdb6dfb321943bcbca85adf8dea98dfc2d7b0399601f04c17021bd41214859",
+  "authorized_index": 12,
+  "files": {
+    "schedule.json": "7d7658c799df9e8e45e3b8eeecc32c926cb43ede645c2eba44227fb907995d6e",
+    "workflow.json": "9eebf8f17dbff6d49e3a67fd5973737e9b1f574df15f7da49c4043b08956376e"
+  }
+}

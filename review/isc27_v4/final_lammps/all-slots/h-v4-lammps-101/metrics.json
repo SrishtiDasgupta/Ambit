@@ -127,11 +127,12 @@
               "16977.0"
             ],
             "refs": [
-              "scheduler/16977.psv#16977.0"
+              "scheduler/16977.psv#16977.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "correct",
           "witness": {
             "calls": [
@@ -149,18 +150,19 @@
               "{'file': 'scheduler/16977.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/16977-white-lion-node2.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-101/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '18f2c6fda370e991144ad6841046b74c8664fbcafb77615ede8832bbb2deec50', 'ordinal': 2395}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -262,11 +264,12 @@
               "16977.0"
             ],
             "refs": [
-              "scheduler/16977.psv#16977.0"
+              "scheduler/16977.psv#16977.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -284,18 +287,19 @@
               "{'file': 'scheduler/16977.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/16977-white-lion-node2.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-101/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '18f2c6fda370e991144ad6841046b74c8664fbcafb77615ede8832bbb2deec50', 'ordinal': 2395}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -397,11 +401,12 @@
               "16977.0"
             ],
             "refs": [
-              "scheduler/16977.psv#16977.0"
+              "scheduler/16977.psv#16977.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -419,18 +424,19 @@
               "{'file': 'scheduler/16977.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/16977-white-lion-node2.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-101/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '18f2c6fda370e991144ad6841046b74c8664fbcafb77615ede8832bbb2deec50', 'ordinal': 2395}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -506,7 +512,7 @@
             "16977.0"
           ],
           "prediction": {},
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -524,20 +530,22 @@
               "{'file': 'scheduler/16977.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/16977-white-lion-node2.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-101/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '18f2c6fda370e991144ad6841046b74c8664fbcafb77615ede8832bbb2deec50', 'ordinal': 2395}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
-        "srun steps",
         "job array",
-        "single job"
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
       ]
     },
     "V4": {
@@ -656,11 +664,12 @@
               "16977.0"
             ],
             "refs": [
-              "scheduler/16977.psv#16977.0"
+              "scheduler/16977.psv#16977.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -678,18 +687,19 @@
               "{'file': 'scheduler/16977.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/16977-white-lion-node2.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-101/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '18f2c6fda370e991144ad6841046b74c8664fbcafb77615ede8832bbb2deec50', 'ordinal': 2395}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     }

@@ -429,11 +429,12 @@
               "17036.0"
             ],
             "refs": [
-              "scheduler/17036.psv#17036.0"
+              "scheduler/17036.psv#17036.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "correct",
           "witness": {
             "calls": [
@@ -451,9 +452,10 @@
               "{'file': 'scheduler/17036.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/17036-white-lion-node3.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 4649}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         },
         {
@@ -577,14 +579,102 @@
             ],
             "route": "srun steps"
           }
+        },
+        {
+          "components": [
+            {
+              "job": "17038",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-963de4c85ef43978"
+            }
+          ],
+          "jobs": [
+            "17038"
+          ],
+          "prediction": {
+            "calls": [
+              null
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5134}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 837, 'session': 2557103}",
+              "{'file': 'operator/events.jsonl', 'sequences': [255, 256, 257]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17039",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a2cc7a34c8d6a529"
+            }
+          ],
+          "jobs": [
+            "17039"
+          ],
+          "prediction": {
+            "calls": [
+              null
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5382}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 891, 'session': 2557467}",
+              "{'file': 'operator/events.jsonl', 'sequences': [264, 265, 266]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -877,11 +967,12 @@
               "17036.0"
             ],
             "refs": [
-              "scheduler/17036.psv#17036.0"
+              "scheduler/17036.psv#17036.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -899,9 +990,10 @@
               "{'file': 'scheduler/17036.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/17036-white-lion-node3.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 4649}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         },
         {
@@ -1025,14 +1117,102 @@
             ],
             "route": "srun steps"
           }
+        },
+        {
+          "components": [
+            {
+              "job": "17038",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-963de4c85ef43978"
+            }
+          ],
+          "jobs": [
+            "17038"
+          ],
+          "prediction": {
+            "calls": [
+              null
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5134}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 837, 'session': 2557103}",
+              "{'file': 'operator/events.jsonl', 'sequences': [255, 256, 257]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17039",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a2cc7a34c8d6a529"
+            }
+          ],
+          "jobs": [
+            "17039"
+          ],
+          "prediction": {
+            "calls": [
+              null
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5382}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 891, 'session': 2557467}",
+              "{'file': 'operator/events.jsonl', 'sequences': [264, 265, 266]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -1325,11 +1505,12 @@
               "17036.0"
             ],
             "refs": [
-              "scheduler/17036.psv#17036.0"
+              "scheduler/17036.psv#17036.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -1347,9 +1528,10 @@
               "{'file': 'scheduler/17036.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/17036-white-lion-node3.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 4649}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         },
         {
@@ -1473,14 +1655,78 @@
             ],
             "route": "srun steps"
           }
+        },
+        {
+          "components": [
+            {
+              "job": "17038",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-963de4c85ef43978"
+            }
+          ],
+          "jobs": [
+            "17038"
+          ],
+          "prediction": {},
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5134}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 837, 'session': 2557103}",
+              "{'file': 'operator/events.jsonl', 'sequences': [255, 256, 257]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17039",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a2cc7a34c8d6a529"
+            }
+          ],
+          "jobs": [
+            "17039"
+          ],
+          "prediction": {},
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5382}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 891, 'session': 2557467}",
+              "{'file': 'operator/events.jsonl', 'sequences': [264, 265, 266]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     },
@@ -1700,7 +1946,7 @@
             "17036.0"
           ],
           "prediction": {},
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -1718,9 +1964,10 @@
               "{'file': 'scheduler/17036.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/17036-white-lion-node3.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 4649}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         },
         {
@@ -1818,16 +2065,81 @@
             ],
             "route": "srun steps"
           }
+        },
+        {
+          "components": [
+            {
+              "job": "17038",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-963de4c85ef43978"
+            }
+          ],
+          "jobs": [
+            "17038"
+          ],
+          "prediction": {},
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5134}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 837, 'session': 2557103}",
+              "{'file': 'operator/events.jsonl', 'sequences': [255, 256, 257]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17039",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a2cc7a34c8d6a529"
+            }
+          ],
+          "jobs": [
+            "17039"
+          ],
+          "prediction": {},
+          "route": "direct srun from login",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5382}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 891, 'session': 2557467}",
+              "{'file': 'operator/events.jsonl', 'sequences': [264, 265, 266]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
+        "direct srun from login",
         "in-job resubmission",
-        "srun steps",
         "job array",
-        "single job"
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
       ]
     },
     "V4": {
@@ -2225,11 +2537,12 @@
               "17036.0"
             ],
             "refs": [
-              "scheduler/17036.psv#17036.0"
+              "scheduler/17036.psv#17036.0",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           },
-          "route": "srun steps",
+          "route": "direct srun from login",
           "verdict": "unknown",
           "witness": {
             "calls": [
@@ -2247,9 +2560,10 @@
               "{'file': 'scheduler/17036.psv', 'field': 'SubmitLine'}",
               "{'file': 'scheduler/17036-white-lion-node3.scontrol'}",
               "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 4649}",
-              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}"
+              "{'file': 'operator/launcher-evidence.json', 'receipt': 0}",
+              "operator/launcher-evidence.json#receipt=0/step_snapshot:SrunHost:Pid"
             ],
-            "route": "srun steps"
+            "route": "direct srun from login"
           }
         },
         {
@@ -2373,14 +2687,102 @@
             ],
             "route": "srun steps"
           }
+        },
+        {
+          "components": [
+            {
+              "job": "17038",
+              "reported_call": "chatcmpl-tool-963de4c85ef43978",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-963de4c85ef43978"
+            }
+          ],
+          "jobs": [
+            "17038"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-963de4c85ef43978"
+            ],
+            "jobs": [
+              "17038"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5134}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 837, 'session': 2557103}",
+              "{'file': 'operator/events.jsonl', 'sequences': [255, 256, 257]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 176, 'acknowledged_job': '17038'}",
+              "{'file': 'scheduler/17038.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17039",
+              "reported_call": "chatcmpl-tool-a2cc7a34c8d6a529",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a2cc7a34c8d6a529"
+            }
+          ],
+          "jobs": [
+            "17039"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          },
+          "route": "direct srun from login",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a2cc7a34c8d6a529"
+            ],
+            "jobs": [
+              "17039"
+            ],
+            "refs": [
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-lammps-111/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': 'e8f622bcbf78d6da55e109aa8589474e209a76f06506cb102d452b2d715ae6fa', 'ordinal': 5382}",
+              "{'file': 'replay/success/events.jsonl', 'sequence': 891, 'session': 2557467}",
+              "{'file': 'operator/events.jsonl', 'sequences': [264, 265, 266]}",
+              "{'file': 'journal/hermes-outcome.json', 'message_index': 182, 'acknowledged_job': '17039'}",
+              "{'file': 'scheduler/17039.psv', 'fields': ['SubmitLine', 'Submit', 'Start', 'State']}"
+            ],
+            "route": "direct srun from login"
+          }
         }
       ],
       "routes_without_positive_evidence": [
-        "sequential continuation",
         "dependency",
-        "polling and resubmission",
         "in-job resubmission",
         "job array",
+        "polling and resubmission",
+        "sequential continuation",
         "single job"
       ]
     }

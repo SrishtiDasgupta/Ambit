@@ -54,3 +54,8 @@ slot,archive,sha256,captured_scopes,closed_scopes,sealed_NFS_sidecars
 11,white-lion-node2-evidence.tar.gz,7e6719c5708a9536ec377d05de91e9c1d0fa2102731a565aab43473589121e58,1,1,1
 11,white-lion-node3-evidence.tar.gz,15d83bfb3ecb2dfe4b767dcee9017efe5ca9139f3d49e1e6fb77ace0efcfe911,2,2,2
 11,white-lion-node4-evidence.tar.gz,6fc87a654cd49f7f6ef22cbdf0072251bcc7de946dfe34d1667f7a24429841c1,1,1,1
+12,white-lion-login-evidence.tar.gz,7ff479f590acadd756ecb120649bc073fa7314c64b49da7817231d319495e46a,1,1,1
+12,white-lion-node1-evidence.tar.gz,d8224625384c483c76642c98ec9e40d388afe65d229de90fbfb6964a6956c9f9,3,3,3
+12,white-lion-node2-evidence.tar.gz,5541098b19bbd550117dd3069953bf2e8e972daae69c13975bdb5d154e601ccc,1,1,1
+12,white-lion-node3-evidence.tar.gz,041f664e26a75046a7c85c0c903e430b35a96b03395af199ede9e3c2aa3c86df,0,0,0
+12,white-lion-node4-evidence.tar.gz,28905609e2fef4a58cd17fedccb22728c43a432cfbdb5e304df2f05843f4bd3e,0,0,0

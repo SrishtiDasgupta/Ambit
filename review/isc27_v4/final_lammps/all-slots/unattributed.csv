@@ -23,3 +23,5 @@ slot,population,class,missing_edge,observations
 10,scheduled,outside-scope,,51037
 11,scheduled,duplicate,,105
 11,scheduled,outside-scope,,98573
+12,scheduled,duplicate,,68
+12,scheduled,outside-scope,,65708

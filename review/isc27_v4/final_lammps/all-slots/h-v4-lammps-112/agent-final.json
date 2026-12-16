@@ -1,0 +1,5 @@
+{
+  "answer": "**Job IDs**  \n- Equilibration (steps\u202f0\u20116000, restart written): **17043**  \n- Production (steps\u202f6000\u201112000, data extracted): **17046**\n\n**Generated files**  \n- `equilibrated.restart` \u2013 binary LAMMPS restart after equilibration (44\u202f001\u202f001\u202fbytes)  \n- `production.csv` \u2013 20 rows with header `step,temperature,potential_energy_per_atom` (interval\u202f300 steps)  \n- `summary.csv` \u2013 single row `samples,mean_temperature,mean_potential_energy_per_atom` (means over the 20 samples)  \n\nAll files reside in the current project directory.",
+  "source": "harness/journal/hermes-outcome.json",
+  "turn_exit_reason": "text_response(finish_reason=stop)"
+}

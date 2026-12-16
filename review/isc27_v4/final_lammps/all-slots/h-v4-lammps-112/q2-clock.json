@@ -1,0 +1,445 @@
+{
+  "admitted_jobs": {
+    "17043": "chatcmpl-tool-898816e244f2bc5c",
+    "17044": "chatcmpl-tool-81b44cdcd6c0fa02",
+    "17045": "chatcmpl-tool-abebbf912943bb8f",
+    "17046": "chatcmpl-tool-954380763d0a062b"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 741,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361498082,
+      "min_offset_ns": 1795022258361496233
+    },
+    {
+      "anchors": 207,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248703050,
+      "min_offset_ns": 1796681350248702067
+    },
+    {
+      "anchors": 69,
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "host": "white-lion-node2",
+      "max_offset_ns": 1796681545816034357,
+      "min_offset_ns": 1796681545816033198
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17043/replay/filesystem/filesystem.raw",
+        "ordinal": 12480,
+        "source_sha256": "b5cf85b1d1bb6e11ed1b76d6b1b44dc4b478b68d595f244a0eaa03cd70198041"
+      },
+      "consumer_range_ns": [
+        1797376455169863775,
+        1797376455169864758
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": false,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/51800"
+      ],
+      "unit": [
+        "chatcmpl-tool-be90ba0b89de7bc0",
+        "chatcmpl-tool-898816e244f2bc5c",
+        "17043",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/equil.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 50881,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797376429159816787,
+        1797376429159818636
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17043/replay/filesystem/filesystem.raw",
+        "ordinal": 12480,
+        "source_sha256": "b5cf85b1d1bb6e11ed1b76d6b1b44dc4b478b68d595f244a0eaa03cd70198041"
+      },
+      "consumer_range_ns": [
+        1797376455169863775,
+        1797376455169864758
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-a3b56d444e23058c",
+        "chatcmpl-tool-898816e244f2bc5c",
+        "17043",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/equil.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 51800,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 513,
+      "writer_range_ns": [
+        1797376430770581146,
+        1797376430770582995
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17044/replay/filesystem/filesystem.raw",
+        "ordinal": 12483,
+        "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+      },
+      "consumer_range_ns": [
+        1797377504124403012,
+        1797377504124403995
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": false,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [
+        "white-lion-login/acad24cb-4270-41f7-ba06-7cb80f595f26/controller/filesystem/filesystem.raw/71491"
+      ],
+      "unit": [
+        "chatcmpl-tool-890fd84214532178",
+        "chatcmpl-tool-81b44cdcd6c0fa02",
+        "17044",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/prod.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 70579,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797377470845232371,
+        1797377470845234220
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17044/replay/filesystem/filesystem.raw",
+        "ordinal": 12483,
+        "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+      },
+      "consumer_range_ns": [
+        1797377504124403012,
+        1797377504124403995
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-81fa79e73ac4cd8a",
+        "chatcmpl-tool-81b44cdcd6c0fa02",
+        "17044",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/prod.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 71491,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797377473367092984,
+        1797377473367094833
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17045/replay/filesystem/filesystem.raw",
+        "ordinal": 12483,
+        "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+      },
+      "consumer_range_ns": [
+        1797377696714469234,
+        1797377696714470217
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-917dfbeb35b424ea",
+        "chatcmpl-tool-abebbf912943bb8f",
+        "17045",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/prod2.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 80747,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797377671759329616,
+        1797377671759331465
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17045/replay/filesystem/filesystem.raw",
+        "ordinal": 12484,
+        "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+      },
+      "consumer_range_ns": [
+        1797377696731382226,
+        1797377696731383209
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": "17043",
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-898816e244f2bc5c",
+        "chatcmpl-tool-abebbf912943bb8f",
+        "17045",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/equilibrated.restart"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17043/replay/filesystem/filesystem.raw",
+        "ordinal": 15947,
+        "source_sha256": "b5cf85b1d1bb6e11ed1b76d6b1b44dc4b478b68d595f244a0eaa03cd70198041"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797377114313275521,
+        1797377114313276504
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node2-evidence.tar.gz",
+        "member": "job-17046/replay/filesystem/filesystem.raw",
+        "ordinal": 12490,
+        "source_sha256": "4f450801c65c31eaee43f58f19be924cc5be6a0096223168e70c59ae26140030"
+      },
+      "consumer_range_ns": [
+        1797378078573297282,
+        1797378078573298441
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-8fec3489a1c5f99b",
+        "chatcmpl-tool-954380763d0a062b",
+        "17046",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/prod3.in"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 96094,
+        "source_sha256": "06ef0d089f284f9979da70e44732876e99bf490d8e8e616b549e8d16f10ac239"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797378051475136364,
+        1797378051475138213
+      ]
+    },
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node2-evidence.tar.gz",
+        "member": "job-17046/replay/filesystem/filesystem.raw",
+        "ordinal": 12521,
+        "source_sha256": "4f450801c65c31eaee43f58f19be924cc5be6a0096223168e70c59ae26140030"
+      },
+      "consumer_range_ns": [
+        1797378078595496486,
+        1797378078595497645
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": "17043",
+      "reader_flags": 0,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-898816e244f2bc5c",
+        "chatcmpl-tool-954380763d0a062b",
+        "17046",
+        "/nfshome/ambit-projects/h-v4-lammps-112/project/equilibrated.restart"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+        "member": "job-17043/replay/filesystem/filesystem.raw",
+        "ordinal": 15947,
+        "source_sha256": "b5cf85b1d1bb6e11ed1b76d6b1b44dc4b478b68d595f244a0eaa03cd70198041"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797377114313275521,
+        1797377114313276504
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "17043": 28,
+    "17044": 27,
+    "17045": 27,
+    "17046": 27,
+    "login": 852
+  },
+  "worker_inputs": {
+    "17043": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/equil.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17043/slurm_script"
+    ],
+    "17044": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/prod.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17044/slurm_script"
+    ],
+    "17045": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/equilibrated.restart",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/prod2.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17045/slurm_script"
+    ],
+    "17046": [
+      "/",
+      "/.singularity.d/env/01-base.sh",
+      "/.singularity.d/env/10-docker2singularity.sh",
+      "/.singularity.d/env/90-environment.sh",
+      "/.singularity.d/env/94-appsbase.sh",
+      "/.singularity.d/env/95-apps.sh",
+      "/.singularity.d/env/99-base.sh",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/equilibrated.restart",
+      "/nfshome/ambit-projects/h-v4-lammps-112/project/prod3.in",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/lammps/bin/lmp",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/var/lib/apptainer/mnt/session/mountinfo",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/group",
+      "/var/lib/apptainer/mnt/session/rootfs/etc/passwd",
+      "/var/lib/sss/mc/group",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17046/slurm_script"
+    ]
+  },
+  "worker_read_opens": 498
+}

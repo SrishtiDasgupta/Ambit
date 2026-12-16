@@ -1,0 +1,493 @@
+[
+  {
+    "candidates": [
+      {
+        "changes": {},
+        "checker": null,
+        "earlier_only_reads": [
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 12483,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/nfshome/ambit-projects/h-v4-lammps-112/project/prod.in"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 9247,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493583/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7496,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493586/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 8283,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493612/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7562,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493613/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 10770,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493624/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 9853,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493663/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 11751,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493669/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 11594,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/proc/2493706/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 10349,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_0/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 10353,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_0/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7647,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_1/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7651,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_1/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 5693,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_2/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 5694,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_2/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 6482,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_3/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 6483,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_3/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 6877,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_4/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 6878,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_4/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 9668,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_5/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 9671,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_5/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7693,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_6/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 7696,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_6/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 5756,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_7/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17044/replay/filesystem/filesystem.raw",
+              "ordinal": 5758,
+              "source_sha256": "7357602cf6eabdbb0c40d4d93bfebf0cce905c99134a24e929dd973432259a11"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17044/step_0/user/task_7/cpuset.mems.effective"
+          }
+        ],
+        "evidence": [
+          {
+            "file": "scheduler/17045.psv"
+          }
+        ],
+        "job": "17045",
+        "later_only_reads": [
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 12484,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/nfshome/ambit-projects/h-v4-lammps-112/project/equilibrated.restart"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 12483,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/nfshome/ambit-projects/h-v4-lammps-112/project/prod2.in"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8267,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495423/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8003,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495438/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8408,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495450/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 11199,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495455/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 9179,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495464/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8349,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495471/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 12034,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495507/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 11281,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/proc/2495513/task"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8100,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_0/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8102,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_0/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6093,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_1/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6094,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_1/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 5698,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_2/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 5699,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_2/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6489,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_3/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6490,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_3/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 7278,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_4/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 7279,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_4/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8339,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_5/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 8344,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_5/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6520,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_6/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 6523,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_6/cpuset.mems.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 10057,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_7/cpuset.cpus.effective"
+          },
+          {
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-lammps-112/white-lion-node1-evidence.tar.gz",
+              "member": "job-17045/replay/filesystem/filesystem.raw",
+              "ordinal": 10061,
+              "source_sha256": "eb5dea6c09663d38b45347af3418436bfe216f5630e753b2204cf43dcfe52aa9"
+            },
+            "path": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17045/step_0/user/task_7/cpuset.mems.effective"
+          }
+        ],
+        "retry_witness": null,
+        "science": null,
+        "submitted": "2026-12-15T23:34:35"
+      }
+    ],
+    "checker": null,
+    "ended": "2026-12-15T23:31:44",
+    "evidence": [
+      {
+        "file": "scheduler/17044.psv"
+      }
+    ],
+    "failed_job": "17044",
+    "next_submission": "unique-next-submission",
+    "science": null,
+    "state": "FAILED"
+  }
+]

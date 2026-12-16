@@ -393,5 +393,77 @@
     ],
     "start_ns": "1797369090012249591",
     "trial": 11
+  },
+  {
+    "end_queue": [],
+    "label": "h-v4-lammps-112",
+    "released": "2026-12-16T10:10:40,034661813+00:00",
+    "reservation_jobs": [
+      "17043",
+      "17044",
+      "17045",
+      "17046",
+      "17047"
+    ],
+    "sessions": [
+      {
+        "at": 1797376085195230000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /bin/bash -c \"test -r README.md && test -x /usr/bin/sbatch\"",
+        "host": "white-lion-login",
+        "pid": "2565978",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376154481268000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-login",
+        "pid": "2566411",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376238318610000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-login",
+        "pid": "2567360",
+        "source": "runuser"
+      },
+      {
+        "at": 1797379181519350000,
+        "command": "/usr/sbin/runuser -u user_srishti -- sbatch --parsable --wait -p ambit -N4 -n8 --ntasks-per-node=2 --time=20 --job-name=operator-restart-verifier",
+        "host": "white-lion-login",
+        "pid": "2574172",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376154239743000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-node1",
+        "pid": "2487003",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376154239693000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-node2",
+        "pid": "963193",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376154406377000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-node3",
+        "pid": "883749",
+        "source": "runuser"
+      },
+      {
+        "at": 1797376154867828000,
+        "command": "/usr/sbin/runuser -u user_srishti -- /usr/bin/python3 -I -B - /nfshome/ambit-projects/h-v4-lammps-112/project",
+        "host": "white-lion-node4",
+        "pid": "943148",
+        "source": "runuser"
+      }
+    ],
+    "start_ns": "1797375935219710828",
+    "trial": 12
   }
 ]

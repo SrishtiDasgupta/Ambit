@@ -1,0 +1,35 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Wednesday 16 December 2026  00:05:43 +0100 (0:00:00.005)       0:00:00.005 **** 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Wednesday 16 December 2026  00:07:17 +0100 (0:01:34.039)       0:01:34.044 **** 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797243224",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797243887",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797246153",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797271429",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797277955",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797284496",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797325686",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797329299",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797335745",
+        "Verified relocation /var/tmp/isc-campaign-shell-f23r11797337722",
+        "Filesystem       1B-blocks        Used  Available Use% Mounted on",
+        "/dev/vda1      20617822208 16487149568 4113895424  81% /"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Wednesday 16 December 2026  00:07:17 +0100 (0:00:00.015)       0:01:34.059 **** 
+=============================================================================== 
+shell ------------------------------------------------------------------ 94.04s
+debug ------------------------------------------------------------------- 0.02s
