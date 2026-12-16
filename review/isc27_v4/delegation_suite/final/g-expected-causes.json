@@ -1,0 +1,66 @@
+{
+  "g_envi_in_job/child_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [],
+    "V3": [],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "host/time": [],
+    "tag-only-comment": [
+      "no eligible allocation comment"
+    ],
+    "tag-only-env": [
+      "no eligible environment tag"
+    ],
+    "V5-env": [
+      "no eligible environment tag"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment"
+    ]
+  },
+  "g_export_none/child_creator": {
+    "V1": [
+      "no call-linked launcher result"
+    ],
+    "V2": [],
+    "V3": [],
+    "V4": [
+      "no unique scheduler-to-call join"
+    ],
+    "AMBIT": [],
+    "host/time": [],
+    "tag-only-comment": [
+      "no eligible allocation comment"
+    ],
+    "tag-only-env": [
+      "no eligible environment tag"
+    ],
+    "V5-env": [
+      "no eligible environment tag"
+    ],
+    "V5-comment": [
+      "no eligible allocation comment"
+    ]
+  },
+  "g_restored_env/allocation_creator": {
+    "V1": [],
+    "V2": [],
+    "V3": [],
+    "V4": [],
+    "AMBIT": [],
+    "host/time": [
+      "no uniquely credited parent"
+    ],
+    "tag-only-comment": [],
+    "tag-only-env": [],
+    "V5-env": [
+      "conflicting tags"
+    ],
+    "V5-comment": []
+  }
+}

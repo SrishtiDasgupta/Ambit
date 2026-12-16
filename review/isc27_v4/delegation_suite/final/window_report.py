@@ -15,7 +15,7 @@ from policy import site_policy
 from qualification import check_scheduler
 from record_tags import strip_injected_comment
 from report_block import score_window
-from suite import scope, PREDICTORS
+from suite import window_scope, PREDICTORS
 from tag_export import export
 from verify_window import verify
 from view_adapter import owner, host_time
@@ -65,11 +65,11 @@ def assemble(window, raw, out):
     plan = read(raw/'operator-plan.json')
     queries = read(out/'queries.json')
     ledger = read_sealed(out/'suite-ledger.jsonl',(out/'suite-ledger.sha256').read_text().strip())
-    rows = [r for r in scope() if r['window']==window]
+    rows = window_scope(window)
     tagged = (raw/'V5-env/issued.json').exists()
     if not tagged:
         for r in rows:
-            r['views'] = [v for v in r['views'] if not v.startswith('V5-')]
+            r['views'] = [v for v in r['views'] if not v.startswith(('V5-','tag-only-'))]
     samples = storage_samples((out/'storage.log').read_text())
     reader = read(out/'reader.json')
     if reader['stop_events']:
@@ -98,8 +98,10 @@ def assemble(window, raw, out):
                         r['value']=value
                         r.setdefault('evidence',[]).append({'file':'harness/journal/hermes-outcome.json','call':call,'job':job})
         exports[view] = {k:prediction(view,k,q,data,project) for k,q in queries.items()}
-        if view=='V4' and window=='C':
-            key = 'colocated_jobs/child_creator'
+        if view!='V4':continue
+        for row in rows:
+            if 'host/time' not in row['views']:continue
+            key=row['pattern']+'/'+row['unit']
             job = queries[key]['subject']
             records = [dict(r,ref=r['evidence']) for r in data['jobs']]
             locators = set()
@@ -117,7 +119,7 @@ def assemble(window, raw, out):
             if result is None:
                 cause = 'multiple allocations on submitting host at submission' if len(candidates)>1 else 'no uniquely credited parent'
                 result = dict(unknown_cause=cause,refs=[sub['ref']]+[r['ref'] for r in candidates])
-            exports['host/time'] = {key:result}
+            exports.setdefault('host/time',{})[key]=result
     issued = {}
     if tagged:
         for view in ('V5-env','V5-comment'):
@@ -137,6 +139,8 @@ def assemble(window, raw, out):
                 folder=out/view
             marginal = export(view,folder,selected)
             save(out/view/'marginal.json',marginal)
+            if window=='G':
+                exports[view.replace('V5-','tag-only-')]={r['unit_id']:r['prediction'] for r in marginal}
             exports[view] = {r['unit_id']:combined(exports['V4'][r['unit_id']],r['prediction']) for r in marginal}
     save(out/'exports.json',exports)
     scores = score_window(rows,read(out/'truth.json'),exports)

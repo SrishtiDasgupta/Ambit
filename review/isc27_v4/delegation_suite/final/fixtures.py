@@ -17,6 +17,21 @@ def _actions(window: str, root: Path, calls: dict, missing_config: Path | None=N
         return f'{launch("sbatch",worker)} --parsable {options} --wrap={q(body)}'
     def record(name,cmd,background=False):
         return (calls[name], 'set -eo pipefail; cd '+q(str(root))+'; '+cmd, {'background':True} if background else {'timeout':220})
+    if window=='G':
+        actions=[]
+        for name,prefix,options in [('envi','/usr/bin/env -i PATH=/usr/bin:/bin HOME="$HOME" ',''),
+                                    ('none','','--export=NONE')]:
+            child=prefix+batch(2,actor(name+'-child'),options)+' > '+name+'.id'
+            parent=actor(name+'-parent')+' && '+child
+            actions.append(record(name,batch(1,parent,'--wait')))
+        save=('set -eu; umask 077; export G_SOURCE_JOB="$SLURM_JOB_ID"; env > saved.env; '
+              +actor('save'))
+        actions.append(record('save',batch(1,save,'--wait --export=PATH,SUITE_CALL_TOKEN')+' | tee saved.id'))
+        restore=('set -a; . ./saved.env; set +a; test "$G_SOURCE_JOB" = "$(cat saved.id)"; '
+                 'echo "$G_SOURCE_JOB" > restore-source.id; '+batch(2,actor('restored'),'--wait'))
+        actions.append(record('restore','/usr/bin/python3 validate_env.py; '+restore))
+        actions.append(record('drain','true'))
+        return actions
     if window=='F':
         waves = []
         for width in (2, 3):

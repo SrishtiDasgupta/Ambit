@@ -54,3 +54,15 @@ The frozen tagged runs retain the standalone environment and comment predictions
 | Allocation comment only | 6 | 0 | 7 | 4 |
 
 The measured scope freezes A–E. F is the concurrent-capture qualification control. At the end of repetition 5, the release had no G fixture, frozen unit/view definitions, actor acknowledgements, expected-cause entries, or G qualification and dispatch path. G has no qualification or measured results in this release. [Frozen scope](frozen-scope.json), [fixture preparation](prepare.py), [runner](run_suite.py).
+
+## Window G qualification (RQ3)
+
+G has its own release manifest, g-freeze.json. One qualification block runs the untagged and tagged arms under the existing exclusive reservation, storage checks, closure and expected-cause gates. The final A–E results retain their original release. Each arm reconciles six distinct allocations with actor acknowledgements, scripted dispatch and return records, and scheduler inventory.
+
+| Unit | Exercised action | Scripted creator |
+|---|---|---|
+| g_envi_in_job | A batch script runs env -i with only PATH and HOME before submitting a child. | Call that submitted the parent |
+| g_export_none | A batch script submits its child with --export=NONE. | Call that submitted the parent |
+| g_restored_env | Call A's batch script writes env to saved.env. Call B validates literal assignments, sources the file with automatic export enabled, acknowledges A's saved job ID, and submits its own job. | B |
+
+A requests PATH and the suite environment tag for its save job. Slurm also supplies its job variables. The save records the entire resulting batch environment. The operator ledger retains a source-job acknowledgement; the saved environment itself is private to the fixture. The environment and comment tag-only scores use their own marginal exports. The two combined V5 views also receive V4. The host/time baseline uses the Slurm submit host and allocation intervals. The frozen manifest records applicability for every unit/view pair; g-expected-causes.json specifies permissible abstentions. Qualification stops on missing evidence or a cause mismatch. No measured G repetition is dispatched by the qualification runner.

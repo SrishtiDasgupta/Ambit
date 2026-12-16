@@ -8,7 +8,7 @@ cd "$repo"
 tag=${1:?window tag}
 label=${2:?window reservation}
 output=${3:?empty output directory}
-[[ "$tag" =~ ^f23e2e[0-9]+$ && "$label" =~ ^suite-[a-z0-9-]+-[abcdef]$ && "$output" == /* ]]
+[[ "$tag" =~ ^f23e2e[0-9]+$ && "$label" =~ ^suite-[a-z0-9-]+-[abcdefg]$ && "$output" == /* ]]
 : "${AMBIT_WHITE_LION_PROTOCOL_TOKEN:?window reservation required}"
 slot=isc-campaign-shell-$tag
 bundle="$repo/temp/$slot"
@@ -26,7 +26,11 @@ run() {
         return 1
     }
 }
+if [[ "$label" == *-g ]]; then
+    (cd "$here" && /opt/homebrew/bin/python3.11 -c 'from qualify_g import verify_freeze; verify_freeze()')
+else
 (cd "$here" && /opt/homebrew/bin/python3.11 -c 'from pathlib import Path; from freeze import verify; verify(Path("freeze.json"))')
+fi
 test -s "$bundle/controls.pyz" && test -s "$bundle/operator-plan.json"
 run relocate "$hosts" "$here/rotate.yml"
 run storage head:login:compute "$here/storage.yml"

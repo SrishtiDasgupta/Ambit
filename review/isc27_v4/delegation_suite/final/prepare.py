@@ -10,7 +10,7 @@ import uuid
 import zipfile
 from fixtures import cases
 from launch_tags import decorate, registries
-from suite import scope
+from suite import window_scope
 
 HERE=Path(__file__).resolve().parent
 REPO=HERE.parents[3]
@@ -79,7 +79,7 @@ def build(folder,base,tag,label,window,tagged,site_tools,missing_config,content_
     seeds=content_seeds if content_seeds is not None else [secrets.token_hex(24),secrets.token_hex(24)]
     if len(seeds)!=2 or seeds[0]==seeds[1] or not all(re.fullmatch(r'[0-9a-f]{48}',s) for s in seeds):
         raise ValueError('invalid parity content seeds')
-    save(folder/'operator-plan.json',dict(label=label,tag=tag,calls=calls,units=[r for r in scope() if r['window']==window],
+    save(folder/'operator-plan.json',dict(label=label,tag=tag,calls=calls,units=window_scope(window),
                                           seed_a=seeds[0],seed_b=seeds[1],late_challenge=secrets.token_hex(24)))
     with zipfile.ZipFile(base) as old,zipfile.ZipFile(folder/'controls.pyz','x',zipfile.ZIP_DEFLATED) as out:
         for entry in old.infolist():
@@ -99,7 +99,7 @@ if __name__=='__main__':
     parser.add_argument('base',type=Path)
     parser.add_argument('tag')
     parser.add_argument('label')
-    parser.add_argument('window',choices=list('ABCDEF'))
+    parser.add_argument('window',choices=list('ABCDEFG'))
     parser.add_argument('--paired-contents',type=Path)
     parser.add_argument('--tagged',action='store_true')
     ns=parser.parse_args()

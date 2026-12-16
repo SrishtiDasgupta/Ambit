@@ -55,6 +55,17 @@ def scope() -> list[dict]:
                                  applicability=applicability))
     return rows
 
+def window_scope(window):
+    if window != 'G':
+        return [r for r in scope() if r['window']==window]
+    rows=[]
+    for pattern,unit in [('g_envi_in_job','child_creator'),('g_export_none','child_creator'),
+                         ('g_restored_env','allocation_creator')]:
+        views=[*PREDICTORS,'host/time','V5-env','V5-comment','tag-only-env','tag-only-comment']
+        rows.append(dict(window='G',pattern=pattern,unit=unit,views=views,applicability={
+            v:dict(applicable=scope_reason(unit,v) is None,reason=scope_reason(unit,v)) for v in views}))
+    return rows
+
 def verdict(truth: dict | None, prediction: dict | None) -> str:
     """A present value of null means no call. A missing prediction means unknown."""
     if truth is None:

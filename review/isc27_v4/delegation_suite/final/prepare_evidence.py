@@ -72,7 +72,35 @@ def remaining_facts(window,plan,ledger):
         if not any(row.startswith(step_id+'|') for row in s['evidence']['rows']):
             raise ValueError('step acknowledgement absent from accounting')
         return x,j,refs+[ref(s)],step_id
-    if window=='B':
+    if window=='G':
+        jobs=set()
+        def returned(name):
+            r=returns[calls[name]]
+            if r['evidence']['payload'].get('exit_code')!=0:raise ValueError('failed G action '+name)
+            return submit_id(r['evidence']['payload']['output']),ref(r)
+        for action,pattern in [('envi','g_envi_in_job'),('none','g_export_none')]:
+            parent,parentjob,prefs=job_actor(action+'-parent')
+            child,childjob,crefs=job_actor(action+'-child')
+            observed,ret=returned(action)
+            receipt=a[action+'.id']
+            if observed!=parentjob or submit_id(receipt['evidence']['body'])!=childjob:
+                raise ValueError('G parent or child acknowledgement mismatch')
+            jobs.update([parentjob,childjob])
+            add(pattern,'child_creator',calls[action],prefs+crefs+[ret,ref(receipt),ref(starts[calls[action]])],childjob,'allocation')
+        _,saved,srefs=job_actor('save')
+        _,restored,rrefs=job_actor('restored')
+        source=a['restore-source.id']
+        saved_job,save_return=returned('save')
+        new_job,new_return=returned('restore')
+        if (saved_job!=saved or submit_id(source['evidence']['body'])!=saved or restored!=new_job
+                or calls['save']==calls['restore']):
+            raise ValueError('restored environment acknowledgement mismatch')
+        add('g_restored_env','allocation_creator',calls['restore'],srefs+rrefs+[save_return,new_return,ref(source),
+            ref(starts[calls['restore']])],restored,'allocation')
+        jobs.update([saved,restored])
+        if len(jobs)!=6 or jobs!={j for j in sched if j.isdecimal()}:
+            raise ValueError('G requires six distinct accounted jobs')
+    elif window=='B':
         for pattern,name,alloc,launch in [('direct_srun','direct-step','direct','direct'),
                                          ('salloc_then_srun','allocator-step','allocator','allocator'),
                                          ('external_srun','external-step','holder','external')]:
@@ -127,7 +155,7 @@ def remaining_facts(window,plan,ledger):
 
 def publish(window, plan_path, directory):
     from ledger import read_sealed
-    from suite import scope
+    from suite import window_scope
 
     plan = json.loads(plan_path.read_bytes())
     if not plan['label'].endswith('-' + window.lower()):
@@ -138,7 +166,7 @@ def publish(window, plan_path, directory):
         facts, queries = a_facts(plan, ledger) if window == 'A' else remaining_facts(window, plan, ledger)
     except (KeyError, StopIteration) as error:
         raise ValueError(f'missing actor or accounting evidence for window {window}: {error}') from error
-    required = {r['pattern']+'/'+r['unit'] for r in scope() if r['window'] == window}
+    required = {r['pattern']+'/'+r['unit'] for r in window_scope(window)}
     if facts.keys() != required or queries.keys() != required:
         raise ValueError(f'incomplete operator facts or public query coordinates for window {window}')
     for name, payload in [('queries', queries), ('truth', facts)]:
@@ -150,7 +178,7 @@ if __name__ == '__main__':
     import argparse
     from pathlib import Path
     parser = argparse.ArgumentParser()
-    parser.add_argument('window', choices=list('ABCDE'))
+    parser.add_argument('window', choices=list('ABCDEG'))
     parser.add_argument('plan', type=Path)
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()

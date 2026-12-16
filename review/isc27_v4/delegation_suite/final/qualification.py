@@ -8,7 +8,8 @@ def compare_pairs(control,tagged,required):
             if key not in required or key not in control or key not in tagged or control[key]!=tagged[key]]
 
 def check_cause(unit,view,cause,refs):
-    allowed=CAUSES[unit][view]
+    allowed=(json.loads(Path(__file__).with_name('g-expected-causes.json').read_bytes())
+             if unit.startswith('g_') else CAUSES)[unit][view]
     if not refs or cause not in allowed:
         raise ValueError(f'{unit} {view}: observed unknown cause {cause!r}, expected {allowed}, evidence={refs}')
 
