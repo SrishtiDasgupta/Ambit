@@ -1,0 +1,83 @@
+{
+  "tag": "f23e2e1797438678756756000",
+  "dispatcher": "concurrent",
+  "clock": "same-host boottime",
+  "sources": {
+    "f23e2e1797438678756756000-gates-white-lion-node1.json": "fac854859d443a6b79f44b76d05157622bf535de15a3dd88ba8c0733eaa76df7",
+    "f23e2e1797438678756756000-gates-white-lion-node2.json": "a9c9e537db6f72b439ca08aa6fbc6278ab40681e0742ce9c8b8aa7900ebb7638",
+    "f23e2e1797438678756756000-gates-white-lion-node3.json": "ab8a521e6dbd24c7f52b4b7eda7d4b5aed5ba0583e1e71678f4699097a86116c",
+    "f23e2e1797438678756756000-gates-white-lion-node4.json": "eced705caa0da99bff82b1b9905b65b969f4f90eec2272ba8b8c85c11da6938c"
+  },
+  "samples": [
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 757531865461188,
+      "cgroup_id": 543291,
+      "collectors_ready_ns": 757549306855686,
+      "finished_ns": 757549357499640,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17169",
+      "started_ns": 757531865018376,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.492481264
+    },
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 757616855310743,
+      "cgroup_id": 543669,
+      "collectors_ready_ns": 757634413106183,
+      "finished_ns": 757634468790171,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17171",
+      "started_ns": 757616854883023,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.613907148
+    },
+    {
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "cgroup_first_seen_ns": 757378282592703,
+      "cgroup_id": 325322,
+      "collectors_ready_ns": 757396127226426,
+      "finished_ns": 757396203667220,
+      "gap": false,
+      "host": "white-lion-node2",
+      "job": "17170",
+      "started_ns": 757378282077952,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.921589268
+    },
+    {
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "cgroup_first_seen_ns": 757463290530755,
+      "cgroup_id": 325700,
+      "collectors_ready_ns": 757480989155866,
+      "finished_ns": 757481065770953,
+      "gap": false,
+      "host": "white-lion-node2",
+      "job": "17172",
+      "started_ns": 757463290086805,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.775684148
+    },
+    {
+      "boot": "70409850-3667-4604-8454-d51ad8b6a14a",
+      "cgroup_first_seen_ns": 757339778017502,
+      "cgroup_id": 243768,
+      "collectors_ready_ns": 757357295567813,
+      "finished_ns": 757357341895969,
+      "gap": false,
+      "host": "white-lion-node3",
+      "job": "17173",
+      "started_ns": 757339777559740,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.564336229
+    }
+  ]
+}
