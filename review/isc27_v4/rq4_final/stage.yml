@@ -1,0 +1,25 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: holder
+      changed_when: false
+    - assert: {that: ['holder.stdout == label', "workload in ['lammps','opens','steps']"]}
+    - file: {path: '{{ shared }}', state: directory, owner: user_srishti, mode: '0700'}
+    - stat: {path: '{{ shared }}/timing.json'}
+      register: existing
+    - assert: {that: 'not existing.stat.exists'}
+    - copy: {src: payload.py, dest: '{{ shared }}/payload.py', mode: '0444'}
+    - copy: {src: ../stage_campaign/option_b/lammps/trajectory.in, dest: '{{ shared }}/ordinary.in', mode: '0444'}
+    - copy: {content: 'RQ4',dest: '{{ shared }}/open-target',mode: '0444'}
+    - copy:
+        dest: '{{ shared }}/submit.sh'
+        mode: '0555'
+        content: |
+          #!/bin/bash
+          set -eu
+          exec sbatch --parsable --wait --partition=ambit --exclusive --nodes=1 --ntasks={{ 8 if workload == 'lammps' else 1 }} -w white-lion-node1 --time=15 --chdir={{ shared }} --output={{ shared }}/%j.out --wrap='exec /usr/bin/python3 {{ shared }}/payload.py {{ workload }}'

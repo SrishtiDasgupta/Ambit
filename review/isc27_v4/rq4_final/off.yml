@@ -1,0 +1,26 @@
+- hosts: white-lion-login:white-lion-node1
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - shell: |
+        set -eu
+        test ! -e /run/ambit-slurm-observer/owner.json
+        /usr/bin/python3 - <<'PY'
+        import os
+        from pathlib import Path
+        for exe in Path('/proc').glob('[0-9]*/exe'):
+            try:
+                path=os.readlink(exe)
+            except FileNotFoundError:
+                continue
+            if '/opt/ambit/' in path and ('collector' in path or 'capture' in path):
+                raise SystemExit('active collector '+path)
+        PY
+      changed_when: false
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [runuser,-u,user_srishti,--,'/nfshome/ambit-projects/{{ label }}/submit.sh']

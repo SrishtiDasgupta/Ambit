@@ -1,0 +1,16 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - slurp: {src: '/nfshome/ambit-projects/{{ label }}/timing.json'}
+      register: timing
+    - set_fact: {sample: '{{ timing.content | b64decode | from_json }}'}
+    - assert: {that: ["sample.job is match('^[0-9]+$')", 'sample.workload == workload', "sample.host == 'white-lion-node1'", 'sample.wall_ns | int > 0']}
+    - command:
+        argv: [sacct,-nP,-j,'{{ sample.job }}',-o,'JobIDRaw,State,ExitCode,TotalCPU,UserCPU,SystemCPU,NodeList']
+      register: accounting
+      changed_when: false
+    - assert: {that: ["(sample.job + '|COMPLETED|0:0|') in accounting.stdout"]}
+    - copy: {content: '{{ sample | combine({"accounting":accounting.stdout_lines}) | to_nice_json }}',dest: '{{ output }}/sample.json'}
+      delegate_to: localhost
+      become: false
