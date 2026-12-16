@@ -1,0 +1,6 @@
+{
+  "completed_verdicts": [],
+  "error": "Command '['bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_lammps/exclusivity/locked.sh'), 'suite-1797418630408338000-a', 'bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/final/run_capture.sh'), 'f23e2e1797418630408338000', 'suite-1797418630408338000-a', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/temp/suite-final-20261216105710/qualification/untagged/A')]' returned non-zero exit status 1.",
+  "passed": false,
+  "phase": "untagged/A"
+}
