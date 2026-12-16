@@ -13,7 +13,7 @@
           - label == plan.label
           - tag == plan.tag
           - slot == 'isc-campaign-shell-'+tag
-          - label is match('^suite-[a-z0-9-]+-[abcde]$')
+          - label is match('^suite-[a-z0-9-]+-[abcdef]$')
     - command: cat /var/lib/ambit-uid-reservations/active/owner
       register: holder
       changed_when: false
@@ -24,6 +24,9 @@
     - file: {path: '{{ shared }}', state: directory, owner: user_srishti, mode: '0700'}
     - copy: {src: '{{ item }}', dest: '{{ shared }}/{{ item }}', owner: root, mode: '0444'}
       loop: [file_actor.py, job_actor.py, overlap_actor.py, invalid_sender.py, late_payload.c]
+    - copy: {content: '{{ item }}', dest: '{{ shared }}/{{ item }}.input', owner: root, mode: '0444'}
+      loop: [wave2-0,wave2-1,wave3-0,wave3-1,wave3-2]
+      when: label.endswith('-f')
     - command: cc -std=c11 -Wall -Wextra -Werror -pedantic {{ shared }}/late_payload.c -o {{ shared }}/declared-payload
       become_user: user_srishti
     - copy: {content: '{{ item.value }}', dest: '{{ shared }}/{{ item.key }}', owner: user_srishti, mode: '0400'}

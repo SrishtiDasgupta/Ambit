@@ -128,6 +128,11 @@ def prepare(root: Path) -> dict:
     (root/"cadence.json").write_text(json.dumps({"dns_adapter_sha256": sha(root/"poll100.so")}))
     (root/"pins.json").write_text(json.dumps(pins))
     stage = dict(artifacts=pins, releases={"128-shared-default": release["release_id"]})
+    if candidate.get("worker_lifetime_sha256"):
+        if not (uid_candidate and gate and candidate.get("fixed_observer") and
+                sha(root/"isc_worker_lifetime.py") == candidate["worker_lifetime_sha256"]):
+            raise ValueError("Unverified concurrent worker dispatcher")
+        stage["worker_lifetime_sha256"] = candidate["worker_lifetime_sha256"]
     if candidate.get("fixed_observer"):
         stage["fixed_observer"] = candidate["fixed_observer"]
     (root/"staged.json").write_text(json.dumps(stage))
@@ -158,6 +163,8 @@ def record_launcher_config(root: Path) -> None:
         path = "/etc/slurm/plugstack.conf"
         st = Path(path).lstat()
         expected = f"optional {fixed} notice-socket=/run/ambit-slurm-observer/s observed-job={job}\n"
+        if (root/"enrolled").is_file():
+            expected = f"optional {fixed} notice-socket=/run/ambit-slurm-observer/s\n"
         if fixed and job.isdecimal() and not st.st_uid and not st.st_mode & 0o022 and Path(path).read_text() == expected:
             item = result["objects"][path]
             if item.get("status") == "verified" and item.get("kind") == "verified-nonlibrary":
@@ -179,7 +186,7 @@ def uid_capture_scope(snapshot: str, job: str, uid: int) -> dict | None:
 
 def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False, fail_open_on_setup_error: bool = False,
            spool_reserve_bytes: int = 0, sustained: bool = False, qualification: bool = False,
-           extra_seconds: int = 0, name_independent: bool = False, uid_capture: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
+           processes=None, router=None, extra_seconds: int = 0, name_independent: bool = False, uid_capture: bool = False, excluded_jobs: tuple[str, ...] = ()) -> dict:
     from isc_scope_e1_live import capture_worker_job, command
     from isc_scope_s1_live import authority_directory, replay
     from src.ambit.isc_e1a_binding import parse_snapshot
@@ -203,7 +210,12 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
     user = pwd.getpwnam(ACCOUNT)
     clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
 
+    if processes is not None:
+        from isc_worker_lifetime import capture_enrolled as capture_worker_job
+
     while campaign or time.monotonic() < deadline:
+        if router is not None and not router.is_alive():
+            raise RuntimeError("worker notice router ended during capture")
         if campaign and (AUTHORITY/"trial-closed").is_file():
             break
         if not campaign and ((WORK/"agent-done.json").exists() or (AUTHORITY/"trial-closed").exists()) and done_grace is None:
@@ -214,7 +226,7 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
                          f"--states={states}", "--format=%i|%j")
         for line in output.splitlines():
             job, name = line.split("|", 1)
-            if (job in jobs or job in excluded_jobs or not job.isdecimal()
+            if (job in jobs or (processes is not None and job in processes.children) or job in excluded_jobs or not job.isdecimal()
                     or not name_independent and not name.startswith(prefix)):
                 continue
             raw = subprocess.run(["/usr/bin/scontrol", "-o", "show", "job", job],
@@ -273,34 +285,40 @@ def worker(root: Path, host: str, *, campaign: bool = False, gate: bool = False,
                         collectors_ready_ns=binding["collectors_ready_boottime_ns"],
                         ready_publication_begin_ns=clock())).encode(), 0o400)
 
-            try:
-                free = shutil.disk_usage("/var/lib/ambit").free
-                if fail_open_on_setup_error and free <= spool_reserve_bytes:
-                    unavailable("spool-reserve")
-                    jobs[job] = dict(status="failed", reason="spool-reserve", admission=verdict,
-                                     available_bytes=free, minimum_free_bytes=spool_reserve_bytes)
-                    (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
-                    continue
-                options = {"until_retired": True} if campaign else {"notice_seconds": 2260} if sustained else {}
-                report = capture_worker_job(subset, job, record_ready,
-                                            authority=None if uid_capture else authority, admission=None if uid_capture else verdict, **options)
-                if fail_open_on_setup_error and not bound:
-                    unavailable("capture-setup-failed")
-                body_path = WORK / f"body-{job}.json"
-                body = json.loads(body_path.read_bytes()) if body_path.is_file() else {}
-                at = body.get("boottime_ns") if body.get("host") == host else None
-                coverage = assess_binding(capture_started_ns=first_seen, cgroup_first_seen_ns=first_seen,
-                                          cgroup_absent_at_start=False,
-                                          binding_ready_ns=bound.get("collectors_ready_boottime_ns"),
-                                          event_times_ns=[at] if at else [])
-                jobs[job] = dict(status="partial", coverage=coverage, body=body, admission=verdict,
-                                 terminal=report["terminal"], stack_restored=report["stack_restored"])
-                if report["terminal"].get("setup_ready") and report["terminal"].get("capture_lifecycle_complete"):
-                    replay(subset, report)
-                    jobs[job]["status"] = "retained"
-            except (OSError, ValueError, KeyError, TimeoutError, subprocess.SubprocessError) as error:
-                jobs[job] = dict(jobs.get(job, {}), status="failed", reason=str(error), admission=verdict)
-            (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
+            def run_job():
+                try:
+                    free = shutil.disk_usage("/var/lib/ambit").free
+                    if fail_open_on_setup_error and free <= spool_reserve_bytes:
+                        unavailable("spool-reserve")
+                        jobs[job] = dict(status="failed", reason="spool-reserve", admission=verdict,
+                                         available_bytes=free, minimum_free_bytes=spool_reserve_bytes)
+                        (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
+                        return
+                    options = {"until_retired": True} if campaign else {"notice_seconds": 2260} if sustained else {}
+                    report = capture_worker_job(subset, job, record_ready,
+                                                authority=None if uid_capture else authority, admission=None if uid_capture else verdict, **options)
+                    if fail_open_on_setup_error and not bound:
+                        unavailable("capture-setup-failed")
+                    body_path = WORK / f"body-{job}.json"
+                    body = json.loads(body_path.read_bytes()) if body_path.is_file() else {}
+                    at = body.get("boottime_ns") if body.get("host") == host else None
+                    coverage = assess_binding(capture_started_ns=first_seen, cgroup_first_seen_ns=first_seen,
+                                              cgroup_absent_at_start=False,
+                                              binding_ready_ns=bound.get("collectors_ready_boottime_ns"),
+                                              event_times_ns=[at] if at else [])
+                    jobs[job] = dict(status="partial", coverage=coverage, body=body, admission=verdict,
+                                     terminal=report["terminal"], stack_restored=report["stack_restored"])
+                    if report["terminal"].get("setup_ready") and report["terminal"].get("capture_lifecycle_complete"):
+                        replay(subset, report)
+                        jobs[job]["status"] = "retained"
+                except (OSError, ValueError, KeyError, TimeoutError, subprocess.SubprocessError) as error:
+                    jobs[job] = dict(jobs.get(job, {}), status="failed", reason=str(error), admission=verdict)
+                (subset/"qualification.json").write_text(json.dumps(jobs[job], sort_keys=True))
+            if processes is None:
+                run_job()
+            else:
+                write_new(subset/"enrolled", job.encode(), 0o400)
+                processes.start(job, run_job)
         time.sleep(0.125)
     return dict(observed=jobs, flagged=status)
 
@@ -325,16 +343,35 @@ def observed_worker(setup: dict, host: str) -> dict:
     candidate = verify_release(prepared)["plugstack"].encode()
     if candidate != optional_stack(prepared/"observer.so"):
         raise ValueError("Worker predecessor is not the verified unscoped hook")
+    stage = json.loads((ROOT/"staged.json").read_bytes())
+    concurrent = bool(stage.get("worker_lifetime_sha256"))
+    if concurrent:
+        fixed = Path(stage["fixed_observer"])
+        if digest(fixed) != stage["artifacts"]["observer.so"]:
+            raise ValueError("Fixed worker observer differs from release")
+        candidate = optional_stack(fixed)
     write_new(ROOT/"idle-stack.backup", old)
     replace_stack(STACK, old, candidate, service_owner=svc)
     try:
-        result = worker(ROOT, host, campaign=setup["campaign"], gate=setup["gate"],
+        from contextlib import ExitStack
+        with ExitStack() as lifetime:
+            processes = router = None
+            if concurrent:
+                from isc_scope_e1_live import OWNER
+                from isc_worker_lifetime import JobProcesses, worker_notices
+                router = lifetime.enter_context(worker_notices(ROOT, OWNER/"s"))
+                processes = lifetime.enter_context(JobProcesses())
+            result = worker(ROOT, host, processes=processes, router=router, campaign=setup["campaign"], gate=setup["gate"],
                         fail_open_on_setup_error=setup["fail_open_on_setup_error"],
                         spool_reserve_bytes=setup["spool_reserve_bytes"], sustained=setup["sustained"],
                         qualification=setup["qualification"], extra_seconds=setup["extra_seconds"], name_independent=setup["name_independent"],
                         uid_capture=setup["uid_capture"], excluded_jobs=setup["excluded_jobs"])
     finally:
         replace_stack(STACK, candidate, old, service_owner=svc)
+    if concurrent:
+        for subset in ROOT.glob("job-*/enrolled"):
+            report = json.loads((subset.parent/"qualification.json").read_bytes())
+            result["observed"][subset.read_text()] = report
     return dict(result, restored_idle_hook=read_active_stack(STACK, service_directory_owner=svc) == old)
 
 

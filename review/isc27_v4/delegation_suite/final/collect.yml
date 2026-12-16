@@ -13,7 +13,7 @@
         that:
           - tag is match('^f23e2e[0-9]+$')
           - slot == 'isc-campaign-shell-' + tag
-          - label is match('^suite-[a-z0-9-]+-[abcde]$')
+          - label is match('^suite-[a-z0-9-]+-[abcdef]$')
     - command: cat /var/lib/ambit-uid-reservations/active/owner
       changed_when: false
       register: holder

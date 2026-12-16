@@ -8,7 +8,7 @@ cd "$repo"
 tag=${1:?window tag}
 label=${2:?window reservation}
 output=${3:?empty output directory}
-[[ "$tag" =~ ^f23e2e[0-9]+$ && "$label" =~ ^suite-[a-z0-9-]+-[abcde]$ && "$output" == /* ]]
+[[ "$tag" =~ ^f23e2e[0-9]+$ && "$label" =~ ^suite-[a-z0-9-]+-[abcdef]$ && "$output" == /* ]]
 : "${AMBIT_WHITE_LION_PROTOCOL_TOKEN:?window reservation required}"
 slot=isc-campaign-shell-$tag
 bundle="$repo/temp/$slot"
@@ -60,4 +60,7 @@ run journal white-lion-login "$base/../round1/handoff/journal.yml" -e "slot=$slo
 run assemble "$hosts" "$base/e2e/assemble.yml" "${args[@]}"
 run replay "$hosts" "$base/e2e/replay.yml" "${args[@]}"
 run collect white-lion-login "$here/collect.yml" "${args[@]}"
+if [[ "$label" == *-f ]]; then
+    exec /opt/homebrew/bin/python3.11 "$here/worker_control.py" "$tag" "$bundle" "$output"
+fi
 /opt/homebrew/bin/python3.11 "$here/prepare_evidence.py" "$(basename "$label" | awk -F- '{print toupper($NF)}')" "$bundle/operator-plan.json" "$output"

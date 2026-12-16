@@ -17,6 +17,19 @@ def _actions(window: str, root: Path, calls: dict, missing_config: Path | None=N
         return f'{launch("sbatch",worker)} --parsable {options} --wrap={q(body)}'
     def record(name,cmd,background=False):
         return (calls[name], 'set -eo pipefail; '+cmd, {'background':True} if background else {'timeout':220})
+    if window=='F':
+        waves = []
+        for width in (2, 3):
+            members = [f'wave{width}-{index}' for index in range(width)]
+            for member in members:
+                # The first explicit payload read is unique to this job and call.
+                # All peers must have reached it before any payload may retire.
+                body = 'set -e; cat ' + path(member+'.input') + ' >/dev/null; ' + actor(member)
+                body += '; ' + '; '.join(ready(other+'.ack') for other in members)
+                body += '; /usr/bin/srun -n1 /bin/true; ' + actor(member+'-end')
+                waves.append(record(member, batch(1,body)))
+            waves.append(record(f'drain{width}', closing_action('true')))
+        return waves
     if window=='A':
         a=batch(1,actor('direct')+'; sleep 2')+' | tee '+path('a.id')
         child=batch(2,actor('batch-child'))+' > '+path('batch-child.id')

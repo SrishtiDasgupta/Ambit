@@ -26,6 +26,7 @@ def manifest():
         'review/isc27_v4/stage_campaign/round1/handoff/journal.yml',
         'review/isc27_v4/delegation_suite/readiness/watchdog.yml',
         'src/ambit/isc_campaign_trial_lifecycle.py','src/ambit/isc_campaign_shell_site.py','src/ambit/isc_campaign_shell_control.py','src/ambit/isc_campaign_call_witness.py',
+        'review/isc27_v4/delegation_suite/final/worker-lifetime.json','src/ambit/isc_worker_lifetime.py','src/ambit/isc_scope_e1_live.py',
         'src/ambit/isc_scope_s1_live.py','src/ambit/isc_campaign_shell_receipts.py','src/ambit/isc_f23_prolog_controls.py',
         'src/ambit/slurm_25_05_options.json','src/ambit/slurm_launcher_options.py',
         'review/isc27_v4/reconciliation/capture-overlay.json',

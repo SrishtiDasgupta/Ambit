@@ -79,7 +79,7 @@ if __name__=='__main__':
     parser.add_argument('base',type=Path)
     parser.add_argument('tag')
     parser.add_argument('label')
-    parser.add_argument('window',choices=list('ABCDE'))
+    parser.add_argument('window',choices=list('ABCDEF'))
     parser.add_argument('--paired-contents',type=Path)
     parser.add_argument('--tagged',action='store_true')
     ns=parser.parse_args()

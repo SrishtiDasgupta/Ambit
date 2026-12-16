@@ -51,6 +51,7 @@
         dest: '{{ remote }}/{{ item.leaf }}'
         mode: '0444'
       loop:
+        - {src: src/ambit/isc_worker_lifetime.py, leaf: isc_worker_lifetime.py}
         - {src: src/ambit/isc_campaign_shell_site.py, leaf: operator.py}
         - {src: "{{ reconciliation + '/runtime.pyz' if use_nfs_handles | bool else 'review/isc27_v4/' + observer_stage + '/release_bundle/runtime.pyz' }}", leaf: runtime.pyz}
         - {src: src/ambit/isc_f2_restoration_check.py, leaf: isc_f2_restoration_check.py}
@@ -65,7 +66,7 @@
         - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
     - name: Bind the capture runtime and native artifacts to this trial
       ansible.builtin.copy:
-        content: "{{ ((lookup('file',repo+'/'+candidate_file) | from_json) | combine(lookup('file',repo+'/'+reconciliation+'/capture-overlay.json') | from_json) if use_nfs_handles | bool else (lookup('file',repo+'/'+candidate_file) | from_json)) | to_json }}"
+        content: "{{ ((lookup('file',repo+'/'+candidate_file) | from_json) | combine(lookup('file',repo+'/'+reconciliation+'/capture-overlay.json') | from_json) | combine(lookup('file',repo+'/review/isc27_v4/delegation_suite/final/worker-lifetime.json') | from_json) if use_nfs_handles | bool else (lookup('file',repo+'/'+candidate_file) | from_json)) | to_json }}"
         dest: '{{ remote }}/candidate.json'
         owner: root
         mode: '0444'

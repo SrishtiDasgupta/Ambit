@@ -1,0 +1,656 @@
+[
+  {
+    "slot": 1,
+    "tag": "f23r11797325686",
+    "allocation_rows": [
+      {
+        "job": "16975",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T09:13:46",
+        "end": "2026-12-15T09:19:44"
+      },
+      {
+        "job": "16976",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T09:16:46",
+        "end": "2026-12-15T09:17:07"
+      },
+      {
+        "job": "16977",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T09:17:30",
+        "end": "2026-12-15T09:17:53"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "16975",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797325686-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16976",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797325686-gates-white-lion-node2.json"
+      },
+      {
+        "job": "16977",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797325686-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 2,
+    "tag": "f23r11797329299",
+    "allocation_rows": [
+      {
+        "job": "16978",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T10:14:04",
+        "end": "2026-12-15T10:14:25"
+      },
+      {
+        "job": "16979",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T10:20:21",
+        "end": "2026-12-15T10:26:34"
+      },
+      {
+        "job": "16980",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T10:29:35",
+        "end": "2026-12-15T10:36:09"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "16978",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16979",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16980",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16978",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node2.json"
+      },
+      {
+        "job": "16979",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node2.json"
+      },
+      {
+        "job": "16980",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797329299-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 3,
+    "tag": "f23r11797335745",
+    "allocation_rows": [
+      {
+        "job": "16981",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T12:01:26",
+        "end": "2026-12-15T12:07:30"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "16981",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797335745-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16981",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797335745-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 4,
+    "tag": "f23r11797337722",
+    "allocation_rows": [
+      {
+        "job": "16982",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:34:12",
+        "end": "2026-12-15T12:34:33"
+      },
+      {
+        "job": "16983",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T12:34:15",
+        "end": "2026-12-15T12:34:35"
+      },
+      {
+        "job": "16984",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:36:02",
+        "end": "2026-12-15T12:39:16"
+      },
+      {
+        "job": "16985",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T12:36:05",
+        "end": "2026-12-15T12:36:26"
+      },
+      {
+        "job": "16986",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T12:39:18",
+        "end": "2026-12-15T12:51:11"
+      },
+      {
+        "job": "16987",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:51:31",
+        "end": "2026-12-15T12:51:52"
+      },
+      {
+        "job": "16988",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:52:44",
+        "end": "2026-12-15T12:53:04"
+      },
+      {
+        "job": "16989",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:53:52",
+        "end": "2026-12-15T12:54:14"
+      },
+      {
+        "job": "16990",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T12:55:01",
+        "end": "2026-12-15T13:06:27"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "16982",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16984",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16987",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16988",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16989",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16990",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node1.json"
+      },
+      {
+        "job": "16983",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node2.json"
+      },
+      {
+        "job": "16985",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node2.json"
+      },
+      {
+        "job": "16986",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797337722-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 6,
+    "tag": "f23r11797353486",
+    "allocation_rows": [
+      {
+        "job": "17013",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T16:57:12",
+        "end": "2026-12-15T17:03:18"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "17013",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797353486-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17013",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797353486-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 8,
+    "tag": "f23r11797360490",
+    "allocation_rows": [
+      {
+        "job": "17025",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T18:54:21",
+        "end": "2026-12-15T19:05:52"
+      },
+      {
+        "job": "17026",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T19:07:41",
+        "end": "2026-12-15T19:27:58"
+      },
+      {
+        "job": "17027",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T19:33:23",
+        "end": "2026-12-15T19:51:15"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "17025",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797360490-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17026",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797360490-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17027",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797360490-gates-white-lion-node1.json"
+      }
+    ]
+  },
+  {
+    "slot": 9,
+    "tag": "f23r11797365660",
+    "allocation_rows": [],
+    "pairs": [],
+    "gates": []
+  },
+  {
+    "slot": 10,
+    "tag": "f23r11797367046",
+    "allocation_rows": [
+      {
+        "job": "17029",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T20:43:06",
+        "end": "2026-12-15T20:43:27"
+      },
+      {
+        "job": "17030",
+        "nodes": [
+          1,
+          2
+        ],
+        "start": "2026-12-15T20:49:49",
+        "end": "2026-12-15T20:56:09"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "17029",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797367046-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17030",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797367046-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17029",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797367046-gates-white-lion-node2.json"
+      },
+      {
+        "job": "17030",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797367046-gates-white-lion-node2.json"
+      }
+    ]
+  },
+  {
+    "slot": 11,
+    "tag": "f23r11797369303",
+    "allocation_rows": [
+      {
+        "job": "17031",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T21:21:10",
+        "end": "2026-12-15T21:21:31"
+      },
+      {
+        "job": "17032",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T21:22:19",
+        "end": "2026-12-15T21:34:05"
+      },
+      {
+        "job": "17033",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T21:34:41",
+        "end": "2026-12-15T21:46:06"
+      },
+      {
+        "job": "17034",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T21:46:48",
+        "end": "2026-12-15T22:06:52"
+      },
+      {
+        "job": "17035",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T21:50:02",
+        "end": "2026-12-15T22:10:22"
+      },
+      {
+        "job": "17036",
+        "nodes": [
+          3
+        ],
+        "start": "2026-12-15T21:51:43",
+        "end": "2026-12-15T21:52:05"
+      },
+      {
+        "job": "17037",
+        "nodes": [
+          3
+        ],
+        "start": "2026-12-15T21:52:14",
+        "end": "2026-12-15T22:12:22"
+      },
+      {
+        "job": "17040",
+        "nodes": [
+          4
+        ],
+        "start": "2026-12-15T22:06:52",
+        "end": "2026-12-15T22:18:06"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "17031",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17032",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17033",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17034",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17035",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node2.json"
+      },
+      {
+        "job": "17036",
+        "node": 3,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node3.json"
+      },
+      {
+        "job": "17037",
+        "node": 3,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node3.json"
+      },
+      {
+        "job": "17040",
+        "node": 4,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797369303-gates-white-lion-node4.json"
+      }
+    ]
+  },
+  {
+    "slot": 12,
+    "tag": "f23r11797376085",
+    "allocation_rows": [
+      {
+        "job": "17043",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T23:13:53",
+        "end": "2026-12-15T23:25:14"
+      },
+      {
+        "job": "17044",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T23:31:22",
+        "end": "2026-12-15T23:31:44"
+      },
+      {
+        "job": "17045",
+        "nodes": [
+          1
+        ],
+        "start": "2026-12-15T23:34:35",
+        "end": "2026-12-15T23:43:55"
+      },
+      {
+        "job": "17046",
+        "nodes": [
+          2
+        ],
+        "start": "2026-12-15T23:40:57",
+        "end": "2026-12-15T23:51:02"
+      }
+    ],
+    "pairs": [],
+    "gates": [
+      {
+        "job": "17043",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797376085-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17044",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797376085-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17045",
+        "node": 1,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797376085-gates-white-lion-node1.json"
+      },
+      {
+        "job": "17046",
+        "node": 2,
+        "status": "ready",
+        "gap": false,
+        "receipt": "f23r11797376085-gates-white-lion-node2.json"
+      }
+    ]
+  }
+]
