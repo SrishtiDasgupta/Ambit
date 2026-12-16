@@ -1,0 +1,26 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    revision: /var/lib/ambit-review-submitline-v1
+    old: /var/lib/ambit-review-slot11-allocation-messages
+    pins: "{{ lookup('file',playbook_dir+'/submitline-pins.json') | from_json }}"
+    changed_modules: [isc_launcher_guard.py, isc_campaign_v4_normalize.py]
+  tasks:
+    - file: {path: '{{ revision }}', state: directory, owner: root, mode: '0700'}
+    - copy: {src: '{{ old }}/{{ item }}', dest: '{{ revision }}/{{ item }}', remote_src: true, mode: '0400'}
+      loop: '{{ pins.keys() | list | difference(changed_modules) }}'
+    - copy: {src: '{{ playbook_dir }}/../../../../src/ambit/{{ item }}', dest: '{{ revision }}/{{ item }}', mode: '0400'}
+      loop: '{{ changed_modules }}'
+    - copy: {src: submitline-pins.json, dest: '{{ revision }}/pins.json', mode: '0400'}
+    - name: Replay all ten headline slots to a separate directory
+      command:
+        argv: [/usr/bin/python3.10, -B, '{{ revision }}/replay.py', '{{ item }}', '/var/lib/ambit-final-review-submitline-v1/{{ item }}']
+      environment: {PYTHONPATH: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c}
+      loop: "{{ [101,102,103,104,106,108,109,110,111,112] | map('string') | map('regex_replace','^','h-v4-lammps-') | list }}"
+    - fetch:
+        src: '/var/lib/ambit-final-review-submitline-v1/h-v4-lammps-{{ item.0 }}/{{ item.1 }}.json.gz'
+        dest: '{{ playbook_dir }}/../../../../temp/submitline-replay/h-v4-lammps-{{ item.0 }}/{{ item.1 }}.json.gz'
+        flat: true
+      loop: "{{ [101,102,103,104,106,108,109,110,111,112] | product(['answers','metrics','provenance']) | list }}"

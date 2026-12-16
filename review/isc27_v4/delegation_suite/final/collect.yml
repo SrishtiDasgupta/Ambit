@@ -31,7 +31,7 @@
         - '{{ playbook_dir }}/record_tags.py'
         - '{{ playbook_dir }}/capture_tags.py'
         - '{{ playbook_dir }}/decode_window.py'
-        - '{{ playbook_dir }}/../../final_lammps/all-slots/collection/slot11-reader-pins.json'
+        - '{{ playbook_dir }}/submitline-pins.json'
     - command:
         argv: [/usr/bin/python3.10, -EBs, '{{ evidence_dir }}/record_window.py', '{{ private }}', '/nfshome/ambit-projects/{{ label }}']
       register: sealed

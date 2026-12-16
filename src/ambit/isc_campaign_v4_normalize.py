@@ -444,11 +444,16 @@ def read_operations(replay, calls: dict, root: Path, manifest: dict) -> tuple[li
 
 
 def link_submissions(jobs, snapshots, native, operations, archive_failures, *, strict_tree=False,
-                     ambiguities: dict | None = None) -> tuple[dict, dict, list, dict]:
+                     ambiguities: dict | None = None, guard_rejections: dict | None = None) -> tuple[dict, dict, list, dict]:
     exec_ids, binding_rows, by_job = {}, [], {}
     ambiguous = ambiguities if ambiguities is not None else {}
     for job in jobs:
         identifier = job["job"]
+        if guard_rejections and identifier in guard_rejections:
+            reasons = guard_rejections[identifier]
+            binding_rows.append(dict(job=identifier, status="unresolved", guards=reasons,
+                                     reason=", ".join(reasons), results=[]))
+            continue
         proofs = native.get(identifier, [])
         results = [(binding_for(snapshot, [proof for _, proof in proofs], archive_failures), source)
                    for snapshot, source in snapshots[identifier]]
@@ -1115,6 +1120,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
         operation["initial_step"] = operation["step"] == "0" and audited.get(job, False)
         if historical:
             operation["historical_step_credit"] = True
+    guard_rejections = {}
     allocation_edges, step_edges, launcher_decisions = {}, {}, []
     if guarded:
         from .isc_launcher_binding import resolve_launchers
@@ -1162,6 +1168,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
                 protected.append(apply_job_environment(job, environments, verdict) if policy == POLICY else verdict)
             if any(reason != "pass" for reason in protected):
                 e1_decisions.append(dict(job=job, edge="E1", status="unresolved", guards=protected))
+                guard_rejections[job] = sorted({v for v in protected if v != "pass"})
                 native[job] = []
             if prospective:
                 e1_decisions.append(dict(job=job, edge="E1-guard", status="pass" if all(v == "pass" for v in protected) else "unresolved", guards=protected,
@@ -1169,7 +1176,7 @@ def normalize(root: Path, manifest: dict, *, historical=False, operator_journal=
     inheritance_ambiguities = {}
     links, execs, bindings, creators = link_submissions(
         jobs, snapshots, native, operations, failures, strict_tree=not historical,
-        ambiguities=inheritance_ambiguities)
+        ambiguities=inheritance_ambiguities, guard_rejections=guard_rejections)
     if guarded:
         # Only a single, independently bound print can exclude an exec from another allocation.
         verified_e1 = {}

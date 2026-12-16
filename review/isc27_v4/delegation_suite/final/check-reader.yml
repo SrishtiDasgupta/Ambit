@@ -5,10 +5,10 @@
   tasks:
     - name: Verify the deployed reader can load every required module from the pinned release
       command:
-        argv: [/usr/bin/python3.10, -IB, '-', "{{ lookup('file', playbook_dir+'/../../final_lammps/all-slots/collection/slot11-reader-pins.json') }}"]
+        argv: [/usr/bin/python3.10, -IB, '-', "{{ lookup('file', playbook_dir+'/submitline-pins.json') }}"]
         stdin: |
           import hashlib, json, pathlib, sys
-          release = pathlib.Path('/var/lib/ambit-review-slot11-allocation-messages')
+          release = pathlib.Path('/var/lib/ambit-review-submitline-v1')
           base = pathlib.Path('/nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c')
           pins = json.loads(sys.argv[1])
           for name, pin in pins.items():

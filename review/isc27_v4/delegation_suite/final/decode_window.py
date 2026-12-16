@@ -6,9 +6,9 @@ from pathlib import Path
 import sys
 
 def main(slot, output):
-    release=Path('/var/lib/ambit-review-slot11-allocation-messages')
+    release=Path('/var/lib/ambit-review-submitline-v1')
     pins=json.loads((release/'pins.json').read_bytes())
-    wanted=json.loads(Path(__file__).with_name('slot11-reader-pins.json').read_bytes())
+    wanted=json.loads(Path(__file__).with_name('submitline-pins.json').read_bytes())
     if pins!=wanted:raise ValueError('reader pin mismatch')
     for f,sha in pins.items():
         if hashlib.sha256((release/f).read_bytes()).hexdigest()!=sha:

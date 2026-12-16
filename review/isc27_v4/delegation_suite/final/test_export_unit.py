@@ -24,3 +24,10 @@ def test_rejection_applies_only_to_the_observed_step():
         return prediction('AMBIT','forged_receipt/false_edge_present',{'subject':step},data,Path('/project'))
     assert 'unknown_cause' in answer('88.0')
     assert answer('87.0') == {'value':False, 'refs':['AMBIT.json.gz#receipts/0']}
+
+
+def test_suite_reports_specific_binding_guard():
+    data = dict(rows=[], operations=[], bindings=[
+        dict(job='17048', edge='E1', status='unresolved', guards=['conflicting-submission-records'])])
+    result = prediction('AMBIT','direct_sbatch/allocation_creator',{'subject':'17048'},data,Path('/project'))
+    assert result['unknown_cause'] == 'conflicting-submission-records'

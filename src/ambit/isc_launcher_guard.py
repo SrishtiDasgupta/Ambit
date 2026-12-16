@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import re
 import stat
-import shlex
 from pathlib import Path
 
 POLICY = "observed-uid-v2"
@@ -71,7 +70,7 @@ def merge_inventories(inventories: list[dict]) -> dict:
 def batch_argument_status(row: dict) -> str | None:
     if row["filename"] != "/usr/bin/sbatch":
         return None
-    if not row.get("argv"):
+    if not row.get("argv") or row.get("argv_status", "complete") != "complete":
         return "missing-or-truncated-launcher-arguments"
     if row.get("script_conflict"):
         return "conflicting-submission-records"
@@ -79,14 +78,9 @@ def batch_argument_status(row: dict) -> str | None:
     workdir = row.get("accounting_workdir")
     if snapshot and workdir and snapshot[1] != workdir:
         return "conflicting-submission-records"
-    if row.get("submitline"):
-        try:
-            submitted = shlex.split(row["submitline"])
-        except ValueError:
-            return "conflicting-submission-records"
-        if (not submitted or submitted[0] not in ("sbatch", "/usr/bin/sbatch")
-                or submitted[1:] != list(row["argv"][1:])):
-            return "conflicting-submission-records"
+    # Slurm 25.05.3 slurm_option_get_argv_str copies argv[0], then appends " %s".
+    if row.get("submitline") is not None and row["submitline"] != " ".join(row["argv"]):
+        return "conflicting-submission-records"
     return None
 
 

@@ -19,6 +19,9 @@ def prediction(view,key,query,data,root):
                     'V3':'no job identifier in login process evidence','V4':'no unique scheduler-to-call join'}[view]
         binds=[r for r in data['bindings'] if str(r.get('job'))==job]
         diagnostics=[r for r in binds if r.get('status')!='unique']
+        guard_reasons = {reason for r in diagnostics for reason in r.get('guards', []) if reason != 'pass'}
+        if guard_reasons:
+            return ', '.join(sorted(guard_reasons))
         if any('guard' in str(r.get('reason','')).lower() or r.get('guard_rejected') for r in diagnostics):
             return 'guard rejection'
         j=next((r for r in data['jobs'] if r['job']==job),{})

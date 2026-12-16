@@ -35,7 +35,7 @@ def manifest():
         raise ValueError('suite applicability differs from its prequalification freeze')
     return dict(rows=scope(),repetitions=5,fail_open='qualification only',q6=False,
                 stop=['missing acknowledgement','missing export','closure failure','storage below threshold'],
-                files={str(p.relative_to(REPO)):sha(p) for p in local+[HERE/'expected-causes.json',HERE/'frozen-scope.json']+pinned})
+                files={str(p.relative_to(REPO)):sha(p) for p in local+[HERE/'expected-causes.json',HERE/'frozen-scope.json',HERE/'submitline-pins.json']+pinned})
 
 def verify(path):
     if json.loads(path.read_bytes())!=manifest():raise ValueError('suite freeze mismatch')
