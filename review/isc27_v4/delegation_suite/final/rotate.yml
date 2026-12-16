@@ -1,0 +1,12 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Relocate verified closed trial installations and login copies
+      script: {cmd: storage_rotation.py, executable: /usr/bin/python3}
+      register: rotation
+    - debug: var=rotation.stdout_lines
+    - set_fact: {tags_to_archive: '{{ rotation.stdout_lines[-1] | from_json }}'}
+- import_playbook: ../readiness/custody.yml
+  when: tags_to_archive | length > 0

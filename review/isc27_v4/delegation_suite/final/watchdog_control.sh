@@ -5,7 +5,7 @@ tag=f23watch$(date -u +%s)
 here=review/isc27_v4/delegation_suite/final
 run() { local limit=$1; shift; AMBIT_ANSIBLE_LIMIT=$limit ./deploy/ansible/run_white_lion_ansible.sh "$@"; }
 config() { run head:login:compute deploy/ansible/isc_f23_prolog_config.yml -e "f23_tag=$tag" -e "f23_action=$1" -e f23_mode=gate -e f23_uid=39200065 -e f23_watchdog_seconds=120; }
-run white-lion-login "$here/relocate.yml" > "$out/watchdog-relocate.log" 2>&1
+run white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4 "$here/rotate.yml" > "$out/watchdog-relocate.log" 2>&1
 run head:login:compute "$here/storage.yml" > "$out/watchdog-storage.log" 2>&1
 trap 'config restore > "$out/watchdog-restore.log" 2>&1' EXIT
 config enable > "$out/watchdog-enable.log" 2>&1

@@ -28,7 +28,7 @@ run() {
 }
 (cd "$here" && /opt/homebrew/bin/python3.11 -c 'from pathlib import Path; from freeze import verify; verify(Path("freeze.json"))')
 test -s "$bundle/controls.pyz" && test -s "$bundle/operator-plan.json"
-run relocate white-lion-login "$here/relocate.yml"
+run relocate "$hosts" "$here/rotate.yml"
 run storage head:login:compute "$here/storage.yml"
 run provision "$hosts" "$here/provision.yml" "${args[@]}"
 run claim "$hosts" "$base/e2e/claim.yml" "${args[@]}"
