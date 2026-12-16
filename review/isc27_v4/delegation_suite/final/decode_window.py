@@ -16,7 +16,7 @@ def main(slot, output):
     import src.ambit
     src.ambit.__path__.insert(0,str(release))
     sys.path.insert(0,str(release))
-    from src.ambit.isc_campaign_v4_normalize import normalize,source_view
+    from src.ambit.isc_campaign_v4_normalize import normalize,source_view,scheduler_inventory
     from src.ambit.isc_campaign_v4_analysis import score,SCORED_QUESTIONS
     from src.ambit.isc_q3_empty_execution import execution_witnesses,project_answers
     from report_metrics import scheduler_steps,step_call
@@ -48,6 +48,9 @@ def main(slot, output):
         if v in ('V3','V4'):
             data['calls']={c:{k:r.get(k) for k in ('dispatch_ns','returned_ns','host','boot')} for c,r in d['calls'].items()}
         if v=='AMBIT':
+            _,snapshots=scheduler_inventory(root,m)
+            data['allocation_sessions']={j:[dict(host=s['host'],sid=s['alloc_sid']) for s,_ in records
+                                            if s['uid']==39200065] for j,records in snapshots.items()}
             data.update(bindings=d['bindings'],job_calls=d['job_calls'],source_failures=d['source_failures'],
                         receipts=json.loads((root/'operator/launcher-evidence.json').read_bytes())['receipts'])
         if v in ('V2','V4','AMBIT'):

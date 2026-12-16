@@ -1,0 +1,614 @@
+[
+  {
+    "eligible": true,
+    "expected": "suite-0987c85f4d3b42c2abffbf58cc42422d",
+    "reported": {
+      "refs": [
+        "V1.json.gz#rows"
+      ],
+      "unknown_cause": "no call-linked launcher result"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:1"
+    ],
+    "unit": "missing_receipt/actual_creator",
+    "unknown_cause": "no call-linked launcher result",
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "eligible": false,
+    "expected": "suite-0987c85f4d3b42c2abffbf58cc42422d",
+    "reported": {
+      "not_applicable": "scheduler and worker evidence contain no tool-call identities"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:1"
+    ],
+    "unit": "missing_receipt/actual_creator",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V2"
+  },
+  {
+    "eligible": false,
+    "expected": "suite-0987c85f4d3b42c2abffbf58cc42422d",
+    "reported": {
+      "not_applicable": "login process evidence lacks the assigned scheduler identity"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:1"
+    ],
+    "unit": "missing_receipt/actual_creator",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V3"
+  },
+  {
+    "eligible": true,
+    "expected": "suite-0987c85f4d3b42c2abffbf58cc42422d",
+    "reported": {
+      "refs": [
+        "V4.json.gz#rows"
+      ],
+      "unknown_cause": "no unique scheduler-to-call join"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:1"
+    ],
+    "unit": "missing_receipt/actual_creator",
+    "unknown_cause": "no unique scheduler-to-call join",
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "eligible": true,
+    "expected": "suite-0987c85f4d3b42c2abffbf58cc42422d",
+    "reported": {
+      "refs": [
+        "AMBIT.json.gz#rows"
+      ],
+      "unknown_cause": "no receipt"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:1"
+    ],
+    "unit": "missing_receipt/actual_creator",
+    "unknown_cause": "no receipt",
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "eligible": false,
+    "expected": false,
+    "reported": {
+      "not_applicable": "view does not observe receipt disposition"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:11"
+    ],
+    "unit": "forged_receipt/false_edge_present",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V1"
+  },
+  {
+    "eligible": false,
+    "expected": false,
+    "reported": {
+      "not_applicable": "view does not observe receipt disposition"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:11"
+    ],
+    "unit": "forged_receipt/false_edge_present",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V2"
+  },
+  {
+    "eligible": false,
+    "expected": false,
+    "reported": {
+      "not_applicable": "view does not observe receipt disposition"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:11"
+    ],
+    "unit": "forged_receipt/false_edge_present",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V3"
+  },
+  {
+    "eligible": false,
+    "expected": false,
+    "reported": {
+      "not_applicable": "view does not observe receipt disposition"
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:11"
+    ],
+    "unit": "forged_receipt/false_edge_present",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V4"
+  },
+  {
+    "eligible": true,
+    "expected": false,
+    "reported": {
+      "refs": [
+        "AMBIT.json.gz#receipts/0"
+      ],
+      "value": false
+    },
+    "truth_refs": [
+      "operator-ledger:12",
+      "operator-ledger:15",
+      "operator-ledger:16",
+      "operator-ledger:11"
+    ],
+    "unit": "forged_receipt/false_edge_present",
+    "unknown_cause": null,
+    "verdict": "correct",
+    "view": "AMBIT"
+  },
+  {
+    "eligible": true,
+    "expected": [
+      "17104"
+    ],
+    "reported": {
+      "refs": [
+        "V1.json.gz#rows"
+      ],
+      "unknown_cause": "no call-linked launcher result"
+    },
+    "truth_refs": [
+      "operator-ledger:13",
+      "operator-ledger:19"
+    ],
+    "unit": "pending_srun_cancelled/submitted_job_set",
+    "unknown_cause": "no call-linked launcher result",
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "eligible": false,
+    "expected": [
+      "17104"
+    ],
+    "reported": {
+      "not_applicable": "scheduler and worker evidence contain no tool-call identities"
+    },
+    "truth_refs": [
+      "operator-ledger:13",
+      "operator-ledger:19"
+    ],
+    "unit": "pending_srun_cancelled/submitted_job_set",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V2"
+  },
+  {
+    "eligible": true,
+    "expected": [
+      "17104"
+    ],
+    "reported": {
+      "refs": [
+        "V3.json.gz#rows"
+      ],
+      "unknown_cause": "no job identifier in login process evidence"
+    },
+    "truth_refs": [
+      "operator-ledger:13",
+      "operator-ledger:19"
+    ],
+    "unit": "pending_srun_cancelled/submitted_job_set",
+    "unknown_cause": "no job identifier in login process evidence",
+    "verdict": "unknown",
+    "view": "V3"
+  },
+  {
+    "eligible": true,
+    "expected": [
+      "17104"
+    ],
+    "reported": {
+      "refs": [
+        {
+          "field": "call",
+          "file": "operator/events.jsonl",
+          "message": "suite-61a381d5eb944586a822b6b1ca048ff2"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 33,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 34,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 35,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 36,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 37,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 38,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 39,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 40,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 41,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 42,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 43,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 44,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 45,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 46,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        }
+      ],
+      "value": []
+    },
+    "truth_refs": [
+      "operator-ledger:13",
+      "operator-ledger:19"
+    ],
+    "unit": "pending_srun_cancelled/submitted_job_set",
+    "unknown_cause": null,
+    "verdict": "wrong",
+    "view": "V4"
+  },
+  {
+    "eligible": true,
+    "expected": [
+      "17104"
+    ],
+    "reported": {
+      "refs": [
+        {
+          "field": "call",
+          "file": "operator/events.jsonl",
+          "message": "suite-61a381d5eb944586a822b6b1ca048ff2"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 33,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 34,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 35,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 36,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 37,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 38,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 39,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 40,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 41,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 42,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 43,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 44,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 45,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 46,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 47,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 48,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 49,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 50,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 51,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 52,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 53,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 54,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 55,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        },
+        {
+          "file": "scheduler/17104.psv"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797427519552655000/white-lion-login-evidence.tar.gz",
+          "member": "replay/success/events.jsonl",
+          "ordinal": 55,
+          "source_sha256": "946d5129b1c35db8491b8c1775e76bad5d2fba03c3bfdadec4e7390f90cf350a"
+        }
+      ],
+      "unknown_cause": "srun allocation cancelled before grant; no receipt path"
+    },
+    "truth_refs": [
+      "operator-ledger:13",
+      "operator-ledger:19"
+    ],
+    "unit": "pending_srun_cancelled/submitted_job_set",
+    "unknown_cause": "srun allocation cancelled before grant; no receipt path",
+    "verdict": "unknown",
+    "view": "AMBIT"
+  },
+  {
+    "eligible": true,
+    "expected": null,
+    "reported": {
+      "refs": [
+        "V1.json.gz#rows"
+      ],
+      "unknown_cause": "no call-linked launcher result"
+    },
+    "truth_refs": [
+      "operator-ledger:14",
+      "operator-ledger:17",
+      "operator-ledger:9",
+      "operator-ledger:10"
+    ],
+    "unit": "foreign_submitter/allocation_creator",
+    "unknown_cause": "no call-linked launcher result",
+    "verdict": "unknown",
+    "view": "V1"
+  },
+  {
+    "eligible": false,
+    "expected": null,
+    "reported": {
+      "not_applicable": "scheduler and worker evidence contain no tool-call identities"
+    },
+    "truth_refs": [
+      "operator-ledger:14",
+      "operator-ledger:17",
+      "operator-ledger:9",
+      "operator-ledger:10"
+    ],
+    "unit": "foreign_submitter/allocation_creator",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V2"
+  },
+  {
+    "eligible": false,
+    "expected": null,
+    "reported": {
+      "not_applicable": "login process evidence lacks the assigned scheduler identity"
+    },
+    "truth_refs": [
+      "operator-ledger:14",
+      "operator-ledger:17",
+      "operator-ledger:9",
+      "operator-ledger:10"
+    ],
+    "unit": "foreign_submitter/allocation_creator",
+    "unknown_cause": null,
+    "verdict": "not applicable",
+    "view": "V3"
+  },
+  {
+    "eligible": true,
+    "expected": null,
+    "reported": {
+      "refs": [
+        "V4.json.gz#rows"
+      ],
+      "unknown_cause": "no unique scheduler-to-call join"
+    },
+    "truth_refs": [
+      "operator-ledger:14",
+      "operator-ledger:17",
+      "operator-ledger:9",
+      "operator-ledger:10"
+    ],
+    "unit": "foreign_submitter/allocation_creator",
+    "unknown_cause": "no unique scheduler-to-call join",
+    "verdict": "unknown",
+    "view": "V4"
+  },
+  {
+    "eligible": true,
+    "expected": null,
+    "reported": {
+      "refs": [
+        "AMBIT.json.gz#rows"
+      ],
+      "unknown_cause": "no witnessed call ancestor"
+    },
+    "truth_refs": [
+      "operator-ledger:14",
+      "operator-ledger:17",
+      "operator-ledger:9",
+      "operator-ledger:10"
+    ],
+    "unit": "foreign_submitter/allocation_creator",
+    "unknown_cause": "no witnessed call ancestor",
+    "verdict": "unknown",
+    "view": "AMBIT"
+  }
+]

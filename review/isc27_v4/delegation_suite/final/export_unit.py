@@ -25,13 +25,36 @@ def prediction(view,key,query,data,root):
         if any('guard' in str(r.get('reason','')).lower() or r.get('guard_rejected') for r in diagnostics):
             return 'guard rejection'
         j=next((r for r in data['jobs'] if r['job']==job),{})
-        receipts=[r for r in data['receipts'] if str(r.get('job'))==job and r.get('status')=='received']
-        if not receipts:
-            if not j.get('hosts') and str(j.get('state')).startswith('CANCELLED'):
-                return 'srun allocation cancelled before grant; no receipt path'
-            if any(r['operation']=='sbatch_stdout' and r.get('printed')==job for r in ops):
-                return 'no witnessed call ancestor'
-            if j.get('hosts') and any('srun' in str(j.get(k,'')) for k in ('submit_line','submitline','command')):
+        line=j.get('submitline')
+        if not line or not j.get('job_key',True):
+            return 'unresolved allocation binding'
+        sessions={(r['host'],r['sid']) for r in data.get('allocation_sessions',{}).get(job,[])}
+        images=[op for op in ops if op.get('operation')=='exec' and op.get('launcher_image')
+                and op.get('filename') in ('/usr/bin/sbatch','/usr/bin/salloc','/usr/bin/srun')
+                and op.get('uid')==39200065 and op.get('attribution')=='unique' and op.get('call')
+                and op.get('exec_source_clean') and not op.get('filename_truncated')
+                and op.get('argv_status')=='complete' and op.get('argv')
+                and ' '.join(op['argv'])==line
+                and (not sessions or (op['host'],op.get('sid')) in sessions)]
+        if not images:
+            return 'no witnessed call ancestor'
+        kinds={op['filename'] for op in images}
+        if kinds=={'/usr/bin/sbatch'}:
+            native=any(b.get('edge')=='E1-guard' or b.get('binding',{}).get('native_pid')
+                       or any(result.get('candidates') for result,_ in b.get('results',[]))
+                       for b in binds)
+            if not native:
+                return 'no native print'
+        elif len(kinds)==1:
+            peers={(op['host'],op['boot'],op['pid']) for op in images}
+            related=[r for r in data['receipts'] if (r.get('host'),r.get('boot'),r.get('pid')) in peers
+                     and str(r.get('job'))==job]
+            rejected={r.get('reason') or 'rejected receipt' for r in related if r.get('status')=='rejected'}
+            if rejected:
+                return ', '.join(sorted(rejected))
+            if not any(r.get('status')=='received' for r in related):
+                if kinds=={'/usr/bin/srun'} and not j.get('hosts') and str(j.get('state')).startswith('CANCELLED'):
+                    return 'srun allocation cancelled before grant; no receipt path'
                 return 'no receipt'
         return 'unresolved allocation binding'
     if unit in ('allocation_creator','child_creator','actual_creator','postprocessor_creator'):

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "changes": [
+    {
+      "view": "AMBIT",
+      "unit": "foreign_submitter/allocation_creator",
+      "before": {
+        "refs": [
+          "AMBIT.json.gz#rows"
+        ],
+        "unknown_cause": "unresolved allocation binding"
+      },
+      "after": {
+        "refs": [
+          "AMBIT.json.gz#rows"
+        ],
+        "unknown_cause": "no witnessed call ancestor"
+      }
+    }
+  ],
+  "ledger": "d1a5332b6586056173c383cac728dadd53f3d701f6954574d286b5e4d211a77c",
+  "expected_causes": "ff4f73264be21d0b8e8550523a5ec6edd4d3ff6cce5634decf066a5e2f5025d3",
+  "capture_tag": "f23e2e1797427519552655000",
+  "rerun_jobs": 0,
+  "freeze": "70426d2140033c9f66f9672205ecabbe38ed931731047f3855559da82a0ec1e9",
+  "archives": {
+    "white-lion-login-evidence.tar.gz": "8a6cbc21f6fe4805290b496530cee5f049ddffdec5e9f96d00be44f7703c311f",
+    "white-lion-node1-evidence.tar.gz": "c521a13f086a71694e84a99d5f6fe62179c034a7898432772cb17cda4721f69a",
+    "white-lion-node2-evidence.tar.gz": "97bc8540cd645af22b8531794ac025bc670c59966fd1bd1f82a2c34ad48bdaf3",
+    "white-lion-node3-evidence.tar.gz": "37ffe0f73696e3bc4632fa28dee06cb1fa89798e9165d387fcff9929114f57ab",
+    "white-lion-node4-evidence.tar.gz": "e5a2b6fc88b02827b9ade5506b84b455129057637e0fdb6ab4dc9901fbe08d7f"
+  }
+}
