@@ -15,6 +15,13 @@ def export(view, directory, queries):
     for q in queries:
         if set(q)!={'unit_id','subject','level'}:
             raise ValueError('expected public query coordinates')
+        if q['unit_id'].endswith('/false_edge_present'):
+            # A tag identifies a call. Neither tag channel records receiver decisions.
+            result.append(dict(unit_id=q['unit_id'], prediction=dict(
+                unknown_cause='view does not observe receipt disposition',
+                refs=[dict(channel=view, source='observations.jsonl', level=q['level'],
+                           subject=q['subject'])])))
+            continue
         answer=tag_answer(view,q['subject'],q['level'],records,issued)
         if answer is not None:
             answer['refs']=[{'channel':view,'row':i} for i,r in enumerate(records,1)
