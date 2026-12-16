@@ -1,0 +1,103 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Relocate verified closed trial installations and login copies] ***********
+Thursday 17 December 2026  00:33:00 +0100 (0:00:00.004)       0:00:00.004 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:01.385)       0:00:01.390 ***** 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "[]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "[]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "[]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "[]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.041)       0:00:01.432 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.034)       0:00:01.466 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.023)       0:00:01.489 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Hash the transferred archive independently on login] *********************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.020)       0:00:01.510 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.021)       0:00:01.531 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.019)       0:00:01.551 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  00:33:02 +0100 (0:00:00.023)       0:00:01.574 ***** 
+=============================================================================== 
+Relocate verified closed trial installations and login copies ----------- 1.39s
+debug ------------------------------------------------------------------- 0.04s
+set_fact ---------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s
+Hash the transferred archive independently on login --------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s

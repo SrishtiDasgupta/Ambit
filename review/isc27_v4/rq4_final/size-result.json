@@ -1,0 +1,14 @@
+{
+  "lammps_300": {
+    "wall_seconds": 34.222783002,
+    "driver_cpu_seconds": 0.034415
+  },
+  "opens_100000": {
+    "wall_seconds": 2.157409401,
+    "driver_cpu_seconds": 1.2776239999999999
+  },
+  "steps_20": {
+    "wall_seconds": 3.088691611,
+    "driver_cpu_seconds": 0.7233680000000002
+  }
+}
