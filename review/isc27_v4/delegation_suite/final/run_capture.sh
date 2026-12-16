@@ -52,6 +52,7 @@ proxy=1
 run proxy-begin "$hosts" deploy/ansible/isc_campaign_proxy_evidence.yml -e "proxy_trial=$tag" -e proxy_phase=begin -e "proxy_evidence_output=$bundle"
 run control "$hosts" deploy/ansible/isc_campaign_shell_control.yml -e qualification_controller_slice=true -e "qualification_tag=$tag" -e qualification_observer_stage=stage_f24 -e qualification_subset=name-independent -e "qualification_bundle=temp/$slot/controls.pyz" -e "qualification_candidate=temp/$slot/candidate.json"
 finish
+/opt/homebrew/bin/python3.11 "$here/operator_status.py" "$bundle"
 run gates "$workers" deploy/ansible/isc_f23_prolog_receipts.yml -e "f23_tag=$tag"
 run export "$hosts" deploy/ansible/isc_campaign_shell_export.yml -e "qualification_tag=$tag"
 run accounting white-lion-login "$base/e2e/accounting.yml" "${args[@]}"

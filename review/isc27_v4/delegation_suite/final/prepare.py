@@ -15,6 +15,18 @@ from suite import scope
 HERE=Path(__file__).resolve().parent
 REPO=HERE.parents[3]
 CONTROLLER='c3fee48005b4e11b1326f00d8d85ad40fbb63d4660b0b15306a8ebd8a060e750'
+# SHA-256 from the final LAMMPS dispatch-release.json at commit 296d8cc9.
+LIFECYCLE_PIN = '8312590cb9ce7f7eb18ed26873544e9f64093c2fd1b4c5ee134952a79663d7fd'
+
+
+def qualification_candidate(helper: Path) -> dict:
+    if hashlib.sha256(helper.read_bytes()).hexdigest() != LIFECYCLE_PIN:
+        raise ValueError('staged lifecycle helper differs from the final dispatch release')
+    path = REPO/'review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json'
+    candidate = json.loads(path.read_bytes())
+    return dict(candidate, enrolled_qualification=True, trial_lifecycle_sha256=LIFECYCLE_PIN)
+
+
 class FreshCalls(dict):
     def __missing__(self,name):
         call='suite-'+uuid.uuid4().hex
@@ -74,6 +86,5 @@ if __name__=='__main__':
     other=json.loads(ns.paired_contents.read_bytes()) if ns.paired_contents else {}
     build(ns.folder,ns.base,ns.tag,ns.label,ns.window,ns.tagged,
           Path('/opt/ambit/delegation-suite-final/tools'),Path('/etc/slurm/slurm.conf'),[other['seed_a'],other['seed_b']] if other else None)
-    candidate=json.loads((REPO/'review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json').read_bytes())
-    candidate['enrolled_qualification']=True
+    candidate=qualification_candidate(REPO/'src/ambit/isc_campaign_trial_lifecycle.py')
     save(ns.folder/'candidate.json',candidate)
