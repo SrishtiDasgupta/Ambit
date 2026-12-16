@@ -21,7 +21,7 @@
     "review/isc27_v4/delegation_suite/final/expected-causes.json": "ff4f73264be21d0b8e8550523a5ec6edd4d3ff6cce5634decf066a5e2f5025d3",
     "review/isc27_v4/delegation_suite/final/export_unit.py": "03b23db17d1504adaf6d661d7ac54cb946cbb1f3fd494410a628f119c7793a97",
     "review/isc27_v4/delegation_suite/final/file_actor.py": "e4ba2467e57064104eb5dd673558c3a7b2ad31f902c34ed50400479ed142cdcf",
-    "review/isc27_v4/delegation_suite/final/fixtures.py": "4017e010c0e552fe014a79dd28467391e437a3410e102e98835b48c292ec13cd",
+    "review/isc27_v4/delegation_suite/final/fixtures.py": "5a22861e3e77548b49e770fb7cef230954aac9a833bfc22fbab1992c649403f5",
     "review/isc27_v4/delegation_suite/final/foreign_actor.py": "b6751fcbb7eeb1160dbef7b2a5099184876518115b411a4fa8408e53a506def2",
     "review/isc27_v4/delegation_suite/final/freeze.py": "79e68a3163f0a1a8e7856f4c3c78570ae4a3c392eb77e1705b3ea66bc837dcf1",
     "review/isc27_v4/delegation_suite/final/frozen-scope.json": "aac4ced425190ae89e16310fed2d746b9c4c5d8d95a1723dd04cf21c85a4c4f2",
@@ -39,7 +39,7 @@
     "review/isc27_v4/delegation_suite/final/prepare_evidence.py": "d96bb78371bef78cd4d0f66c0ea57d89ab596741346b92689365a05145ed3b12",
     "review/isc27_v4/delegation_suite/final/provision.yml": "0a6278f19cdbcc7d2000e15fbeb6293b4851ab943e576c9565291095058eb9b9",
     "review/isc27_v4/delegation_suite/final/qualification.py": "6648141fd33b749d8cafb0715d40ae4c36e23e6b904033b8d537bc888b222365",
-    "review/isc27_v4/delegation_suite/final/qualify_g.py": "c12951d366fbecfaee2f85be4dd5e7e99206f8c5bdd4a1a465049f3acb4aa940",
+    "review/isc27_v4/delegation_suite/final/qualify_g.py": "25762be33af3f43a437d665b5f32e45086546a33f8f25a82c0875c78e461e88e",
     "review/isc27_v4/delegation_suite/final/qualify_worker.py": "fc0fe279a6d0ccccc9ad60e60f22f5b69f0067abbf4c2a1cce3271653d5aeacd",
     "review/isc27_v4/delegation_suite/final/record_tags.py": "f4e0fa3252be4283ed513476fcd1138ccd45aef9c0388052650d826fb9bd2643",
     "review/isc27_v4/delegation_suite/final/record_window.py": "9301df6502c8d651a82e4338b9302206646bb6d8c9027e26c543908328240ec0",
@@ -59,7 +59,7 @@
     "review/isc27_v4/delegation_suite/final/submitline-reader.yml": "8e27df973fba6b4199c1903095579dee936243580bca0f0f472219b73cc94886",
     "review/isc27_v4/delegation_suite/final/suite.py": "5742e23994d8aa9a3ce204916db4a4c209e99edbdb65128bcf0c5bbea1d401cd",
     "review/isc27_v4/delegation_suite/final/tag_export.py": "b662ca13b13b3cbb32a89fd46531dad66229dd2419c23599958d53227a46b31e",
-    "review/isc27_v4/delegation_suite/final/validate_env.py": "7424a9f98bffa0e417974ad15c5378f0b8a35c990af19e09521b6096c48d3d09",
+    "review/isc27_v4/delegation_suite/final/validate_env.py": "57d5ab22a5797780b62e5ac393fa722769431165953208a7b0accc96c77a5800",
     "review/isc27_v4/delegation_suite/final/verify_window.py": "9e361b2c349564de709bdc319090f134cf9602978f2caae4d8bf473ac7f7f7e9",
     "review/isc27_v4/delegation_suite/final/view_adapter.py": "ea442fe90c0e8bb12969bd58022897653ef7663d2311c1be277f960477257188",
     "review/isc27_v4/delegation_suite/final/wait-file.sh": "cacc727d97c9d71398d905aacc4771b66308918af08cc8e59f34f4ca4a5ff30b",
@@ -101,7 +101,7 @@
     "untagged",
     "tagged"
   ],
-  "repetitions": 0,
+  "repetitions": 5,
   "rows": [
     {
       "applicability": {

@@ -11,7 +11,7 @@ def test_g_design():
     steps=cases('G',Path('/nfshome/ambit-projects/suite-12345-g'),calls)
     assert any('env -i' in cmd for _,cmd,_ in steps)
     assert any('--export=NONE' in cmd for _,cmd,_ in steps)
-    assert any('env > saved.env' in cmd for _,cmd,_ in steps)
+    assert any('export -p > saved.env' in cmd for _,cmd,_ in steps)
     assert any('set -a; . ./saved.env; set +a' in cmd for _,cmd,_ in steps)
     assert len(window_scope('G'))==3
     assert all(len(r['views'])==10 for r in window_scope('G'))
@@ -23,10 +23,13 @@ def test_g_requires_actor_acknowledgements():
 
 def test_restored_environment_accepts_literal_assignments_only():
     from validate_env import validate
-    validate(b'PATH=/bin:/usr/bin\nSUITE_CALL_TOKEN=abc\nG_SOURCE_JOB=123\n')
-    for data in (b'PATH=$(touch file)\n', b'X=hello;id\n',b'X=1\nid\n'):
-        with pytest.raises(ValueError):
-            validate(data)
+    import subprocess
+    data=subprocess.check_output(['/bin/bash','-c','export EMPTY; export -p'],
+        env={'PATH':'/usr/bin:/bin','PAYLOAD':'spaces; (literal) "quotes" \n$HOME and `date`'})
+    validate(data)
+    for line in (b'declare -x X="$(id)"', b'declare -x X="hello";id', b'echo x'):
+        with pytest.raises(ValueError,match=r'saved.env line 2'):
+            validate(b'declare -x OK="hello"\n'+line+b'\n')
 
 def test_truth_uses_distinct_restoring_call_and_requires_parent_child_join():
     import json
