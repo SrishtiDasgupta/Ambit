@@ -1,0 +1,15 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        hostname; date -u
+        cat /var/lib/ambit-uid-reservations/active/owner
+        squeue -h -p ambit -o '%i|%u|%T|%N'
+        sacctmgr -nP show assoc where user=user_srishti format=Cluster,Account,User,Partition,GrpJobs,MaxJobs,QOS
+        scontrol show node white-lion-node1 -o
+        scontrol show partition ambit -o
+      register: profile
+      changed_when: false
+    - debug: var=profile.stdout_lines

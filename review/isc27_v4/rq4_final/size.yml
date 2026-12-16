@@ -1,0 +1,30 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    work: /nfshome/ambit-rq4-final-size-01
+  tasks:
+    - name: Confirm locked idle qualification conditions
+      shell: |
+        set -eu
+        test "$(cat /var/lib/ambit-uid-reservations/active/owner)" = rq4-final-size-01
+        test -z "$(squeue -h -p ambit)"
+        test ! -e /run/ambit-slurm-observer/owner.json
+        test ! -e {{ work }}
+      changed_when: false
+    - file: {path: '{{ work }}',state: directory,owner: root,mode: '0755'}
+    - file: {path: '{{ work }}/data',state: directory,owner: user_srishti,mode: '0700'}
+    - copy: {src: size.py,dest: '{{ work }}/size.py',owner: root,mode: '0444'}
+    - copy: {src: '../stage_campaign/option_b/lammps/trajectory.in',dest: '{{ work }}/ordinary.in',owner: root,mode: '0444'}
+    - name: Run excluded sizing control and wait for Slurm completion
+      command:
+        argv: [runuser,-u,user_srishti,--,sbatch,--parsable,--wait,--partition=ambit,--exclusive,--nodes=1,--ntasks=8,-w,white-lion-node1,--time=15,'--chdir={{ work }}/data','--output={{ work }}/data/sizing.out','--wrap=exec /usr/bin/python3 {{ work }}/size.py {{ work }}/ordinary.in']
+      register: sizing
+      failed_when: false
+    - copy: {content: '{{ sizing | to_json }}',dest: '{{ playbook_dir }}/size-submission.json'}
+      delegate_to: localhost
+      become: false
+    - fetch: {src: '{{ work }}/data/sizing.out',dest: '{{ playbook_dir }}/size-output.txt',flat: true}
+    - assert: {that: sizing.rc == 0}
+    - fetch: {src: '{{ work }}/data/sizing.json',dest: '{{ playbook_dir }}/size-result.json',flat: true}
