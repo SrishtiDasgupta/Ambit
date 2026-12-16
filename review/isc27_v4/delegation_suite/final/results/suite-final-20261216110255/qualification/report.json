@@ -1,0 +1,6 @@
+{
+  "completed_verdicts": [],
+  "error": "direct_sbatch/allocation_creator AMBIT: observed unknown cause 'unresolved allocation binding', expected [], evidence=['AMBIT.json.gz#rows']",
+  "passed": false,
+  "phase": "untagged/A"
+}
