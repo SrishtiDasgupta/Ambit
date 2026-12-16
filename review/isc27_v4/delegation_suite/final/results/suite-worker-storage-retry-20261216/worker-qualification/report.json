@@ -1,0 +1,214 @@
+{
+  "archive_sha256": "fd805ddd30906417a3e258d8b18200523902fc4ef0dec8e8a843487579f99be2",
+  "gate_sha256": "38da12f68f9851f5309e544dffd2ca41b47bb86e3d766d71ea62e6d52b047961",
+  "host": "white-lion-node1",
+  "jobs": [
+    {
+      "call": "suite-5a5d43d5f610462d8c7e63063965cdf4",
+      "gate": {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "cgroup_first_seen_ns": 742915865938315,
+        "cgroup_id": 517897,
+        "collectors_ready_ns": 742933671514758,
+        "finished_ns": 742933724343647,
+        "gap": false,
+        "host": "white-lion-node1",
+        "job": "17073",
+        "started_ns": 742915865500887,
+        "status": "ready",
+        "uid": 39200065
+      },
+      "gate_seconds": 17.85884276,
+      "input_opens": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17073/filesystem/filesystem.raw/240"
+      ],
+      "job": "17073",
+      "notices": 4,
+      "payload_end": {
+        "actor": "wave2-0-end",
+        "at": 742936245447069,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17073",
+        "pid": 2525031,
+        "step": null
+      },
+      "payload_start": {
+        "actor": "wave2-0",
+        "at": 742933944099189,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17073",
+        "pid": 2524890,
+        "step": null
+      },
+      "width": 2
+    },
+    {
+      "call": "suite-b5f20705da7b4f91a19f74acbcce30a1",
+      "gate": {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "cgroup_first_seen_ns": 742918115154068,
+        "cgroup_id": 518065,
+        "collectors_ready_ns": 742935580335715,
+        "finished_ns": 742935643436413,
+        "gap": false,
+        "host": "white-lion-node1",
+        "job": "17074",
+        "started_ns": 742918114686174,
+        "status": "ready",
+        "uid": 39200065
+      },
+      "gate_seconds": 17.528750239,
+      "input_opens": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17074/filesystem/filesystem.raw/240"
+      ],
+      "job": "17074",
+      "notices": 4,
+      "payload_end": {
+        "actor": "wave2-1-end",
+        "at": 742936104940926,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17074",
+        "pid": 2524985,
+        "step": null
+      },
+      "payload_start": {
+        "actor": "wave2-1",
+        "at": 742935825318596,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17074",
+        "pid": 2524940,
+        "step": null
+      },
+      "width": 2
+    },
+    {
+      "call": "suite-f6ad4282a2a247879f4663a2b32ba727",
+      "gate": {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "cgroup_first_seen_ns": 742937867288734,
+        "cgroup_id": 519073,
+        "collectors_ready_ns": 742955712405176,
+        "finished_ns": 742955769492602,
+        "gap": false,
+        "host": "white-lion-node1",
+        "job": "17075",
+        "started_ns": 742937866331033,
+        "status": "ready",
+        "uid": 39200065
+      },
+      "gate_seconds": 17.903161569,
+      "input_opens": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17075/filesystem/filesystem.raw/242"
+      ],
+      "job": "17075",
+      "notices": 4,
+      "payload_end": {
+        "actor": "wave3-0-end",
+        "at": 742959271452736,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17075",
+        "pid": 2525626,
+        "step": null
+      },
+      "payload_start": {
+        "actor": "wave3-0",
+        "at": 742955974940599,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17075",
+        "pid": 2525406,
+        "step": null
+      },
+      "width": 3
+    },
+    {
+      "call": "suite-e1ad16dc5cfe4651ac53cf2a7ced5342",
+      "gate": {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "cgroup_first_seen_ns": 742937860548465,
+        "cgroup_id": 519241,
+        "collectors_ready_ns": 742955812962978,
+        "finished_ns": 742955860352222,
+        "gap": false,
+        "host": "white-lion-node1",
+        "job": "17076",
+        "started_ns": 742937860078715,
+        "status": "ready",
+        "uid": 39200065
+      },
+      "gate_seconds": 18.000273507,
+      "input_opens": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17076/filesystem/filesystem.raw/241"
+      ],
+      "job": "17076",
+      "notices": 4,
+      "payload_end": {
+        "actor": "wave3-1-end",
+        "at": 742959303350940,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17076",
+        "pid": 2525632,
+        "step": null
+      },
+      "payload_start": {
+        "actor": "wave3-1",
+        "at": 742956025206131,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17076",
+        "pid": 2525429,
+        "step": null
+      },
+      "width": 3
+    },
+    {
+      "call": "suite-996ac4d8b58a402488c84a9c03a44b24",
+      "gate": {
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "cgroup_first_seen_ns": 742940099627935,
+        "cgroup_id": 519409,
+        "collectors_ready_ns": 742957891928350,
+        "finished_ns": 742957966717696,
+        "gap": false,
+        "host": "white-lion-node1",
+        "job": "17077",
+        "started_ns": 742940099136674,
+        "status": "ready",
+        "uid": 39200065
+      },
+      "gate_seconds": 17.867581022,
+      "input_opens": [
+        "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17077/filesystem/filesystem.raw/243"
+      ],
+      "job": "17077",
+      "notices": 4,
+      "payload_end": {
+        "actor": "wave3-2-end",
+        "at": 742958415971225,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17077",
+        "pid": 2525534,
+        "step": null
+      },
+      "payload_start": {
+        "actor": "wave3-2",
+        "at": 742958132068814,
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "host": "white-lion-node1",
+        "job": "17077",
+        "pid": 2525488,
+        "step": null
+      },
+      "width": 3
+    }
+  ],
+  "passed": true,
+  "tag": "f23e2e1797424083853137000"
+}
