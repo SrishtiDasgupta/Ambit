@@ -9,7 +9,7 @@ import sys
 import uuid
 import zipfile
 from fixtures import cases
-from launch_tags import registries
+from launch_tags import decorate, registries
 from suite import scope
 
 HERE=Path(__file__).resolve().parent
@@ -36,15 +36,35 @@ class FreshCalls(dict):
 def save(path,data):
     with path.open('x') as out:json.dump(data,out,sort_keys=True,indent=2)
 
+def fixture_budget(window, root, calls, missing_config):
+    """Bound fixture commands, including shell quoting, separators and the V5 decoration."""
+    rows = []
+    for call, command, _ in cases(window, root, calls, missing_config):
+        for arm, text in (('untagged',command), ('tagged',decorate(command,'a'*48,'b'*48))):
+            argv = ['/bin/bash','-c',text]
+            size = sum(len(arg.encode()) + 1 for arg in argv)
+            # Launchers take subsets of the command. Reserve space for run-time
+            # job IDs, HOME/PWD expansion and the comment wrapper's injected option.
+            expansion = (len(str(root).encode()) if '$PWD' in command else 0)
+            expansion += 18 if '$HOME' in command else 0
+            expansion += 10 * command.count('$(cat ')
+            launcher_bound = len(command.encode()) + expansion + (140 if arm=='tagged' else 12)
+            bound = max(size,launcher_bound)
+            if bound > 900:
+                raise ValueError(f'{window}/{call}/{arm} argv bound {bound} exceeds 900 bytes')
+            rows.append(dict(call=call,arm=arm,shell_argv_bytes=size,upper_bound_bytes=bound))
+    return rows
+
 def build(folder,base,tag,label,window,tagged,site_tools,missing_config,content_seeds=None):
     if hashlib.sha256(base.read_bytes()).hexdigest()!=CONTROLLER:raise ValueError('controller pin mismatch')
     import re
     if not re.fullmatch('f23e2e[0-9]+',tag) or not re.fullmatch('suite-[a-z0-9-]+-'+window.lower(),label):
         raise ValueError('invalid reservation')
-    folder.mkdir(mode=0o700,parents=True,exist_ok=False)
     root=Path('/nfshome/ambit-projects')/label
     calls=FreshCalls()
-    cases(window,root,calls,missing_config)
+    budgets=fixture_budget(window,root,calls,missing_config)
+    folder.mkdir(mode=0o700,parents=True,exist_ok=False)
+    save(folder/'argv-budget.json',budgets)
     issued=registries(calls.values()) if tagged else {}
     for view,tokens in issued.items():
         dest=folder/view

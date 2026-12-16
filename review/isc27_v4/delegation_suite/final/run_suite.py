@@ -24,6 +24,10 @@ def publish(block,report):
     package=HERE/'results'/block.parent.name/block.name
     package.mkdir(parents=True,exist_ok=False)
     save(package/'report.json',report)
+    for gates in sorted(block.rglob('rq4-gates.json')):
+        target = package/gates.relative_to(block)
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(gates.read_bytes())
     for name in ('freeze.json','frozen-scope.json'):
         (package/name).write_bytes((HERE/name).read_bytes())
     run(['git','add','-f','--',package])

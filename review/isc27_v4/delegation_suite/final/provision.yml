@@ -23,7 +23,7 @@
     - assert: {that: not prior.stat.exists}
     - file: {path: '{{ shared }}', state: directory, owner: user_srishti, mode: '0700'}
     - copy: {src: '{{ item }}', dest: '{{ shared }}/{{ item }}', owner: root, mode: '0444'}
-      loop: [file_actor.py, job_actor.py, overlap_actor.py, invalid_sender.py, late_payload.c]
+      loop: [file_actor.py, job_actor.py, overlap_actor.py, wait-file.sh, invalid_sender.py, late_payload.c]
     - copy: {content: '{{ item }}', dest: '{{ shared }}/{{ item }}.input', owner: root, mode: '0444'}
       loop: [wave2-0,wave2-1,wave3-0,wave3-1,wave3-2]
       when: label.endswith('-f')

@@ -54,6 +54,7 @@ run control "$hosts" deploy/ansible/isc_campaign_shell_control.yml -e qualificat
 finish
 /opt/homebrew/bin/python3.11 "$here/operator_status.py" "$bundle"
 run gates "$workers" deploy/ansible/isc_f23_prolog_receipts.yml -e "f23_tag=$tag"
+/opt/homebrew/bin/python3.11 "$here/rq4_gates.py" "$repo/temp/isc-f23-prolog" "$tag" "$output/rq4-gates.json"
 run export "$hosts" deploy/ansible/isc_campaign_shell_export.yml -e "qualification_tag=$tag"
 run accounting white-lion-login "$base/e2e/accounting.yml" "${args[@]}"
 run journal white-lion-login "$base/../round1/handoff/journal.yml" -e "slot=$slot" -e "output=$bundle"

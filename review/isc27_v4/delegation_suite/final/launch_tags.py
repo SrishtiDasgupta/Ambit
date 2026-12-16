@@ -14,7 +14,7 @@ def decorate(command, env_token, comment_token):
     for token in (env_token,comment_token):
         if not re.fullmatch(r'[0-9a-f]{48}',token):
             raise ValueError('invalid tag')
-    functions=[]
+    functions=['T='+comment_token+'; _tag_cli() { /usr/bin/python3 -I -B "$SUITE_COMMENT_WRAPPER" "$1" "$T" "${@:2}"; };']
     for cli in ('sbatch','srun','salloc'):
-        functions.append(f'{cli}() {{ /usr/bin/python3 -I -B "$SUITE_COMMENT_WRAPPER" {cli} {comment_token} "$@"; }};')
+        functions.append(f'{cli}() {{ _tag_cli {cli} "$@"; }};')
     return '( export SUITE_CALL_TOKEN='+shlex.quote(env_token)+'; '+' '.join(functions)+' '+command+' )'
