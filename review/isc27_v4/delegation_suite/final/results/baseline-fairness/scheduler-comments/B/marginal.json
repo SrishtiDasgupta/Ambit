@@ -1,0 +1,56 @@
+[
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 1
+        }
+      ],
+      "value": "suite-ee88a4eb2bb94e748a2a4348880d1f84"
+    },
+    "unit_id": "direct_srun/allocation_creator"
+  },
+  {
+    "prediction": {
+      "not_applicable": "allocation comment has no step launcher identity"
+    },
+    "unit_id": "direct_srun/step_launcher"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 2
+        }
+      ],
+      "value": "suite-a5793f57d744416aa235ed1e6ff4c560"
+    },
+    "unit_id": "salloc_then_srun/allocation_creator"
+  },
+  {
+    "prediction": {
+      "not_applicable": "allocation comment has no step launcher identity"
+    },
+    "unit_id": "salloc_then_srun/step_launcher"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 3
+        }
+      ],
+      "value": "suite-64f761949db84830a548cbe14c49d4e9"
+    },
+    "unit_id": "external_srun/allocation_creator"
+  },
+  {
+    "prediction": {
+      "not_applicable": "allocation comment has no step launcher identity"
+    },
+    "unit_id": "external_srun/step_launcher"
+  }
+]

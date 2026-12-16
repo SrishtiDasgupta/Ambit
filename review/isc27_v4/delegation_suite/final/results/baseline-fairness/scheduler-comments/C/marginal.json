@@ -1,0 +1,16 @@
+[
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "allocation",
+          "source": "observations.jsonl",
+          "subject": "17118"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "colocated_jobs/child_creator"
+  }
+]

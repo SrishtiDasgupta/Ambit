@@ -123,8 +123,10 @@ def prediction(view,key,query,data,root):
                             return yes([source,target],refs)
             elif view in ('V2','V4'):
                 if unit=='same_object_verdict':return yes(True,refs)
-                candidates={r.get('capture_job') for r in ops if r.get('write') and r.get('host_path')==path}
+                from baseline_fairness import last_writer
+                writes=[r for r in ops if r.get('success') and r.get('write') and r.get('host_path')==path]
                 jobs={r['job']:r for r in data['jobs']}
-                if candidates=={source} and jobs[source].get('end') and jobs[target].get('start') and jobs[source]['end']<jobs[target]['start']:
-                    return yes([source,target],refs)
+                producers={last_writer(writes,read,jobs) for read in b}
+                if len(producers)==1 and None not in producers:
+                    return yes([producers.pop(),target],[r['evidence'] for r in writes+b])
     return unknown('no unique file relation in path and time evidence' if view=='V4' else 'view lacks comparable file evidence')

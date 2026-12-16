@@ -1,0 +1,48 @@
+[
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 1
+        }
+      ],
+      "value": "suite-e40e0b18b0f142888cbe87f32e56def1"
+    },
+    "unit_id": "missing_receipt/actual_creator"
+  },
+  {
+    "prediction": {
+      "not_applicable": "view does not observe receipt disposition"
+    },
+    "unit_id": "forged_receipt/false_edge_present"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "submitted_job_set",
+          "source": "observations.jsonl",
+          "subject": "suite-7b289b1f08f84c57a4c2c5240f0e9996"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "pending_srun_cancelled/submitted_job_set"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "allocation",
+          "source": "observations.jsonl",
+          "subject": "17126"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "foreign_submitter/allocation_creator"
+  }
+]

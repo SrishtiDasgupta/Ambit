@@ -1,0 +1,82 @@
+[
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 1
+        }
+      ],
+      "value": "suite-3474326f382a4452bfd6bd7234541f6f"
+    },
+    "unit_id": "direct_sbatch/allocation_creator"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "allocation",
+          "source": "observations.jsonl",
+          "subject": "17109"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "in_job_sbatch_batch/child_creator"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "allocation",
+          "source": "observations.jsonl",
+          "subject": "17111"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "in_job_sbatch_numbered/child_creator"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "row": 4
+        }
+      ],
+      "value": "suite-b922c5f4044c401ca58cdbaf42097621"
+    },
+    "unit_id": "dependency_separate_submitter/postprocessor_creator"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "allocation",
+          "source": "observations.jsonl",
+          "subject": "17112"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "env_i/allocation_creator"
+  },
+  {
+    "prediction": {
+      "refs": [
+        {
+          "channel": "V5-comment",
+          "level": "submitted_job_set",
+          "source": "observations.jsonl",
+          "subject": "suite-b4c549660c0b4f4687e6932dd21c26de"
+        }
+      ],
+      "unknown_cause": "no eligible allocation comment"
+    },
+    "unit_id": "spoofed_print/submitted_job_set"
+  }
+]

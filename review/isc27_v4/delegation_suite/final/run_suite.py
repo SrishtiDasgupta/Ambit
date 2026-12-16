@@ -48,11 +48,17 @@ def verify_pair(block,w):
         raise ValueError('view verdict parity mismatch '+phase)
 
 
-def main(root, completed_untagged=None, completed_tagged=None):
+def main(root, completed_untagged=None, completed_tagged=None, *, qualified=None):
     verify(HERE/'freeze.json')
     root.mkdir(mode=0o700,parents=True,exist_ok=False)
     initial={}
-    for number in range(6):
+    if qualified is not None:
+        checked=assess(qualified)
+        if not checked['passed'] or checked!=json.loads((qualified/'report.json').read_bytes()):
+            raise ValueError('offline qualification mismatch')
+        if (qualified/'freeze.json').read_bytes()!=(HERE/'freeze.json').read_bytes():
+            raise ValueError('measurement freeze differs from qualification')
+    for number in range(1 if qualified else 0,6):
         block=root/('qualification' if number==0 else f'repetition-{number}')
         block.mkdir()
         scores=[]
@@ -120,4 +126,7 @@ def main(root, completed_untagged=None, completed_tagged=None):
 
 
 if __name__=='__main__':
-    main(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    if len(sys.argv)==4 and sys.argv[1]=='--qualified':
+        main(Path(sys.argv[3]).resolve(),qualified=Path(sys.argv[2]).resolve())
+    else:
+        main(*(Path(arg).resolve() for arg in sys.argv[1:]))

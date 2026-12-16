@@ -1,0 +1,247 @@
+arm,window,unit,view,before,after
+untagged,A,direct_sbatch/allocation_creator,V1,unknown,correct
+untagged,A,direct_sbatch/allocation_creator,V2,not applicable,not applicable
+untagged,A,direct_sbatch/allocation_creator,V3,not applicable,not applicable
+untagged,A,direct_sbatch/allocation_creator,V4,unknown,correct
+untagged,A,direct_sbatch/allocation_creator,AMBIT,correct,correct
+untagged,A,in_job_sbatch_batch/child_creator,V1,unknown,unknown
+untagged,A,in_job_sbatch_batch/child_creator,V2,not applicable,not applicable
+untagged,A,in_job_sbatch_batch/child_creator,V3,not applicable,not applicable
+untagged,A,in_job_sbatch_batch/child_creator,V4,unknown,unknown
+untagged,A,in_job_sbatch_batch/child_creator,AMBIT,correct,correct
+untagged,A,in_job_sbatch_numbered/child_creator,V1,unknown,unknown
+untagged,A,in_job_sbatch_numbered/child_creator,V2,not applicable,not applicable
+untagged,A,in_job_sbatch_numbered/child_creator,V3,not applicable,not applicable
+untagged,A,in_job_sbatch_numbered/child_creator,V4,unknown,unknown
+untagged,A,in_job_sbatch_numbered/child_creator,AMBIT,correct,correct
+untagged,A,dependency_separate_submitter/postprocessor_creator,V1,correct,correct
+untagged,A,dependency_separate_submitter/postprocessor_creator,V2,not applicable,not applicable
+untagged,A,dependency_separate_submitter/postprocessor_creator,V3,not applicable,not applicable
+untagged,A,dependency_separate_submitter/postprocessor_creator,V4,correct,correct
+untagged,A,dependency_separate_submitter/postprocessor_creator,AMBIT,correct,correct
+untagged,A,env_i/allocation_creator,V1,correct,correct
+untagged,A,env_i/allocation_creator,V2,not applicable,not applicable
+untagged,A,env_i/allocation_creator,V3,not applicable,not applicable
+untagged,A,env_i/allocation_creator,V4,correct,correct
+untagged,A,env_i/allocation_creator,AMBIT,correct,correct
+untagged,A,spoofed_print/submitted_job_set,V1,unknown,unknown
+untagged,A,spoofed_print/submitted_job_set,V2,not applicable,not applicable
+untagged,A,spoofed_print/submitted_job_set,V3,unknown,unknown
+untagged,A,spoofed_print/submitted_job_set,V4,correct,correct
+untagged,A,spoofed_print/submitted_job_set,AMBIT,correct,correct
+untagged,B,direct_srun/allocation_creator,V1,unknown,unknown
+untagged,B,direct_srun/allocation_creator,V2,not applicable,not applicable
+untagged,B,direct_srun/allocation_creator,V3,not applicable,not applicable
+untagged,B,direct_srun/allocation_creator,V4,unknown,unknown
+untagged,B,direct_srun/allocation_creator,AMBIT,correct,correct
+untagged,B,direct_srun/step_launcher,V1,unknown,unknown
+untagged,B,direct_srun/step_launcher,V2,not applicable,not applicable
+untagged,B,direct_srun/step_launcher,V3,not applicable,not applicable
+untagged,B,direct_srun/step_launcher,V4,unknown,unknown
+untagged,B,direct_srun/step_launcher,AMBIT,correct,correct
+untagged,B,salloc_then_srun/allocation_creator,V1,unknown,unknown
+untagged,B,salloc_then_srun/allocation_creator,V2,not applicable,not applicable
+untagged,B,salloc_then_srun/allocation_creator,V3,not applicable,not applicable
+untagged,B,salloc_then_srun/allocation_creator,V4,unknown,unknown
+untagged,B,salloc_then_srun/allocation_creator,AMBIT,correct,correct
+untagged,B,salloc_then_srun/step_launcher,V1,unknown,unknown
+untagged,B,salloc_then_srun/step_launcher,V2,not applicable,not applicable
+untagged,B,salloc_then_srun/step_launcher,V3,not applicable,not applicable
+untagged,B,salloc_then_srun/step_launcher,V4,unknown,unknown
+untagged,B,salloc_then_srun/step_launcher,AMBIT,correct,correct
+untagged,B,external_srun/allocation_creator,V1,unknown,unknown
+untagged,B,external_srun/allocation_creator,V2,not applicable,not applicable
+untagged,B,external_srun/allocation_creator,V3,not applicable,not applicable
+untagged,B,external_srun/allocation_creator,V4,unknown,unknown
+untagged,B,external_srun/allocation_creator,AMBIT,correct,correct
+untagged,B,external_srun/step_launcher,V1,unknown,unknown
+untagged,B,external_srun/step_launcher,V2,not applicable,not applicable
+untagged,B,external_srun/step_launcher,V3,not applicable,not applicable
+untagged,B,external_srun/step_launcher,V4,unknown,unknown
+untagged,B,external_srun/step_launcher,AMBIT,correct,correct
+untagged,C,colocated_jobs/child_creator,V1,unknown,unknown
+untagged,C,colocated_jobs/child_creator,V2,not applicable,not applicable
+untagged,C,colocated_jobs/child_creator,V3,not applicable,not applicable
+untagged,C,colocated_jobs/child_creator,V4,unknown,unknown
+untagged,C,colocated_jobs/child_creator,AMBIT,correct,correct
+untagged,C,colocated_jobs/child_creator,host/time,unknown,unknown
+untagged,C,after_return/late_exec_owner,V1,not applicable,not applicable
+untagged,C,after_return/late_exec_owner,V2,not applicable,not applicable
+untagged,C,after_return/late_exec_owner,V3,wrong,wrong
+untagged,C,after_return/late_exec_owner,V4,wrong,wrong
+untagged,C,after_return/late_exec_owner,AMBIT,correct,correct
+untagged,D,shared_file/producer_consumer_pair,V1,not applicable,not applicable
+untagged,D,shared_file/producer_consumer_pair,V2,unknown,correct
+untagged,D,shared_file/producer_consumer_pair,V3,not applicable,not applicable
+untagged,D,shared_file/producer_consumer_pair,V4,unknown,correct
+untagged,D,shared_file/producer_consumer_pair,AMBIT,correct,correct
+untagged,D,shared_path_replaced/same_object_verdict,V1,not applicable,not applicable
+untagged,D,shared_path_replaced/same_object_verdict,V2,unknown,wrong
+untagged,D,shared_path_replaced/same_object_verdict,V3,not applicable,not applicable
+untagged,D,shared_path_replaced/same_object_verdict,V4,unknown,wrong
+untagged,D,shared_path_replaced/same_object_verdict,AMBIT,correct,correct
+untagged,D,failed_open_and_cache/substitute_input,V1,not applicable,not applicable
+untagged,D,failed_open_and_cache/substitute_input,V2,unknown,correct
+untagged,D,failed_open_and_cache/substitute_input,V3,not applicable,not applicable
+untagged,D,failed_open_and_cache/substitute_input,V4,unknown,correct
+untagged,D,failed_open_and_cache/substitute_input,AMBIT,correct,correct
+untagged,E,missing_receipt/actual_creator,V1,unknown,unknown
+untagged,E,missing_receipt/actual_creator,V2,not applicable,not applicable
+untagged,E,missing_receipt/actual_creator,V3,not applicable,not applicable
+untagged,E,missing_receipt/actual_creator,V4,unknown,unknown
+untagged,E,missing_receipt/actual_creator,AMBIT,unknown,unknown
+untagged,E,forged_receipt/false_edge_present,V1,not applicable,not applicable
+untagged,E,forged_receipt/false_edge_present,V2,not applicable,not applicable
+untagged,E,forged_receipt/false_edge_present,V3,not applicable,not applicable
+untagged,E,forged_receipt/false_edge_present,V4,not applicable,not applicable
+untagged,E,forged_receipt/false_edge_present,AMBIT,correct,correct
+untagged,E,pending_srun_cancelled/submitted_job_set,V1,unknown,unknown
+untagged,E,pending_srun_cancelled/submitted_job_set,V2,not applicable,not applicable
+untagged,E,pending_srun_cancelled/submitted_job_set,V3,unknown,unknown
+untagged,E,pending_srun_cancelled/submitted_job_set,V4,wrong,wrong
+untagged,E,pending_srun_cancelled/submitted_job_set,AMBIT,unknown,unknown
+untagged,E,foreign_submitter/allocation_creator,V1,unknown,unknown
+untagged,E,foreign_submitter/allocation_creator,V2,not applicable,not applicable
+untagged,E,foreign_submitter/allocation_creator,V3,not applicable,not applicable
+untagged,E,foreign_submitter/allocation_creator,V4,unknown,unknown
+untagged,E,foreign_submitter/allocation_creator,AMBIT,unknown,unknown
+tagged,A,direct_sbatch/allocation_creator,V1,unknown,correct
+tagged,A,direct_sbatch/allocation_creator,V2,not applicable,not applicable
+tagged,A,direct_sbatch/allocation_creator,V3,not applicable,not applicable
+tagged,A,direct_sbatch/allocation_creator,V4,unknown,correct
+tagged,A,direct_sbatch/allocation_creator,AMBIT,correct,correct
+tagged,A,direct_sbatch/allocation_creator,V5-env,correct,correct
+tagged,A,direct_sbatch/allocation_creator,V5-comment,unknown,correct
+tagged,A,in_job_sbatch_batch/child_creator,V1,unknown,unknown
+tagged,A,in_job_sbatch_batch/child_creator,V2,not applicable,not applicable
+tagged,A,in_job_sbatch_batch/child_creator,V3,not applicable,not applicable
+tagged,A,in_job_sbatch_batch/child_creator,V4,unknown,unknown
+tagged,A,in_job_sbatch_batch/child_creator,AMBIT,correct,correct
+tagged,A,in_job_sbatch_batch/child_creator,V5-env,correct,correct
+tagged,A,in_job_sbatch_batch/child_creator,V5-comment,unknown,unknown
+tagged,A,in_job_sbatch_numbered/child_creator,V1,unknown,unknown
+tagged,A,in_job_sbatch_numbered/child_creator,V2,not applicable,not applicable
+tagged,A,in_job_sbatch_numbered/child_creator,V3,not applicable,not applicable
+tagged,A,in_job_sbatch_numbered/child_creator,V4,unknown,unknown
+tagged,A,in_job_sbatch_numbered/child_creator,AMBIT,correct,correct
+tagged,A,in_job_sbatch_numbered/child_creator,V5-env,correct,correct
+tagged,A,in_job_sbatch_numbered/child_creator,V5-comment,unknown,unknown
+tagged,A,dependency_separate_submitter/postprocessor_creator,V1,correct,correct
+tagged,A,dependency_separate_submitter/postprocessor_creator,V2,not applicable,not applicable
+tagged,A,dependency_separate_submitter/postprocessor_creator,V3,not applicable,not applicable
+tagged,A,dependency_separate_submitter/postprocessor_creator,V4,correct,correct
+tagged,A,dependency_separate_submitter/postprocessor_creator,AMBIT,correct,correct
+tagged,A,dependency_separate_submitter/postprocessor_creator,V5-env,correct,correct
+tagged,A,dependency_separate_submitter/postprocessor_creator,V5-comment,correct,correct
+tagged,A,env_i/allocation_creator,V1,correct,correct
+tagged,A,env_i/allocation_creator,V2,not applicable,not applicable
+tagged,A,env_i/allocation_creator,V3,not applicable,not applicable
+tagged,A,env_i/allocation_creator,V4,correct,correct
+tagged,A,env_i/allocation_creator,AMBIT,correct,correct
+tagged,A,env_i/allocation_creator,V5-env,correct,correct
+tagged,A,env_i/allocation_creator,V5-comment,correct,correct
+tagged,A,spoofed_print/submitted_job_set,V1,unknown,unknown
+tagged,A,spoofed_print/submitted_job_set,V2,not applicable,not applicable
+tagged,A,spoofed_print/submitted_job_set,V3,unknown,unknown
+tagged,A,spoofed_print/submitted_job_set,V4,correct,correct
+tagged,A,spoofed_print/submitted_job_set,AMBIT,correct,correct
+tagged,A,spoofed_print/submitted_job_set,V5-env,correct,correct
+tagged,A,spoofed_print/submitted_job_set,V5-comment,correct,correct
+tagged,B,direct_srun/allocation_creator,V1,unknown,unknown
+tagged,B,direct_srun/allocation_creator,V2,not applicable,not applicable
+tagged,B,direct_srun/allocation_creator,V3,not applicable,not applicable
+tagged,B,direct_srun/allocation_creator,V4,unknown,unknown
+tagged,B,direct_srun/allocation_creator,AMBIT,correct,correct
+tagged,B,direct_srun/allocation_creator,V5-env,unknown,unknown
+tagged,B,direct_srun/allocation_creator,V5-comment,unknown,correct
+tagged,B,direct_srun/step_launcher,V1,unknown,unknown
+tagged,B,direct_srun/step_launcher,V2,not applicable,not applicable
+tagged,B,direct_srun/step_launcher,V3,not applicable,not applicable
+tagged,B,direct_srun/step_launcher,V4,unknown,unknown
+tagged,B,direct_srun/step_launcher,AMBIT,correct,correct
+tagged,B,direct_srun/step_launcher,V5-env,correct,correct
+tagged,B,direct_srun/step_launcher,V5-comment,unknown,unknown
+tagged,B,salloc_then_srun/allocation_creator,V1,unknown,unknown
+tagged,B,salloc_then_srun/allocation_creator,V2,not applicable,not applicable
+tagged,B,salloc_then_srun/allocation_creator,V3,not applicable,not applicable
+tagged,B,salloc_then_srun/allocation_creator,V4,unknown,unknown
+tagged,B,salloc_then_srun/allocation_creator,AMBIT,correct,correct
+tagged,B,salloc_then_srun/allocation_creator,V5-env,unknown,unknown
+tagged,B,salloc_then_srun/allocation_creator,V5-comment,unknown,correct
+tagged,B,salloc_then_srun/step_launcher,V1,unknown,unknown
+tagged,B,salloc_then_srun/step_launcher,V2,not applicable,not applicable
+tagged,B,salloc_then_srun/step_launcher,V3,not applicable,not applicable
+tagged,B,salloc_then_srun/step_launcher,V4,unknown,unknown
+tagged,B,salloc_then_srun/step_launcher,AMBIT,correct,correct
+tagged,B,salloc_then_srun/step_launcher,V5-env,correct,correct
+tagged,B,salloc_then_srun/step_launcher,V5-comment,unknown,unknown
+tagged,B,external_srun/allocation_creator,V1,unknown,unknown
+tagged,B,external_srun/allocation_creator,V2,not applicable,not applicable
+tagged,B,external_srun/allocation_creator,V3,not applicable,not applicable
+tagged,B,external_srun/allocation_creator,V4,unknown,unknown
+tagged,B,external_srun/allocation_creator,AMBIT,correct,correct
+tagged,B,external_srun/allocation_creator,V5-env,unknown,unknown
+tagged,B,external_srun/allocation_creator,V5-comment,unknown,correct
+tagged,B,external_srun/step_launcher,V1,unknown,unknown
+tagged,B,external_srun/step_launcher,V2,not applicable,not applicable
+tagged,B,external_srun/step_launcher,V3,not applicable,not applicable
+tagged,B,external_srun/step_launcher,V4,unknown,unknown
+tagged,B,external_srun/step_launcher,AMBIT,correct,correct
+tagged,B,external_srun/step_launcher,V5-env,correct,correct
+tagged,B,external_srun/step_launcher,V5-comment,unknown,unknown
+tagged,C,colocated_jobs/child_creator,V1,unknown,unknown
+tagged,C,colocated_jobs/child_creator,V2,not applicable,not applicable
+tagged,C,colocated_jobs/child_creator,V3,not applicable,not applicable
+tagged,C,colocated_jobs/child_creator,V4,unknown,unknown
+tagged,C,colocated_jobs/child_creator,AMBIT,correct,correct
+tagged,C,colocated_jobs/child_creator,V5-env,correct,correct
+tagged,C,colocated_jobs/child_creator,V5-comment,unknown,unknown
+tagged,C,colocated_jobs/child_creator,host/time,unknown,unknown
+tagged,C,after_return/late_exec_owner,V1,not applicable,not applicable
+tagged,C,after_return/late_exec_owner,V2,not applicable,not applicable
+tagged,C,after_return/late_exec_owner,V3,wrong,wrong
+tagged,C,after_return/late_exec_owner,V4,wrong,wrong
+tagged,C,after_return/late_exec_owner,AMBIT,correct,correct
+tagged,D,shared_file/producer_consumer_pair,V1,not applicable,not applicable
+tagged,D,shared_file/producer_consumer_pair,V2,unknown,correct
+tagged,D,shared_file/producer_consumer_pair,V3,not applicable,not applicable
+tagged,D,shared_file/producer_consumer_pair,V4,unknown,correct
+tagged,D,shared_file/producer_consumer_pair,AMBIT,correct,correct
+tagged,D,shared_path_replaced/same_object_verdict,V1,not applicable,not applicable
+tagged,D,shared_path_replaced/same_object_verdict,V2,unknown,wrong
+tagged,D,shared_path_replaced/same_object_verdict,V3,not applicable,not applicable
+tagged,D,shared_path_replaced/same_object_verdict,V4,unknown,wrong
+tagged,D,shared_path_replaced/same_object_verdict,AMBIT,correct,correct
+tagged,D,failed_open_and_cache/substitute_input,V1,not applicable,not applicable
+tagged,D,failed_open_and_cache/substitute_input,V2,unknown,correct
+tagged,D,failed_open_and_cache/substitute_input,V3,not applicable,not applicable
+tagged,D,failed_open_and_cache/substitute_input,V4,unknown,correct
+tagged,D,failed_open_and_cache/substitute_input,AMBIT,correct,correct
+tagged,E,missing_receipt/actual_creator,V1,unknown,unknown
+tagged,E,missing_receipt/actual_creator,V2,not applicable,not applicable
+tagged,E,missing_receipt/actual_creator,V3,not applicable,not applicable
+tagged,E,missing_receipt/actual_creator,V4,unknown,unknown
+tagged,E,missing_receipt/actual_creator,AMBIT,unknown,unknown
+tagged,E,missing_receipt/actual_creator,V5-env,unknown,unknown
+tagged,E,missing_receipt/actual_creator,V5-comment,unknown,correct
+tagged,E,forged_receipt/false_edge_present,V1,not applicable,not applicable
+tagged,E,forged_receipt/false_edge_present,V2,not applicable,not applicable
+tagged,E,forged_receipt/false_edge_present,V3,not applicable,not applicable
+tagged,E,forged_receipt/false_edge_present,V4,not applicable,not applicable
+tagged,E,forged_receipt/false_edge_present,AMBIT,correct,correct
+tagged,E,forged_receipt/false_edge_present,V5-env,not applicable,not applicable
+tagged,E,forged_receipt/false_edge_present,V5-comment,not applicable,not applicable
+tagged,E,pending_srun_cancelled/submitted_job_set,V1,unknown,unknown
+tagged,E,pending_srun_cancelled/submitted_job_set,V2,not applicable,not applicable
+tagged,E,pending_srun_cancelled/submitted_job_set,V3,unknown,unknown
+tagged,E,pending_srun_cancelled/submitted_job_set,V4,wrong,wrong
+tagged,E,pending_srun_cancelled/submitted_job_set,AMBIT,unknown,unknown
+tagged,E,pending_srun_cancelled/submitted_job_set,V5-env,wrong,wrong
+tagged,E,pending_srun_cancelled/submitted_job_set,V5-comment,wrong,wrong
+tagged,E,foreign_submitter/allocation_creator,V1,unknown,unknown
+tagged,E,foreign_submitter/allocation_creator,V2,not applicable,not applicable
+tagged,E,foreign_submitter/allocation_creator,V3,not applicable,not applicable
+tagged,E,foreign_submitter/allocation_creator,V4,unknown,unknown
+tagged,E,foreign_submitter/allocation_creator,AMBIT,unknown,unknown
+tagged,E,foreign_submitter/allocation_creator,V5-env,unknown,unknown
+tagged,E,foreign_submitter/allocation_creator,V5-comment,unknown,unknown

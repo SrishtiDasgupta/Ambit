@@ -7,6 +7,8 @@ import shutil
 import sys
 import tarfile
 
+from baseline_fairness import parsable_claims, scheduler_comments, transcript, worker_opens
+from record_tags import comment_records
 from export_unit import prediction
 from ledger import read_sealed
 from policy import site_policy
@@ -77,9 +79,24 @@ def assemble(window, raw, out):
     verify(raw,calls,digests,samples)
     exports = {}
     project = Path('/nfshome/ambit-projects')/plan['label']
+    visible=parsable_claims(transcript(raw/'white-lion-login-evidence.tar.gz'))
+    files=worker_opens(raw) if window=='D' else []
     for view in PREDICTORS:
         with gzip.open(out/'views'/(view+'.json.gz')) as stream:
             data = json.load(stream)
+        if view in ('V2','V4') and files:
+            data['operations']=[r for r in data['operations'] if not (r.get('capture_job') and r['operation']=='open')]
+            data['operations'].extend(r if view=='V4' else dict(r,interval=None) for r in files if r['success'])
+        if view in ('V1','V4'):
+            for r in data['rows']:
+                if r['question']!='Q3':continue
+                for job,call in visible.items():
+                    if r['unit']!=[call]:continue
+                    value=r.get('value') or {}
+                    if not any(s['job']==job for s in value.get('submissions',[])):
+                        value.setdefault('submissions',[]).append({'job':job})
+                        r['value']=value
+                        r.setdefault('evidence',[]).append({'file':'harness/journal/hermes-outcome.json','call':call,'job':job})
         exports[view] = {k:prediction(view,k,q,data,project) for k,q in queries.items()}
         if view=='V4' and window=='C':
             key = 'colocated_jobs/child_creator'
@@ -108,7 +125,17 @@ def assemble(window, raw, out):
             issued[view] = read(out/view/'issued.json')
             selected = [dict(unit_id=k,**queries[k]) for r in rows if view in r['views']
                         for k in [r['pattern']+'/'+r['unit']]]
-            marginal = export(view,out/view,selected)
+            if view=='V5-comment':
+                # Slurm authors both fields. Only tag records reach the isolated exporter.
+                fields=scheduler_comments(raw,read(out/'comments.json'))
+                records=[r for job,values in fields.items() for field in sorted(values) for r in comment_records(job,field)]
+                folder=out/'scheduler-fields'/view
+                folder.mkdir(parents=True)
+                shutil.copyfile(out/view/'issued.json',folder/'issued.json')
+                (folder/'observations.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in records))
+            else:
+                folder=out/view
+            marginal = export(view,folder,selected)
             save(out/view/'marginal.json',marginal)
             exports[view] = {r['unit_id']:combined(exports['V4'][r['unit_id']],r['prediction']) for r in marginal}
     save(out/'exports.json',exports)
