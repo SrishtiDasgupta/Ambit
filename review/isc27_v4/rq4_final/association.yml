@@ -1,0 +1,38 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: holder
+      changed_when: false
+    - assert: {that: ['holder.stdout == label', "association_phase in ['verify','widen','restore']"]}
+    - shell: |
+        set -eu
+        read_assoc() {
+          sacctmgr -nP show association where cluster=white-lion account=ambit-campaign user=user_srishti partition=ambit format=Cluster,Account,User,Partition,GrpJobs
+        }
+        assoc='white-lion|ambit-campaign|user_srishti|ambit'
+        old=$(read_assoc)
+        echo "before=$old"
+        case '{{ association_phase }}' in
+          verify) test "$old" = "$assoc|3" ;;
+          widen)
+            test -z "$(squeue -h -p ambit)"
+            test "$old" = "$assoc|3"
+            sacctmgr -i modify user where cluster=white-lion name=user_srishti account=ambit-campaign partition=ambit set GrpJobs=8
+            ;;
+          restore)
+            case "$old" in
+              "$assoc|3") ;;
+              "$assoc|8") sacctmgr -i modify user where cluster=white-lion name=user_srishti account=ambit-campaign partition=ambit set GrpJobs=3 ;;
+              *) exit 70 ;;
+            esac ;;
+        esac
+        current=$(read_assoc)
+        echo "after=$current"
+        test "$current" = "$assoc|{{ 8 if association_phase == 'widen' else 3 }}"
+      register: association
+    - copy: {content: '{{ association.stdout }}',dest: '{{ output }}/association-{{ association_phase }}.txt'}
+      become: false
+      delegate_to: localhost
