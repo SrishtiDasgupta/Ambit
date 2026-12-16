@@ -1,0 +1,5 @@
+{
+  "error": "Command '['bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_lammps/exclusivity/locked.sh'), 'suite-1797423875903260000-f', 'bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/final/run_capture.sh'), 'f23e2e1797423875903260000', 'suite-1797423875903260000-f', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/temp/suite-worker-short-20261216/worker-qualification/F')]' returned non-zero exit status 1.",
+  "passed": false,
+  "tag": "f23e2e1797423875903260000"
+}
