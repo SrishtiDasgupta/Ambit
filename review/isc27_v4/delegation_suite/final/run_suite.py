@@ -35,7 +35,7 @@ def publish(block,report):
     run(['git','push','private','HEAD:isc27-v4-scenarios'])
 
 
-def main(root):
+def main(root, completed_untagged=None):
     verify(HERE/'freeze.json')
     root.mkdir(mode=0o700,parents=True,exist_ok=False)
     initial={}
@@ -49,6 +49,27 @@ def main(root):
                 (block/arm).mkdir()
                 for w in 'ABCDE':
                     phase=arm+'/'+w
+                    if number==0 and arm=='untagged' and completed_untagged is not None:
+                        # Reuse completed windows only after validating their archives and
+                        # replaying the frozen scorer against their original exports.
+                        import shutil
+                        from verify_window import verify as verify_sources
+                        from report_block import score_window
+                        from suite import scope
+                        prior=completed_untagged/w
+                        info=json.loads((prior/'realization.json').read_bytes())
+                        raw=Path(info['raw'])
+                        verify_sources(raw, info['planned_calls'], info['archive_digests'], info['storage'])
+                        rows=[r for r in scope() if r['window']==w]
+                        for r in rows:r['views']=[v for v in r['views'] if not v.startswith('V5-')]
+                        result=score_window(rows,json.loads((prior/'truth.json').read_bytes()),
+                                            json.loads((prior/'exports.json').read_bytes()))
+                        if result!=json.loads((prior/'verdicts.json').read_bytes()):
+                            raise ValueError('saved verdict mismatch '+phase)
+                        initial[w]=raw/'operator-plan.json'
+                        shutil.copytree(prior,block/arm/w)
+                        scores.extend(result)
+                        continue
                     stamp=str(time.time_ns())
                     tag='f23e2e'+stamp
                     label='suite-'+stamp+'-'+w.lower()
@@ -89,4 +110,4 @@ def main(root):
 
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve() if len(sys.argv)>2 else None)

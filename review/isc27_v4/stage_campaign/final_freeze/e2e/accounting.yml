@@ -13,7 +13,7 @@
       register: journal
     - name: Export all allocations for the dedicated account in the claimed interval
       environment:
-        SUBMIT_IDS: "{{ journal.stdout | regex_findall('_slurm_rpc_(?:submit_batch_job|allocate_resources): JobId=([0-9]+)') | unique | join(',') }}"
+        SUBMIT_IDS: "{{ journal.stdout | regex_findall('_slurm_rpc_(?:submit_batch_job|allocate_resources):? +JobId=([0-9]+)') | unique | join(',') }}"
       shell: |
         python3 - '{{ slot }}' <<'PY'
         import datetime,json,os,re,subprocess,sys

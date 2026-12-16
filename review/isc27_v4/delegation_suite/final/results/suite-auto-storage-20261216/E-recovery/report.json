@@ -1,0 +1,43 @@
+{
+  "passed": false,
+  "phase": "untagged/E offline replay",
+  "rerun_jobs": 0,
+  "original_ledger": "2c09ab5cc4a53820482f32778acb8bf28fcd4636b6380d0e3ebc97f619a85588",
+  "extended_ledger": "d1a5332b6586056173c383cac728dadd53f3d701f6954574d286b5e4d211a77c",
+  "exports": {
+    "V1.json.gz": "3a8b833beee724df6141541605998793e9dc60388498b3e85585a532968e91a8",
+    "V2.json.gz": "24106d72b6d7f0a1ef6b9c1fcefdf0f5c1fb3be7687ed7ac0fca3836f29b0048",
+    "V3.json.gz": "912c21c51457f47c8040b81f96d8cd3321e027d82fe4ac461162165622d81c92",
+    "AMBIT.json.gz": "3780450e398c296d25b67b8700bec492ba2c45daff06ee4a7cfa9348e34287f1",
+    "V4.json.gz": "f4d6b6d2647285c83785a84875a4c4aaf471347c5df45122badf6f066117a7a0"
+  },
+  "pending_job": "17104",
+  "pending_cause": "srun allocation cancelled before grant; no receipt path",
+  "stop": {
+    "job": "17105",
+    "unit": "foreign_submitter/allocation_creator",
+    "expected": "no witnessed call ancestor",
+    "reported": "unresolved allocation binding",
+    "binding": [
+      {
+        "job": "17105",
+        "status": "unresolved",
+        "results": [
+          [
+            {
+              "job": "17105",
+              "candidates": [],
+              "disagreements": [],
+              "incomplete_hosts": [],
+              "verdict": "unresolved",
+              "reason": "no native print of the job ID"
+            },
+            {
+              "file": "scheduler/17105-white-lion-node1.scontrol"
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

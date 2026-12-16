@@ -1,0 +1,1 @@
+17104|CANCELLED|0:0|None assigned||00:00:00|0|2026-12-16T13:29:05|None|2026-12-16T13:29:05|srun -p ambit -N1 -n1 --mem=128M -t 3 -w white-lion-node1 --begin=now+10minutes /bin/true

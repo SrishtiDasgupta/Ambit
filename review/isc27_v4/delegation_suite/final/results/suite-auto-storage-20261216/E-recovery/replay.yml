@@ -1,0 +1,70 @@
+- hosts: login
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    tag: f23e2e1797427519552655000
+    slot: 'isc-campaign-shell-{{ tag }}'
+    base: '/nfshome/ambit-suite-replay-17104-v1'
+    private: '/var/lib/ambit-option-b/trials/{{ slot }}'
+    sealed: '/nfshome/ambit-round1-sealed/{{ slot }}'
+    reader: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c
+  tasks:
+    - shell: |
+        set -eu
+        umask 077
+        mkdir "{{ base }}"
+        mkdir "{{ base }}/private" "{{ base }}/out"
+        cp -a "{{ sealed }}" "{{ base }}/sealed"
+        for name in project.json site.json input-objects.json suite-ledger.jsonl accounting; do cp -a "{{ private }}/$name" "{{ base }}/private/"; done
+        cp -a "{{ private }}/suite-export/." "{{ base }}/out/"
+        cd "{{ base }}/private/accounting"
+        sacct -nP -j 17104 -o 'JobIDRaw,State,ExitCode,NodeList,AllocTRES%256,Elapsed,ElapsedRaw,Submit,Start,End,SubmitLine%16384' > 17104.steps
+        sacct -XnP -j 17104 -o 'User,JobIDRaw,Submit,Eligible,Partition,State,ExitCode,NodeList,TimeLimitRaw,Start,ElapsedRaw,Comment%4096' > supplement.psv
+        sacct -j 17104 --batch-script > 17104.batch-script
+        sacct -j 17104 --env-vars > 17104.env-vars
+        cd "{{ base }}"
+        python3 - <<'PY'
+        import json,sys,hashlib
+        from pathlib import Path
+        sys.path.insert(0,'out')
+        from ledger import read_sealed,Ledger
+        p=Path('private/accounting')
+        w=json.loads((p/'window.json').read_bytes())
+        uid,j,sub,eligible,partition,state,code,nodes,limit,start,elapsed,comment=(p/'supplement.psv').read_text().strip().split('|')
+        assert uid=='user_srishti' and j=='17104' and w['start']<=sub<=w['end'] and nodes=='None assigned' and state.startswith('CANCELLED')
+        job=dict(job=j,submit=sub,eligible=eligible,partition=partition,state=state,exit_code=code,nodes=nodes,time_limit_raw=limit,slurm_start=start,elapsed_raw=elapsed,submission_time_limit=None)
+        w['jobs'].append(job)
+        (p/'window.json').write_text(json.dumps(w))
+        original=Path('private/suite-ledger.jsonl')
+        rows=read_sealed(original,hashlib.sha256(original.read_bytes()).hexdigest())
+        with Ledger(Path('out/recovered-ledger.jsonl')) as l:
+            for r in rows:l.append(r['source'],r['action'],r['evidence'])
+            l.append('scheduler',j,job)
+            l.append('scheduler',j+'.steps',dict(rows=(p/(j+'.steps')).read_text().splitlines()))
+        c=Path('out/comments.json');comments=json.loads(c.read_bytes());comments[j]=comment;c.write_text(json.dumps(comments))
+        PY
+        unshare --mount --propagation private bash -ec '
+          mount --bind "{{ base }}/private" "{{ private }}"
+          mount --bind "{{ base }}/sealed" "{{ sealed }}"
+          export PYTHONPATH="{{ reader }}"
+          python3.10 -B "{{ sealed }}/reader.py" "{{ slot }}" "{{ tag }}"
+          python3.10 -Bs "{{ base }}/out/decode_window.py" "{{ slot }}" "{{ base }}/out"
+        '
+      args: {executable: /bin/bash}
+    - fetch:
+        src: '{{ base }}/{{ item.src }}'
+        dest: '{{ output }}/{{ item.dest }}'
+        flat: true
+      loop:
+        - {src: out/recovered-ledger.jsonl, dest: suite-ledger.jsonl}
+        - {src: private/accounting/window.json, dest: window.json}
+        - {src: private/accounting/supplement.psv, dest: supplement.psv}
+        - {src: private/accounting/17104.steps, dest: 17104.steps}
+        - {src: sealed/reader.json, dest: reader.json}
+        - {src: out/comments.json, dest: comments.json}
+    - fetch:
+        src: '{{ base }}/out/{{ item }}.json.gz'
+        dest: '{{ output }}/views/{{ item }}.json.gz'
+        flat: true
+      loop: [V1,V2,V3,V4,AMBIT]
