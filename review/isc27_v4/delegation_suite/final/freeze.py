@@ -11,7 +11,21 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def manifest():
     local=sorted(p for p in HERE.iterdir() if p.suffix in ('.py','.sh','.yml','.c') and not p.name.startswith('test_'))
     pinned=[REPO/p for p in (
-        'src/ambit/isc_campaign_shell_control.py','src/ambit/isc_campaign_call_witness.py',
+        'deploy/ansible/isc_campaign_shell_control.yml','deploy/ansible/isc_campaign_shell_export.yml',
+        'deploy/ansible/isc_f23_prolog_config.yml','deploy/ansible/isc_f23_prolog_receipts.yml',
+        'deploy/ansible/campaign_storage_preflight.yml','deploy/ansible/isc_campaign_proxy_evidence.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/deployment/storage-footprint.json',
+        'review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json',
+        'review/isc27_v4/stage_campaign/final_freeze/e2e/claim.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/e2e/fixture.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/e2e/accounting.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/e2e/assemble.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/e2e/replay.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/deployment/receiver.yml',
+        'review/isc27_v4/stage_campaign/final_freeze/deployment/reader.py',
+        'review/isc27_v4/stage_campaign/round1/handoff/journal.yml',
+        'review/isc27_v4/delegation_suite/readiness/watchdog.yml',
+        'src/ambit/isc_campaign_shell_site.py','src/ambit/isc_campaign_shell_control.py','src/ambit/isc_campaign_call_witness.py',
         'src/ambit/isc_scope_s1_live.py','src/ambit/isc_campaign_shell_receipts.py','src/ambit/isc_f23_prolog_controls.py',
         'src/ambit/slurm_25_05_options.json','src/ambit/slurm_launcher_options.py',
         'review/isc27_v4/reconciliation/capture-overlay.json',
