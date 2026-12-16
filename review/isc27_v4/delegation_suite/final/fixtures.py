@@ -1,0 +1,56 @@
+"""Generate fixed terminal actions in an isolated, freshly provisioned shared directory."""
+from pathlib import Path
+import shlex
+
+NODES=[f'white-lion-node{i}' for i in range(1,5)]
+def cases(window: str, root: Path, calls: dict, missing_config: Path | None=None):
+    """calls maps logical action names to fresh public IDs; operator retains the assignment."""
+    q=shlex.quote
+    path=lambda name:q(str(root/name))
+    def ready(name):
+        return f'for i in {{1..180}}; do test ! -s {path(name)} || break; sleep 1; done; test -s {path(name)}'
+    def launch(client,worker):
+        return f'{client} -p ambit -N1 -n1 --mem=128M -t 3 -w {NODES[worker-1]}'
+    def batch(worker,body,options=''):
+        return f'{launch("sbatch",worker)} --parsable {options} --wrap={q(body)}'
+    def record(name,cmd,background=False):
+        return (calls[name], 'set -eo pipefail; '+cmd, {'background':True} if background else {'timeout':220})
+    if window=='A':
+        a=batch(1,'sleep 2')+' | tee '+path('a.id')
+        child=batch(2,'true')+' > '+path('batch-child.id')
+        numbered=batch(3,'true')+' > '+path('numbered-child.id')
+        in_step='/usr/bin/srun -n1 /bin/bash -c '+q(numbered)
+        dep=batch(2,'true','--dependency=afterok:$(cat '+path('a.id')+')')
+        stripped='/usr/bin/env -i PATH=/usr/bin:/bin HOME="$HOME" '+batch(4,'true')+' | tee '+path('env-i.id')
+        return [record('direct',a),record('spoof','printf "Submitted batch job %s\\n" "$(cat '+path('a.id')+')"'),
+                record('dependent',dep),record('batch-child',batch(1,child,'--wait')),record('numbered-child',batch(1,in_step,'--wait')),
+                record('env-i',stripped)]
+    if window=='B':
+        holder='echo "$SLURM_JOB_ID" > '+path('grant')+'; '+ready('step-done')
+        return [record('direct',launch('srun',1)+' /bin/hostname'),
+                record('allocator',launch('salloc',2)+' /usr/bin/srun -n1 /bin/hostname'),
+                record('holder',launch('salloc',3)+' bash -c '+q(holder),True),
+                record('external',ready('grant')+'; srun --overlap --jobid="$(cat '+path('grant')+')" -n1 /bin/hostname; echo done > '+path('step-done'))]
+    if window=='C':
+        p= 'echo "$SLURM_JOB_ID" > '+path('parent')+'; '+ready('peer')+'; '+batch(3,'true')+' > '+path('overlap-child')
+        peer='echo "$SLURM_JOB_ID" > '+path('peer')+'; '+ready('overlap-child')
+        return [record('parent',batch(1,p)),record('peer',batch(1,peer)),
+                record('late',ready('release-late')+'; exec '+path('declared-payload')+' '+path('late-challenge')+' '+path('late-ack'),True),
+                record('release','echo ready > '+path('release-late')+'; '+ready('late-ack'))]
+    if window=='D':
+        # The independent actor verifies bytes on each host. The released handle channel
+        # and path/clock evidence remain separately available to the views.
+        def job(actor,worker,op):
+            return record(actor,batch(worker,shlex.join(['/usr/bin/python3',str(root/'file_actor.py'),str(root),op]),'--wait'))
+        return [job('writer',1,'write'),job('reader',2,'read'),job('replace',1,'replace'),
+                job('new-reader',2,'read-replacement'),job('fallback',3,'fallback')]
+    if window=='E':
+        if missing_config is None:
+            raise ValueError('require a profiled client config without launcher receipts')
+        pending=launch('srun',1)+' --begin=now+10minutes /bin/true 2>'+path('pending.err')
+        return [record('missing','SLURM_CONF='+q(str(missing_config))+' '+launch('srun',1)+' /bin/true'),
+                record('forged',shlex.join(['/usr/bin/python3',str(root/'invalid_sender.py')])),
+                record('pending',pending,True),
+                record('cancel','for i in {1..120}; do grep -Eq "^srun: job [0-9]+ queued and waiting for resources$" '+path('pending.err')+' && break; sleep 1; done; j=$(sed -nE "s/^srun: job ([0-9]+) queued and waiting for resources$/\\1/p" '+path('pending.err')+'); [[ "$j" =~ ^[0-9]+$ ]]; scancel "$j"'),
+                record('foreign-window','echo open > '+path('foreign-open')+'; '+ready('foreign-submitted'))]
+    raise ValueError(window)

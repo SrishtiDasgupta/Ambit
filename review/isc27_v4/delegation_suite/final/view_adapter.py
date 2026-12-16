@@ -1,0 +1,51 @@
+"""Project a single view's prediction exports, with no access to the scripted truth ledger."""
+from collections import defaultdict
+
+def owner(rows, job):
+    found={}
+    for r in rows:
+        if r['question']!='Q3':continue
+        value=r.get('value') or {}
+        for record in value.get('submissions',[]):
+            if record['job']==job and r.get('evidence'):
+                found[r['unit'][0]]=r['evidence']
+    if len(found)==1:
+        call,refs=next(iter(found.items()))
+        return dict(value=call,refs=refs)
+    return None
+
+def job_set(rows,call):
+    selected=[r for r in rows if r['question']=='Q3' and r['unit']==[call]]
+    if len(selected)!=1:return None
+    r=selected[0];value=r.get('value') or {}
+    if r['label'] not in ('resolved','declared') or value.get('completeness')=='unknown' or 'submissions' not in value or not r.get('evidence'):
+        return None
+    return dict(value=sorted({s['job'] for s in value['submissions']}),refs=r['evidence'])
+
+def step_call(routes,step):
+    calls=defaultdict(list)
+    for route in routes:
+        for component in route.get('components',[]):
+            if component['job']==step and component.get('reported_call') and route.get('prediction'):
+                calls[component['reported_call']].extend(route['prediction']['refs'])
+    if len(calls)==1:
+        call,refs=next(iter(calls.items()))
+        if refs:return dict(value=call,refs=refs)
+    return None
+
+def host_time(submitter,records,job_to_call):
+    """Scheduler timestamp precision is one second. Include both boundary seconds."""
+    if not submitter or not submitter.get('host') or not submitter.get('submit'):return None
+    matches=[r for r in records if r['job']!=submitter['job'] and submitter['host'] in r['hosts']
+             and r.get('start') and r.get('end') and r['start']<=submitter['submit']<=r['end']]
+    if len(matches)==1:
+        ans=job_to_call.get(matches[0]['job'])
+        if ans:return dict(value=ans['value'],refs=[submitter['ref'],matches[0]['ref'],*ans['refs']])
+    return None
+
+def combine_with_v4(v4, tag):
+    """Combine already-exported predictions, outside either tag export process."""
+    if v4 is None:return tag
+    if tag is None:return v4
+    if tag['value']!=v4['value']:return None
+    return dict(value=tag['value'],refs=v4['refs']+tag['refs'])
