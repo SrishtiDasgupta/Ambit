@@ -1,0 +1,290 @@
+{
+  "fail_open": "previously qualified; unchanged",
+  "files": {
+    "deploy/ansible/campaign_storage_preflight.yml": "065428f7117ad85fc763b4080a845209a89c8cd463aebe4c15deabfb3053105e",
+    "deploy/ansible/isc_campaign_proxy_evidence.yml": "7ce3ce93de9aa9693b0330b61c9cae8d945157cf6fc4f7be351c7742b254e961",
+    "deploy/ansible/isc_campaign_shell_control.yml": "280d3939af321bfb29e5202fb758312105da6c027b9b3cb09a014b12b6f6e2a1",
+    "deploy/ansible/isc_campaign_shell_export.yml": "232164916005e3cdaf56da0c40df1bba8f530c8bde96a8fec2531884ee411e9d",
+    "deploy/ansible/isc_f23_prolog_config.yml": "a40f51aabbd707c83bfc8e7125c054cf430693e754c4a2fca3d7af1959b5509d",
+    "deploy/ansible/isc_f23_prolog_receipts.yml": "713cd0877314ff8cc863f43edce0c6f77f2bb1052d54b1665f5e037cbf92a83b",
+    "g-expected-causes.json": "20cb6c006910f26b3cd8a784d359cb6759d28509090cd47abc5c0cecf683412a",
+    "review/isc27_v4/delegation_suite/final/actor_journal.py": "642aea1f7f883adac344ca0bba6c713eb1aaf626d68cf4c955c8958adf9a5508",
+    "review/isc27_v4/delegation_suite/final/baseline_fairness.py": "a88df9259cb1a9d4f3ee33e2e9bb541c7ba313f2e9885d7fa33965ec3583e7f2",
+    "review/isc27_v4/delegation_suite/final/block_gate.py": "5d18626d3e732aa0d54add146f03306b73af746cd6230e85a47df6ad8c0d3879",
+    "review/isc27_v4/delegation_suite/final/capture_tags.py": "c72af0ce27ee5238ceb8a01f717c8f2b9a3f0aad16f8930e94b6459386800495",
+    "review/isc27_v4/delegation_suite/final/check-reader.yml": "4abc636369ccd8e8dba9eb3bb19d724533598ec41dba847b2acbf192bf435a7b",
+    "review/isc27_v4/delegation_suite/final/collect.yml": "bc256d4a1b710d53db88d3c8978ee3ce84bf7b8c51a8c0abfe925b7adb4b57ab",
+    "review/isc27_v4/delegation_suite/final/comment_wrapper.py": "bc25c41e1cc7b7dcf55f3c3bbc52e3a082c366e3a184da452ce7e38c3eccdfbd",
+    "review/isc27_v4/delegation_suite/final/compare_submitline.py": "74621dd9b89b34500370a607664a6044f24f17ca00c50e6d99676ec098d3e8ca",
+    "review/isc27_v4/delegation_suite/final/decode_window.py": "5b4b567e3e51b50df26ee6583a35b9cc94a58f91fa540158c5a2d0acc390aee1",
+    "review/isc27_v4/delegation_suite/final/entry.py": "85b54c0ee41d9571af6850262de4e0ad41f579a440b755e4e9a7a2abc47002d4",
+    "review/isc27_v4/delegation_suite/final/expected-causes.json": "ff4f73264be21d0b8e8550523a5ec6edd4d3ff6cce5634decf066a5e2f5025d3",
+    "review/isc27_v4/delegation_suite/final/export_unit.py": "03b23db17d1504adaf6d661d7ac54cb946cbb1f3fd494410a628f119c7793a97",
+    "review/isc27_v4/delegation_suite/final/file_actor.py": "e4ba2467e57064104eb5dd673558c3a7b2ad31f902c34ed50400479ed142cdcf",
+    "review/isc27_v4/delegation_suite/final/fixtures.py": "4017e010c0e552fe014a79dd28467391e437a3410e102e98835b48c292ec13cd",
+    "review/isc27_v4/delegation_suite/final/foreign_actor.py": "b6751fcbb7eeb1160dbef7b2a5099184876518115b411a4fa8408e53a506def2",
+    "review/isc27_v4/delegation_suite/final/freeze.py": "79e68a3163f0a1a8e7856f4c3c78570ae4a3c392eb77e1705b3ea66bc837dcf1",
+    "review/isc27_v4/delegation_suite/final/frozen-scope.json": "aac4ced425190ae89e16310fed2d746b9c4c5d8d95a1723dd04cf21c85a4c4f2",
+    "review/isc27_v4/delegation_suite/final/install-tools.yml": "725dc30db00281b5609d491243c34a1fdff320a55585e0a5818a2af9108ab04b",
+    "review/isc27_v4/delegation_suite/final/invalid_sender.py": "63b669565ac73515e49fd5a4232ce77869e60337a2cd8b7dab0742ad6009558a",
+    "review/isc27_v4/delegation_suite/final/job_actor.py": "4d926ea9dceea7859c7ec017d066bb2ab0b0c8d6497fd41562d421db5927c483",
+    "review/isc27_v4/delegation_suite/final/late_payload.c": "ec5271a7782372b1a11c123691c4db2e81cdbc6f92d98501c7af9aec7c6fdc02",
+    "review/isc27_v4/delegation_suite/final/launch_tags.py": "199c7e81ec15c3078aa4a0d987f2cea6f3c1f109b905a5bb471451fed4e514c7",
+    "review/isc27_v4/delegation_suite/final/ledger.py": "6423ab6423fb2100b2f95c7b3951ff0f1d69d7247290cefc565caf60a164b6c5",
+    "review/isc27_v4/delegation_suite/final/ledger_check.py": "211b0f64a81d1c2e3e0968cedb9344153eba927af378be41f58c1da5d4242376",
+    "review/isc27_v4/delegation_suite/final/operator_status.py": "bdfab0bf9505c81df9697e0f298c111a6f2bcc464917866cc4cd19a38157920a",
+    "review/isc27_v4/delegation_suite/final/overlap_actor.py": "4f04b52bb7c867382e173e21b4a78000d22c14b854f741a572f4acfebec68113",
+    "review/isc27_v4/delegation_suite/final/policy.py": "1097bab1a4168d97b6ece3a8b18069469821c7467d8294c5d33c23a15000bf63",
+    "review/isc27_v4/delegation_suite/final/prepare.py": "be201de524d238f68c8eb0caa01be9ddd2570dc2a319a31ab41318ac941e91ac",
+    "review/isc27_v4/delegation_suite/final/prepare_evidence.py": "d96bb78371bef78cd4d0f66c0ea57d89ab596741346b92689365a05145ed3b12",
+    "review/isc27_v4/delegation_suite/final/provision.yml": "0a6278f19cdbcc7d2000e15fbeb6293b4851ab943e576c9565291095058eb9b9",
+    "review/isc27_v4/delegation_suite/final/qualification.py": "6648141fd33b749d8cafb0715d40ae4c36e23e6b904033b8d537bc888b222365",
+    "review/isc27_v4/delegation_suite/final/qualify_g.py": "c12951d366fbecfaee2f85be4dd5e7e99206f8c5bdd4a1a465049f3acb4aa940",
+    "review/isc27_v4/delegation_suite/final/qualify_worker.py": "fc0fe279a6d0ccccc9ad60e60f22f5b69f0067abbf4c2a1cce3271653d5aeacd",
+    "review/isc27_v4/delegation_suite/final/record_tags.py": "f4e0fa3252be4283ed513476fcd1138ccd45aef9c0388052650d826fb9bd2643",
+    "review/isc27_v4/delegation_suite/final/record_window.py": "9301df6502c8d651a82e4338b9302206646bb6d8c9027e26c543908328240ec0",
+    "review/isc27_v4/delegation_suite/final/relocate.yml": "41999ff048caea18a6f8b28d42ab7cd03ec53db07b30880f3c81370ba4541b0e",
+    "review/isc27_v4/delegation_suite/final/replay_cause.py": "7c9eac6a66fc4578cce25607e49a181aaf7370b7880843c431b45ccc85a0fea0",
+    "review/isc27_v4/delegation_suite/final/replay_fairness.py": "43755c4ae77a90f566da3db9e6d37ece0f22b7916b212e20df759f2ead804a1a",
+    "review/isc27_v4/delegation_suite/final/report_block.py": "6466693cc59d3ef1c92d955658cae18500a548bfa3f1dd8f8fcc836376f5a1f6",
+    "review/isc27_v4/delegation_suite/final/rotate.yml": "278ebd308ad2ce5c6a81c15d8e21afee7aee005b16d0519cfe81b51a58aac05f",
+    "review/isc27_v4/delegation_suite/final/rq4_gates.py": "1b375a5c6bb4bfa7a0f118aa06651cb2c01cc4e394c64f92c256143d32b2aa4b",
+    "review/isc27_v4/delegation_suite/final/run_capture.sh": "4b08fdcc27b03e17011e64b7a6d2802e21dee8cd38c205af9982809d91645812",
+    "review/isc27_v4/delegation_suite/final/run_suite.py": "039c8753f15af775f16312f7d93023fecc6834f592528ae0c8c7378de301ef24",
+    "review/isc27_v4/delegation_suite/final/site-check.yml": "ce46ac4dcad3c05519e4e9192d2fd6c7420a92e56dff6fd39351e5fd04993977",
+    "review/isc27_v4/delegation_suite/final/source_index.py": "7a3692e3202aa3b6ed07c54e9b0c1be3f1243b6fe91588220ab9221e954675d3",
+    "review/isc27_v4/delegation_suite/final/storage.yml": "3a0803c6e403b4f4b94ecb84775c5db59f077b5dd73c090cf484f868a66e0d23",
+    "review/isc27_v4/delegation_suite/final/storage_rotation.py": "9da6ea156375079e724d00e8a5352cb35fa917628fdbf8caf2a6cc41d4d6b622",
+    "review/isc27_v4/delegation_suite/final/submitline-pins.json": "d59461078eb2e371b9fcebd51946f429dd478d0867dc0ee89ac073e5fb3549a6",
+    "review/isc27_v4/delegation_suite/final/submitline-reader.yml": "8e27df973fba6b4199c1903095579dee936243580bca0f0f472219b73cc94886",
+    "review/isc27_v4/delegation_suite/final/suite.py": "5742e23994d8aa9a3ce204916db4a4c209e99edbdb65128bcf0c5bbea1d401cd",
+    "review/isc27_v4/delegation_suite/final/tag_export.py": "b662ca13b13b3cbb32a89fd46531dad66229dd2419c23599958d53227a46b31e",
+    "review/isc27_v4/delegation_suite/final/validate_env.py": "7424a9f98bffa0e417974ad15c5378f0b8a35c990af19e09521b6096c48d3d09",
+    "review/isc27_v4/delegation_suite/final/verify_window.py": "9e361b2c349564de709bdc319090f134cf9602978f2caae4d8bf473ac7f7f7e9",
+    "review/isc27_v4/delegation_suite/final/view_adapter.py": "ea442fe90c0e8bb12969bd58022897653ef7663d2311c1be277f960477257188",
+    "review/isc27_v4/delegation_suite/final/wait-file.sh": "cacc727d97c9d71398d905aacc4771b66308918af08cc8e59f34f4ca4a5ff30b",
+    "review/isc27_v4/delegation_suite/final/watchdog_control.sh": "b1dbd9378567796f3fc310ff048a835fb94b6255aa477721fb8e6414b6dcb22d",
+    "review/isc27_v4/delegation_suite/final/window_report.py": "af63cfe5a2cadfb7d3470cac95351476bde22938497bff54ac7a697c652ff869",
+    "review/isc27_v4/delegation_suite/final/worker-lifetime.json": "9eaa3c5d83e3083285be2145089a6988f54e053ad6f1cabfa2062297637c4ddd",
+    "review/isc27_v4/delegation_suite/final/worker_control.py": "d126ffbb24f015d3c4e7e1cdcb1873144fa0cd3b40f8975261c0e6e2fb9f1dea",
+    "review/isc27_v4/delegation_suite/readiness/custody.py": "36f230c6492ecc878719c6324abb84ec82363871755a665fcbbd8acf56b28c8e",
+    "review/isc27_v4/delegation_suite/readiness/custody.yml": "c9742b6673b36435bfce1799b5f81e5d022806f7b1ed14571f2e9c432613e91f",
+    "review/isc27_v4/delegation_suite/readiness/watchdog.yml": "e07e16d2c9a6e81ec3cb930be29165b3572545dd836b9e420cf830a2db526296",
+    "review/isc27_v4/final_lammps/all-slots/collection/slot11-reader-pins.json": "a4ec3b163e411be73a1bf97dac7dd931bf70c460fa0f39bdf41220b9109d42ee",
+    "review/isc27_v4/final_lammps/exclusivity/boundary.yml": "0007f045dbaeb27ef20c13b2c691849bac274f62d2ffd5f5dfd52dedce8b2d7b",
+    "review/isc27_v4/final_lammps/exclusivity/locked.sh": "0470fc531ad6a429efa0504d1755b26b14a4b7730d71cccb27df3373ec087ccf",
+    "review/isc27_v4/reconciliation/capture-overlay.json": "cc55f3e2bb240a38e9143c5fee5a3bb770051d6e2e939a3995e5aa5b9b8254e2",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json": "e21adc74b508f60c93b3dfff5225527ab1e894460c75418f03fbfe7763ef494e",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/reader.py": "b00292334acc9472423b0443a89c0fb23c206b88d0f4b1d164fd83f3a7ad2e76",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/receiver.yml": "4f8313787cd9c1a8e4eb347ab1e4976770ee4c7c96184ac8eb60895c1cba9b04",
+    "review/isc27_v4/stage_campaign/final_freeze/deployment/storage-footprint.json": "1d684b5f828f5ec7cdfe91c408c85a86b5f7a88bbf45440a240d1de03aa07a7c",
+    "review/isc27_v4/stage_campaign/final_freeze/e2e/accounting.yml": "821e2229d90e0876c04a4e9bffe6bcf341f34dba3cc63732fedcd1da63181614",
+    "review/isc27_v4/stage_campaign/final_freeze/e2e/assemble.yml": "bed1dce94f5b5bf6d3922eeefe4153fcf416da5214de486f807935c472749d55",
+    "review/isc27_v4/stage_campaign/final_freeze/e2e/claim.yml": "9b12d3e603d27771eb8f21cba9ae63119144a6f0f291ffc6d129cffe83077ce2",
+    "review/isc27_v4/stage_campaign/final_freeze/e2e/fixture.yml": "b94f396c5062fd8c39cb22a9f3c25b27e3842ceddc628e789b64d725cf11152f",
+    "review/isc27_v4/stage_campaign/final_freeze/e2e/replay.yml": "e198edde2f9df57a932f448ef93cd34caed8e6cf4a60ca9a6c6dbfc7addaface",
+    "review/isc27_v4/stage_campaign/round1/handoff/journal.yml": "fa8e11f9bc688867dd434005581d63ef4bf0a2d41513d1c368efc71abc20c79d",
+    "src/ambit/isc_campaign_call_witness.py": "35dbaf9f721f384ad67303fad53d9842edb5c525625156504406f778895198b8",
+    "src/ambit/isc_campaign_shell_control.py": "ee6e2a4d36d2ea0a6614bc5896e363173dfe3108d211645e2c880a77685abb30",
+    "src/ambit/isc_campaign_shell_receipts.py": "890102cd9adf38343e3aaf0b00c09c1082a6fb66e3a256fcb37670433894caa5",
+    "src/ambit/isc_campaign_shell_site.py": "22ddf38a0697e5309bad5e569a3a26adb8183f6bb6ea03d2cb2caf21e073bb6a",
+    "src/ambit/isc_campaign_trial_lifecycle.py": "8312590cb9ce7f7eb18ed26873544e9f64093c2fd1b4c5ee134952a79663d7fd",
+    "src/ambit/isc_f23_prolog_controls.py": "4675f9f71f4bc55ecfd25a212df071c23db9167565148f4f22112a012ff38293",
+    "src/ambit/isc_scope_e1_live.py": "0f8c9ecc61b452b2d7fd855e2634b214d7d5afa343558b876106050a43797dbd",
+    "src/ambit/isc_scope_s1_live.py": "2abc9dfbca30d39ece193e97ebd81eb8aa8f344ec8dbbf6b8d8a60d66ebad630",
+    "src/ambit/isc_worker_lifetime.py": "c5464c30bf141c1e8d0aad4972938ee6da6e51e99999f91390c71339969cc8af",
+    "src/ambit/slurm_25_05_options.json": "ec213fc5deba86c54e7d30ffc004f1c89fcddeed38ee315d56030cc9fc3ff363",
+    "src/ambit/slurm_launcher_options.py": "53180b2b093880af2f605b0cd5368354c781f99b117bafd3f55b6e462db4c2f5"
+  },
+  "q6": false,
+  "qualification_arms": [
+    "untagged",
+    "tagged"
+  ],
+  "repetitions": 0,
+  "rows": [
+    {
+      "applicability": {
+        "AMBIT": {
+          "applicable": true,
+          "reason": null
+        },
+        "V1": {
+          "applicable": true,
+          "reason": null
+        },
+        "V2": {
+          "applicable": false,
+          "reason": "scheduler and worker evidence contain no tool-call identities"
+        },
+        "V3": {
+          "applicable": false,
+          "reason": "login process evidence lacks the assigned scheduler identity"
+        },
+        "V4": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-env": {
+          "applicable": true,
+          "reason": null
+        },
+        "host/time": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-env": {
+          "applicable": true,
+          "reason": null
+        }
+      },
+      "pattern": "g_envi_in_job",
+      "unit": "child_creator",
+      "views": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "AMBIT",
+        "host/time",
+        "V5-env",
+        "V5-comment",
+        "tag-only-env",
+        "tag-only-comment"
+      ],
+      "window": "G"
+    },
+    {
+      "applicability": {
+        "AMBIT": {
+          "applicable": true,
+          "reason": null
+        },
+        "V1": {
+          "applicable": true,
+          "reason": null
+        },
+        "V2": {
+          "applicable": false,
+          "reason": "scheduler and worker evidence contain no tool-call identities"
+        },
+        "V3": {
+          "applicable": false,
+          "reason": "login process evidence lacks the assigned scheduler identity"
+        },
+        "V4": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-env": {
+          "applicable": true,
+          "reason": null
+        },
+        "host/time": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-env": {
+          "applicable": true,
+          "reason": null
+        }
+      },
+      "pattern": "g_export_none",
+      "unit": "child_creator",
+      "views": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "AMBIT",
+        "host/time",
+        "V5-env",
+        "V5-comment",
+        "tag-only-env",
+        "tag-only-comment"
+      ],
+      "window": "G"
+    },
+    {
+      "applicability": {
+        "AMBIT": {
+          "applicable": true,
+          "reason": null
+        },
+        "V1": {
+          "applicable": true,
+          "reason": null
+        },
+        "V2": {
+          "applicable": false,
+          "reason": "scheduler and worker evidence contain no tool-call identities"
+        },
+        "V3": {
+          "applicable": false,
+          "reason": "login process evidence lacks the assigned scheduler identity"
+        },
+        "V4": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "V5-env": {
+          "applicable": true,
+          "reason": null
+        },
+        "host/time": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-comment": {
+          "applicable": true,
+          "reason": null
+        },
+        "tag-only-env": {
+          "applicable": true,
+          "reason": null
+        }
+      },
+      "pattern": "g_restored_env",
+      "unit": "allocation_creator",
+      "views": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "AMBIT",
+        "host/time",
+        "V5-env",
+        "V5-comment",
+        "tag-only-env",
+        "tag-only-comment"
+      ],
+      "window": "G"
+    }
+  ],
+  "stop": [
+    "missing acknowledgement",
+    "missing export",
+    "closure failure",
+    "storage below threshold"
+  ]
+}
