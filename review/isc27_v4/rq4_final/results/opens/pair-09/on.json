@@ -1,0 +1,1094 @@
+{
+  "accounting": [
+    "17325|COMPLETED|0:0|00:30.828|00:02.085|00:28.742|white-lion-node1",
+    "17325.batch|COMPLETED|0:0|00:30.828|00:02.085|00:28.742|white-lion-node1",
+    "17325.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "cpu": {
+    "cgroup_cpu_seconds": {
+      "/system.slice/slurmstepd.scope/job_17325": 30.641219,
+      "/user.slice/user-1000.slice/session-1408.scope": 49.756455
+    },
+    "component_basis": "Matched PID and start ticks. A shared cgroup is counted once; its total includes all members.",
+    "end": {
+      "clock": "monotonic_ns",
+      "end_ns": 832314359495474,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17325": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 28803809,
+            "throttled_usec": 0,
+            "usage_usec": 31047444,
+            "user_usec": 2243635
+          },
+          "inode": 617983
+        },
+        "/user.slice/user-1000.slice/session-1408.scope": {
+          "cpu_stat": {
+            "system_usec": 29447071,
+            "usage_usec": 119687474,
+            "user_usec": 90240403
+          },
+          "inode": 617901
+        }
+      },
+      "processes": {
+        "2739147": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739145,
+          "role": "observer",
+          "start_ticks": 83218898,
+          "ticks": 387
+        },
+        "2739150": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739147,
+          "role": "observer",
+          "start_ticks": 83219231,
+          "ticks": 16
+        },
+        "2739617": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739147,
+          "role": "observer",
+          "start_ticks": 83224787,
+          "ticks": 71
+        },
+        "2739621": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "storage",
+          "start_ticks": 83224804,
+          "ticks": 1442
+        },
+        "2739637": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "storage",
+          "start_ticks": 83225040,
+          "ticks": 1438
+        },
+        "2739661": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "process_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225284,
+          "ticks": 7
+        },
+        "2739662": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225286,
+          "ticks": 423
+        },
+        "2739679": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "successful_exec_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225529,
+          "ticks": 7
+        },
+        "2739681": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225531,
+          "ticks": 416
+        },
+        "2739708": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "filesystem_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225790,
+          "ticks": 899
+        },
+        "2739710": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225792,
+          "ticks": 1156
+        },
+        "2739727": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "network_dns_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83226037,
+          "ticks": 14
+        },
+        "2739728": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83226042,
+          "ticks": 408
+        },
+        "2739748": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "network_connect_shutdown_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83226291,
+          "ticks": 10
+        },
+        "2739749": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83226296,
+          "ticks": 387
+        }
+      },
+      "start_ns": 832314308641424,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17325"
+    },
+    "matched_process_cpu_seconds": {
+      "collector": 8.45,
+      "observer": 0.61,
+      "reader": 14.690000000000001,
+      "storage": 22.27
+    },
+    "start": {
+      "clock": "monotonic_ns",
+      "end_ns": 832265896680717,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17325": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 152258,
+            "throttled_usec": 0,
+            "usage_usec": 406225,
+            "user_usec": 253967
+          },
+          "inode": 617983
+        },
+        "/user.slice/user-1000.slice/session-1408.scope": {
+          "cpu_stat": {
+            "system_usec": 14296262,
+            "usage_usec": 69931019,
+            "user_usec": 55634756
+          },
+          "inode": 617901
+        }
+      },
+      "processes": {
+        "2739147": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739145,
+          "role": "observer",
+          "start_ticks": 83218898,
+          "ticks": 377
+        },
+        "2739150": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739147,
+          "role": "observer",
+          "start_ticks": 83219231,
+          "ticks": 10
+        },
+        "2739617": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739147,
+          "role": "observer",
+          "start_ticks": 83224787,
+          "ticks": 26
+        },
+        "2739621": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "storage",
+          "start_ticks": 83224804,
+          "ticks": 332
+        },
+        "2739637": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "storage",
+          "start_ticks": 83225040,
+          "ticks": 321
+        },
+        "2739661": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "process_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225284,
+          "ticks": 4
+        },
+        "2739662": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225286,
+          "ticks": 282
+        },
+        "2739679": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "successful_exec_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225529,
+          "ticks": 6
+        },
+        "2739681": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225531,
+          "ticks": 283
+        },
+        "2739708": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "filesystem_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83225790,
+          "ticks": 63
+        },
+        "2739710": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83225792,
+          "ticks": 258
+        },
+        "2739727": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "network_dns_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83226037,
+          "ticks": 11
+        },
+        "2739728": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83226042,
+          "ticks": 254
+        },
+        "2739748": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "network_connect_shutdown_collector",
+          "nice": -5,
+          "parent": 2739617,
+          "role": "collector",
+          "start_ticks": 83226291,
+          "ticks": 8
+        },
+        "2739749": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "cgroup": "/user.slice/user-1000.slice/session-1408.scope",
+          "executable": "python3.10",
+          "nice": 0,
+          "parent": 2739617,
+          "role": "reader",
+          "start_ticks": 83226296,
+          "ticks": 244
+        }
+      },
+      "start_ns": 832265870198988,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17325"
+    },
+    "unmatched_pids": []
+  },
+  "host": "white-lion-node1",
+  "job": "17325",
+  "timed_opens": 1000000,
+  "wall_ns": 48411622273,
+  "workload": "opens",
+  "gate": {
+    "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_first_seen_ns": 832247887973215,
+    "cgroup_id": 617983,
+    "collectors_ready_ns": 832265464308685,
+    "finished_ns": 832265509948691,
+    "gap": false,
+    "host": "white-lion-node1",
+    "job": "17325",
+    "started_ns": 832247887517386,
+    "status": "ready",
+    "uid": 39200065,
+    "gate_seconds": 17.622431305
+  },
+  "terminal": {
+    "binding_coverage": {
+      "binding_ready_boottime_ns": 832265464308685,
+      "capture_started_boottime_ns": 832247943176676,
+      "cgroup_first_seen_boottime_ns": 832247943176676,
+      "first_unbound_event_boottime_ns": null,
+      "flags": [
+        "binding-after-cgroup-seen"
+      ],
+      "unbound_event_status": "no-event-witness-in-gap"
+    },
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "budget_enforcement": "segment-rollover-no-cumulative-cutoff",
+    "budget_exceeded": false,
+    "capture_cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17325",
+    "capture_lifecycle_complete": true,
+    "capture_scope": "target_and_descendants",
+    "capture_stopped_boottime_ns": 832320048106257,
+    "cgroup_retired_before_close": true,
+    "collector_exit_codes": {
+      "filesystem": 0,
+      "network-connect": 0,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "collector_failures": {},
+    "errors": [],
+    "filesystem_output_health": {
+      "clean": true,
+      "collector_stdout_sha256": "f033264a789aeb7028de7a2c9b568d007289cb43d90998a926f10de8a4d650ed",
+      "collector_terminal_sha256": "df1db07ce8d700cc950332623ffd42d69d9ae477509de15df864149ab85cd5b4",
+      "counters": {
+        "accepted_bytes": 673580544,
+        "capacity_bytes": 67108864,
+        "maximum_queued_bytes": 130368,
+        "memory_bytes_are_durable": false,
+        "overflow_failures": 0,
+        "poll_clock_errors": 0,
+        "poll_wait_calls": 3,
+        "poll_wait_nanoseconds": 556655,
+        "schema_version": "ambit.filesystem-async-output/v0.1",
+        "shutdown_milliseconds": 5000,
+        "shutdown_timeouts": 0,
+        "write_failed": 0,
+        "written_bytes": 673580544
+      },
+      "measurement_complete": false,
+      "memory_bytes_are_durable": false,
+      "schema_version": "ambit.observer-filesystem-output-health/v0.1"
+    },
+    "maximum_output_bytes": null,
+    "measurement_complete": false,
+    "observed_output_bytes": 88134795,
+    "observed_output_bytes_basis": "capture-metadata-only; native-segment-counters-in-storage-report",
+    "permission_stream_required": false,
+    "raw_sources_finalized": true,
+    "schema_version": "ambit.slurm-observer-capture-session/v0.4",
+    "session_id": "job-17325",
+    "setup_ready": true,
+    "source_host": "white-lion-node1",
+    "source_semantic_verification": "pending-independent-replay",
+    "stop_reason": "requested",
+    "storage": {
+      "archive_publication_complete_for_closed_streams": true,
+      "archive_terminal_receipts": {
+        "filesystem": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797513321094504000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "b3821f1900c236e68f11475bb4ba90c524b96ac9a3b502ad2616988f9eb0660c",
+          "terminal_sha256": "38bc815327279e3dcb1db652f2f322a5790c79d00758bae16962c8bf8aef8dac"
+        },
+        "network-connect": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797513321094504000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "7406dd50d2c2315d073f564003225cc4821567e45d1ab860f3b2bd882947bb3d",
+          "terminal_sha256": "1678b82114a542b7125412caf15e57842590d770c6ed697f3d0313b6398ca577"
+        },
+        "network-dns": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797513321094504000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "c45c5b34988882a14e035d7629991305e9d2a1534c83a3470c85fc4de282827c",
+          "terminal_sha256": "d34ff9990369d2e2e852092a0314035bd0a8e3eae525deb92f270a49c5eca560"
+        },
+        "process": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797513321094504000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "891fb6c0f7a265f705564612b2d0d8bfcbdbcecf974982c761d532143925656a",
+          "terminal_sha256": "00afa849aca73eabb9e98a4116470e4c40d4db609f9b610a461031e29ff6adee"
+        },
+        "success": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797513321094504000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "ba7ded99d626b1475a39a6ca238d798dc44f127b21dc549197e34b37fd3e6571",
+          "terminal_sha256": "a26f767ca58b86c14e6cff2bf6cf91730477d9eeaaeffb61a953064375f46fb5"
+        }
+      },
+      "backlog": {
+        "available_bytes": 2488324096,
+        "bytes_by_state": {
+          "reclaimed": 681623841
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 47
+        },
+        "unacknowledged_bytes": 0
+      },
+      "backlog_scope": "entire-local-ledger",
+      "delivery_workers": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "measurement_complete": false,
+      "recording_readers": {
+        "filesystem": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-connect": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-dns": {
+          "forced": false,
+          "returncode": 0
+        },
+        "process": {
+          "forced": false,
+          "returncode": 0
+        },
+        "success": {
+          "forced": false,
+          "returncode": 0
+        }
+      },
+      "schema_version": "ambit.observer-capture-storage/v0.1",
+      "streams": {
+        "filesystem": {
+          "bytes_read": 673580544,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 0,
+          "record_bytes": 672,
+          "records_written": 1002352,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17325",
+            "channel": "filesystem",
+            "producer_instance_id": "filesystem-sensor:27a8058e-edd1-4c47-90a3-52d794477552",
+            "source_context_sha256": "49f45d36e2dc1697ab9f8745082066fe43ab0b79ee3ee0828b74d9043fac47d4",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "f567ffcc-bb1b-4810-9c7c-06d33385385f"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 46127337,
+            "maximum_ingest_poll_nanoseconds": 6298242,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 123873594,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 183695237,
+            "maximum_sync_nanoseconds": 132032707,
+            "native_loss_cause_established": false,
+            "pipe_buffer": null,
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 41,
+            "segment_write_batches": 10425
+          },
+          "storage_terminal_sha256": "38bc815327279e3dcb1db652f2f322a5790c79d00758bae16962c8bf8aef8dac",
+          "stream_id": "b3821f1900c236e68f11475bb4ba90c524b96ac9a3b502ad2616988f9eb0660c"
+        },
+        "network-connect": {
+          "bytes_read": 2816,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 352,
+          "records_written": 8,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17325",
+            "channel": "network-connect",
+            "producer_instance_id": "dynamic-network:b795d315-cbf2-4fc1-b16f-679b8e655ac0",
+            "source_context_sha256": "96899e53da1cebccaa51968a50a82ec1acef05cba57e781165d44ac58afecf2d",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "897fb578-d4ac-4412-b7fe-290d7d6b4398"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 24400862,
+            "maximum_ingest_poll_nanoseconds": 1399920,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 58668259,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 45995561,
+            "maximum_sync_nanoseconds": 5854004,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 2816,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 2816,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 1,
+            "segment_write_batches": 1
+          },
+          "storage_terminal_sha256": "1678b82114a542b7125412caf15e57842590d770c6ed697f3d0313b6398ca577",
+          "stream_id": "7406dd50d2c2315d073f564003225cc4821567e45d1ab860f3b2bd882947bb3d"
+        },
+        "network-dns": {
+          "bytes_read": 0,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 1184,
+          "records_written": 0,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17325",
+            "channel": "network-dns",
+            "producer_instance_id": "dynamic-network:98eae2e3-7742-419a-ae7c-39f56dcad481",
+            "source_context_sha256": "0b0735b84a5d91c5ec5353131befc2f49cf62f899cfeda5bdf7a0482f8882998",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "5dd39fbd-7ed6-4574-8938-9380da340f0e"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 0,
+            "maximum_ingest_poll_nanoseconds": 962513,
+            "maximum_pending_publications": 0,
+            "maximum_poll_nanoseconds": 11114174,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 0,
+            "maximum_sync_nanoseconds": 0,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 0,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 0,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 0,
+            "segment_write_batches": 0
+          },
+          "storage_terminal_sha256": "d34ff9990369d2e2e852092a0314035bd0a8e3eae525deb92f270a49c5eca560",
+          "stream_id": "c45c5b34988882a14e035d7629991305e9d2a1534c83a3470c85fc4de282827c"
+        },
+        "process": {
+          "bytes_read": 17826,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 36,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17325",
+            "channel": "process",
+            "producer_instance_id": "process-sensor:34f2d1c9-59b5-465e-a4ac-8b62315b14ea",
+            "source_context_sha256": "665f0df24b0bc9737d0c1918b91a5925b8933f38cca17c869b08ee51695d76a0",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "b5cd37df-4d11-4c34-af12-ece3e47202af"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 23267011,
+            "maximum_ingest_poll_nanoseconds": 1730345,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 58244192,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 44346433,
+            "maximum_sync_nanoseconds": 6053286,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 16437,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 8143,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 2,
+            "segment_write_batches": 8
+          },
+          "storage_terminal_sha256": "00afa849aca73eabb9e98a4116470e4c40d4db609f9b610a461031e29ff6adee",
+          "stream_id": "891fb6c0f7a265f705564612b2d0d8bfcbdbcecf974982c761d532143925656a"
+        },
+        "success": {
+          "bytes_read": 3447,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 5,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17325",
+            "channel": "success",
+            "producer_instance_id": "e81b04a2-0321-40de-8937-61176040af39",
+            "source_context_sha256": "89f72ed711ac3bca73a993f19d9b1b597f11251a3e8ed6c98f3a66c0f73fbd9f",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "3efe54e3-0b5f-4325-b76c-6ff2d4d5b203"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 54545002,
+            "maximum_ingest_poll_nanoseconds": 2611818,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 121705054,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 106005738,
+            "maximum_sync_nanoseconds": 25238998,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 3047,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 1680,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 3,
+            "segment_write_batches": 4
+          },
+          "storage_terminal_sha256": "a26f767ca58b86c14e6cff2bf6cf91730477d9eeaaeffb61a953064375f46fb5",
+          "stream_id": "ba7ded99d626b1475a39a6ca238d798dc44f127b21dc549197e34b37fd3e6571"
+        }
+      }
+    },
+    "workflow_attribution": "not-established"
+  },
+  "exports": {
+    "white-lion-node4-evidence.tar.gz": {
+      "bytes": 301,
+      "sha256": "98e0c022a00b1c5cfe381b849aa84d8cc54af443d3c4d233d9e42212810a2a99"
+    },
+    "white-lion-node3-evidence.tar.gz": {
+      "bytes": 301,
+      "sha256": "c0770e2d430bbe6d49c97fd857a71f2c622bb996d64f714fc35767c18dd1ab00"
+    },
+    "white-lion-node2-evidence.tar.gz": {
+      "bytes": 302,
+      "sha256": "b334718d55c361fdd9553f41e78120cc14b4f4a9051d515c36ce6d16f5dacc8e"
+    },
+    "white-lion-login-evidence.tar.gz": {
+      "bytes": 423214,
+      "sha256": "d81f133cffb298bfa0e94f20681cf9ed60bbaa8d1579500bee85cd0a7fefcebc"
+    },
+    "white-lion-node1-evidence.tar.gz": {
+      "bytes": 4427893,
+      "sha256": "88387ded4fdfe3feaf910b9e053420a519fe4fb240293e162a7f53074c9ecd52"
+    }
+  }
+}
