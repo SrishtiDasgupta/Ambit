@@ -1,0 +1,85 @@
+"""Predict H units from one view before consulting the independent witness."""
+import gzip
+import json
+from pathlib import Path
+from build import HERE
+from baseline_fairness import parsable_claims, transcript, worker_opens, last_writer
+from view_adapter import owner
+from evidence import handles
+
+SCOPE=json.loads((HERE/'scope.json').read_bytes())
+
+def predict(view,data,ops,ids,claims,hostpath):
+    ambit=view=='AMBIT'
+    def path(r):
+        return r.get('requested_path') if ambit else r.get('host_path')
+    def file(mode,name,success,host):
+        return [r for r in ops if r.get('host')==host and r.get('operation')=='open' and
+                bool(r.get(mode)) and r.get('success')==success and path(r)==name]
+    writes=file('write','/data/h.dat',True,'white-lion-node1')
+    reads=file('read',hostpath,True,'white-lion-node2')
+    failures=file('read','/data/missing',False,'white-lion-node1')
+    if ambit:failures=[r for r in failures if r.get('errno')==2]
+    connects=[r for r in ops if r.get('operation')=='connect' and r.get('host')=='white-lion-node1'
+              and r.get('address')=='127.0.0.1' and r.get('port')==45281 and r.get('success')]
+    def call(r):
+        if ambit:return r.get('call') if r.get('tree') and r.get('attribution')=='unique' else None
+        job=r.get('capture_job')
+        match=owner(data['rows'],job)
+        candidates={c for c in [match['value'] if match else None,claims.get(job)] if c}
+        return next(iter(candidates)) if len(candidates)==1 else None
+    def who(rows):
+        if not rows:return None,'operation missing'
+        calls={call(r) for r in rows}
+        if len(calls)==1 and None not in calls:return calls.pop(),None
+        return None,'scheduler record lacks call identity' if view=='V2' else 'call ancestry unproven'
+    def identity(r):
+        ref=r['evidence']
+        return ids.get((r['host'],r.get('capture_job'),ref['ordinal'])) if ambit else (path(r),None)
+    answers=[who(rows) for rows in [writes,connects,failures]]
+    same=None
+    pair=None
+    cause='object evidence missing'
+    refs=[]
+    if len(writes)==len(reads)==1:
+        w,r=writes[0],reads[0]
+        a,b=identity(w),identity(r)
+        if a and b:
+            same=a[0]==b[0]
+            refs=[x[1] for x in [a,b] if x[1]]
+            source,target=w['capture_job'],r['capture_job']
+            jobs={j['job']:j for j in data['jobs']}
+            if same and ambit:
+                all_writers={op.get('capture_job') for op in ops if op.get('operation')=='open' and op.get('write') and op.get('success') and identity(op) and identity(op)[0]==a[0]}
+                if all_writers=={source} and jobs[source].get('end') not in ('',None,'Unknown') and jobs[target].get('start') and jobs[source]['end']<jobs[target]['start'] and call(w) and call(r):
+                    pair=[call(w),call(r)]
+            elif same:
+                eligible=[o for o in ops if o.get('write') and o.get('success') and path(o)==path(r)]
+                if last_writer(eligible,r,jobs)==source and call(w) and call(r):pair=[call(w),call(r)]
+            cause='different observed paths; no witnessed producer' if not same and not ambit else 'producer or order unproven'
+    answers.extend([(same,None if same is not None else 'object evidence missing'),(pair,None if pair else cause)])
+    return [(v,why,[o['evidence'] for o in selected]+(refs if i>=3 else []))
+            for i,((v,why),selected) in enumerate(zip(answers,[writes,connects,failures,writes+reads,writes+reads]))]
+
+def predictions(out,raw,root):
+    rawops=worker_opens(raw)
+    claims=parsable_claims(transcript(raw/'white-lion-login-evidence.tar.gz'))
+    ids=handles(raw)
+    results={}
+    for view,applicable in SCOPE['applicable_units'].items():
+        rows=[]
+        if applicable:
+            data=json.loads(gzip.decompress((out/'views'/(view+'.json.gz')).read_bytes()))
+            rows=predict(view,data,data['operations'] if view=='AMBIT' else rawops,ids if view=='AMBIT' else {},
+                         claims if view=='V4' else {},root+'/h.dat')
+        results[view]=[rows[i] if i in applicable else (None,'not applicable',[]) for i in range(5)]
+    return results
+
+def adjudicate(results,truth):
+    matrix=[]
+    for view,answers in results.items():
+        for i,(value,cause,refs) in enumerate(answers):
+            verdict=('not applicable' if cause=='not applicable' else 'unknown' if value is None else
+                     'correct' if value==truth[i] else 'wrong')
+            matrix.append(dict(unit=SCOPE['units'][i],view=view,value=value,cause=cause,verdict=verdict,evidence=refs))
+    return matrix

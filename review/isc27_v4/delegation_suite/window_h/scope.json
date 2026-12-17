@@ -1,0 +1,63 @@
+{
+  "units": [
+    "h_container_open/operation_call",
+    "h_container_connect/operation_call",
+    "h_container_failed_open/operation_call",
+    "h_same_object/same_object_verdict",
+    "h_dependency/producer_consumer_pair"
+  ],
+  "views": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5-env",
+    "V5-comment",
+    "host/time",
+    "AMBIT"
+  ],
+  "applicable_units": {
+    "AMBIT": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "V2": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "V4": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "V1": [],
+    "V3": [],
+    "V5-env": [],
+    "V5-comment": [],
+    "host/time": []
+  },
+  "expected_unknown": {
+    "V2": {
+      "0": "scheduler record lacks call identity",
+      "2": "scheduler record lacks call identity",
+      "4": "different observed paths; no witnessed producer"
+    },
+    "V4": {
+      "4": "different observed paths; no witnessed producer",
+      "0": null
+    },
+    "AMBIT": {}
+  },
+  "expected_ambit": "correct on all five",
+  "qualification": [
+    "untagged",
+    "tagged"
+  ],
+  "repetitions": 5
+}

@@ -1,0 +1,37 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  vars:
+    image: "{{ lookup('file',playbook_dir+'/image.json') | from_json }}"
+  tasks:
+    - stat: {path: '{{ image.path }}',checksum_algorithm: sha256}
+      register: sif
+    - assert: {that: ['sif.stat.isreg','sif.stat.uid == 0','sif.stat.checksum == image.sha256','not sif.stat.wgrp','not sif.stat.woth']}
+    - command:
+        argv: [runuser,-u,user_srishti,--,test,-w,'{{ image.path }}']
+      register: writable
+      changed_when: false
+      failed_when: writable.rc != 1
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+    image: "{{ lookup('file',playbook_dir+'/image.json') | from_json }}"
+  tasks:
+    - copy: {src: actor.py,dest: '{{ shared }}/actor.py',mode: '0444'}
+    - copy:
+        dest: '{{ shared }}/writer.sh'
+        mode: '0555'
+        content: |
+          #!/bin/bash
+          set -eu
+          printf '%s\n' "$(readlink /proc/self/ns/pid)" > host-ns.ack
+          exec srun -n1 apptainer exec --containall --cleanenv --bind "{{ shared }}:/data" "{{ image.path }}" /usr/bin/python3 -IB /data/actor.py write /data "$SLURM_JOB_ID"
+    - copy:
+        dest: '{{ shared }}/reader.sh'
+        mode: '0555'
+        content: |
+          #!/bin/bash
+          set -eu
+          exec srun -n1 /usr/bin/python3 -IB "{{ shared }}/actor.py" read "{{ shared }}" "$SLURM_JOB_ID"
