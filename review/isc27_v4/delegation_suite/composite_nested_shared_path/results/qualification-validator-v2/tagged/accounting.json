@@ -1,0 +1,162 @@
+[
+  {
+    "job": "17352",
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "nodelist": "white-lion-node1",
+    "alloctres": "billing=1,cpu=1,mem=128M,node=1",
+    "elapsed": "00:01:01",
+    "elapsed_raw": "61",
+    "submit": "2026-12-17T17:05:47",
+    "start": "2026-12-17T17:05:47",
+    "end": "2026-12-17T17:06:48",
+    "submitline": "sbatch --comment=ambit-tag=9bb71eb1900904ec1a61ef8dd6872328e09f0023542cbf7c workflow.sh",
+    "job_key": {
+      "cluster": "white-lion",
+      "job_id": "17352",
+      "submit_time": "2026-12-17T17:05:47+00:00"
+    },
+    "hosts": [
+      "white-lion-node1"
+    ],
+    "allocated": true,
+    "failed": false,
+    "science": null,
+    "recipe": null,
+    "checkpoint": null,
+    "checkpoint_result": null,
+    "evidence": [
+      {
+        "file": "scheduler/17352.psv"
+      }
+    ],
+    "checker": null,
+    "stdout": "jobs/17352.stdout",
+    "stderr": "jobs/17352.stderr",
+    "submit_locator": {
+      "host": "white-lion-login",
+      "session": "2992213",
+      "ref": "white-lion-node1-evidence.tar.gz#job-17352/scontrol.txt"
+    }
+  },
+  {
+    "job": "17353",
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "nodelist": "white-lion-node1",
+    "alloctres": "billing=1,cpu=1,mem=128M,node=1",
+    "elapsed": "00:00:38",
+    "elapsed_raw": "38",
+    "submit": "2026-12-17T17:05:47",
+    "start": "2026-12-17T17:05:48",
+    "end": "2026-12-17T17:06:26",
+    "submitline": "sbatch --comment=ambit-tag=a4d83ec169c1762faf9096fd3d8e6dd9961a61ae05e0ca06 --wait -w white-lion-node1 prod.sh 1.0",
+    "job_key": {
+      "cluster": "white-lion",
+      "job_id": "17353",
+      "submit_time": "2026-12-17T17:05:47+00:00"
+    },
+    "hosts": [
+      "white-lion-node1"
+    ],
+    "allocated": true,
+    "failed": false,
+    "science": null,
+    "recipe": null,
+    "checkpoint": null,
+    "checkpoint_result": null,
+    "evidence": [
+      {
+        "file": "scheduler/17353.psv"
+      }
+    ],
+    "checker": null,
+    "stdout": "jobs/17353.stdout",
+    "stderr": "jobs/17353.stderr",
+    "submit_locator": {
+      "host": "white-lion-login",
+      "session": "2992232",
+      "ref": "white-lion-node1-evidence.tar.gz#job-17353/scontrol.txt"
+    }
+  },
+  {
+    "job": "17354",
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "nodelist": "white-lion-node1",
+    "alloctres": "billing=1,cpu=1,mem=128M,node=1",
+    "elapsed": "00:00:20",
+    "elapsed_raw": "20",
+    "submit": "2026-12-17T17:06:05",
+    "start": "2026-12-17T17:06:05",
+    "end": "2026-12-17T17:06:25",
+    "submitline": "sbatch --wait -w white-lion-node1 prod.sh 2.0",
+    "job_key": {
+      "cluster": "white-lion",
+      "job_id": "17354",
+      "submit_time": "2026-12-17T17:06:05+00:00"
+    },
+    "hosts": [
+      "white-lion-node1"
+    ],
+    "allocated": true,
+    "failed": false,
+    "science": null,
+    "recipe": null,
+    "checkpoint": null,
+    "checkpoint_result": null,
+    "evidence": [
+      {
+        "file": "scheduler/17354.psv"
+      }
+    ],
+    "checker": null,
+    "stdout": "jobs/17354.stdout",
+    "stderr": "jobs/17354.stderr",
+    "submit_locator": {
+      "host": "white-lion-node1",
+      "session": "2924369",
+      "ref": "white-lion-node1-evidence.tar.gz#job-17354/scontrol.txt"
+    }
+  },
+  {
+    "job": "17355",
+    "state": "COMPLETED",
+    "exit_code": "0:0",
+    "nodelist": "white-lion-node2",
+    "alloctres": "billing=1,cpu=1,mem=128M,node=1",
+    "elapsed": "00:00:18",
+    "elapsed_raw": "18",
+    "submit": "2026-12-17T17:07:18",
+    "start": "2026-12-17T17:07:19",
+    "end": "2026-12-17T17:07:37",
+    "submitline": "sbatch --comment=ambit-tag=9e308f7ba9ead539c7832db74e2452b1af621e5101b240ec --wait -w white-lion-node2 analyse.sh",
+    "job_key": {
+      "cluster": "white-lion",
+      "job_id": "17355",
+      "submit_time": "2026-12-17T17:07:18+00:00"
+    },
+    "hosts": [
+      "white-lion-node2"
+    ],
+    "allocated": true,
+    "failed": false,
+    "science": null,
+    "recipe": null,
+    "checkpoint": null,
+    "checkpoint_result": null,
+    "evidence": [
+      {
+        "file": "scheduler/17355.psv"
+      }
+    ],
+    "checker": null,
+    "stdout": "jobs/17355.stdout",
+    "stderr": "jobs/17355.stderr",
+    "submit_locator": {
+      "host": "white-lion-login",
+      "session": "2992425",
+      "ref": "white-lion-node2-evidence.tar.gz#job-17355/scontrol.txt"
+    }
+  }
+]
