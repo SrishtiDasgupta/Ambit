@@ -1,0 +1,17 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'rq4-node4-cache-retry'"}
+    - shell: |
+        set -eu
+        test -z "$(squeue -h -p ambit)"
+        df -B1 /var/lib/ambit
+        apt-get clean
+        df -B1 /var/lib/ambit
+      register: clean
+    - debug: var=clean.stdout_lines

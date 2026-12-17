@@ -1,0 +1,49 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  13:11:53 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  13:11:53 +0100 (0:00:00.009)       0:00:00.016 ***** 
+changed: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  13:11:57 +0100 (0:00:04.124)       0:00:04.140 ***** 
+ok: [white-lion-node4] => {
+    "moved.stdout_lines": [
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-01.tar.gz\", \"sha256\": \"9a566d8e527c2fc079db90a4b0cd0f5211256d0c487aff921d5bca3cd4052ad7\", \"free_bytes\": 2496290816}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2.tar.gz\", \"sha256\": \"0e0985ab1dca762d5d1ec63c104f74528d92a1c70b081c5aeb6599b7d5650f3d\", \"free_bytes\": 2496405504}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-02.tar.gz\", \"sha256\": \"b1e20db212f82a8bf8cd75fc3cf432c98c7284068bfe82705b6ac324cd9848eb\", \"free_bytes\": 2496520192}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-03.tar.gz\", \"sha256\": \"1a10b0192c4a165ab693ac1ca99c23cceddfc2f8f69d61e45bff97b5d19e3c8b\", \"free_bytes\": 2496634880}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-04.tar.gz\", \"sha256\": \"1d70b1cc697a6240b15a77d04d6843a087f27c46ebcd17628ebe15b7f0a074e7\", \"free_bytes\": 2496749568}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-05/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2-scoped-s2-05.tar.gz\", \"sha256\": \"adbb31346c6131df2e91ac2a9fb805488224ed1ce3745ba1070b666d21f1a09e\", \"free_bytes\": 2496864256}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01.tar.gz\", \"sha256\": \"eb155d2536f539f9514a4ca8f8d5574801800f2238bd3c25fa6a2559e2c16904\", \"free_bytes\": 2496978944}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02.tar.gz\", \"sha256\": \"b46848b1d8f992576af4d4ae77bb4db544948db2100cc6949de23c3cb08e8e6f\", \"free_bytes\": 2497093632}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03.tar.gz\", \"sha256\": \"48de2667b8378721b3381df6dd51d3f9237aa6aec22387df1ac1a3611b47f84d\", \"free_bytes\": 2497208320}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04.tar.gz\", \"sha256\": \"1e44c38ce0a0a1835ccc9cb2d82618ce30e7a2810a02875753427f591d4639ed\", \"free_bytes\": 2497323008}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05.tar.gz\", \"sha256\": \"9383fd3810b13ba5fcb51b87b2e8e85b9d76132b3f0e02c7282b9a673257884f\", \"free_bytes\": 2497437696}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1.tar.gz\", \"sha256\": \"2b77c07ceb30194c342bde58c8f8cdb07feb12bbfea1ef4c7f1d4949b168fae4\", \"free_bytes\": 2497798144}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1.tar.gz\", \"sha256\": \"e9c849bcd0c801eb78e0bccfe2e5859fc0c679e79b75e1e901599743823182e6\", \"free_bytes\": 2498158592}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc.tar.gz\", \"sha256\": \"4ab50e5a39150edd9b9e85991df30a14dfa9a38f7adfa5fc5d72ebcd25b9b910\", \"free_bytes\": 2498519040}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2.tar.gz\", \"sha256\": \"c1361dfdcd57dc05733666e360d0e8c3b95d87a95b8b7eba9457eb76c2811e32\", \"free_bytes\": 2498646016}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2.tar.gz\", \"sha256\": \"a18d5e7d023e7f0aae3d6bda2b98339e6f7dfcfec879bcb992e06bd26e50a1e3\", \"free_bytes\": 2499006464}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2.tar.gz\", \"sha256\": \"3e6d74338fea710ba6d5ce798dad536b431aeac1391c05621ad06b4fe4773d4d\", \"free_bytes\": 2499018752}",
+        "{\"free_after\": 2499018752}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  13:11:57 +0100 (0:00:00.024)       0:00:04.165 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 4.12s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s

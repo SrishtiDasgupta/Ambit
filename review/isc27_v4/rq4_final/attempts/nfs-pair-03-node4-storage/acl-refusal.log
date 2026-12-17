@@ -1,0 +1,31 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  13:10:19 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  13:10:19 +0100 (0:00:00.010)       0:00:00.017 ***** 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/rq4_final/attempts/nfs-pair-03-node4-storage/relocate.yml:7:7
+
+5   tasks:
+6     - assert: {that: ["ansible_play_hosts_all == ['white-lion-node4']"]}
+7     - command:
+        ^ column 7
+
+fatal: [white-lion-node4]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-IB", "-"], "delta": "0:00:13.133798", "end": "2026-12-17 12:10:32.661692", "msg": "non-zero return code", "rc": 1, "start": "2026-12-17 12:10:19.527894", "stderr": "rsync: [receiver] set_acl: xacl_set(ambit-worker-profiles-isc-s2-scoped-s2-01-members/.runtime.pyz.UNVbBV, ACL_TYPE_ACCESS): Operation not supported (95)\nrsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]\nTraceback (most recent call last):\n  File \"<stdin>\", line 121, in <module>\n  File \"<stdin>\", line 68, in transfer\n  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['rsync', '-aHAXx', '--delete', '--', '/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01/', '/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/.partial-scope-ambit-worker-profiles-isc-s2-scoped-s2-01/']' returned non-zero exit status 23.", "stderr_lines": ["rsync: [receiver] set_acl: xacl_set(ambit-worker-profiles-isc-s2-scoped-s2-01-members/.runtime.pyz.UNVbBV, ACL_TYPE_ACCESS): Operation not supported (95)", "rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]", "Traceback (most recent call last):", "  File \"<stdin>\", line 121, in <module>", "  File \"<stdin>\", line 68, in transfer", "  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run", "    raise CalledProcessError(retcode, process.args,", "subprocess.CalledProcessError: Command '['rsync', '-aHAXx', '--delete', '--', '/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01/', '/nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/.partial-scope-ambit-worker-profiles-isc-s2-scoped-s2-01/']' returned non-zero exit status 23."], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=1    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  13:10:32 +0100 (0:00:13.709)       0:00:13.726 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 13.71s
+assert ------------------------------------------------------------------ 0.01s

@@ -1,0 +1,23 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Thursday 17 December 2026  13:13:21 +0100 (0:00:00.008)       0:00:00.008 ***** 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/rq4_final/attempts/nfs-pair-03-node4-storage/cache.yml:5:7
+
+3   become: true
+4   tasks:
+5     - shell: |
+        ^ column 7
+
+fatal: [white-lion-node4]: FAILED! => {"changed": true, "cmd": "set -eu\ntest \"$(cat /var/lib/ambit-uid-reservations/active/owner)\" = rq4-node4-cache\ntest -z \"$(squeue -h -p ambit)\"\ndf -B1 /var/lib/ambit\napt-get clean\ndf -B1 /var/lib/ambit\n", "delta": "0:00:00.009792", "end": "2026-12-17 12:13:22.261734", "msg": "non-zero return code", "rc": 1, "start": "2026-12-17 12:13:22.251942", "stderr": "cat: /var/lib/ambit-uid-reservations/active/owner: No such file or directory", "stderr_lines": ["cat: /var/lib/ambit-uid-reservations/active/owner: No such file or directory"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  13:13:22 +0100 (0:00:00.751)       0:00:00.760 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.75s
