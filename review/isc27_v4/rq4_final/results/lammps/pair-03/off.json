@@ -1,0 +1,13 @@
+{
+  "accounting": [
+    "17292|COMPLETED|0:0|00:00.139|00:00.093|00:00.045|white-lion-node1",
+    "17292.batch|COMPLETED|0:0|00:00.139|00:00.093|00:00.045|white-lion-node1",
+    "17292.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1",
+    "17292.0|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "host": "white-lion-node1",
+  "job": "17292",
+  "timed_opens": null,
+  "wall_ns": 144118033181,
+  "workload": "lammps"
+}
