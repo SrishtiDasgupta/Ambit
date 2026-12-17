@@ -1,0 +1,64 @@
+{
+  "accounting": [
+    "17315|COMPLETED|0:0|00:16.435|00:01.482|00:14.952|white-lion-node1",
+    "17315.batch|COMPLETED|0:0|00:16.435|00:01.482|00:14.952|white-lion-node1",
+    "17315.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "cpu": {
+    "cgroup_cpu_seconds": {
+      "/system.slice/slurmstepd.scope/job_17315": 16.287998
+    },
+    "component_basis": "Matched PID and start ticks. A shared cgroup is counted once; its total includes all members.",
+    "end": {
+      "clock": "monotonic_ns",
+      "end_ns": 829675495166047,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17315": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 14980131,
+            "throttled_usec": 0,
+            "usage_usec": 16439481,
+            "user_usec": 1459349
+          },
+          "inode": 611285
+        }
+      },
+      "processes": {},
+      "start_ns": 829675477559009,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17315"
+    },
+    "matched_process_cpu_seconds": {},
+    "start": {
+      "clock": "monotonic_ns",
+      "end_ns": 829647087209194,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17315": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 71755,
+            "throttled_usec": 0,
+            "usage_usec": 151483,
+            "user_usec": 79728
+          },
+          "inode": 611285
+        }
+      },
+      "processes": {},
+      "start_ns": 829647066672725,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17315"
+    },
+    "unmatched_pids": []
+  },
+  "host": "white-lion-node1",
+  "job": "17315",
+  "timed_opens": 1000000,
+  "wall_ns": 28390307594,
+  "workload": "opens"
+}
