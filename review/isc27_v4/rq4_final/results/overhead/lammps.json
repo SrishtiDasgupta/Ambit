@@ -1,0 +1,91 @@
+{
+  "workload": "lammps",
+  "paired_difference_seconds": {
+    "median": 10.919333785500001,
+    "interval": [
+      1.139087097,
+      14.83816077
+    ]
+  },
+  "interval_coverage": 0.978515625,
+  "recorder_cpu_per_event": [
+    {
+      "recorded_events": 14027,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14009,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14022,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 13985,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14014,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 13991,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14014,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14034,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14008,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 14003,
+      "observer_scope_cpu_seconds": null,
+      "scope_us_per_recorded_event": null,
+      "scope_membership": "unverified",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    }
+  ],
+  "paired_difference_percent": {
+    "median": 7.057198537043721,
+    "interval": [
+      0.7309688882125565,
+      9.973863862267688
+    ]
+  },
+  "equivalent": false
+}

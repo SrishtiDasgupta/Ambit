@@ -1,0 +1,83 @@
+{
+  "workload": "hermes",
+  "paired_difference_seconds": {
+    "median": 0.619460484,
+    "interval": [
+      -5.310454255,
+      2.786477324
+    ]
+  },
+  "interval_coverage": 0.978515625,
+  "recorder_cpu_per_event": [
+    {
+      "recorded_events": 268610,
+      "observer_scope_cpu_seconds": 106.48723,
+      "scope_us_per_recorded_event": 396.4380700644056,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268545,
+      "observer_scope_cpu_seconds": 108.366495,
+      "scope_us_per_recorded_event": 403.5319778808021,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268652,
+      "observer_scope_cpu_seconds": 105.86722,
+      "scope_us_per_recorded_event": 394.0682369757158,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268634,
+      "observer_scope_cpu_seconds": 105.818156,
+      "scope_us_per_recorded_event": 393.9119992257123,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268533,
+      "observer_scope_cpu_seconds": 106.079393,
+      "scope_us_per_recorded_event": 395.0329866347898,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268622,
+      "observer_scope_cpu_seconds": 106.701099,
+      "scope_us_per_recorded_event": 397.21653103617723,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268661,
+      "observer_scope_cpu_seconds": 105.986765,
+      "scope_us_per_recorded_event": 394.50000186108144,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268542,
+      "observer_scope_cpu_seconds": 106.40073,
+      "scope_us_per_recorded_event": 396.2163460464285,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268531,
+      "observer_scope_cpu_seconds": 107.571043,
+      "scope_us_per_recorded_event": 400.59078095266466,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    },
+    {
+      "recorded_events": 268526,
+      "observer_scope_cpu_seconds": 105.603007,
+      "scope_us_per_recorded_event": 393.2692067062407,
+      "scope_membership": "contains processes outside tracked recorder tree at endpoint",
+      "basis": "CPU during payload bracket divided by all records in the closed capture"
+    }
+  ]
+}
