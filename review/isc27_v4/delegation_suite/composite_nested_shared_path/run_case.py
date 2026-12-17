@@ -8,6 +8,9 @@ import secrets
 import shutil
 import subprocess
 import time
+import zipfile
+import sys
+from call_validator import validate
 
 from build import HERE, REPO, build
 from run_suite import LOCK, run
@@ -78,6 +81,10 @@ def arm(p,mode,seed):
     sub=p/mode;sub.mkdir()
     save(sub/'source.json',dict(tag=tag,label=label,directory=str(out.relative_to(REPO))))
     run(['bash',LOCK,label,'bash',HERE/'capture.sh',tag,label,out])
+    return evaluate(p,mode,seed,raw,plan,out)
+
+def evaluate(p,mode,seed,raw,plan,out):
+    sub=p/mode
     for name in ('suite-ledger.sha256','suite-ledger.jsonl','rq4-gates.json','storage.log','relocate.log','views','V5-env','V5-comment','comments.json'):
         src=out/name
         if src.is_dir():shutil.copytree(src,sub/name)
@@ -102,10 +109,8 @@ def arm(p,mode,seed):
     save(sub/'transcript.json',transcript(raw/'white-lion-login-evidence.tar.gz'))
     journal=[json.loads(l) for l in (raw/'operator-events.jsonl').read_text().splitlines()]
     save(sub/'operator-journal.json',journal)
-    for call in plan['calls'].values():
-        events_for_call=[r['event']['kind'] for r in journal if r.get('event',{}).get('call')==call]
-        if any(events_for_call.count(k)!=1 for k in ('dispatch','executor','hermes-return')):
-            raise ValueError('incomplete authenticated call '+call)
+    login=json.loads((raw/'white-lion-login-qualification.json').read_bytes())
+    validate(journal,plan['calls'].values(),login['terminal']['boot_id'],raw.name)
     save(sub/'accounting.json',[dict(j,submit_locator=snap.get(j['job'])) for j in data['jobs']])
     tree=graph(data,ids,Path(plan['workdir']),plan['calls']['A'])
     if 'value' in answers['AMBIT'][2]:
@@ -132,15 +137,51 @@ def arm(p,mode,seed):
     if errors:raise ValueError('frozen checks: '+str(errors))
     return parity
 
+def replay_untagged(p):
+    old=HERE/'results/qualification/untagged'
+    source=json.loads((old/'source.json').read_bytes())
+    raw=REPO/'temp'/('isc-campaign-shell-'+source['tag'])
+    out=REPO/source['directory']
+    closure=json.loads((old/'closure.json').read_bytes())
+    for host,pin in closure.items():
+        with (raw/(host+'-evidence.tar.gz')).open('rb') as f:
+            if hashlib.file_digest(f,'sha256').hexdigest()!=pin:raise ValueError('archive mismatch '+host)
+    for f in old.rglob('*'):
+        if not f.is_file():continue
+        rel=f.relative_to(old)
+        if (out/rel).is_file() and (out/rel).read_bytes()!=f.read_bytes():raise ValueError('retained export mismatch '+str(rel))
+    with zipfile.ZipFile(raw/'controls.pyz') as z:plan=json.loads(z.read('public-plan.json'))
+    seed=json.loads((raw/'operator-plan.json').read_bytes())['seed_a']
+    sub=p/'untagged';sub.mkdir()
+    shutil.copyfile(old/'source.json',sub/'source.json')
+    result=evaluate(p,'untagged',seed,raw,plan,out)
+    for name in ['operator-journal.json','truth.json','closure.json','transcript.json']:
+        if json.loads((sub/name).read_bytes())!=json.loads((old/name).read_bytes()):raise ValueError('retained evidence mismatch '+name)
+    return seed,result
+
 def main():
     for index in range(6):
         for name in ('projection.sha256','qualification.sha256'):
             run(['shasum','-a','256','-c',HERE/name])
-        p=HERE/'results'/('qualification' if index==0 else f'repetition-{index}')
-        p.mkdir(parents=True,exist_ok=False)
+        p=HERE/'results'/('qualification-validator-v2' if index==0 else f'repetition-{index}')
+        offline=index==0 and sys.argv[1:]==['--replay-untagged']
+        p.mkdir(parents=True,exist_ok=index==0 and not offline)
+        if (p/'stop.json').exists():raise ValueError('prior qualification stop')
         try:
             seed=secrets.token_hex(24)
-            plain=arm(p,'untagged',seed)
+            if index==0:
+                checkpoint=p/'untagged-parity.json'
+                if offline:
+                    seed,plain=replay_untagged(p)
+                    save(checkpoint,dict(seed=seed,parity=plain))
+                    publish(p)
+                    return
+                published=subprocess.check_output(['git','show','refs/remotes/private/isc27-v4-scenarios:'+str(checkpoint.relative_to(REPO))],cwd=REPO)
+                if checkpoint.read_bytes()!=published:raise ValueError('unpublished offline replay')
+                saved=json.loads(published)
+                seed,plain=saved['seed'],[tuple(row) for row in saved['parity']]
+            else:
+                plain=arm(p,'untagged',seed)
             tagged=arm(p,'tagged',seed)
             if plain!=tagged:raise ValueError('non-tag view parity mismatch')
             save(p/'result.json',dict(passed=True,parity=True))

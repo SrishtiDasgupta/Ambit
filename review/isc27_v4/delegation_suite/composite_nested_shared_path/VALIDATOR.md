@@ -1,0 +1,7 @@
+## Before the first composite score
+
+The composite validator now accepts one foreground binding and zero or one session_init binding for each planned terminal call. Both use the enrolled sender, call ID and request, and the executor lifetime must lie inside the dispatch and return on the login boot clock. The receiver stamps the boot ID in the enrollment header rather than each individual event. The validator checks it against the worker-independent login capture terminal, checks any explicit boot field, and verifies sender credentials, sequence and clean journal closure. AMBIT's ownership reader and all view rules retain their previous pins.
+
+The measured suite checks one dispatch and one return per planned call in final/verify_window.py. It does not impose an executor count. In measured repetition 1, each first call in windows A through E had both roles. See the operator-events.jsonl selected by the raw path in each window's realization.json. The scheduled actions submitted directly through Hermes; a separate warm-up call did not account for the difference.
+
+Untagged qualification archive inputs are the original source recorded under results/qualification/untagged. Compare their hashes with the original closure, compare the retained view exports, recheck closure, ledger, scheduler and gates, then apply the amended validator. Preserve the earlier stop and write new derived files under results/qualification-validator-v2. Only a passing offline replay permits tagged dispatch. All original scientific stop rules remain in force.
