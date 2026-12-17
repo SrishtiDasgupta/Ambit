@@ -1,0 +1,14 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        for p in /var/lib/ambit /var/tmp /var/log /var/cache /opt/ambit-workflow-script-qualification /var/lib/ambit-multistep-qualification; do
+          du -x -B1 -d1 "$p" | sort -rn | head -8
+        done
+        find /var/tmp /var/lib/ambit /opt/ambit-workflow-script-qualification /var/lib/ambit-multistep-qualification -xdev -type f -size +4M -printf '%s %u %m %n %p\n' | sort -rn | head -50
+        ls -lS /var/log/sssd | head -12
+      changed_when: false
+      register: sizes
+    - debug: var=sizes.stdout_lines

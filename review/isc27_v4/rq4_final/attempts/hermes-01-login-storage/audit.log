@@ -1,0 +1,97 @@
+
+PLAY [white-lion-login] ********************************************************
+
+TASK [shell] *******************************************************************
+Thursday 17 December 2026  21:31:25 +0100 (0:00:00.008)       0:00:00.008 ***** 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  21:31:28 +0100 (0:00:03.483)       0:00:03.491 ***** 
+ok: [white-lion-login] => {
+    "sizes.stdout_lines": [
+        "Filesystem                             1B-blocks         Used   Available Use% Mounted on",
+        "/dev/vda1                            20617822208  16921169920  3679875072  83% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 545965211648 59619934208  91% /nfshome",
+        "1250496512\t/var/lib/ambit",
+        "698077184\t/var/lib/ambit/deployment",
+        "180064256\t/var/lib/ambit/storage-qualification",
+        "131125248\t/var/lib/ambit/observer-sessions",
+        "31330304\t/var/lib/ambit/native-launch-evidence",
+        "23863296\t/var/lib/ambit/qualification-evidence",
+        "11546624\t/var/lib/ambit/isc-campaign-shell-f23f24sustain2",
+        "6516736\t/var/lib/ambit/isc-hermes-login-burst-run-02-b01-3",
+        "2025144320\t/var/tmp",
+        "37818368\t/var/tmp/isc-campaign-shell-f23f24sustain2",
+        "26025984\t/var/tmp/isc-e3-canary01",
+        "15986688\t/var/tmp/isc-campaign-shell-f23uid05",
+        "14598144\t/var/tmp/isc-e3-canary02",
+        "12787712\t/var/tmp/arm-b208-t6-2-n-3",
+        "12763136\t/var/tmp/ambit-worker-profiles-isc-e1-scoped-208-01",
+        "12754944\t/var/tmp/isc-transit-f12",
+        "1819652096\t/var/log",
+        "925958144\t/var/log/sssd",
+        "763486208\t/var/log/journal",
+        "245760\t/var/log/apt",
+        "229376\t/var/log/unattended-upgrades",
+        "49152\t/var/log/ambit-campaign-login-proxy",
+        "8192\t/var/log/munge",
+        "4096\t/var/log/squid",
+        "21172224\t/var/cache",
+        "6635520\t/var/cache/apparmor",
+        "5115904\t/var/cache/debconf",
+        "5103616\t/var/cache/snapd",
+        "2260992\t/var/cache/man",
+        "1380352\t/var/cache/fwupd",
+        "475136\t/var/cache/cracklib",
+        "81920\t/var/cache/apt",
+        "592654336\t/opt/ambit-workflow-script-qualification",
+        "588292096\t/opt/ambit-workflow-script-qualification/qmpi-20261113-225448",
+        "2240512\t/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-002",
+        "2117632\t/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001",
+        "166375424\t/var/lib/ambit-multistep-qualification",
+        "84398080\t/var/lib/ambit-multistep-qualification/public",
+        "586051584 root 444 1 /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+        "516075840 root 400 1 /var/lib/ambit/deployment/slurm-observer/obs-analysis-20261118-cmd-001/reconstructed/filesystem/filesystem.raw",
+        "81757295 root 600 1 /var/lib/ambit-multistep-qualification/source.tar.gz",
+        "26828800 root 600 1 /var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-login/delivery.sqlite3",
+        "24989838 root 600 1 /var/tmp/slurm-smd-dev_25.05.3-1_amd64.deb",
+        "11955884 root 400 1 /var/tmp/isc-campaign-shell-f23f24sustain2/replay.partial/process/events.jsonl",
+        "11762688 root 400 1 /var/tmp/isc-e3-canary01/replay/filesystem/filesystem.raw",
+        "10051360 root 400 1 /var/lib/ambit/deployment/slurm-observer/obs-analysis-20261118-cmd-001/reconstructed/network-transfer/events.raw",
+        "9760128 root 400 1 /var/lib/ambit/observer-sessions/obs-replay-worker-profiles-ens-e256.partial/filesystem/filesystem.raw",
+        "8877120 root 400 1 /var/lib/ambit/observer-sessions/obs-replay-worker-profiles-traj-t267.partial/filesystem/filesystem.raw",
+        "8410752 root 400 1 /var/tmp/isc-campaign-shell-f23uid05/replay/filesystem/filesystem.raw",
+        "5240256 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/replay/filesystem/filesystem.raw",
+        "5231920 root 600 1 /var/lib/ambit/isc-hermes-login-burst-run-02-b01-3/streams/4ae745bc3d739616607ccad24a0c4b8351739d6f5728f5db4807f79961ffd1c5/00000000000000000004.partial",
+        "4837056 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01/replay/filesystem/filesystem.raw",
+        "4560192 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1/replay/filesystem/filesystem.raw",
+        "4560192 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1/replay/filesystem/filesystem.raw",
+        "4519872 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1/replay/filesystem/filesystem.raw",
+        "4479552 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1/replay/filesystem/filesystem.raw",
+        "4439232 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21/replay/filesystem/filesystem.raw",
+        "4398912 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2/replay/filesystem/filesystem.raw",
+        "4318272 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2/replay/filesystem/filesystem.raw",
+        "total 904252",
+        "-rw------- 1 root root 360544891 Dec 13 00:00 sssd_gcs-devcloud.hpc.lrz.de.log.1",
+        "-rw------- 1 root root 281866561 Dec 17 20:31 sssd_gcs-devcloud.hpc.lrz.de.log",
+        "-rw------- 1 root root 105934158 Dec 12 23:59 ldap_child.log.1",
+        "-rw------- 1 root root  73537056 Dec 17 20:30 ldap_child.log",
+        "-rw------- 1 root root  22943784 Dec 17 20:31 sssd_sudo.log",
+        "-rw------- 1 root root  18624369 Dec 13 00:00 sssd_sudo.log.1",
+        "-rw------- 1 root root  14045996 Nov 29 00:00 sssd_gcs-devcloud.hpc.lrz.de.log.3.gz",
+        "-rw------- 1 root root  13730047 Nov 22 00:00 sssd_gcs-devcloud.hpc.lrz.de.log.4.gz",
+        "-rw------- 1 root root  12789783 Dec  6 00:00 sssd_gcs-devcloud.hpc.lrz.de.log.2.gz",
+        "-rw------- 1 root root   3682207 Nov 21 23:59 ldap_child.log.4.gz",
+        "-rw------- 1 root root   3679267 Dec  6 00:00 ldap_child.log.2.gz"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  21:31:28 +0100 (0:00:00.028)       0:00:03.520 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.48s
+debug ------------------------------------------------------------------- 0.03s

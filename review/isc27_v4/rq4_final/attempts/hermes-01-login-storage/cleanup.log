@@ -1,0 +1,63 @@
+
+PLAY [white-lion-login:white-lion-node1] ***************************************
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  21:32:14 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  21:32:14 +0100 (0:00:00.505)       0:00:00.512 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  21:32:14 +0100 (0:00:00.024)       0:00:00.536 ***** 
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  21:32:26 +0100 (0:00:11.356)       0:00:11.893 ***** 
+ok: [white-lion-login] => {
+    "custody.stdout_lines": [
+        "before 3671347200",
+        "{\"source\": \"/var/lib/ambit/deployment/slurm-observer/obs-analysis-20261118-cmd-001/reconstructed/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/closed-rq4-custody/8ebdd41016856e9f59053ff3a3f2a560de53981c340658835ad2bac5c7cfc92c-30455afc6140399f5bbb60bb794984215464a4c58aeb16bcdcac655d1d06eca8\", \"sha256\": \"30455afc6140399f5bbb60bb794984215464a4c58aeb16bcdcac655d1d06eca8\", \"bytes\": 516075840, \"free\": 4187426816}",
+        "{\"source\": \"/var/lib/ambit/deployment/slurm-observer/obs-analysis-20261118-cmd-001/reconstructed/network-transfer/events.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/closed-rq4-custody/d61ea1e8dd8e52af329cd58804a14f98d08d40a26be3d1c5599d5d7bc637827f-d32b2fa1b689b696d58b3f24de9dead8936469a79ae153aa3a8947b0b47e065f\", \"sha256\": \"d32b2fa1b689b696d58b3f24de9dead8936469a79ae153aa3a8947b0b47e065f\", \"bytes\": 10051360, \"free\": 4197478400}",
+        "after 4197478400"
+    ]
+}
+ok: [white-lion-node1] => {
+    "custody.stdout_lines": [
+        "before 2564132864",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/ambit-worker-profiles-isc-s3c-scoped-s3-01-f2-parent/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/1dc005face8f85bd7ee49a4b543b2d51d97ed7445147afabdcf37e5e00063d86-ccf40264572e139b3af56ec8e45c23b8b979fa27317dff731bf9649d0e4f32aa\", \"sha256\": \"ccf40264572e139b3af56ec8e45c23b8b979fa27317dff731bf9649d0e4f32aa\", \"bytes\": 2977632, \"free\": 2567106560}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03/ambit-worker-profiles-isc-s2-scoped-s2-03-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/c1f249f6bfdbe6cb6b81a1fdbc7957eac63fd1a9bb63d073ee6e776488f0f3a9-afa4bd28a0778fabefd252847beb66a0d4b905ed94df6b95e6885070f3a7d553\", \"sha256\": \"afa4bd28a0778fabefd252847beb66a0d4b905ed94df6b95e6885070f3a7d553\", \"bytes\": 1323840, \"free\": 2568429568}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01/ambit-worker-profiles-isc-s2b-scoped-s2b-01-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/cdc26d60ac441e2bd8b3da48234ec2999a153d62fa0f268d6bafeec7f4491425-e285bf88066b64305bfaa168473bf1f615a046f64528dff71eed2b0bb3b63ef7\", \"sha256\": \"e285bf88066b64305bfaa168473bf1f615a046f64528dff71eed2b0bb3b63ef7\", \"bytes\": 1323168, \"free\": 2569752576}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/ambit-worker-profiles-isc-s2-scoped-s2-01-r2-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/f4a52014423604cc06fb526aa9ba057b5358d9e7266447746fa47e148fb203c4-7b038bc141bd6d251a7bf12d8b2bc13685241657360f722a8cfe94c953524e3f\", \"sha256\": \"7b038bc141bd6d251a7bf12d8b2bc13685241657360f722a8cfe94c953524e3f\", \"bytes\": 1323168, \"free\": 2571075584}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05/ambit-worker-profiles-isc-s2b-scoped-s2b-05-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/6a465affc24463bd35a8df54fa3c71e137dcd3a5e361aedc8fbefcb020e11c69-6cb3f41a50c7440b66b01448f27606e003378e51c31fd272fdb3511cae5013db\", \"sha256\": \"6cb3f41a50c7440b66b01448f27606e003378e51c31fd272fdb3511cae5013db\", \"bytes\": 1318464, \"free\": 2572390400}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03/ambit-worker-profiles-isc-s2b-scoped-s2b-03-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/145c1145175ee480aa230cccc03bb46d03d798077bc4b517e8728a24c00c6be0-33b14635bc72b258556e591da691beab121306a0edf3818a62378dfce1e0955f\", \"sha256\": \"33b14635bc72b258556e591da691beab121306a0edf3818a62378dfce1e0955f\", \"bytes\": 1315776, \"free\": 2573705216}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02/ambit-worker-profiles-isc-s2-scoped-s2-02-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/0c103375cab85e9332d5350e4fd06c659ebe747b58b93b402c83d83a5ff53f13-215295726e4e80b4ad6d5eda68da4ef98f01d4375c957843e5c3b1ba0f79d43f\", \"sha256\": \"215295726e4e80b4ad6d5eda68da4ef98f01d4375c957843e5c3b1ba0f79d43f\", \"bytes\": 1315776, \"free\": 2575020032}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04/ambit-worker-profiles-isc-s2b-scoped-s2b-04-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/03db8b37b096f99214b5aa2af593d1be44f421b8d7d67a9eabbb621446776876-95488d326afed11a447e7fac23003fddc2a7718a2eee77a7212d4bfddd866309\", \"sha256\": \"95488d326afed11a447e7fac23003fddc2a7718a2eee77a7212d4bfddd866309\", \"bytes\": 1106784, \"free\": 2576125952}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04/ambit-worker-profiles-isc-s2-scoped-s2-04-cache/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/42d11822158c691eb9bb31ed96e8fc761ee6b22115a8ec70eed0245f43fa9197-e0a484f0f429638ef211338886b97ee32067494c717c13475ad3039316829eb6\", \"sha256\": \"e0a484f0f429638ef211338886b97ee32067494c717c13475ad3039316829eb6\", \"bytes\": 1105440, \"free\": 2577227776}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04/ambit-worker-profiles-isc-s2-scoped-s2-04-members/replay/filesystem/filesystem.raw\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/ad423fb7fa060718e7fde931fd8f7e43260c9167c3d960899f9fd31f7f2893ef-dc3894c244f38fe7c9fcdb9217e431e7ceef6970426024a5f5aa0b3f8bbcd736\", \"sha256\": \"dc3894c244f38fe7c9fcdb9217e431e7ceef6970426024a5f5aa0b3f8bbcd736\", \"bytes\": 1077888, \"free\": 2578305024}",
+        "after 2578305024"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  21:32:26 +0100 (0:00:00.026)       0:00:11.920 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 11.36s
+command ----------------------------------------------------------------- 0.51s
+debug ------------------------------------------------------------------- 0.03s
+assert ------------------------------------------------------------------ 0.02s
