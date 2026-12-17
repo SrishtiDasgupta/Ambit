@@ -1,0 +1,37 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'rq4-steps07-storage'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          {{ lookup('file',playbook_dir+'/../../../delegation_suite/final/storage_rotation.py') | replace("if __name__=='__main__':main()", "") }}
+
+          if HOST != 'white-lion-login' or subprocess.check_output(['squeue','-h','-p','ambit']).strip():
+              raise ValueError('host or queue mismatch')
+          if any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json')):
+              raise ValueError('capture active')
+          dest = SHARED / HOST / 'closed-login-qualification'
+          for directory in (SHARED,SHARED/HOST,dest): private(directory)
+          start = shutil.disk_usage('/var/lib/ambit').free
+          print('before',start)
+          subprocess.run(['apt-get','clean'],check=True)
+          closed_installations = [Path('/var/tmp/ambit-e2e-closed')]
+          for path in sorted(Path('/var/tmp').iterdir()):
+              if not path.name.startswith(('isc-campaign-shell-', 'scope-ambit-worker-profiles-isc-', 'ambit-worker-profiles-isc-')):
+                  continue
+              if path.is_symlink() or not path.is_dir() or path.stat().st_uid: continue
+              proof=path/'qualification.json'
+              if proof.is_file() and not proof.is_symlink() and proof.stat().st_uid==0 and json.loads(proof.read_bytes()):
+                  closed_installations.append(path)
+          for path in closed_installations:
+              if shutil.disk_usage('/var/lib/ambit').free > 4500000000: break
+              transfer(path,dest/path.name)
+          print('after',shutil.disk_usage('/var/lib/ambit').free)
+      register: cleanup
+    - debug: var=cleanup.stdout_lines
