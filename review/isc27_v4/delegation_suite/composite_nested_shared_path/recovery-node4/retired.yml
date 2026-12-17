@@ -1,0 +1,44 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'composite-rep4-storage'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          {{ lookup('file',playbook_dir+'/../../final/storage_rotation.py') | replace("if __name__=='__main__':main()", "") }}
+          if HOST != 'white-lion-node4' or subprocess.check_output(['squeue','-h','-p','ambit']).strip():
+              raise ValueError('host or queue mismatch')
+          if any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json')):
+              raise ValueError('active observer')
+          free=lambda:shutil.disk_usage('/var/lib/ambit').free
+          print('before',free(),flush=True)
+          subprocess.run(['apt-get','clean'],check=True)
+          dest=SHARED/HOST/'composite-closed-replay-custody'
+          for directory in (SHARED,SHARED/HOST,dest): private(directory)
+          # This directory is the site's retired-run store. Preserve it as a directly
+          # accessible copy if the remote filesystem represents all source metadata.
+          retired=Path('/var/tmp/ambit-e2e-closed')
+          if retired.is_dir() and not retired.is_symlink():
+              try: transfer(retired,dest/'retired-e2e')
+              except subprocess.CalledProcessError as e: print('copy refused', e, flush=True)
+          # Only retire per-trial observer builds linked to a completed worker stage.
+          plugstack=Path('/etc/slurm/plugstack.conf').read_text()
+          for stage in sorted(Path('/var/tmp').glob('isc-campaign-shell-*')):
+              if free()>=2800000000: break
+              q=stage/'qualification.json'
+              if not q.is_file() or q.stat().st_uid or q.is_symlink():continue
+              evidence=json.loads(q.read_bytes())
+              if evidence.get('host')!=HOST or evidence.get('restored_idle_hook') is not True:continue
+              release=release_for(stage,BASE,plugstack)
+              if release is not None:
+                  try: transfer(release,dest/('release-'+release.name))
+                  except subprocess.CalledProcessError as e: print('copy refused',e,flush=True)
+          print('after',free(),flush=True)
+      register: cleanup
+    - debug: var=cleanup.stdout_lines
