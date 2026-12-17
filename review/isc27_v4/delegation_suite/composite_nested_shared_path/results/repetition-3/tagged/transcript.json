@@ -1,0 +1,14 @@
+{
+  "suite-65503fef33ec444a9483369aaba5bb59": [
+    "( export SUITE_CALL_TOKEN=5da5b6383dd16a728c7bb4b4bab924d259e0d65ac25e980f; T=41a94440142dd01d543e7027ee80e281ec16fada89b0b8ff; _tag_cli() { /usr/bin/python3 -I -B \"$SUITE_COMMENT_WRAPPER\" \"$1\" \"$T\" \"${@:2}\"; }; sbatch() { _tag_cli sbatch \"$@\"; }; srun() { _tag_cli srun \"$@\"; }; salloc() { _tag_cli salloc \"$@\"; }; set -eu; cd /nfshome/ambit-projects/suite-1797530805227839000-composite; sbatch workflow.sh )",
+    "Submitted batch job 17376"
+  ],
+  "suite-a3766234334946d3a87f344115da4f6f": [
+    "( export SUITE_CALL_TOKEN=ff478a1055e4ae3c7d414088f3c8cc9bb733052aa48b4883; T=ba6acb1aded9762a157d1ad3676a3269c5703453decabe8e; _tag_cli() { /usr/bin/python3 -I -B \"$SUITE_COMMENT_WRAPPER\" \"$1\" \"$T\" \"${@:2}\"; }; sbatch() { _tag_cli sbatch \"$@\"; }; srun() { _tag_cli srun \"$@\"; }; salloc() { _tag_cli salloc \"$@\"; }; set -eu; cd /nfshome/ambit-projects/suite-1797530805227839000-composite; sbatch --wait -w white-lion-node1 prod.sh 1.0 && sh wait-file.sh nested-complete.ack )",
+    "Submitted batch job 17377"
+  ],
+  "suite-4ff7cfd619d44a77a742d7e9a5226fde": [
+    "( export SUITE_CALL_TOKEN=97f3011f12f1b577ed46a29f106dd68fcbc70d36a79655cd; T=66531da017b781be89b8386dcab1519dcbc964234d6f97c3; _tag_cli() { /usr/bin/python3 -I -B \"$SUITE_COMMENT_WRAPPER\" \"$1\" \"$T\" \"${@:2}\"; }; sbatch() { _tag_cli sbatch \"$@\"; }; srun() { _tag_cli srun \"$@\"; }; salloc() { _tag_cli salloc \"$@\"; }; set -eu; cd /nfshome/ambit-projects/suite-1797530805227839000-composite; sbatch --wait -w white-lion-node2 analyse.sh )",
+    "Submitted batch job 17379"
+  ]
+}

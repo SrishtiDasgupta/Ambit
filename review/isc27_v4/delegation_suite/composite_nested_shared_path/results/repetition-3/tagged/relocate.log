@@ -1,0 +1,132 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [Relocate verified closed trial installations and login copies] ***********
+Thursday 17 December 2026  19:07:00 +0100 (0:00:00.006)       0:00:00.006 ***** 
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  19:07:20 +0100 (0:00:20.132)       0:00:20.138 ***** 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/926c6ded18a33415f2f29ed53e6365a6d391215223571077f9a9070c4ea62e85\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/release-926c6ded18a33415f2f29ed53e6365a6d391215223571077f9a9070c4ea62e85\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 3747672064}",
+        "{\"source\": \"/var/lib/ambit/isc-campaign-shell-f23e2e1797530144843878000\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/spool-isc-campaign-shell-f23e2e1797530144843878000\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 3747987456}",
+        "{\"source\": \"/var/tmp/isc-campaign-shell-f23e2e1797530144843878000\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/isc-campaign-shell-f23e2e1797530144843878000\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 3779575808}",
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/064bf9afc34fe7faa53a61bd1920b4bc31522f9fdb765077db1f4bfdf83827fe\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/release-064bf9afc34fe7faa53a61bd1920b4bc31522f9fdb765077db1f4bfdf83827fe\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 2582061056}",
+        "[\"isc-campaign-shell-f23e2e1797530144843878000\"]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/faf1cfea6e73222a63f71c88cb04889539a1c4eb19b2b3ddfd30f3e4bd0b2ebc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/release-faf1cfea6e73222a63f71c88cb04889539a1c4eb19b2b3ddfd30f3e4bd0b2ebc\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 2894823424}",
+        "[\"isc-campaign-shell-f23e2e1797530144843878000\"]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/74876cc40fea7cc099f42842333467149d0a504ee285c6d300526594e7ddb9b4\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node3/release-74876cc40fea7cc099f42842333467149d0a504ee285c6d300526594e7ddb9b4\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 4450004992}",
+        "[\"isc-campaign-shell-f23e2e1797530144843878000\"]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/9e0bd00b23d11fff5caf00b063292d61695558081e752ea4dc55ff4fc045b54e\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node4/release-9e0bd00b23d11fff5caf00b063292d61695558081e752ea4dc55ff4fc045b54e\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 2489311232}",
+        "[\"isc-campaign-shell-f23e2e1797530144843878000\"]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Thursday 17 December 2026  19:07:20 +0100 (0:00:00.046)       0:00:20.185 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  19:07:20 +0100 (0:00:00.052)       0:00:20.237 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  19:07:20 +0100 (0:00:00.032)       0:00:20.269 ***** 
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node1]
+
+TASK [Hash the transferred archive independently on login] *********************
+Thursday 17 December 2026  19:07:21 +0100 (0:00:01.327)       0:00:21.597 ***** 
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node1/isc-campaign-shell-f23e2e1797530144843878000-staging.tar', 'sha256': '9e897b7e8862cd6e53e1993436af7ee75a73c9babc18d06af9d45ff17ea741fd'})
+changed: [white-lion-node4 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node4/isc-campaign-shell-f23e2e1797530144843878000-staging.tar', 'sha256': '22dd04c10e87a76e868212df43727569200e47e9b35421cfc2deea961d85e5b4'})
+changed: [white-lion-node3 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node3/isc-campaign-shell-f23e2e1797530144843878000-staging.tar', 'sha256': '9d8d8a338193ca62140411a672dc75edb42c8e87c1037bdc72fa0f1ea63b946c'})
+changed: [white-lion-node2 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node2/isc-campaign-shell-f23e2e1797530144843878000-staging.tar', 'sha256': '8a8a9c66144873779a2f3027ca8e1e55c29f6fafa6825c82134626a65b9bda66'})
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node1/isc-campaign-shell-f23e2e1797530144843878000-spool.tar', 'sha256': '6352c370f8bfb4f8f11ade0d109650241fb16a03ce2ca3018542d42f40168c6d'})
+changed: [white-lion-node2 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)] => (item={'path': '/nfshome/ambit-worker-custody/white-lion-node2/isc-campaign-shell-f23e2e1797530144843878000-spool.tar', 'sha256': '6a846231e110e1ff1207e62336c17f7dac81c3036cc02f49aa28e10e78c1ffe7'})
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  19:07:23 +0100 (0:00:01.207)       0:00:22.804 ***** 
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  19:07:23 +0100 (0:00:00.947)       0:00:23.752 ***** 
+ok: [white-lion-node1] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"staging\", \"bytes\": 15626240}, {\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"spool\", \"bytes\": 548864}]"
+}
+ok: [white-lion-node2] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"staging\", \"bytes\": 13447168}, {\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"spool\", \"bytes\": 188416}]"
+}
+ok: [white-lion-node3] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"staging\", \"bytes\": 12640256}]"
+}
+ok: [white-lion-node4] => {
+    "removed.stdout": "[{\"tag\": \"isc-campaign-shell-f23e2e1797530144843878000\", \"kind\": \"staging\", \"bytes\": 12652544}]"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=8    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=8    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=8    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=8    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  19:07:24 +0100 (0:00:00.045)       0:00:23.798 ***** 
+=============================================================================== 
+Relocate verified closed trial installations and login copies ---------- 20.13s
+command ----------------------------------------------------------------- 1.33s
+Hash the transferred archive independently on login --------------------- 1.21s
+command ----------------------------------------------------------------- 0.95s
+set_fact ---------------------------------------------------------------- 0.05s
+debug ------------------------------------------------------------------- 0.05s
+debug ------------------------------------------------------------------- 0.05s
+assert ------------------------------------------------------------------ 0.03s
