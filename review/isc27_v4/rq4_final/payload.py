@@ -1,4 +1,5 @@
 """Measured worker payload. All preparation precedes the monotonic timer."""
+from cpu_record import counters, snapshot
 import hashlib
 import json
 import os
@@ -26,6 +27,8 @@ def main(workload):
         if subprocess.check_output(["findmnt", "-no", "FSTYPE", "-T", target], text=True).strip() not in ("nfs", "nfs4"):
             raise ValueError("open target outside NFS")
         opens(1000)
+    tag = "f23e2e" + base.name.split("-")[-2]
+    before = snapshot(tag, job)
     started = time.monotonic_ns()
     if workload == "lammps":
         subprocess.run(["srun", "--mpi=pmi2", "-n8", "/opt/site/lammps/bin/lmp", "-in", "trajectory.in"], check=True)
@@ -37,10 +40,11 @@ def main(workload):
     else:
         raise ValueError(workload)
     elapsed = time.monotonic_ns() - started
+    cpu = counters(before, snapshot(tag, job))
     if workload == "lammps":
         if not all(Path(f).stat().st_size for f in ("final.restart", "final.data")):
             raise ValueError("missing LAMMPS output")
-    (base / "timing.json").write_text(json.dumps(dict(job=job, workload=workload, wall_ns=elapsed,
+    (base / "timing.json").write_text(json.dumps(dict(job=job, workload=workload, wall_ns=elapsed, cpu=cpu,
         host=os.uname().nodename, timed_opens=1_000_000 if workload == "opens" else None)))
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ def build(tag,label):
             if item.filename!='entry.py':
                 out.writestr(item,src.read(item))
         out.write(HERE/'burst_entry.py','entry.py')
+        out.write(HERE/'cpu_record.py','cpu_record.py')
         out.write(HERE/'burst.py','burst.py')
         out.write(REPO/'src/ambit/isc_hermes_login_burst.py','burst_mix.py')
     updated.replace(target)

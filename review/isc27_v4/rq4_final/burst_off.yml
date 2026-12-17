@@ -6,6 +6,7 @@
   tasks:
     - assert: {that: ["label is match('^suite-rq4-[0-9]+-g$')"]}
     - file: {path: '{{ shared }}',state: directory,owner: user_srishti,mode: '0700'}
+    - copy: {src: cpu_record.py,dest: '{{ shared }}/cpu_record.py',mode: '0444'}
     - copy: {src: burst.py,dest: '{{ shared }}/burst.py',mode: '0444'}
     - copy: {src: ../../../src/ambit/isc_hermes_login_burst.py,dest: '{{ shared }}/burst_mix.py',mode: '0444'}
     - shell: |
