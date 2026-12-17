@@ -1,0 +1,191 @@
+[
+  {
+    "record": "enroll",
+    "trial": "isc-campaign-shell-f23e2e1797524988517164000",
+    "pid": 2986916,
+    "start_ticks": 250296967,
+    "uid": 39200065,
+    "host": "white-lion-login",
+    "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "runtime_sha256": "b9128fe43e6c043b07e58f05d71c404a34095d04c4219d573bdede3225df37fc"
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502989299605965,
+    "event": {
+      "kind": "dispatch",
+      "call": "suite-b9bd8bc20bbb44d8a0c47e638376935e",
+      "request": "scripted-controls",
+      "boot_ns": 2502989298363371,
+      "tool": "terminal",
+      "args_sha256": "dd34a291b6d5510403631de5853641c0b776d282199a8bc48b0da7c6ed27e1bf",
+      "background": false,
+      "seq": 1
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502990692242787,
+    "event": {
+      "kind": "executor",
+      "call": "suite-b9bd8bc20bbb44d8a0c47e638376935e",
+      "request": "scripted-controls",
+      "boot_ns": 2502990691543869,
+      "pid": 2987021,
+      "begin": 2502990401808004,
+      "role": "session_init",
+      "session": null,
+      "seq": 2
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502991218499460,
+    "event": {
+      "kind": "executor",
+      "call": "suite-b9bd8bc20bbb44d8a0c47e638376935e",
+      "request": "scripted-controls",
+      "boot_ns": 2502991217780619,
+      "pid": 2987059,
+      "begin": 2502991178572886,
+      "role": "foreground",
+      "session": null,
+      "seq": 3
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502991406456792,
+    "event": {
+      "kind": "hermes-return",
+      "call": "suite-b9bd8bc20bbb44d8a0c47e638376935e",
+      "request": "scripted-controls",
+      "boot_ns": 2502991405747043,
+      "code": 0,
+      "status": null,
+      "sessions": [],
+      "seq": 4
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502991520944493,
+    "event": {
+      "kind": "dispatch",
+      "call": "suite-954323e18f7d44c39bf058237648c48a",
+      "request": "scripted-controls",
+      "boot_ns": 2502991520236376,
+      "tool": "terminal",
+      "args_sha256": "838b1492782d5ba2c7c19c896bb58133026153ff0f9a07293080a7f799be07ef",
+      "background": false,
+      "seq": 5
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2502991635765655,
+    "event": {
+      "kind": "executor",
+      "call": "suite-954323e18f7d44c39bf058237648c48a",
+      "request": "scripted-controls",
+      "boot_ns": 2502991635151852,
+      "pid": 2987072,
+      "begin": 2502991594264315,
+      "role": "foreground",
+      "session": null,
+      "seq": 6
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2503082010834169,
+    "event": {
+      "kind": "hermes-return",
+      "call": "suite-954323e18f7d44c39bf058237648c48a",
+      "request": "scripted-controls",
+      "boot_ns": 2503082004794964,
+      "code": 0,
+      "status": null,
+      "sessions": [],
+      "seq": 7
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2503082086363577,
+    "event": {
+      "kind": "dispatch",
+      "call": "suite-2a9a038a492a43b8974678b27db9874d",
+      "request": "scripted-controls",
+      "boot_ns": 2503082085486531,
+      "tool": "terminal",
+      "args_sha256": "d36c3e7ea83e3c82bb9c6696f4983ea92affe21620a7eae5f81a7608d24aab48",
+      "background": false,
+      "seq": 8
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2503082202732771,
+    "event": {
+      "kind": "executor",
+      "call": "suite-2a9a038a492a43b8974678b27db9874d",
+      "request": "scripted-controls",
+      "boot_ns": 2503082202059802,
+      "pid": 2987270,
+      "begin": 2503082151890362,
+      "role": "foreground",
+      "session": null,
+      "seq": 9
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2503124480120129,
+    "event": {
+      "kind": "hermes-return",
+      "call": "suite-2a9a038a492a43b8974678b27db9874d",
+      "request": "scripted-controls",
+      "boot_ns": 2503124479265045,
+      "code": 0,
+      "status": null,
+      "sessions": [],
+      "seq": 10
+    }
+  },
+  {
+    "record": "event",
+    "sender_pid": 2986916,
+    "sender_uid": 39200065,
+    "received_ns": 2503124744263835,
+    "event": {
+      "kind": "finish",
+      "seq": 11
+    }
+  },
+  {
+    "record": "closed",
+    "controller_rc": 0,
+    "complete": true
+  }
+]
