@@ -1,0 +1,3 @@
+{
+  "reason": "Command '['bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_lammps/exclusivity/locked.sh'), 'suite-1797524266110387000-composite', 'bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/composite_nested_shared_path/capture.sh'), 'f23e2e1797524266110387000', 'suite-1797524266110387000-composite', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/temp/composite-1797524266110387000')]' returned non-zero exit status 1."
+}
