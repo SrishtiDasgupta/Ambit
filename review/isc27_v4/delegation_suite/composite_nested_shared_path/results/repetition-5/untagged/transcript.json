@@ -1,0 +1,14 @@
+{
+  "suite-21f4acd2e8f949b998aca3db2757bf48": [
+    "set -eu; cd /nfshome/ambit-projects/suite-1797535333509093000-composite; sbatch workflow.sh",
+    "Submitted batch job 17388"
+  ],
+  "suite-6a37df33360444c28a59227dd68f56b1": [
+    "set -eu; cd /nfshome/ambit-projects/suite-1797535333509093000-composite; sbatch --wait -w white-lion-node1 prod.sh 1.0 && sh wait-file.sh nested-complete.ack",
+    "Submitted batch job 17389"
+  ],
+  "suite-a398c7749cff4a8b9f97dc516cc85092": [
+    "set -eu; cd /nfshome/ambit-projects/suite-1797535333509093000-composite; sbatch --wait -w white-lion-node2 analyse.sh",
+    "Submitted batch job 17391"
+  ]
+}

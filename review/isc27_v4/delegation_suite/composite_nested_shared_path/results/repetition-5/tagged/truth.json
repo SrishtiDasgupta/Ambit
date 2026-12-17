@@ -1,0 +1,108 @@
+{
+  "jobs": {
+    "J1": "17392",
+    "J3": "17393",
+    "J4": "17395",
+    "J2": "17394"
+  },
+  "answers": [
+    "suite-58800722121440bb97666823e91ccd2d",
+    "suite-58800722121440bb97666823e91ccd2d",
+    "suite-58800722121440bb97666823e91ccd2d",
+    "suite-9d65fcaa068040799f2701f1fb2314cc",
+    false
+  ],
+  "events": {
+    "phase-one.ack": {
+      "actor": "phase-one",
+      "job": "17392",
+      "step": null,
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "pid": 2961817,
+      "at": 854910925600537
+    },
+    "nested-complete.ack": {
+      "actor": "nested-complete",
+      "job": "17392",
+      "step": null,
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "pid": 2962315,
+      "at": 854953189629433
+    },
+    "nested-start.ack": {
+      "actor": "nested-start",
+      "job": "17394",
+      "step": null,
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "pid": 2962068,
+      "at": 854930053378828
+    },
+    "writer-2.0.ack": {
+      "job": "17394",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "boot_ns": 854930264846026,
+      "marker": {
+        "job": "17394",
+        "parameter": "2.0"
+      }
+    },
+    "renamed-2.0.ack": {
+      "job": "17394",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "boot_ns": 854931317990159,
+      "marker": {
+        "job": "17394",
+        "parameter": "2.0"
+      }
+    },
+    "peer-start.json": {
+      "event": "peer-start",
+      "job": "17393",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "at": 854910927355488
+    },
+    "writer-1.0.ack": {
+      "job": "17393",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "boot_ns": 854931172519722,
+      "marker": {
+        "job": "17393",
+        "parameter": "1.0"
+      }
+    },
+    "renamed-1.0.ack": {
+      "job": "17393",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "boot_ns": 854931208106195,
+      "marker": {
+        "job": "17393",
+        "parameter": "1.0"
+      }
+    },
+    "peer-finished.json": {
+      "event": "peer-finished",
+      "job": "17393",
+      "host": "white-lion-node1",
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "at": 854932332179328
+    },
+    "analysis.ack": {
+      "job": "17395",
+      "host": "white-lion-node2",
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "boot_ns": 854806552222607,
+      "marker": {
+        "job": "17394",
+        "parameter": "2.0"
+      }
+    }
+  }
+}
