@@ -1,5 +1,8 @@
 #!/bin/bash
 set -euo pipefail
+export ANSIBLE_SSH_ARGS='-o ControlMaster=auto -o ControlPersist=30s -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o ConnectTimeout=10'
+export ANSIBLE_SSH_CONTROL_PATH_DIR
+ANSIBLE_SSH_CONTROL_PATH_DIR=$(mktemp -d /tmp/ambit-rq4-XXXXXX)
 here=$(cd "$(dirname "$0")" && pwd)
 suite="$here/../delegation_suite/final"
 base="$here/../stage_campaign/final_freeze"
@@ -13,7 +16,9 @@ args=(-e "campaign_reader_root=/nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f
 run() {
     local phase=$1 limit=$2
     shift 2
-    AMBIT_ANSIBLE_LIMIT=$limit ./deploy/ansible/run_white_lion_ansible.sh "$@" "${args[@]}" > "$output/$phase.log" 2>&1
+    local task_timeout=${ANSIBLE_TASK_TIMEOUT:-0}
+    case "$phase" in enable|restore) task_timeout=90 ;; esac
+    ANSIBLE_TASK_TIMEOUT="$task_timeout" AMBIT_ANSIBLE_LIMIT=$limit ./deploy/ansible/run_white_lion_ansible.sh "$@" "${args[@]}" > "$output/$phase.log" 2>&1
 }
 run rotate "$hosts" "$suite/rotate.yml"
 run storage head:login:compute "$suite/storage.yml"

@@ -1,0 +1,25 @@
+- hosts: head:login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    interrupted: f23e2e1797464744342922000
+    before: "{{ lookup('file', playbook_dir + '/../../../temp/isc-f23-prolog/' + interrupted + '-enable-' + inventory_hostname + '.json') | from_json }}"
+  tasks:
+    - assert:
+        that:
+          - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+          - before.host == inventory_hostname
+    - stat: {path: '{{ before.path }}',checksum_algorithm: sha256}
+      register: current
+    - assert: {that: ['current.stat.checksum == before.sha256']}
+    - command: scontrol show config
+      register: live
+      changed_when: false
+      when: inventory_hostname == 'white-lion-mgmt'
+    - assert:
+        that:
+          - interrupted not in live.stdout
+          - item in live.stdout_lines
+      loop: "{{ lookup('file', playbook_dir + '/../../../temp/isc-f23-prolog/' + interrupted + '-enable-scheduler.txt').splitlines() | select('match','^(Prolog|Epilog|SLURM_VERSION)') | list }}"
+      when: inventory_hostname == 'white-lion-mgmt'

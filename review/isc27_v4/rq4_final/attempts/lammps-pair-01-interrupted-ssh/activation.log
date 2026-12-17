@@ -1,0 +1,557 @@
+
+PLAY [Manage the isolated AMBIT Slurm prolog canary through White Lion inventory] ***
+
+TASK [ansible.builtin.assert] **************************************************
+Thursday 17 December 2026  00:47:06 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Read local prerequisites and save the original config only for activation] ***
+Thursday 17 December 2026  00:47:06 +0100 (0:00:00.134)       0:00:00.142 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node4]
+ok: [white-lion-node-small]
+ok: [white-lion-node5]
+ok: [white-lion-mgmt]
+ok: [white-lion-node8]
+ok: [white-lion-node6]
+ok: [white-lion-node10]
+ok: [white-lion-node7]
+ok: [white-lion-node9]
+ok: [white-lion-node11]
+ok: [white-lion-node12]
+ok: [white-lion-node13]
+ok: [white-lion-node15]
+ok: [white-lion-node14]
+ok: [white-lion-node16]
+
+TASK [Read the queue and effective scheduler configuration] ********************
+Thursday 17 December 2026  00:47:10 +0100 (0:00:03.811)       0:00:03.953 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+ok: [white-lion-mgmt]
+
+TASK [ansible.builtin.copy] ****************************************************
+Thursday 17 December 2026  00:47:11 +0100 (0:00:00.592)       0:00:04.545 ***** 
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-mgmt -> localhost]
+changed: [white-lion-node-small -> localhost]
+changed: [white-lion-node5 -> localhost]
+changed: [white-lion-login -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node2 -> localhost]
+changed: [white-lion-node9 -> localhost]
+changed: [white-lion-node8 -> localhost]
+changed: [white-lion-node7 -> localhost]
+changed: [white-lion-node12 -> localhost]
+changed: [white-lion-node6 -> localhost]
+changed: [white-lion-node11 -> localhost]
+changed: [white-lion-node10 -> localhost]
+changed: [white-lion-node13 -> localhost]
+changed: [white-lion-node14 -> localhost]
+changed: [white-lion-node15 -> localhost]
+changed: [white-lion-node16 -> localhost]
+
+TASK [ansible.builtin.copy] ****************************************************
+Thursday 17 December 2026  00:47:15 +0100 (0:00:04.393)       0:00:08.939 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+changed: [white-lion-mgmt -> localhost]
+
+TASK [Pin jobs that predate a name-independent window] *************************
+Thursday 17 December 2026  00:47:16 +0100 (0:00:00.716)       0:00:09.655 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node-small]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+skipping: [white-lion-node5]
+skipping: [white-lion-node6]
+skipping: [white-lion-node7]
+skipping: [white-lion-node8]
+skipping: [white-lion-node9]
+skipping: [white-lion-node10]
+skipping: [white-lion-node11]
+skipping: [white-lion-node12]
+skipping: [white-lion-node13]
+skipping: [white-lion-node14]
+skipping: [white-lion-node15]
+skipping: [white-lion-node16]
+ok: [white-lion-mgmt]
+
+TASK [Preserve existing site prolog and job activity] **************************
+Thursday 17 December 2026  00:47:16 +0100 (0:00:00.541)       0:00:10.197 ***** 
+ok: [white-lion-mgmt] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node-small] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node6] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node7] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node8] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node9] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node10] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node11] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node12] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node13] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node14] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node15] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node16] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.file] ****************************************************
+Thursday 17 December 2026  00:47:16 +0100 (0:00:00.175)       0:00:10.372 ***** 
+changed: [white-lion-node-small] => (item=)
+changed: [white-lion-mgmt] => (item=)
+changed: [white-lion-node1] => (item=)
+changed: [white-lion-node2] => (item=)
+changed: [white-lion-node3] => (item=)
+changed: [white-lion-login] => (item=)
+changed: [white-lion-node5] => (item=)
+changed: [white-lion-node4] => (item=)
+changed: [white-lion-node-small] => (item=/requests)
+changed: [white-lion-node2] => (item=/requests)
+changed: [white-lion-login] => (item=/requests)
+changed: [white-lion-mgmt] => (item=/requests)
+changed: [white-lion-node-small] => (item=/ready)
+changed: [white-lion-node1] => (item=/requests)
+changed: [white-lion-node5] => (item=/requests)
+changed: [white-lion-node3] => (item=/requests)
+changed: [white-lion-node2] => (item=/ready)
+changed: [white-lion-node4] => (item=/requests)
+changed: [white-lion-login] => (item=/ready)
+changed: [white-lion-node-small] => (item=/receipts)
+changed: [white-lion-mgmt] => (item=/ready)
+changed: [white-lion-node3] => (item=/ready)
+changed: [white-lion-node5] => (item=/ready)
+changed: [white-lion-node1] => (item=/ready)
+changed: [white-lion-node2] => (item=/receipts)
+changed: [white-lion-mgmt] => (item=/receipts)
+changed: [white-lion-node6] => (item=)
+changed: [white-lion-node4] => (item=/ready)
+changed: [white-lion-login] => (item=/receipts)
+changed: [white-lion-node3] => (item=/receipts)
+changed: [white-lion-node5] => (item=/receipts)
+changed: [white-lion-node7] => (item=)
+changed: [white-lion-node1] => (item=/receipts)
+changed: [white-lion-node6] => (item=/requests)
+changed: [white-lion-node8] => (item=)
+changed: [white-lion-node11] => (item=)
+changed: [white-lion-node10] => (item=)
+changed: [white-lion-node9] => (item=)
+changed: [white-lion-node7] => (item=/requests)
+changed: [white-lion-node4] => (item=/receipts)
+changed: [white-lion-node12] => (item=)
+changed: [white-lion-node8] => (item=/requests)
+changed: [white-lion-node6] => (item=/ready)
+changed: [white-lion-node11] => (item=/requests)
+changed: [white-lion-node9] => (item=/requests)
+changed: [white-lion-node7] => (item=/ready)
+changed: [white-lion-node10] => (item=/requests)
+changed: [white-lion-node12] => (item=/requests)
+changed: [white-lion-node13] => (item=)
+changed: [white-lion-node8] => (item=/ready)
+changed: [white-lion-node6] => (item=/receipts)
+changed: [white-lion-node7] => (item=/receipts)
+changed: [white-lion-node11] => (item=/ready)
+changed: [white-lion-node9] => (item=/ready)
+changed: [white-lion-node10] => (item=/ready)
+changed: [white-lion-node8] => (item=/receipts)
+changed: [white-lion-node13] => (item=/requests)
+changed: [white-lion-node12] => (item=/ready)
+changed: [white-lion-node15] => (item=)
+changed: [white-lion-node9] => (item=/receipts)
+changed: [white-lion-node11] => (item=/receipts)
+changed: [white-lion-node14] => (item=)
+changed: [white-lion-node10] => (item=/receipts)
+changed: [white-lion-node13] => (item=/ready)
+changed: [white-lion-node12] => (item=/receipts)
+changed: [white-lion-node16] => (item=)
+changed: [white-lion-node15] => (item=/requests)
+changed: [white-lion-node14] => (item=/requests)
+changed: [white-lion-node13] => (item=/receipts)
+changed: [white-lion-node16] => (item=/requests)
+changed: [white-lion-node15] => (item=/ready)
+changed: [white-lion-node14] => (item=/ready)
+changed: [white-lion-node16] => (item=/ready)
+changed: [white-lion-node15] => (item=/receipts)
+changed: [white-lion-node14] => (item=/receipts)
+changed: [white-lion-node16] => (item=/receipts)
+
+TASK [ansible.builtin.copy] ****************************************************
+Thursday 17 December 2026  00:47:26 +0100 (0:00:09.610)       0:00:19.983 ***** 
+changed: [white-lion-node-small]
+changed: [white-lion-node3]
+changed: [white-lion-mgmt]
+changed: [white-lion-node5]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node8]
+changed: [white-lion-node7]
+changed: [white-lion-node6]
+changed: [white-lion-node9]
+changed: [white-lion-node10]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node13]
+changed: [white-lion-node15]
+changed: [white-lion-node14]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.copy] ****************************************************
+Thursday 17 December 2026  00:47:29 +0100 (0:00:03.023)       0:00:23.007 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node-small]
+changed: [white-lion-mgmt]
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node5]
+changed: [white-lion-node1]
+changed: [white-lion-node4]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node10]
+changed: [white-lion-node6]
+changed: [white-lion-node13]
+changed: [white-lion-node16]
+changed: [white-lion-node14]
+changed: [white-lion-node15]
+
+TASK [ansible.builtin.copy] ****************************************************
+Thursday 17 December 2026  00:47:35 +0100 (0:00:05.827)       0:00:28.834 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node-small]
+changed: [white-lion-mgmt]
+changed: [white-lion-node5]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node6]
+changed: [white-lion-node11]
+changed: [white-lion-node12]
+changed: [white-lion-node7]
+changed: [white-lion-node8]
+changed: [white-lion-node9]
+changed: [white-lion-node10]
+changed: [white-lion-node13]
+changed: [white-lion-node15]
+changed: [white-lion-node14]
+changed: [white-lion-node16]
+
+TASK [ansible.builtin.file] ****************************************************
+Thursday 17 December 2026  00:47:41 +0100 (0:00:05.961)       0:00:34.796 ***** 
+changed: [white-lion-mgmt]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+changed: [white-lion-node5]
+changed: [white-lion-node3]
+changed: [white-lion-node-small]
+changed: [white-lion-node4]
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.30". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node13]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.30\". Make sure this host can be reached over ssh:", "unreachable": true}
+changed: [white-lion-node14]
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.56". Make sure this host can be reached over ssh: muxclient: master hello exchange failed
+Connection closed by UNKNOWN port 65535
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node15]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.56\". Make sure this host can be reached over ssh: muxclient: master hello exchange failed\r\nConnection closed by UNKNOWN port 65535", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.27". Make sure this host can be reached over ssh: muxclient: master hello exchange failed
+Connection closed by UNKNOWN port 65535
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node16]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.27\". Make sure this host can be reached over ssh: muxclient: master hello exchange failed\r\nConnection closed by UNKNOWN port 65535", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.187". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node8]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.187\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.159". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node6]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.159\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.66". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node11]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.66\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.237". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node12]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.237\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.157". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node7]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.157\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.70". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node9]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.70\". Make sure this host can be reached over ssh:", "unreachable": true}
+[ERROR]: Task failed: Data could not be sent to remote host "10.0.1.231". Make sure this host can be reached over ssh:
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_f23_prolog_config.yml:122:11
+
+120             dest: '{{ f23_state }}/prolog.py'
+121             mode: '0400'
+122         - ansible.builtin.file:
+              ^ column 11
+
+fatal: [white-lion-node10]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Data could not be sent to remote host \"10.0.1.231\". Make sure this host can be reached over ssh:", "unreachable": true}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-mgmt            : ok=12   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node-small      : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node1           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node10          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node11          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node12          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node13          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node14          : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node15          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node16          : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node2           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node3           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node4           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node5           : ok=9    changed=6    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node6           : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node7           : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node8           : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node9           : ok=8    changed=5    unreachable=1    failed=0    skipped=3    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  10:22:20 +0100 (9:34:38.987)       9:35:13.784 ***** 
+=============================================================================== 
+ansible.builtin.file ------------------------------------------------- 34478.99s
+ansible.builtin.file ---------------------------------------------------- 9.61s
+ansible.builtin.copy ---------------------------------------------------- 5.96s
+ansible.builtin.copy ---------------------------------------------------- 5.83s
+ansible.builtin.copy ---------------------------------------------------- 4.39s
+Read local prerequisites and save the original config only for activation --- 3.81s
+ansible.builtin.copy ---------------------------------------------------- 3.02s
+ansible.builtin.copy ---------------------------------------------------- 0.72s
+Read the queue and effective scheduler configuration -------------------- 0.59s
+Pin jobs that predate a name-independent window ------------------------- 0.54s
+Preserve existing site prolog and job activity -------------------------- 0.18s
+ansible.builtin.assert -------------------------------------------------- 0.13s
