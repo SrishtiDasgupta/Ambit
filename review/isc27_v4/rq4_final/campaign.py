@@ -17,12 +17,12 @@ def publish(folder, message):
     run('git','commit','--only','-m',message,'--',folder)
     run('git','push','private','HEAD:isc27-v4-scenarios')
 
-def worker_pairs():
+def worker_pairs(workloads=None):
     run('shasum','-a','256','-c',HERE/'design.sha256')
     run('shasum','-a','256','-c',HERE/'worker-runner.sha256')
     plan=json.loads((HERE/'assignment.json').read_bytes())
-    for workload in ('lammps','opens','steps'):
-        for index,order in enumerate(plan['pairs'][workload],1):
+    for workload, orders in (workloads if workloads is not None else {k: plan['pairs'][k] for k in ('lammps','opens','steps')}).items():
+        for index,order in enumerate(orders,1):
             package=HERE/'results'/workload/f'pair-{index:02}'
             if package.exists():
                 for mode in order:

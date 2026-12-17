@@ -77,7 +77,23 @@ def snapshot(tag, job=None):
                                   affinity=sorted(os.sched_getaffinity(pid)))
         except (OSError,ValueError) as exc:
             errors.append(str(exc))
-    return dict(clock="monotonic_ns", start_ns=start,end_ns=time.monotonic_ns(),
+    # Enumerate the entire scope, including descendants unrelated to the operator.
+    scopes = {}
+    for group_name in {p["cgroup"] for p in rows.values()}:
+        root = CG / group_name.lstrip("/")
+        members = {}
+        complete = True
+        try:
+            for procs in [root / "cgroup.procs", *root.glob("**/*/cgroup.procs")]:
+                for pid in procs.read_text().split():
+                    data = rows.get(pid)
+                    current = stat(pid)["start_ticks"]
+                    members[pid] = dict(tracked=bool(data and current == data["start_ticks"]),
+                                        start_ticks=current, comm=(PROC/pid/"comm").read_text().strip())
+        except (OSError,ValueError):
+            complete = False
+        scopes[group_name] = dict(complete=complete,members=members)
+    return dict(scope_members=scopes,clock="monotonic_ns", start_ns=start,end_ns=time.monotonic_ns(),
                 workload_cgroup=workload_group,groups=groups,processes=rows,
                 ticks_per_second=os.sysconf("SC_CLK_TCK"),errors=errors)
 

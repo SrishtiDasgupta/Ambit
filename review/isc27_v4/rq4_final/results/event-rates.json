@@ -1,0 +1,4296 @@
+{
+  "summary": {
+    "natural": {
+      "jobs": 44,
+      "excluded": 3,
+      "rates": {
+        "file": {
+          "median": 39.78015733032312,
+          "max": 643.25
+        },
+        "process": {
+          "median": 2.380952380952381,
+          "max": 45.7
+        },
+        "network": {
+          "median": 0.6603994122361742,
+          "max": 13.181818181818182
+        }
+      }
+    },
+    "suite": {
+      "jobs": 130,
+      "excluded": 5,
+      "rates": {
+        "file": {
+          "median": 21.25,
+          "max": 105.3529411764706
+        },
+        "process": {
+          "median": 1.9444444444444444,
+          "max": 4.176470588235294
+        },
+        "network": {
+          "median": 0.4444444444444444,
+          "max": 9.529411764705882
+        }
+      }
+    }
+  },
+  "jobs": [
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-101",
+      "job": "16975",
+      "seconds": 358,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "df894ddc6d15ab36c9ab967426b0a3bfe1e86222bf295b6b7e28a546e8afce88"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 219,
+        "process": 851,
+        "filesystem": 14698
+      },
+      "rates": {
+        "file": 41.055865921787706,
+        "process": 2.5754189944134076,
+        "network": 0.611731843575419
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-101",
+      "job": "16976",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "4d022e5e3e925a26f4514a90bcc276d24e621e284a4decd6e80b1605f59e11d3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 17,
+        "process": 43,
+        "filesystem": 1204
+      },
+      "rates": {
+        "file": 57.333333333333336,
+        "process": 2.3333333333333335,
+        "network": 0.8095238095238095
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-101",
+      "job": "16977",
+      "seconds": 23,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "4d022e5e3e925a26f4514a90bcc276d24e621e284a4decd6e80b1605f59e11d3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 2,
+        "network-connect": 137,
+        "process": 51,
+        "filesystem": 1772
+      },
+      "rates": {
+        "file": 77.04347826086956,
+        "process": 2.3043478260869565,
+        "network": 5.956521739130435
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-102",
+      "job": "16978",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "9742523f679dd5484da8a67a6dd59ccb4b978d848aad62e094ab8c580b267e65",
+        "2f173cfcc2eddca405b98645d136785d8d46e140a3c91ea8a43356a4e5f1f534"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 9,
+        "network-connect": 23,
+        "process": 66,
+        "filesystem": 1474
+      },
+      "rates": {
+        "file": 70.19047619047619,
+        "process": 3.5714285714285716,
+        "network": 1.0952380952380953
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-102",
+      "job": "16979",
+      "seconds": 373,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "9742523f679dd5484da8a67a6dd59ccb4b978d848aad62e094ab8c580b267e65",
+        "2f173cfcc2eddca405b98645d136785d8d46e140a3c91ea8a43356a4e5f1f534"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 73,
+        "network-connect": 259,
+        "process": 890,
+        "filesystem": 14969
+      },
+      "rates": {
+        "file": 40.1313672922252,
+        "process": 2.581769436997319,
+        "network": 0.6943699731903485
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-102",
+      "job": "16980",
+      "seconds": 394,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "9742523f679dd5484da8a67a6dd59ccb4b978d848aad62e094ab8c580b267e65",
+        "2f173cfcc2eddca405b98645d136785d8d46e140a3c91ea8a43356a4e5f1f534"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 73,
+        "network-connect": 256,
+        "process": 896,
+        "filesystem": 15151
+      },
+      "rates": {
+        "file": 38.454314720812185,
+        "process": 2.4593908629441623,
+        "network": 0.649746192893401
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-103",
+      "job": "16981",
+      "seconds": 364,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "0108c2e2ec5a1b7f8d79500c492bda65358a60983f44319047805d323de2e904",
+        "baa7919c5c968cb4e8018ecaebf9c8301271bc0dd05d666201289f489902862b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 73,
+        "network-connect": 249,
+        "process": 892,
+        "filesystem": 15003
+      },
+      "rates": {
+        "file": 41.217032967032964,
+        "process": 2.651098901098901,
+        "network": 0.6840659340659341
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16982",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 19,
+        "process": 44,
+        "filesystem": 1304
+      },
+      "rates": {
+        "file": 62.095238095238095,
+        "process": 2.4285714285714284,
+        "network": 0.9047619047619048
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16983",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "b16d1c7114a8a4e5740bb4530bbd32088851e8652a566f79cc28b7ccb796abc0"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 19,
+        "process": 44,
+        "filesystem": 1309
+      },
+      "rates": {
+        "file": 65.45,
+        "process": 2.55,
+        "network": 0.95
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16984",
+      "seconds": 194,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 200,
+        "process": 875,
+        "filesystem": 13819
+      },
+      "rates": {
+        "file": 71.23195876288659,
+        "process": 4.876288659793815,
+        "network": 1.0309278350515463
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16985",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "b16d1c7114a8a4e5740bb4530bbd32088851e8652a566f79cc28b7ccb796abc0"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 194,
+        "process": 849,
+        "filesystem": 12908
+      },
+      "rates": {
+        "file": 614.6666666666666,
+        "process": 43.80952380952381,
+        "network": 9.238095238095237
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16986",
+      "seconds": 713,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "b16d1c7114a8a4e5740bb4530bbd32088851e8652a566f79cc28b7ccb796abc0"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 867,
+        "filesystem": 16631
+      },
+      "rates": {
+        "file": 23.32538569424965,
+        "process": 1.3155680224403927,
+        "network": 0.3015427769985975
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16987",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 216,
+        "process": 845,
+        "filesystem": 12864
+      },
+      "rates": {
+        "file": 612.5714285714286,
+        "process": 43.61904761904762,
+        "network": 10.285714285714286
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16988",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 843,
+        "filesystem": 12865
+      },
+      "rates": {
+        "file": 643.25,
+        "process": 45.7,
+        "network": 10.75
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16989",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 841,
+        "filesystem": 12909
+      },
+      "rates": {
+        "file": 586.7727272727273,
+        "process": 41.45454545454545,
+        "network": 9.772727272727273
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-104",
+      "job": "16990",
+      "seconds": 686,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 863,
+        "filesystem": 16459
+      },
+      "rates": {
+        "file": 23.99271137026239,
+        "process": 1.3615160349854227,
+        "network": 0.31341107871720114
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-106",
+      "job": "17013",
+      "seconds": 366,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "00cfaeb9ca871fbae2602ebc3b959b69e6888031a78cd56cdbda69ee11c79ad9",
+        "7a75cbfe48530338baa215b3f7db2334709ecd44859a3458a6beee42c8c37a73"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 73,
+        "network-connect": 255,
+        "process": 902,
+        "filesystem": 14971
+      },
+      "rates": {
+        "file": 40.904371584699454,
+        "process": 2.6639344262295084,
+        "network": 0.6967213114754098
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17014",
+      "seconds": 651,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 214,
+        "process": 857,
+        "filesystem": 16221
+      },
+      "rates": {
+        "file": 24.91705069124424,
+        "process": 1.4254992319508448,
+        "network": 0.32872503840245776
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17015",
+      "seconds": 648,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 214,
+        "process": 864,
+        "filesystem": 16154
+      },
+      "rates": {
+        "file": 24.929012345679013,
+        "process": 1.4444444444444444,
+        "network": 0.33024691358024694
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17016",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e72151c55caa36527b23133c92ad2db7873a62ec05cdc20a7bf3b3514a8e5ab5"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 66,
+        "network-connect": 290,
+        "process": 781,
+        "filesystem": 6125
+      },
+      "rates": {
+        "file": 278.40909090909093,
+        "process": 38.5,
+        "network": 13.181818181818182
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17017",
+      "seconds": 736,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e72151c55caa36527b23133c92ad2db7873a62ec05cdc20a7bf3b3514a8e5ab5"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 213,
+        "process": 866,
+        "filesystem": 16641
+      },
+      "rates": {
+        "file": 22.610054347826086,
+        "process": 1.2744565217391304,
+        "network": 0.28940217391304346
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17018",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "dbb1b4aeb9838fdb28a80d17dfd02aa0055ef41d3e8f1aadb6a517767018783b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 15,
+        "network-connect": 61,
+        "process": 163,
+        "filesystem": 2694
+      },
+      "rates": {
+        "file": 134.7,
+        "process": 8.9,
+        "network": 3.05
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17019",
+      "seconds": 1211,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "dbb1b4aeb9838fdb28a80d17dfd02aa0055ef41d3e8f1aadb6a517767018783b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 16,
+        "network-connect": 64,
+        "process": 242,
+        "filesystem": 4727
+      },
+      "rates": {
+        "file": 3.903385631709331,
+        "process": 0.21304706853839803,
+        "network": 0.05284888521882741
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17020",
+      "seconds": 1223,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "822e7203a44951d51eb0e5010b171486b70b7df3005d9f36ab64641276607217"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 16,
+        "network-connect": 65,
+        "process": 244,
+        "filesystem": 4775
+      },
+      "rates": {
+        "file": 3.9043336058871625,
+        "process": 0.21259198691741618,
+        "network": 0.053147996729354045
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17021",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 15,
+        "network-connect": 60,
+        "process": 165,
+        "filesystem": 2728
+      },
+      "rates": {
+        "file": 129.9047619047619,
+        "process": 8.571428571428571,
+        "network": 2.857142857142857
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17022",
+      "seconds": 23,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 15,
+        "network-connect": 59,
+        "process": 163,
+        "filesystem": 2729
+      },
+      "rates": {
+        "file": 118.65217391304348,
+        "process": 7.739130434782608,
+        "network": 2.5652173913043477
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-107",
+      "job": "17023",
+      "seconds": 954,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "763f5317d8285cbbfde02bb14d39f755776219eee224b9cb2a055c12302b20cc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 15,
+        "network-connect": 65,
+        "process": 217,
+        "filesystem": 4282
+      },
+      "rates": {
+        "file": 4.488469601677149,
+        "process": 0.2431865828092243,
+        "network": 0.06813417190775681
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-108",
+      "job": "17025",
+      "seconds": 691,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7056cce7e92bcb1e56554ea626594bb8cf6dab5131038a5d2ef09f8cca1cfc45"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 211,
+        "process": 899,
+        "filesystem": 16565
+      },
+      "rates": {
+        "file": 23.97250361794501,
+        "process": 1.4037626628075253,
+        "network": 0.3053545586107091
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-108",
+      "job": "17026",
+      "seconds": 1217,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7056cce7e92bcb1e56554ea626594bb8cf6dab5131038a5d2ef09f8cca1cfc45"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 200,
+        "process": 917,
+        "filesystem": 19342
+      },
+      "rates": {
+        "file": 15.893179950698439,
+        "process": 0.8118323746918652,
+        "network": 0.16433853738701726
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-108",
+      "job": "17027",
+      "seconds": 1072,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7056cce7e92bcb1e56554ea626594bb8cf6dab5131038a5d2ef09f8cca1cfc45"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 200,
+        "process": 911,
+        "filesystem": 18645
+      },
+      "rates": {
+        "file": 17.392723880597014,
+        "process": 0.9160447761194029,
+        "network": 0.1865671641791045
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-110",
+      "job": "17029",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e86be90f8a46d48e8e07e17989a463674ee2c9c83620bc5192081f9627b1cada",
+        "d2d78e42106be4f370ccab97d743ae5e51161810a99814e55322cb6bbef82448"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 8,
+        "network-connect": 21,
+        "process": 65,
+        "filesystem": 1370
+      },
+      "rates": {
+        "file": 65.23809523809524,
+        "process": 3.4761904761904763,
+        "network": 1.0
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-110",
+      "job": "17030",
+      "seconds": 380,
+      "hosts": [
+        "white-lion-node1",
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e86be90f8a46d48e8e07e17989a463674ee2c9c83620bc5192081f9627b1cada",
+        "d2d78e42106be4f370ccab97d743ae5e51161810a99814e55322cb6bbef82448"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 73,
+        "network-connect": 255,
+        "process": 896,
+        "filesystem": 14983
+      },
+      "rates": {
+        "file": 39.42894736842105,
+        "process": 2.55,
+        "network": 0.6710526315789473
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17031",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7a440150ec89c6860fe8903c19f6bbc6789a2e8bf137f88d4e7a17d3b6585636"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 20,
+        "process": 44,
+        "filesystem": 1307
+      },
+      "rates": {
+        "file": 62.23809523809524,
+        "process": 2.4285714285714284,
+        "network": 0.9523809523809523
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17032",
+      "seconds": 706,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7a440150ec89c6860fe8903c19f6bbc6789a2e8bf137f88d4e7a17d3b6585636"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 216,
+        "process": 859,
+        "filesystem": 16484
+      },
+      "rates": {
+        "file": 23.348441926345608,
+        "process": 1.3172804532577904,
+        "network": 0.3059490084985836
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17033",
+      "seconds": 685,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7a440150ec89c6860fe8903c19f6bbc6789a2e8bf137f88d4e7a17d3b6585636"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 216,
+        "process": 876,
+        "filesystem": 16462
+      },
+      "rates": {
+        "file": 24.03211678832117,
+        "process": 1.383941605839416,
+        "network": 0.31532846715328466
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17034",
+      "seconds": 1204,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7a440150ec89c6860fe8903c19f6bbc6789a2e8bf137f88d4e7a17d3b6585636"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 200,
+        "process": 918,
+        "filesystem": 19349
+      },
+      "rates": {
+        "file": 16.07059800664452,
+        "process": 0.8222591362126246,
+        "network": 0.16611295681063123
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17035",
+      "seconds": 1220,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "7e6719c5708a9536ec377d05de91e9c1d0fa2102731a565aab43473589121e58"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 200,
+        "process": 918,
+        "filesystem": 19330
+      },
+      "rates": {
+        "file": 15.844262295081966,
+        "process": 0.8114754098360656,
+        "network": 0.16393442622950818
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17036",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "15d83bfb3ecb2dfe4b767dcee9017efe5ca9139f3d49e1e6fb77ace0efcfe911"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 10,
+        "network-connect": 37,
+        "process": 127,
+        "filesystem": 1667
+      },
+      "rates": {
+        "file": 75.77272727272727,
+        "process": 6.2272727272727275,
+        "network": 1.6818181818181819
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17037",
+      "seconds": 1208,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "15d83bfb3ecb2dfe4b767dcee9017efe5ca9139f3d49e1e6fb77ace0efcfe911"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 72,
+        "network-connect": 199,
+        "process": 922,
+        "filesystem": 19310
+      },
+      "rates": {
+        "file": 15.985099337748345,
+        "process": 0.8228476821192053,
+        "network": 0.16473509933774835
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17038",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17039",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17040",
+      "seconds": 674,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "6fc87a654cd49f7f6ef22cbdf0072251bcc7de946dfe34d1667f7a24429841c1"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 200,
+        "process": 885,
+        "filesystem": 16364
+      },
+      "rates": {
+        "file": 24.27893175074184,
+        "process": 1.4183976261127595,
+        "network": 0.29673590504451036
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-111",
+      "job": "17041",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-112",
+      "job": "17043",
+      "seconds": 681,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d8224625384c483c76642c98ec9e40d388afe65d229de90fbfb6964a6956c9f9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 216,
+        "process": 853,
+        "filesystem": 16342
+      },
+      "rates": {
+        "file": 23.997063142437593,
+        "process": 1.3568281938325992,
+        "network": 0.31718061674008813
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-112",
+      "job": "17044",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d8224625384c483c76642c98ec9e40d388afe65d229de90fbfb6964a6956c9f9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 216,
+        "process": 837,
+        "filesystem": 12893
+      },
+      "rates": {
+        "file": 586.0454545454545,
+        "process": 41.27272727272727,
+        "network": 9.818181818181818
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-112",
+      "job": "17045",
+      "seconds": 560,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d8224625384c483c76642c98ec9e40d388afe65d229de90fbfb6964a6956c9f9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 867,
+        "filesystem": 15664
+      },
+      "rates": {
+        "file": 27.97142857142857,
+        "process": 1.675,
+        "network": 0.38392857142857145
+      }
+    },
+    {
+      "population": "natural",
+      "trial": "h-v4-lammps-112",
+      "job": "17046",
+      "seconds": 605,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "5541098b19bbd550117dd3069953bf2e8e972daae69c13975bdb5d154e601ccc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 71,
+        "network-connect": 215,
+        "process": 861,
+        "filesystem": 15960
+      },
+      "rates": {
+        "file": 26.380165289256198,
+        "process": 1.5404958677685952,
+        "network": 0.35537190082644626
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17135",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "805e2bf5c0e58933cb5a7d19762edf16a8a3f39d3fd19b5f0afaa4ff79888a93"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 34,
+        "filesystem": 376
+      },
+      "rates": {
+        "file": 18.8,
+        "process": 1.95,
+        "network": 0.4
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17136",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "861fccc890dc8a6adb60264ba81e4719539bfb5e62fff10320def8ebf7515b84"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 20.833333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17137",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "805e2bf5c0e58933cb5a7d19762edf16a8a3f39d3fd19b5f0afaa4ff79888a93"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 14,
+        "process": 31,
+        "filesystem": 370
+      },
+      "rates": {
+        "file": 21.764705882352942,
+        "process": 2.1176470588235294,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17138",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "861fccc890dc8a6adb60264ba81e4719539bfb5e62fff10320def8ebf7515b84"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 378
+      },
+      "rates": {
+        "file": 19.894736842105264,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17139",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "805e2bf5c0e58933cb5a7d19762edf16a8a3f39d3fd19b5f0afaa4ff79888a93"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 162,
+        "process": 64,
+        "filesystem": 1786
+      },
+      "rates": {
+        "file": 105.05882352941177,
+        "process": 4.176470588235294,
+        "network": 9.529411764705882
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17140",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "1c3bffe10c8f7d082f1353c59c8e4ab922686b0270bba34b5c82a1a856d735b4"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 19.736842105263158,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-A",
+      "job": "17141",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "057acc031deff31c6198d790c7b037fdad9a0ea1dbe2906e693d3607daee0207"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 21.333333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-B",
+      "job": "17142",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "dd5ab4c8f6fb1342fac0bead0689900a1622e4eef2aff0c3ad463f6053489c08"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 82.72222222222223,
+        "process": 2.1666666666666665,
+        "network": 7.611111111111111
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-B",
+      "job": "17143",
+      "seconds": 23,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "17e63b031788daec231a3cb204e24e13ea68cb96f4a097a33cb97f5375d44cc1"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1488
+      },
+      "rates": {
+        "file": 64.69565217391305,
+        "process": 1.6956521739130435,
+        "network": 5.956521739130435
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-B",
+      "job": "17144",
+      "seconds": 24,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "88d45b51f933d579b0a5de426c43cefe94f0f648c469adf79bc611420ccb1416"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 62.041666666666664,
+        "process": 1.625,
+        "network": 5.708333333333333
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-C",
+      "job": "17145",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "b97cfb09d9e122b0fed222be6b47a48868985bd104cec76863d15238ed22e9eb"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 8,
+        "network-connect": 14,
+        "process": 40,
+        "filesystem": 521
+      },
+      "rates": {
+        "file": 28.944444444444443,
+        "process": 2.6666666666666665,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-C",
+      "job": "17146",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "b97cfb09d9e122b0fed222be6b47a48868985bd104cec76863d15238ed22e9eb"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 8,
+        "process": 40,
+        "filesystem": 437
+      },
+      "rates": {
+        "file": 25.705882352941178,
+        "process": 2.764705882352941,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-C",
+      "job": "17147",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "5ce632598538ac25c96706f5e46715917b41934f05ee3ce9e9bb72eedbe8d3f9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 376
+      },
+      "rates": {
+        "file": 20.88888888888889,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-D",
+      "job": "17148",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "b07148c9ff701923128e6f57a1c9cf0a284a5baa33b7c5b01191b0b2ff33b974"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 20.0,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-D",
+      "job": "17149",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ccc6213c7ec449855629ee4c4242b1e2bf3cac4f1d85c1a118997ebc1c19d81f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 379
+      },
+      "rates": {
+        "file": 21.055555555555557,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-D",
+      "job": "17150",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "b07148c9ff701923128e6f57a1c9cf0a284a5baa33b7c5b01191b0b2ff33b974"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 379
+      },
+      "rates": {
+        "file": 21.055555555555557,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-D",
+      "job": "17151",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ccc6213c7ec449855629ee4c4242b1e2bf3cac4f1d85c1a118997ebc1c19d81f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 20.210526315789473,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-D",
+      "job": "17152",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "d61b90de9e9794ae2d45af5b5dcc590b0bb1e922c23eaa0f519f6d34f75edfe0"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 21.333333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-E",
+      "job": "17153",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "1ea8c7f8b70676317a2532865d51cce72d22c28b0d68dbf9c20d4af3c73df8c9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1488
+      },
+      "rates": {
+        "file": 67.63636363636364,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-E",
+      "job": "17154",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "suite",
+      "trial": "1-E",
+      "job": "17155",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "1ea8c7f8b70676317a2532865d51cce72d22c28b0d68dbf9c20d4af3c73df8c9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 299
+      },
+      "rates": {
+        "file": 17.58823529411765,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17257",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "5be2d424b93c079d2f45685b44ffbcedaa9597d4fd8c092f074d1a5eb9d4685a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 14,
+        "process": 35,
+        "filesystem": 438
+      },
+      "rates": {
+        "file": 23.05263157894737,
+        "process": 2.210526315789474,
+        "network": 0.7368421052631579
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17258",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "7c3131cb17b38efe568c2c7b636ee6e879aa6a8003f9ee1f84126cf34c0dfb95"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 22.352941176470587,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17259",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "5be2d424b93c079d2f45685b44ffbcedaa9597d4fd8c092f074d1a5eb9d4685a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 14,
+        "process": 34,
+        "filesystem": 441
+      },
+      "rates": {
+        "file": 25.941176470588236,
+        "process": 2.3529411764705883,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17260",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "7c3131cb17b38efe568c2c7b636ee6e879aa6a8003f9ee1f84126cf34c0dfb95"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 381
+      },
+      "rates": {
+        "file": 20.05263157894737,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17261",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "5be2d424b93c079d2f45685b44ffbcedaa9597d4fd8c092f074d1a5eb9d4685a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 30,
+        "filesystem": 420
+      },
+      "rates": {
+        "file": 22.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "1-G",
+      "job": "17262",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "7c3131cb17b38efe568c2c7b636ee6e879aa6a8003f9ee1f84126cf34c0dfb95"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 368
+      },
+      "rates": {
+        "file": 20.444444444444443,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17156",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "6670482e64ea0e294fd863dde222858787506d69a4dc7c98e7d8a697f1577841"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 34,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 18.095238095238095,
+        "process": 1.8571428571428572,
+        "network": 0.38095238095238093
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17157",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ceb1fc3a30aadae49c0e641a331ed82d3aaceb2a234eede3217a1e399ad1ad3e"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 374
+      },
+      "rates": {
+        "file": 20.77777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17158",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "6670482e64ea0e294fd863dde222858787506d69a4dc7c98e7d8a697f1577841"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 14,
+        "process": 31,
+        "filesystem": 365
+      },
+      "rates": {
+        "file": 21.470588235294116,
+        "process": 2.1176470588235294,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17159",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ceb1fc3a30aadae49c0e641a331ed82d3aaceb2a234eede3217a1e399ad1ad3e"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 374
+      },
+      "rates": {
+        "file": 19.68421052631579,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17160",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "6670482e64ea0e294fd863dde222858787506d69a4dc7c98e7d8a697f1577841"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 162,
+        "process": 64,
+        "filesystem": 1788
+      },
+      "rates": {
+        "file": 105.17647058823529,
+        "process": 4.176470588235294,
+        "network": 9.529411764705882
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17161",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "4046bb9e2603c51218acec55b77e2539a6c411cd67cbb765b490734f6dda4884"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 372
+      },
+      "rates": {
+        "file": 20.666666666666668,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-A",
+      "job": "17162",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "68e22a8cd8a85969d5831ce0fcf5da095f6f78f4b8b126732dfee8c40107d607"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 378
+      },
+      "rates": {
+        "file": 22.235294117647058,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-B",
+      "job": "17163",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "f965399eaf43fb3a41f6d5f429af9a2362e24916696b5155eb7f93d72e2f5969"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1487
+      },
+      "rates": {
+        "file": 67.5909090909091,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-B",
+      "job": "17164",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "9a308bec1ada6cc890007a8fb624d550bf5e48c3692e56b58b7d14e072555462"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1491
+      },
+      "rates": {
+        "file": 67.77272727272727,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-B",
+      "job": "17165",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "149a6ebe4eaf12af176bd602923f77f1171b6abc4d3b39a1f48fad6db3e77db0"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1494
+      },
+      "rates": {
+        "file": 78.63157894736842,
+        "process": 2.0526315789473686,
+        "network": 7.2105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-C",
+      "job": "17166",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "60f4f65e03eee07a60b48b1bd4e36d1947070d8a8ee3b9d1c5b8eeef3afdc2d3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 10,
+        "network-connect": 14,
+        "process": 46,
+        "filesystem": 509
+      },
+      "rates": {
+        "file": 25.45,
+        "process": 2.8,
+        "network": 0.7
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-C",
+      "job": "17167",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "60f4f65e03eee07a60b48b1bd4e36d1947070d8a8ee3b9d1c5b8eeef3afdc2d3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 8,
+        "process": 40,
+        "filesystem": 436
+      },
+      "rates": {
+        "file": 25.647058823529413,
+        "process": 2.764705882352941,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-C",
+      "job": "17168",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "12c1075c8504870b7eb7398606e69b99ccd5c819503e5ab646addc148406c631"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 20.833333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-D",
+      "job": "17169",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "f0184967e4edfb72728445cf3cb2bb2852fd94491ed10d386a8567cfab2471a4"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 21.27777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-D",
+      "job": "17170",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "c99d1383693775966ec0ee0e8dde54c267e408672b71a770d3d560aef444121d"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 20.210526315789473,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-D",
+      "job": "17171",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "f0184967e4edfb72728445cf3cb2bb2852fd94491ed10d386a8567cfab2471a4"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 382
+      },
+      "rates": {
+        "file": 20.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-D",
+      "job": "17172",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "c99d1383693775966ec0ee0e8dde54c267e408672b71a770d3d560aef444121d"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 20.157894736842106,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-D",
+      "job": "17173",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "f2d4d49c58dacb44b027c9a7f79fa2aac3da663453ea0e718d5971d2f24b18e1"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 21.27777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-E",
+      "job": "17174",
+      "seconds": 23,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "485165be39d68895144e96978c85f797c745068a8474cfd31a01e606a4521c32"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1498
+      },
+      "rates": {
+        "file": 65.1304347826087,
+        "process": 1.6956521739130435,
+        "network": 5.956521739130435
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-E",
+      "job": "17175",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "suite",
+      "trial": "2-E",
+      "job": "17176",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "485165be39d68895144e96978c85f797c745068a8474cfd31a01e606a4521c32"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 304
+      },
+      "rates": {
+        "file": 16.88888888888889,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17263",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "9d53175d7ee70b726d1c9434cb1c3983d04346dda1465931b6866c227b4b5de9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 14,
+        "process": 35,
+        "filesystem": 435
+      },
+      "rates": {
+        "file": 24.166666666666668,
+        "process": 2.3333333333333335,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17264",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "f4764ff60f12219a1799d63c73a1080d55c82c8b64edef0381771bc8948d583b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 378
+      },
+      "rates": {
+        "file": 21.0,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17265",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "9d53175d7ee70b726d1c9434cb1c3983d04346dda1465931b6866c227b4b5de9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 14,
+        "process": 34,
+        "filesystem": 445
+      },
+      "rates": {
+        "file": 26.176470588235293,
+        "process": 2.3529411764705883,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17266",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "f4764ff60f12219a1799d63c73a1080d55c82c8b64edef0381771bc8948d583b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 19.15,
+        "process": 1.75,
+        "network": 0.4
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17267",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "9d53175d7ee70b726d1c9434cb1c3983d04346dda1465931b6866c227b4b5de9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 30,
+        "filesystem": 420
+      },
+      "rates": {
+        "file": 22.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "2-G",
+      "job": "17268",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "f4764ff60f12219a1799d63c73a1080d55c82c8b64edef0381771bc8948d583b"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 373
+      },
+      "rates": {
+        "file": 19.63157894736842,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17177",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "de83e800f8f9c7c6b2c3c8028223b08aa2a2e678d7b9a6c0c57b04514db0ea9d"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 34,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 18.75,
+        "process": 1.95,
+        "network": 0.4
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17178",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "39c7f0a48eddc0bad95106664a285978e24872e4bf358d793abed476efec4654"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 377
+      },
+      "rates": {
+        "file": 19.842105263157894,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17179",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "de83e800f8f9c7c6b2c3c8028223b08aa2a2e678d7b9a6c0c57b04514db0ea9d"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 14,
+        "process": 31,
+        "filesystem": 372
+      },
+      "rates": {
+        "file": 21.88235294117647,
+        "process": 2.1176470588235294,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17180",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "39c7f0a48eddc0bad95106664a285978e24872e4bf358d793abed476efec4654"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 377
+      },
+      "rates": {
+        "file": 19.842105263157894,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17181",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "de83e800f8f9c7c6b2c3c8028223b08aa2a2e678d7b9a6c0c57b04514db0ea9d"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 162,
+        "process": 64,
+        "filesystem": 1800
+      },
+      "rates": {
+        "file": 100.0,
+        "process": 3.9444444444444446,
+        "network": 9.0
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17182",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "97ad02d72f2242796f0d88ac172bc8ac7c339a575211fede0a99db759b1480ee"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 35,
+        "filesystem": 368
+      },
+      "rates": {
+        "file": 20.444444444444443,
+        "process": 2.1666666666666665,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-A",
+      "job": "17183",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "ff7c12a6391196c5a3217fdfe33dd77eb6d8f8584b2c4f0c6bc017355b9f12ca"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 378
+      },
+      "rates": {
+        "file": 21.0,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-B",
+      "job": "17184",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d823778b98ded9f7d28a9bd7b237246e181b6409535b38c1e5c17c704bfa22c8"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1497
+      },
+      "rates": {
+        "file": 68.04545454545455,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-B",
+      "job": "17185",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e5820da9879b7c6636626c8c732ac2f41430dcc465edf9ce5894d4c8bda08a10"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1490
+      },
+      "rates": {
+        "file": 67.72727272727273,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-B",
+      "job": "17186",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "453b1a1fb4f2e0e1cd601aa6e4e02e13a484094da55031fd318f80c4f27673cd"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1495
+      },
+      "rates": {
+        "file": 78.6842105263158,
+        "process": 2.0526315789473686,
+        "network": 7.2105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-C",
+      "job": "17187",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "744a72d8ae546455a292b956f991cb75c86733731549bd134ca1e9cefb84fe8c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 8,
+        "network-connect": 14,
+        "process": 40,
+        "filesystem": 520
+      },
+      "rates": {
+        "file": 27.36842105263158,
+        "process": 2.526315789473684,
+        "network": 0.7368421052631579
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-C",
+      "job": "17188",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "744a72d8ae546455a292b956f991cb75c86733731549bd134ca1e9cefb84fe8c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 8,
+        "process": 40,
+        "filesystem": 453
+      },
+      "rates": {
+        "file": 23.842105263157894,
+        "process": 2.473684210526316,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-C",
+      "job": "17189",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "d0edad90da4ae4213d101d9f08103e0151487054683412fe1b6c9b09e34788a2"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 20.833333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-D",
+      "job": "17190",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "32674de79734f06350106abca0595a7a82a17ce4627f01ad188392305236d21c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 21.27777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-D",
+      "job": "17191",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ea25d2a5ffe0457f1056be1f51f43e8d987b6a4d52d0bd9c17820fe9e2f5751f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 379
+      },
+      "rates": {
+        "file": 21.055555555555557,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-D",
+      "job": "17192",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "32674de79734f06350106abca0595a7a82a17ce4627f01ad188392305236d21c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 382
+      },
+      "rates": {
+        "file": 20.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-D",
+      "job": "17193",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ea25d2a5ffe0457f1056be1f51f43e8d987b6a4d52d0bd9c17820fe9e2f5751f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 20.157894736842106,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-D",
+      "job": "17194",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "8f7de03a15de43db17bb004f49c8dce5c57c73ce3b59916fb19f673783f12889"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 20.210526315789473,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-E",
+      "job": "17195",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "c548613efef812deed7b1c2ff43f7a8c5f9b40ce9535cab0f0e0f145b1a065c7"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 67.68181818181819,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-E",
+      "job": "17196",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "suite",
+      "trial": "3-E",
+      "job": "17197",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "c548613efef812deed7b1c2ff43f7a8c5f9b40ce9535cab0f0e0f145b1a065c7"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 296
+      },
+      "rates": {
+        "file": 17.41176470588235,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17269",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "fda61901a7170202b4764c49a4e727b12760b4b68b96d8a593ee38188055599f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 14,
+        "process": 35,
+        "filesystem": 435
+      },
+      "rates": {
+        "file": 24.166666666666668,
+        "process": 2.3333333333333335,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17270",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "eba1a89aee4d7851985bef50ae4edb1f2746272c42206e9c3780e26a270e2339"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 33,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 20.0,
+        "process": 1.9473684210526316,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17271",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "fda61901a7170202b4764c49a4e727b12760b4b68b96d8a593ee38188055599f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 14,
+        "process": 34,
+        "filesystem": 431
+      },
+      "rates": {
+        "file": 25.352941176470587,
+        "process": 2.3529411764705883,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17272",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "eba1a89aee4d7851985bef50ae4edb1f2746272c42206e9c3780e26a270e2339"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 381
+      },
+      "rates": {
+        "file": 21.166666666666668,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17273",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "fda61901a7170202b4764c49a4e727b12760b4b68b96d8a593ee38188055599f"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 30,
+        "filesystem": 416
+      },
+      "rates": {
+        "file": 23.11111111111111,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "3-G",
+      "job": "17274",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "eba1a89aee4d7851985bef50ae4edb1f2746272c42206e9c3780e26a270e2339"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 19.736842105263158,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17198",
+      "seconds": 20,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "a99cb1e65c3fdec6f42233f175994162a53397d7dd55c6a08522c67aab08d6fc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 34,
+        "filesystem": 376
+      },
+      "rates": {
+        "file": 18.8,
+        "process": 1.95,
+        "network": 0.4
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17199",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "31efa9c3983aa5ccb680520c29ac43355fc576be489c6b626bb58c54ee4b59ad"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 19.736842105263158,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17200",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "a99cb1e65c3fdec6f42233f175994162a53397d7dd55c6a08522c67aab08d6fc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 14,
+        "process": 31,
+        "filesystem": 365
+      },
+      "rates": {
+        "file": 20.27777777777778,
+        "process": 2.0,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17201",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "31efa9c3983aa5ccb680520c29ac43355fc576be489c6b626bb58c54ee4b59ad"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 20.833333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17202",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "a99cb1e65c3fdec6f42233f175994162a53397d7dd55c6a08522c67aab08d6fc"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 162,
+        "process": 64,
+        "filesystem": 1791
+      },
+      "rates": {
+        "file": 105.3529411764706,
+        "process": 4.176470588235294,
+        "network": 9.529411764705882
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17203",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "ef0bdb29561697016ab71f287d02390be07f8c8c30e274490362d2dfd70ee09e"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 377
+      },
+      "rates": {
+        "file": 20.944444444444443,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-A",
+      "job": "17204",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "5d971153f4ae5e18e62949f95d6a1f466de5cb282da10bdb77f17efd4a0c1243"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 21.11111111111111,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-B",
+      "job": "17205",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "2a1d786bdbb2529e68fafac1154a4624d637dccad06316132f91369c7bf047cf"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 82.72222222222223,
+        "process": 2.1666666666666665,
+        "network": 7.611111111111111
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-B",
+      "job": "17206",
+      "seconds": 23,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "7d1bc967ef795776504c7abbb85f9e1b78b207c20ef0e2b3fc0f5842c01ffdb7"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1492
+      },
+      "rates": {
+        "file": 64.8695652173913,
+        "process": 1.6956521739130435,
+        "network": 5.956521739130435
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-B",
+      "job": "17207",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "e42fed36aa2653c319d2120c13d206da750d73952739dd27d2c86c4fb59fe100"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 38,
+        "filesystem": 1488
+      },
+      "rates": {
+        "file": 82.66666666666667,
+        "process": 2.2777777777777777,
+        "network": 7.611111111111111
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-C",
+      "job": "17208",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "8f0895aeb5a05032077e4ba2d03f45f7b2b36afe4e039d007583579421f2accd"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 8,
+        "network-connect": 14,
+        "process": 40,
+        "filesystem": 524
+      },
+      "rates": {
+        "file": 29.11111111111111,
+        "process": 2.6666666666666665,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-C",
+      "job": "17209",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "8f0895aeb5a05032077e4ba2d03f45f7b2b36afe4e039d007583579421f2accd"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 8,
+        "process": 40,
+        "filesystem": 456
+      },
+      "rates": {
+        "file": 25.333333333333332,
+        "process": 2.611111111111111,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-C",
+      "job": "17210",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "2436270d53c3ab043fc8ba5496ef845163f978008ee2f3f5c7ed90a67e008978"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 375
+      },
+      "rates": {
+        "file": 19.736842105263158,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-D",
+      "job": "17211",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "41691e9e6d732741b29a5b5b63e20af258436c0f71fe030f61e1dc04ad8810a9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 382
+      },
+      "rates": {
+        "file": 21.22222222222222,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-D",
+      "job": "17212",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "044a36e9ca289c0b4dcc4a12c7facf9dd673163d2e9769ecc03c8cec7698df4a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 20.157894736842106,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-D",
+      "job": "17213",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "41691e9e6d732741b29a5b5b63e20af258436c0f71fe030f61e1dc04ad8810a9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 379
+      },
+      "rates": {
+        "file": 21.055555555555557,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-D",
+      "job": "17214",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "044a36e9ca289c0b4dcc4a12c7facf9dd673163d2e9769ecc03c8cec7698df4a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 20.157894736842106,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-D",
+      "job": "17215",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "4f23dafb7526ffe224d16bd124196280420b1ccdd90084779b56a45202421aed"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 384
+      },
+      "rates": {
+        "file": 21.333333333333332,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-E",
+      "job": "17216",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d9005372ea4554e3ab0af172744f71dc44eeb4b0a09e716723aac403eaa9194c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1485
+      },
+      "rates": {
+        "file": 82.5,
+        "process": 2.1666666666666665,
+        "network": 7.611111111111111
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-E",
+      "job": "17217",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "suite",
+      "trial": "4-E",
+      "job": "17218",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "d9005372ea4554e3ab0af172744f71dc44eeb4b0a09e716723aac403eaa9194c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 301
+      },
+      "rates": {
+        "file": 17.705882352941178,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17275",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "df9982e744f76b7f72d7688a954f923a11c657401a8db644fbaa1d60e37f8125"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 14,
+        "process": 35,
+        "filesystem": 438
+      },
+      "rates": {
+        "file": 23.05263157894737,
+        "process": 2.210526315789474,
+        "network": 0.7368421052631579
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17276",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "a36e229c15e7fe9c1ae8f78837339bec40fcb88164b26b86ed31cf25baca36e3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 370
+      },
+      "rates": {
+        "file": 21.764705882352942,
+        "process": 2.0588235294117645,
+        "network": 0.47058823529411764
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17277",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "df9982e744f76b7f72d7688a954f923a11c657401a8db644fbaa1d60e37f8125"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 14,
+        "process": 34,
+        "filesystem": 444
+      },
+      "rates": {
+        "file": 24.666666666666668,
+        "process": 2.2222222222222223,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17278",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "a36e229c15e7fe9c1ae8f78837339bec40fcb88164b26b86ed31cf25baca36e3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 20.157894736842106,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17279",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "df9982e744f76b7f72d7688a954f923a11c657401a8db644fbaa1d60e37f8125"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 30,
+        "filesystem": 420
+      },
+      "rates": {
+        "file": 22.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "4-G",
+      "job": "17280",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "a36e229c15e7fe9c1ae8f78837339bec40fcb88164b26b86ed31cf25baca36e3"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 374
+      },
+      "rates": {
+        "file": 19.68421052631579,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17219",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7b0efa7156ca13eb37bcd6714e3fa6180812af84033d2f18bb5995cb757fb8d9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 34,
+        "filesystem": 379
+      },
+      "rates": {
+        "file": 18.047619047619047,
+        "process": 1.8571428571428572,
+        "network": 0.38095238095238093
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17220",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e247b25d9fd9ce8d98c4688690f8e0f0f0bf4f16ccb31458a19de1219d6addb5"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 376
+      },
+      "rates": {
+        "file": 20.88888888888889,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17221",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7b0efa7156ca13eb37bcd6714e3fa6180812af84033d2f18bb5995cb757fb8d9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 14,
+        "process": 31,
+        "filesystem": 369
+      },
+      "rates": {
+        "file": 21.705882352941178,
+        "process": 2.1176470588235294,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17222",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e247b25d9fd9ce8d98c4688690f8e0f0f0bf4f16ccb31458a19de1219d6addb5"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 371
+      },
+      "rates": {
+        "file": 19.526315789473685,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17223",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "7b0efa7156ca13eb37bcd6714e3fa6180812af84033d2f18bb5995cb757fb8d9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 162,
+        "process": 64,
+        "filesystem": 1786
+      },
+      "rates": {
+        "file": 105.05882352941177,
+        "process": 4.176470588235294,
+        "network": 9.529411764705882
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17224",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "944d5ed11826b6e168eaefbb07152213dbada9ed4eb7b08c1dfc2a783159c752"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 374
+      },
+      "rates": {
+        "file": 20.77777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-A",
+      "job": "17225",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node4"
+      ],
+      "archive_sha256": [
+        "d503d94b041fd30d9e1e31a3fa8179bf1d5521ba251eb455613a59e511560db9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 21.27777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-B",
+      "job": "17226",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "6a23711074467b0f83be84af8eb80cc998d67699912abdac9153371461ca7306"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 67.68181818181819,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-B",
+      "job": "17227",
+      "seconds": 22,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "ee172c4bd88fb860bd62309095f89fac5dae97de0040e4d34cd252fe2527f5d1"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1500
+      },
+      "rates": {
+        "file": 68.18181818181819,
+        "process": 1.7727272727272727,
+        "network": 6.2272727272727275
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-B",
+      "job": "17228",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "54dd6534590e70453252a6e5832129d0e5689133ccdb2c3f15d2ca69a358da0c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 78.36842105263158,
+        "process": 2.0526315789473686,
+        "network": 7.2105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-C",
+      "job": "17229",
+      "seconds": 21,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "9cb9f0cdbdd26dfe8dbe1f9642c4b7922f67ec32504a82cbfd711f527bb40dcd"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 11,
+        "network-connect": 14,
+        "process": 49,
+        "filesystem": 522
+      },
+      "rates": {
+        "file": 24.857142857142858,
+        "process": 2.857142857142857,
+        "network": 0.6666666666666666
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-C",
+      "job": "17230",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "9cb9f0cdbdd26dfe8dbe1f9642c4b7922f67ec32504a82cbfd711f527bb40dcd"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 8,
+        "process": 40,
+        "filesystem": 455
+      },
+      "rates": {
+        "file": 23.94736842105263,
+        "process": 2.473684210526316,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-C",
+      "job": "17231",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "412a1eea7a5492cac73695f0c5976589f197e21242b5df4e30adee611ebf655c"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 376
+      },
+      "rates": {
+        "file": 19.789473684210527,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-D",
+      "job": "17232",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "64b4920402b47cde41fd094d66bb03969df798c77d34f6f6b6079f70736b69b7"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 382
+      },
+      "rates": {
+        "file": 20.105263157894736,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-D",
+      "job": "17233",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e508b4bcf6e52ca4dde887fea100237f67ed9ca3187474b4a6e83652a2159352"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 21.11111111111111,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-D",
+      "job": "17234",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "64b4920402b47cde41fd094d66bb03969df798c77d34f6f6b6079f70736b69b7"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 20.0,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-D",
+      "job": "17235",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "e508b4bcf6e52ca4dde887fea100237f67ed9ca3187474b4a6e83652a2159352"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 378
+      },
+      "rates": {
+        "file": 21.0,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-D",
+      "job": "17236",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node3"
+      ],
+      "archive_sha256": [
+        "619418fa67aeb8f1899c75a63eabff95fc2c4b19bb59916eb9d597e2cc4c0a36"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 383
+      },
+      "rates": {
+        "file": 21.27777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-E",
+      "job": "17237",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "98721e757db5920ac652eccd4da9736feeb404f59b3580874d94800de65c386a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 3,
+        "network-connect": 137,
+        "process": 36,
+        "filesystem": 1489
+      },
+      "rates": {
+        "file": 82.72222222222223,
+        "process": 2.1666666666666665,
+        "network": 7.611111111111111
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-E",
+      "job": "17238",
+      "seconds": 0,
+      "hosts": [],
+      "excluded": "no positive Slurm elapsed time"
+    },
+    {
+      "population": "suite",
+      "trial": "5-E",
+      "job": "17239",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "98721e757db5920ac652eccd4da9736feeb404f59b3580874d94800de65c386a"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 302
+      },
+      "rates": {
+        "file": 16.77777777777778,
+        "process": 1.9444444444444444,
+        "network": 0.4444444444444444
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17281",
+      "seconds": 18,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "c11921446c056dac157fc0c23b948d5d81909bc64cbd965d36577999747e0cd9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 7,
+        "network-connect": 14,
+        "process": 35,
+        "filesystem": 434
+      },
+      "rates": {
+        "file": 24.11111111111111,
+        "process": 2.3333333333333335,
+        "network": 0.7777777777777778
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17282",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "5ec492d3670d50f0af995fdd2cd9813d760f71a2a47a1d9ca3b15fcc6339b532"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 20.0,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17283",
+      "seconds": 17,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "c11921446c056dac157fc0c23b948d5d81909bc64cbd965d36577999747e0cd9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 6,
+        "network-connect": 14,
+        "process": 34,
+        "filesystem": 443
+      },
+      "rates": {
+        "file": 26.058823529411764,
+        "process": 2.3529411764705883,
+        "network": 0.8235294117647058
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17284",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "5ec492d3670d50f0af995fdd2cd9813d760f71a2a47a1d9ca3b15fcc6339b532"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 380
+      },
+      "rates": {
+        "file": 20.0,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17285",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node1"
+      ],
+      "archive_sha256": [
+        "c11921446c056dac157fc0c23b948d5d81909bc64cbd965d36577999747e0cd9"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 5,
+        "network-connect": 8,
+        "process": 30,
+        "filesystem": 418
+      },
+      "rates": {
+        "file": 22.0,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    },
+    {
+      "population": "suite",
+      "trial": "5-G",
+      "job": "17286",
+      "seconds": 19,
+      "hosts": [
+        "white-lion-node2"
+      ],
+      "archive_sha256": [
+        "5ec492d3670d50f0af995fdd2cd9813d760f71a2a47a1d9ca3b15fcc6339b532"
+      ],
+      "records": {
+        "network-dns": 0,
+        "success": 4,
+        "network-connect": 8,
+        "process": 31,
+        "filesystem": 372
+      },
+      "rates": {
+        "file": 19.57894736842105,
+        "process": 1.8421052631578947,
+        "network": 0.42105263157894735
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "opens": {
+    "wall_us_per_open": {
+      "pairs": 10,
+      "median": 19.8528042225,
+      "interval": [
+        15.207247855,
+        24.216452096
+      ]
+    },
+    "job_cpu_us_per_open": {
+      "pairs": 8,
+      "median": 14.970818999999999,
+      "interval": [
+        13.100193,
+        18.064090999999998
+      ]
+    },
+    "missing_job_cpu": [
+      "pair-01",
+      "pair-02"
+    ],
+    "recorder_cpu_per_event": [
+      {
+        "recorded_events": 1001450,
+        "observer_scope_cpu_seconds": null,
+        "scope_us_per_recorded_event": null,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1001458,
+        "observer_scope_cpu_seconds": null,
+        "scope_us_per_recorded_event": null,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002404,
+        "observer_scope_cpu_seconds": 50.468498,
+        "scope_us_per_recorded_event": 50.34746269967,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002410,
+        "observer_scope_cpu_seconds": 50.952108,
+        "scope_us_per_recorded_event": 50.82960864316996,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002408,
+        "observer_scope_cpu_seconds": 47.810701,
+        "scope_us_per_recorded_event": 47.695849394657664,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002414,
+        "observer_scope_cpu_seconds": 48.978037,
+        "scope_us_per_recorded_event": 48.86008874576772,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002401,
+        "observer_scope_cpu_seconds": 47.780707,
+        "scope_us_per_recorded_event": 47.6662603089981,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002404,
+        "observer_scope_cpu_seconds": 49.48777,
+        "scope_us_per_recorded_event": 49.36908671553585,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002401,
+        "observer_scope_cpu_seconds": 49.756455,
+        "scope_us_per_recorded_event": 49.63727590056275,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      },
+      {
+        "recorded_events": 1002398,
+        "observer_scope_cpu_seconds": 50.130332,
+        "scope_us_per_recorded_event": 50.01040704390871,
+        "scope_membership": "unverified",
+        "basis": "CPU during payload bracket divided by all records in the closed capture"
+      }
+    ]
+  },
+  "local_opens": {
+    "wall_us_per_open": {
+      "pairs": 0,
+      "median": null,
+      "interval": null
+    },
+    "job_cpu_us_per_open": {
+      "pairs": 0,
+      "median": null,
+      "interval": null
+    },
+    "missing_job_cpu": [],
+    "recorder_cpu_per_event": []
+  }
+}

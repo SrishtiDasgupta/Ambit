@@ -29,7 +29,7 @@ def main(root):
     def cpu():
         return sum(resource.getrusage(k).ru_utime+resource.getrusage(k).ru_stime for k in (resource.RUSAGE_SELF,resource.RUSAGE_CHILDREN))
     tag = "f23e2e" + root.name.split("-")[-2]
-    before = snapshot(tag)
+    cpu_start = snapshot(tag)
     used=cpu()
     start=time.monotonic_ns()
     rows=[]
@@ -41,7 +41,7 @@ def main(root):
         if response.get("exit_code")!=0:
             raise RuntimeError(f"call {i} ({category}) failed: {response}")
         rows.append(dict(index=i,category=category,ns=ended-before,exit_code=0))
-    result=dict(workload="hermes",wall_ns=ended-start,driver_tree_cpu_seconds=cpu()-used,host=os.uname().nodename,backend="local",calls=rows,cpu=counters(before,snapshot(tag)))
+    result=dict(workload="hermes",wall_ns=ended-start,driver_tree_cpu_seconds=cpu()-used,host=os.uname().nodename,backend="local",calls=rows,cpu=counters(cpu_start,snapshot(tag)))
     (root/"timing.json").write_text(json.dumps(result))
 
 if __name__=="__main__":

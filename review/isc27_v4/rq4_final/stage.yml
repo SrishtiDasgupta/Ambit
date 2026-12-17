@@ -8,7 +8,7 @@
     - command: cat /var/lib/ambit-uid-reservations/active/owner
       register: holder
       changed_when: false
-    - assert: {that: ['holder.stdout == label', "workload in ['lammps','opens','steps']"]}
+    - assert: {that: ['holder.stdout == label', "workload in ['lammps','opens','local_opens','steps']"]}
     - file: {path: '{{ shared }}', state: directory, owner: user_srishti, mode: '0700'}
     - stat: {path: '{{ shared }}/timing.json'}
       register: existing

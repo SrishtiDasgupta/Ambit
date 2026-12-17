@@ -72,6 +72,8 @@ def arm(package,variant,mode,steps):
 def execute():
     await_parent()
     run('shasum','-a','256','-c',HERE/'freeze.sha256')
+    from local_opens import run_before_variants
+    run_before_variants()
     schedule=json.loads((HERE/'assignment.json').read_bytes())
     for variant,orders in schedule['sequences'].items():
         scope=OUTPUT/variant
