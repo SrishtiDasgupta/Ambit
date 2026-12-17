@@ -1,0 +1,449 @@
+{
+  "accounting": [
+    "17302|COMPLETED|0:0|00:00.124|00:00.096|00:00.028|white-lion-node1",
+    "17302.batch|COMPLETED|0:0|00:00.124|00:00.096|00:00.028|white-lion-node1",
+    "17302.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1",
+    "17302.0|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "host": "white-lion-node1",
+  "job": "17302",
+  "timed_opens": null,
+  "wall_ns": 163830338139,
+  "workload": "lammps",
+  "gate": {
+    "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "cgroup_first_seen_ns": 823775872366732,
+    "cgroup_id": 599193,
+    "collectors_ready_ns": 823793501183518,
+    "finished_ns": 823793535800336,
+    "gap": false,
+    "host": "white-lion-node1",
+    "job": "17302",
+    "started_ns": 823775871890555,
+    "status": "ready",
+    "uid": 39200065,
+    "gate_seconds": 17.663909781
+  },
+  "terminal": {
+    "binding_coverage": {
+      "binding_ready_boottime_ns": 823793501183518,
+      "capture_started_boottime_ns": 823775892453594,
+      "cgroup_first_seen_boottime_ns": 823775892453594,
+      "first_unbound_event_boottime_ns": null,
+      "flags": [
+        "binding-after-cgroup-seen"
+      ],
+      "unbound_event_status": "no-event-witness-in-gap"
+    },
+    "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+    "budget_enforcement": "segment-rollover-no-cumulative-cutoff",
+    "budget_exceeded": false,
+    "capture_cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_17302",
+    "capture_lifecycle_complete": true,
+    "capture_scope": "target_and_descendants",
+    "capture_stopped_boottime_ns": 823960292657079,
+    "cgroup_retired_before_close": true,
+    "collector_exit_codes": {
+      "filesystem": 0,
+      "network-connect": 0,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "collector_failures": {},
+    "errors": [],
+    "filesystem_output_health": {
+      "clean": true,
+      "collector_stdout_sha256": "168157664a3a166715ef026974c832fe9873d64bdb1935162b901005a9f6e54e",
+      "collector_terminal_sha256": "f21bd63859054651458fe1b426ff62c0ec69911d3d86baf1a6ee72753cc79fb3",
+      "counters": {
+        "accepted_bytes": 8678880,
+        "capacity_bytes": 67108864,
+        "maximum_queued_bytes": 65184,
+        "memory_bytes_are_durable": false,
+        "overflow_failures": 0,
+        "poll_clock_errors": 0,
+        "poll_wait_calls": 0,
+        "poll_wait_nanoseconds": 0,
+        "schema_version": "ambit.filesystem-async-output/v0.1",
+        "shutdown_milliseconds": 5000,
+        "shutdown_timeouts": 0,
+        "write_failed": 0,
+        "written_bytes": 8678880
+      },
+      "measurement_complete": false,
+      "memory_bytes_are_durable": false,
+      "schema_version": "ambit.observer-filesystem-output-health/v0.1"
+    },
+    "maximum_output_bytes": null,
+    "measurement_complete": false,
+    "observed_output_bytes": 47911,
+    "observed_output_bytes_basis": "capture-metadata-only; native-segment-counters-in-storage-report",
+    "permission_stream_required": false,
+    "raw_sources_finalized": true,
+    "schema_version": "ambit.slurm-observer-capture-session/v0.4",
+    "session_id": "job-17302",
+    "setup_ready": true,
+    "source_host": "white-lion-node1",
+    "source_semantic_verification": "pending-independent-replay",
+    "stop_reason": "requested",
+    "storage": {
+      "archive_publication_complete_for_closed_streams": true,
+      "archive_terminal_receipts": {
+        "filesystem": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797504835342343000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "bbfbfb029862110e36066f534ded501ed876fc7005feddfef10350f80c820c7c",
+          "terminal_sha256": "8dd04cb239e5d8e7b2bc69c6fa6373461bc582f945653e8c61215d0b20977d12"
+        },
+        "network-connect": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797504835342343000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "1f8a2a0f3ed0f7e65afb4004841415a29efaec28874acbc436d26b6f3e2fe7d4",
+          "terminal_sha256": "07fe8429e01d006bd1195bbf6de15af17cb3bebf5bcb26ca9933521c23a4a1d7"
+        },
+        "network-dns": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797504835342343000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "2a67816fdafbb500b6aab55baa25cc80518e187779630c8d896ae471aeeadd99",
+          "terminal_sha256": "e71080699d2daa5966a63626e19644752824f6d1ebdc20543b30eef72805423b"
+        },
+        "process": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797504835342343000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "9b2b72e73f27f838aef85311c8140765772fa4284f4e494fa261686f6c30b6c1",
+          "terminal_sha256": "5bb75a5a77af0be48947652df432efc856da9460ad62aa3e5dc8a6b3350e909e"
+        },
+        "success": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797504835342343000-white-lion-node1",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "50ea157a687ec3c462dd0101f228887a7221b2f8db144c93c3d9f17705f2cb11",
+          "terminal_sha256": "73386cda8fa2c1b7e5c74613236fda158499c33cf13b3b962e7671c7d3dcd692"
+        }
+      },
+      "backlog": {
+        "available_bytes": 2640646144,
+        "bytes_by_state": {
+          "reclaimed": 9347785
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 17
+        },
+        "unacknowledged_bytes": 0
+      },
+      "backlog_scope": "entire-local-ledger",
+      "delivery_workers": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "measurement_complete": false,
+      "recording_readers": {
+        "filesystem": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-connect": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-dns": {
+          "forced": false,
+          "returncode": 0
+        },
+        "process": {
+          "forced": false,
+          "returncode": 0
+        },
+        "success": {
+          "forced": false,
+          "returncode": 0
+        }
+      },
+      "schema_version": "ambit.observer-capture-storage/v0.1",
+      "streams": {
+        "filesystem": {
+          "bytes_read": 8678880,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 0,
+          "record_bytes": 672,
+          "records_written": 12915,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17302",
+            "channel": "filesystem",
+            "producer_instance_id": "filesystem-sensor:c31f202d-6a70-4399-91ec-9a718a3b89b9",
+            "source_context_sha256": "f9b56a5bffa0d69d834a8c51631417f63edd3fc533beb593423a272e1d2a41c1",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "4f6464d5-4a49-4a1e-aa96-d16bb850ddb2"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 49859670,
+            "maximum_ingest_poll_nanoseconds": 1971998,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 112515110,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 74227854,
+            "maximum_sync_nanoseconds": 9111499,
+            "native_loss_cause_established": false,
+            "pipe_buffer": null,
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 6,
+            "segment_write_batches": 203
+          },
+          "storage_terminal_sha256": "8dd04cb239e5d8e7b2bc69c6fa6373461bc582f945653e8c61215d0b20977d12",
+          "stream_id": "bbfbfb029862110e36066f534ded501ed876fc7005feddfef10350f80c820c7c"
+        },
+        "network-connect": {
+          "bytes_read": 73568,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 352,
+          "records_written": 209,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17302",
+            "channel": "network-connect",
+            "producer_instance_id": "dynamic-network:36857095-089f-4c0b-83be-d5b265d5c734",
+            "source_context_sha256": "bf93de832ae3f634949874282130589738f1649142d9d5c73182cba8efe6351f",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "31d103aa-f14f-4ee4-b2ab-c771ab0da16f"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 17903258,
+            "maximum_ingest_poll_nanoseconds": 539182,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 51590348,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 36328634,
+            "maximum_sync_nanoseconds": 6468742,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 73568,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 53504,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 2,
+            "segment_write_batches": 5
+          },
+          "storage_terminal_sha256": "07fe8429e01d006bd1195bbf6de15af17cb3bebf5bcb26ca9933521c23a4a1d7",
+          "stream_id": "1f8a2a0f3ed0f7e65afb4004841415a29efaec28874acbc436d26b6f3e2fe7d4"
+        },
+        "network-dns": {
+          "bytes_read": 0,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 1184,
+          "records_written": 0,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17302",
+            "channel": "network-dns",
+            "producer_instance_id": "dynamic-network:89220ec2-b0b4-4854-8860-960ddc6ce10c",
+            "source_context_sha256": "ed1783068d60834ca30e30010afed007ceb49e60577e6add2901f0544a926e4a",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "f8fe389a-9324-4025-b132-1b571dd25386"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 0,
+            "maximum_ingest_poll_nanoseconds": 958676,
+            "maximum_pending_publications": 0,
+            "maximum_poll_nanoseconds": 12883043,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 0,
+            "maximum_sync_nanoseconds": 0,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 0,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 0,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 0,
+            "segment_write_batches": 0
+          },
+          "storage_terminal_sha256": "e71080699d2daa5966a63626e19644752824f6d1ebdc20543b30eef72805423b",
+          "stream_id": "2a67816fdafbb500b6aab55baa25cc80518e187779630c8d896ae471aeeadd99"
+        },
+        "process": {
+          "bytes_read": 425102,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 841,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17302",
+            "channel": "process",
+            "producer_instance_id": "process-sensor:1cb4c0e5-3dfd-4c03-a9f7-609122de3b52",
+            "source_context_sha256": "02a326a3ce0f2f7d0d55b7f52fc82e458fe460f67926316ec8a7dcf4c721b386",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "63dae9ce-09de-4f5e-a05e-f34cd6b77fce"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 22620715,
+            "maximum_ingest_poll_nanoseconds": 831793,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 61470719,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 45466659,
+            "maximum_sync_nanoseconds": 5187827,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 423713,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 176558,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 3,
+            "segment_write_batches": 20
+          },
+          "storage_terminal_sha256": "5bb75a5a77af0be48947652df432efc856da9460ad62aa3e5dc8a6b3350e909e",
+          "stream_id": "9b2b72e73f27f838aef85311c8140765772fa4284f4e494fa261686f6c30b6c1"
+        },
+        "success": {
+          "bytes_read": 57963,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 69,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+            "capture_session_id": "job-17302",
+            "channel": "success",
+            "producer_instance_id": "f6092d1c-eb59-4a4c-a73b-960a85278b3d",
+            "source_context_sha256": "777d1c932404d8226245c200110466483386b41543a16e78e54fdfc4113b7672",
+            "source_host": "white-lion-node1",
+            "storage_generation_id": "c73152d4-55fa-46fd-8462-bbf6f4326e8e"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 20335883,
+            "maximum_ingest_poll_nanoseconds": 967131,
+            "maximum_pending_publications": 2,
+            "maximum_poll_nanoseconds": 55841076,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 43970131,
+            "maximum_sync_nanoseconds": 6236908,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 57563,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 38007,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 6,
+            "segment_write_batches": 10
+          },
+          "storage_terminal_sha256": "73386cda8fa2c1b7e5c74613236fda158499c33cf13b3b962e7671c7d3dcd692",
+          "stream_id": "50ea157a687ec3c462dd0101f228887a7221b2f8db144c93c3d9f17705f2cb11"
+        }
+      }
+    },
+    "workflow_attribution": "not-established"
+  },
+  "exports": {
+    "white-lion-node4-evidence.tar.gz": {
+      "bytes": 301,
+      "sha256": "0a77084ba190b1924bb54e00f70d6bf27b23f5bdcbdb7b2d103bf270b8dc6ed0"
+    },
+    "white-lion-node3-evidence.tar.gz": {
+      "bytes": 300,
+      "sha256": "e385f11438e2bfda70326fde87219da1ff62961c2e15c44110bdc1e2dae3e4e9"
+    },
+    "white-lion-node2-evidence.tar.gz": {
+      "bytes": 302,
+      "sha256": "4a6cf99390147f055ca1371daaa57abf470a3bd96991480042b331ec52733c76"
+    },
+    "white-lion-login-evidence.tar.gz": {
+      "bytes": 423706,
+      "sha256": "cd914390d2efe62004b38cbe36a35d9bc2981b41c8c8500b570908f897e3f203"
+    },
+    "white-lion-node1-evidence.tar.gz": {
+      "bytes": 377492,
+      "sha256": "5a3fad29e0d41fd8b1d2836b8a8f2f0625504c966bcfc0033007b5be9e4cf7eb"
+    }
+  }
+}
