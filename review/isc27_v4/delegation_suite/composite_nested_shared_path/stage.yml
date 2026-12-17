@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+  tasks:
+    - file: {path: '{{ shared }}/results', state: directory, owner: user_srishti, mode: '0700'}
+    - copy: {src: '{{ item }}',dest: '{{ shared }}/{{ item | basename }}', mode: '0555'}
+      loop: [workflow.sh, prod.sh, analyse.sh, marker.py, ../final/job_actor.py, ../final/overlap_actor.py, ../final/wait-file.sh]

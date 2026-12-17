@@ -1,0 +1,194 @@
+{
+  "units": [
+    "Q1.J2_creator",
+    "Q2.final_content_call",
+    "Q3.dependency_call",
+    "Q4.J3_creator",
+    "Q4.J3_identified_producer"
+  ],
+  "applicability": {
+    "AMBIT": "11111",
+    "V1": "10010",
+    "V2": "00001",
+    "V3": "00000",
+    "V4": "11111",
+    "V5-env": "11111",
+    "V5-comment": "11111",
+    "host/time": "10010",
+    "tag-only-env": "10010",
+    "tag-only-comment": "10010"
+  },
+  "allowed_unknown": {
+    "AMBIT": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "V1": [
+      [
+        "no call-linked launcher result"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "no call-linked launcher result"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ],
+    "V2": [
+      [],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ],
+    "V3": [
+      [],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ],
+    "V4": [
+      [
+        "no unique scheduler-to-call join"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique scheduler-to-call join"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ]
+    ],
+    "V5-env": [
+      [
+        "no unique scheduler-to-call join",
+        "no eligible environment tag",
+        "conflicting tags"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique scheduler-to-call join",
+        "no eligible environment tag",
+        "conflicting tags"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ]
+    ],
+    "V5-comment": [
+      [
+        "no unique scheduler-to-call join",
+        "no eligible allocation comment",
+        "conflicting tags"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ],
+      [
+        "no unique scheduler-to-call join",
+        "no eligible allocation comment",
+        "conflicting tags"
+      ],
+      [
+        "no unique file relation in path and time evidence"
+      ]
+    ],
+    "host/time": [
+      [
+        "multiple allocations on submitting host at submission",
+        "no uniquely credited parent"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "multiple allocations on submitting host at submission",
+        "no uniquely credited parent"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ],
+    "tag-only-env": [
+      [
+        "no eligible environment tag"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "no eligible environment tag"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ],
+    "tag-only-comment": [
+      [
+        "no eligible allocation comment"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ],
+      [
+        "no eligible allocation comment"
+      ],
+      [
+        "view lacks comparable file evidence"
+      ]
+    ]
+  },
+  "qualification": [
+    "untagged",
+    "tagged"
+  ],
+  "repetitions": 5,
+  "repetition_arms": [
+    "untagged",
+    "tagged"
+  ]
+}

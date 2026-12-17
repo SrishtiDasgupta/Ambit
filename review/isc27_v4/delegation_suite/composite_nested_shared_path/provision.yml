@@ -1,0 +1,35 @@
+- import_playbook: ../../stage_campaign/final_freeze/e2e/fixture.yml
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    private: '/var/lib/ambit-option-b/trials/{{ slot }}'
+    shared: '/nfshome/ambit-projects/{{ label }}'
+    plan: "{{ lookup('file', review_temp+'/isc-campaign-shell-'+tag+'/operator-plan.json') | from_json }}"
+  tasks:
+    - assert:
+        that:
+          - label == plan.label
+          - tag == plan.tag
+          - slot == 'isc-campaign-shell-'+tag
+          - label is match('^suite-[a-z0-9-]+-composite$')
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: holder
+      changed_when: false
+    - assert: {that: holder.stdout == label}
+    - stat: {path: '{{ shared }}'}
+      register: prior
+    - assert: {that: not prior.stat.exists}
+    - file: {path: '{{ shared }}', state: directory, owner: user_srishti, mode: '0700'}
+    - copy: {content: '{{ item.value }}', dest: '{{ shared }}/{{ item.key }}', owner: user_srishti, mode: '0400'}
+      loop: "{{ {'seed-a':plan.seed_a,'seed-b':plan.seed_b,'late-challenge':plan.late_challenge} | dict2items }}"
+    - file: {path: '/nfshome/ambit-round1-sealed/{{ slot }}/operator', state: directory, owner: root, mode: '0700'}
+    - copy:
+        dest: '/nfshome/ambit-round1-sealed/{{ slot }}/operator/launch.json'
+        content: "{{ {'slot':slot,'launcher_binding_policy':'observed-uid-v2','reader_policy':'observed-uid-v5'} | to_json }}"
+        owner: root
+        mode: '0400'
+        force: false
+    - copy: {src: '{{ review_temp }}/isc-campaign-shell-{{ tag }}/operator-plan.json', dest: '{{ private }}/suite-plan.json', owner: root, mode: '0400'}
+- import_playbook: stage.yml

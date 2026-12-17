@@ -1,0 +1,75 @@
+- name: Seal the independent actor ledger and export each view separately
+  hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    private: '/var/lib/ambit-option-b/trials/{{ slot }}'
+    evidence_dir: '{{ private }}/suite-export'
+    reader_release: /nfshome/ambit-final-releases/65c8bdfe5bbd1767d2f6a538f9a57040edcc763c
+    views: [V1, V2, V3, V4, AMBIT]
+  tasks:
+    - assert:
+        that:
+          - tag is match('^f23e2e[0-9]+$')
+          - slot == 'isc-campaign-shell-' + tag
+          - label is match('^suite-[a-z0-9-]+-composite$')
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      changed_when: false
+      register: holder
+    - assert: {that: holder.stdout == label}
+    - command:
+        argv: [mkdir, '-m', '0700', '{{ evidence_dir }}']
+    - copy:
+        src: '{{ item }}'
+        dest: '{{ evidence_dir }}/{{ item | basename }}'
+        mode: '0400'
+        owner: root
+      loop:
+        - '{{ playbook_dir }}/../final/ledger.py'
+        - '{{ playbook_dir }}/../final/record_window.py'
+        - '{{ playbook_dir }}/../final/record_tags.py'
+        - '{{ playbook_dir }}/../final/capture_tags.py'
+        - '{{ playbook_dir }}/../final/decode_window.py'
+        - '{{ playbook_dir }}/../final/submitline-pins.json'
+    - command:
+        argv: [/usr/bin/python3.10, -EBs, '{{ evidence_dir }}/record_window.py', '{{ private }}', '/nfshome/ambit-projects/{{ label }}']
+      register: sealed
+    - fetch:
+        src: '{{ private }}/suite-ledger.jsonl'
+        dest: '{{ output }}/suite-ledger.jsonl'
+        flat: true
+    - stat:
+        path: '{{ output }}/suite-ledger.jsonl'
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: received
+    - assert: {that: received.stat.checksum == sealed.stdout}
+    - file:
+        path: '{{ output }}/suite-ledger.jsonl'
+        mode: '0400'
+      become: false
+      delegate_to: localhost
+    - copy:
+        content: '{{ sealed.stdout }}'
+        dest: '{{ output }}/suite-ledger.sha256'
+        mode: '0400'
+      become: false
+      delegate_to: localhost
+    - command:
+        argv: [/usr/bin/python3.10, -Bs, '{{ evidence_dir }}/decode_window.py', '{{ slot }}', '{{ evidence_dir }}']
+      environment:
+        PYTHONPATH: '{{ reader_release }}'
+    - fetch:
+        src: '{{ evidence_dir }}/{{ item }}.json.gz'
+        dest: '{{ output }}/views/{{ item }}.json.gz'
+        flat: true
+      loop: '{{ views }}'
+    - command:
+        argv: [/usr/bin/python3.10, -EBs, '{{ evidence_dir }}/capture_tags.py', '{{ private }}', '/nfshome/ambit-projects/{{ label }}', '{{ evidence_dir }}']
+    - fetch:
+        src: '{{ evidence_dir }}/{{ item }}'
+        dest: '{{ output }}/{{ item }}'
+        flat: true
+      loop: [V5-env/observations.jsonl, V5-comment/observations.jsonl, comments.json]
