@@ -1,0 +1,92 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Thursday 17 December 2026  20:19:48 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  20:19:52 +0100 (0:00:03.490)       0:00:03.497 ***** 
+ok: [white-lion-node4] => {
+    "sizes.stdout_lines": [
+        "Filesystem                             1B-blocks         Used   Available Use% Mounted on",
+        "/dev/vda1                            20617822208  18101555200  2499489792  88% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 545250082816 60335063040  91% /nfshome",
+        "3257344000\t/var/lib/ambit",
+        "1666723840\t/var/lib/ambit/production",
+        "728911872\t/var/lib/ambit/deployment",
+        "506384384\t/var/lib/ambit/qualification-evidence",
+        "139501568\t/var/lib/ambit/observer-sessions",
+        "123265024\t/var/lib/ambit/storage-qualification",
+        "15327232\t/var/lib/ambit/pilot",
+        "14704640\t/var/lib/ambit/delivery-shutdown-v1-uquhw7rl",
+        "14704640\t/var/lib/ambit/delivery-shutdown-v1-s_jukp6v",
+        "11194368\t/var/lib/ambit/isc-campaign-shell-f23f24sustain2",
+        "5038080\t/var/lib/ambit/qualification-inputs",
+        "2957312\t/var/lib/ambit/isc-campaign-shell-f23f24sustain5",
+        "2007040\t/var/lib/ambit/isc-campaign-shell-f23f24qual1",
+        "991232\t/var/lib/ambit/isc-campaign-shell-f23c120",
+        "942080\t/var/lib/ambit/isc-campaign-shell-f23q01",
+        "4480671744\t/opt/ambit",
+        "4033904640\t/opt/ambit/slurm-observer",
+        "213995520\t/opt/ambit/native-sensors",
+        "82296832\t/opt/ambit/distributed-launch",
+        "77565952\t/opt/ambit/workflow-pair",
+        "62316544\t/opt/ambit/native-launch",
+        "9625600\t/opt/ambit/e2b-f2",
+        "868352\t/opt/ambit/nfs-open-handles-v1",
+        "45056\t/opt/ambit/launcher-receipt-q1",
+        "40960\t/opt/ambit/collector-updates",
+        "1520480256\t/var/tmp",
+        "30564352\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc",
+        "30560256\t/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2",
+        "30556160\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1",
+        "30531584\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1",
+        "26091520\t/var/tmp/ambit-worker-profiles-isc-s2",
+        "25415680\t/var/tmp/ambit-worker-profiles-isc-s2b",
+        "24743936\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05",
+        "24743936\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04",
+        "24743936\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03",
+        "24739840\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01",
+        "24735744\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03",
+        "24731648\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04",
+        "24731648\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01",
+        "24727552\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02",
+        "1039286272\t/var/log",
+        "981581824\t/var/log/journal",
+        "2936832\t/var/log/slurm",
+        "724992\t/var/log/sssd",
+        "229376\t/var/log/unattended-upgrades",
+        "229376\t/var/log/apt",
+        "143360\t/var/log/flexcluster-ambit-proxy",
+        "57344\t/var/log/munge",
+        "28672\t/var/log/squid",
+        "4096\t/var/log/private",
+        "4096\t/var/log/landscape",
+        "4096\t/var/log/dist-upgrade",
+        "4096\t/var/log/chrony",
+        "19853312\t/var/cache",
+        "6717440\t/var/cache/apparmor",
+        "5140480\t/var/cache/snapd",
+        "5099520\t/var/cache/debconf",
+        "2240512\t/var/cache/man",
+        "475136\t/var/cache/cracklib",
+        "77824\t/var/cache/apt",
+        "40960\t/var/cache/ldconfig",
+        "36864\t/var/cache/fontconfig",
+        "8192\t/var/cache/PackageKit",
+        "4096\t/var/cache/private",
+        "4096\t/var/cache/pollinate",
+        "4096\t/var/cache/ipmimonitoringsdrcache"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  20:19:52 +0100 (0:00:00.020)       0:00:03.518 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 3.49s
+debug ------------------------------------------------------------------- 0.02s

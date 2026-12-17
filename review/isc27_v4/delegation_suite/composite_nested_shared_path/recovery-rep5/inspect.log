@@ -1,0 +1,98 @@
+
+PLAY [white-lion-node4] ********************************************************
+
+TASK [shell] *******************************************************************
+Thursday 17 December 2026  20:20:23 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  20:20:24 +0100 (0:00:00.632)       0:00:00.640 ***** 
+ok: [white-lion-node4] => {
+    "sizes.stdout_lines": [
+        "drwxr-xr-x 4 root root 4096 Dec 17 12:11 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc",
+        "4590432 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/replay/filesystem/filesystem.raw",
+        "2764007 root 444 3 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/runtime.pyz",
+        "2764007 root 444 3 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/runtime.pyz",
+        "2764007 root 444 3 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/runtime.pyz",
+        "2764007 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/incoming/runtime.pyz",
+        "2764007 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/incoming/runtime.pyz",
+        "2633736 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/incoming/network_lifecycle_transfer_bpf",
+        "2633736 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/incoming/network_lifecycle_transfer_bpf",
+        "2305632 root 400 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/replay/filesystem/filesystem.raw",
+        "1171288 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/incoming/network_connect_shutdown_bpf",
+        "1171288 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/incoming/network_connect_shutdown_bpf",
+        "1068232 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/incoming/network_dns_bpf",
+        "1068232 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/incoming/network_dns_bpf",
+        "812424 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent/incoming/filesystem_bpf",
+        "812424 root 444 1 /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc/ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child/incoming/filesystem_bpf",
+        "total 2840",
+        "drwx------  6 root root    4096 Dec 10 16:44 ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-child",
+        "drwx------  6 root root    4096 Dec 10 16:43 ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc-parent",
+        "-r--------  3 root root     298 Dec 10 16:41 cadence.json",
+        "-r--------  1 root root     154 Dec 10 16:41 idle-stack.backup",
+        "-r--------  1 root root    1107 Dec 10 16:41 isc_poll100.c",
+        "-r--------  1 root root    3839 Dec 10 16:41 isc_poll100.py",
+        "-r--------  1 root root   15226 Dec 10 16:41 isc_scope_e1_live.py",
+        "-r--------  1 root root    6930 Dec 10 16:41 isc_scope_s1_live.py",
+        "-r--------  1 root root    5110 Dec 10 16:41 isc_scope_s2_live.py",
+        "-r--------  1 root root    4005 Dec 10 16:40 live.py",
+        "-r--------  3 root root   17296 Dec 10 16:41 observer.so",
+        "-r--------  3 root root    1385 Dec 10 16:41 pins.json",
+        "-rwxr-xr-x  3 root root   15872 Dec 10 16:41 poll100.so",
+        "lrwxrwxrwx  1 root root     130 Dec 17 12:11 replay.tar.gz -> /nfshome/ambit-suite-closed/white-lion-node4/closed-scenario-replays/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc.tar.gz",
+        "-r--r--r--+ 3 root root 2764007 Dec 10 16:41 runtime.pyz",
+        "-r--------  1 root root   30432 Dec 10 16:41 session.py",
+        "-r--------  3 root root    2203 Dec 10 16:41 staged.json",
+        "drwx------ 245 root root 24576 Dec  5 10:02 /var/lib/ambit/qualification-evidence",
+        "43067631 root 400 1 /var/lib/ambit/qualification-evidence/worker-profiles-export-worker-profiles-isc-s3r1/white-lion-node4.tar.gz",
+        "42490864 root 400 1 /var/lib/ambit/qualification-evidence/worker-profiles-export-worker-profiles-isc-s3-e1/white-lion-node4.tar.gz",
+        "18876480 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261118-fs4m-001/archived-native-replay/filesystem/filesystem.raw",
+        "17709888 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-netf-connect-001/passive/filesystem/filesystem.raw",
+        "16898112 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-netf-dns-001/passive/filesystem/filesystem.raw",
+        "16445856 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-netf-transfer-001/passive/filesystem/filesystem.raw",
+        "16428384 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-neta-002/passive/filesystem/filesystem.raw",
+        "16066176 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261116-neta-003/passive/filesystem/filesystem.raw",
+        "15969408 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-neta-001/passive/filesystem/filesystem.raw",
+        "14352576 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-dnsa-001/passive/filesystem/filesystem.raw",
+        "14178528 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261116-net-002/passive/filesystem/filesystem.raw",
+        "14012544 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261116-net-003/passive/filesystem/filesystem.raw",
+        "13904352 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261117-fslife-001/passive/filesystem/filesystem.raw",
+        "13883520 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261116-net-004/passive/filesystem/filesystem.raw",
+        "13345248 root 400 1 /var/lib/ambit/qualification-evidence/obsh-20261116-net-001/passive/filesystem/filesystem.raw",
+        "total 3016",
+        "-rw-------  1 root root  108781 Nov 22 12:23 cavity-screen-002-transfer-cleanup-v01.jsonl",
+        "drwx------  5 root root    4096 Nov 17 15:57 net-recorder-diag-20261117-001",
+        "drwx------  5 root root    4096 Nov 17 16:35 net-recorder-diag-20261117-002",
+        "drwx------  4 root root    4096 Nov 17 16:31 network-socket-subtree-qualification-completion-20261117-001",
+        "drwx------  4 root root    4096 Nov 17 15:14 network-socket-subtree-qualification-disconnect-20261117-001",
+        "drwx------  4 root root    4096 Nov 17 15:34 network-socket-subtree-qualification-disconnect-20261117-002",
+        "drwx------  2 root root    4096 Nov 21 12:57 noaa-export-policy-qualify-capture001",
+        "drwx------  2 root root    4096 Nov 21 14:27 noaa-export-policy-qualify-fs-scope001",
+        "drwx------  2 root root    4096 Nov 17 23:33 obs-fs4m-replay-20261118-001",
+        "drwx------  2 root root    4096 Nov 18 09:22 obs-gap-20261118-001",
+        "drwx------  2 root root    4096 Nov 18 09:25 obs-gap-20261118-002",
+        "-r--------  1 root root  215995 Nov 22 01:22 obs-live-worker-profiles-cavity-restart-check-selected-cavity-v01.tar.gz",
+        "-r--------  1 root root  215985 Nov 22 01:23 obs-live-worker-profiles-cavity-restart-check-selected-cavity-v02.tar.gz",
+        "-r--------  1 root root 1454270 Nov 22 01:19 obs-live-worker-profiles-cavity-screen-002-selected-cavity-v01.tar.gz",
+        "drwx------  2 root root    4096 Nov 16 18:40 obsh-20261116-001",
+        "drwx------  6 root root    4096 Nov 16 18:47 obsh-20261116-002",
+        "drwx------  7 root root    4096 Nov 16 19:36 obsh-20261116-003",
+        "drwx------  7 root root    4096 Nov 16 20:26 obsh-20261116-fs-001",
+        "drwx------  7 root root    4096 Nov 16 20:52 obsh-20261116-fs-002",
+        "drwx------  7 root root   12288 Nov 16 21:01 obsh-20261116-fsf-001",
+        "drwx------  7 root root    4096 Nov 16 21:24 obsh-20261116-net-001",
+        "drwx------  7 root root   12288 Nov 16 21:48 obsh-20261116-net-002",
+        "drwx------  7 root root    4096 Nov 16 22:13 obsh-20261116-net-003",
+        "drwx------  7 root root    4096 Nov 16 22:28 obsh-20261116-net-004"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  20:20:24 +0100 (0:00:00.021)       0:00:00.661 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.63s
+debug ------------------------------------------------------------------- 0.02s

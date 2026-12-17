@@ -1,0 +1,14 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        for p in /var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc /var/lib/ambit/qualification-evidence; do
+          ls -ld "$p"
+          find "$p" -xdev -type f -size +100k -printf '%s %u %m %n %p\n' | sort -rn | head -15
+          ls -l "$p" | head -25
+        done
+      changed_when: false
+      register: sizes
+    - debug: var=sizes.stdout_lines

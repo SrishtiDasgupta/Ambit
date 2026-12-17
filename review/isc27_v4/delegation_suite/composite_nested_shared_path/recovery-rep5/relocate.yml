@@ -1,0 +1,57 @@
+- hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'composite-rep5-storage'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          import hashlib,json,os,shutil,stat,subprocess
+          from pathlib import Path
+          src=Path('/var/lib/ambit/qualification-evidence')
+          dest=Path('/nfshome/ambit-suite-closed/white-lion-node4/closed-qualification-files')
+          if os.uname().nodename!='white-lion-node4' or subprocess.check_output(['squeue','-h','-p','ambit']).strip():
+              raise ValueError('host or queue mismatch')
+          if any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json')):
+              raise ValueError('active observer')
+          dest.mkdir(mode=0o700,exist_ok=True)
+          for p in (dest,dest.parent,dest.parent.parent):
+              s=p.lstat()
+              if s.st_uid or not stat.S_ISDIR(s.st_mode) or s.st_mode&0o077: raise ValueError(p)
+          if src.stat().st_dev==dest.stat().st_dev:raise ValueError('same filesystem')
+          def digest(p):
+              h=hashlib.sha256()
+              with p.open('rb') as f:
+                  for chunk in iter(lambda:f.read(1048576),b''):h.update(chunk)
+              return h.hexdigest()
+          def free():return shutil.disk_usage(src).free
+          print('before',free(),flush=True)
+          items=[]
+          for p in src.rglob('*'):
+              s=p.lstat()
+              if stat.S_ISREG(s.st_mode) and not s.st_uid and stat.S_IMODE(s.st_mode)==0o400 and s.st_nlink==1 and s.st_size>=1048576 and (p.name.endswith('.tar.gz') or p.suffix=='.raw'):
+                  items.append((s.st_size,p))
+          for size,p in sorted(items,reverse=True):
+              if free()>=2850000000:break
+              if shutil.disk_usage(dest).free < 10737418240+size:raise ValueError('shared reserve')
+              pin=digest(p)
+              q=dest/(hashlib.sha256(str(p).encode()).hexdigest()+'-'+pin)
+              if q.is_symlink():raise ValueError(q)
+              if not q.exists():
+                  partial=q.with_suffix('.partial')
+                  subprocess.run(['rsync','-aAX','--',str(p),str(partial)],check=True)
+                  if digest(partial)!=pin:raise ValueError('copy hash')
+                  partial.rename(q)
+              if digest(q)!=pin or subprocess.check_output(['rsync','-aAXnic','--',str(p),str(q)]):raise ValueError('verification')
+              link=p.with_name('.rep5-custody-'+p.name)
+              link.symlink_to(q)
+              os.replace(link,p)
+              print(json.dumps(dict(source=str(p),destination=str(q),sha256=pin,bytes=size,free=free())),flush=True)
+          print('after',free(),flush=True)
+      register: custody
+    - debug: var=custody.stdout_lines

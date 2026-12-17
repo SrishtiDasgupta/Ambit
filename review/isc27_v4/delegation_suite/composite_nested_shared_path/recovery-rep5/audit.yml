@@ -1,0 +1,10 @@
+- hosts: white-lion-node4
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        for p in /var/lib/ambit /opt/ambit /var/tmp /var/log /var/cache; do du -x -B1 -d1 "$p" | sort -rn | head -15; done
+      changed_when: false
+      register: sizes
+    - debug: var=sizes.stdout_lines
