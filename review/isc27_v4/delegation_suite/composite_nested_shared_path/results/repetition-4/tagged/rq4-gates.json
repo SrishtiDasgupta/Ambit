@@ -1,0 +1,69 @@
+{
+  "tag": "f23e2e1797533665014268000",
+  "dispatcher": "concurrent",
+  "clock": "same-host boottime",
+  "sources": {
+    "f23e2e1797533665014268000-gates-white-lion-node1.json": "9d2ef3b0bd4c2f9709a287ebbda92908ea593b2a18e20ebe63af0fcb49d4730c",
+    "f23e2e1797533665014268000-gates-white-lion-node2.json": "f17c275f0dbce96e04baf155c52aea448f8ec577b8c6bae1a12e99d07609246a",
+    "f23e2e1797533665014268000-gates-white-lion-node3.json": "3a4ba3f3647a864c2057631ae6df92095f4078eb3621b0319cc91b59dc12304d",
+    "f23e2e1797533665014268000-gates-white-lion-node4.json": "3a4ba3f3647a864c2057631ae6df92095f4078eb3621b0319cc91b59dc12304d"
+  },
+  "samples": [
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 852607886507159,
+      "cgroup_id": 1487765,
+      "collectors_ready_ns": 852625685314732,
+      "finished_ns": 852625731710299,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17384",
+      "started_ns": 852607886055376,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.845654923
+    },
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 852607867829506,
+      "cgroup_id": 1487597,
+      "collectors_ready_ns": 852625618305392,
+      "finished_ns": 852625686050265,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17385",
+      "started_ns": 852607867378725,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.81867154
+    },
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 852626865061649,
+      "cgroup_id": 1488353,
+      "collectors_ready_ns": 852644627695231,
+      "finished_ns": 852644680625416,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17386",
+      "started_ns": 852626864595825,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.816029591
+    },
+    {
+      "boot": "7e93a313-b85f-4377-aef4-120ac1c2cae3",
+      "cgroup_first_seen_ns": 852503300216353,
+      "cgroup_id": 383323,
+      "collectors_ready_ns": 852520914125185,
+      "finished_ns": 852520963090974,
+      "gap": false,
+      "host": "white-lion-node2",
+      "job": "17387",
+      "started_ns": 852503299725638,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.663365336
+    }
+  ]
+}
