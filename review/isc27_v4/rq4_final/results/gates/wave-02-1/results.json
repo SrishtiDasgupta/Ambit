@@ -1,0 +1,30 @@
+{
+  "width": 1,
+  "gates": [
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 868638865788129,
+      "cgroup_id": 1499073,
+      "collectors_ready_ns": 868656201530378,
+      "finished_ns": 868656262597806,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17398",
+      "started_ns": 868638865356133,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.397241673,
+      "capture_ready_latency_s": 17.336174245
+    }
+  ],
+  "acknowledgements": [
+    {
+      "job": "17398",
+      "host": "white-lion-node1",
+      "start_ns": 868656460738689,
+      "opened_ns": 868656465550570,
+      "release_ns": 868656511348246,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1"
+    }
+  ]
+}
