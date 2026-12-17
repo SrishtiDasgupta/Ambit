@@ -1,0 +1,215 @@
+{
+  "seed": "81bf2a65ea42c8967d34f98ce616ffcf1624d51e9c91d5b2",
+  "parity": [
+    [
+      "V1",
+      0,
+      "unknown",
+      null,
+      "no call-linked launcher result"
+    ],
+    [
+      "V1",
+      1,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V1",
+      2,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V1",
+      3,
+      "correct",
+      "B",
+      null
+    ],
+    [
+      "V1",
+      4,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V2",
+      0,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V2",
+      1,
+      "not applicable",
+      null,
+      "view lacks comparable file evidence"
+    ],
+    [
+      "V2",
+      2,
+      "not applicable",
+      null,
+      "view lacks comparable file evidence"
+    ],
+    [
+      "V2",
+      3,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V2",
+      4,
+      "unknown",
+      null,
+      "view lacks comparable file evidence"
+    ],
+    [
+      "V3",
+      0,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V3",
+      1,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V3",
+      2,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V3",
+      3,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V3",
+      4,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "V4",
+      0,
+      "unknown",
+      null,
+      "no unique scheduler-to-call join"
+    ],
+    [
+      "V4",
+      1,
+      "unknown",
+      null,
+      "no unique file relation in path and time evidence"
+    ],
+    [
+      "V4",
+      2,
+      "unknown",
+      null,
+      "no unique file relation in path and time evidence"
+    ],
+    [
+      "V4",
+      3,
+      "correct",
+      "B",
+      null
+    ],
+    [
+      "V4",
+      4,
+      "unknown",
+      null,
+      "no unique file relation in path and time evidence"
+    ],
+    [
+      "AMBIT",
+      0,
+      "correct",
+      "A",
+      null
+    ],
+    [
+      "AMBIT",
+      1,
+      "correct",
+      "A",
+      null
+    ],
+    [
+      "AMBIT",
+      2,
+      "correct",
+      "A",
+      null
+    ],
+    [
+      "AMBIT",
+      3,
+      "correct",
+      "B",
+      null
+    ],
+    [
+      "AMBIT",
+      4,
+      "correct",
+      false,
+      null
+    ],
+    [
+      "host/time",
+      0,
+      "unknown",
+      null,
+      "multiple allocations on submitting host at submission"
+    ],
+    [
+      "host/time",
+      1,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "host/time",
+      2,
+      "not applicable",
+      null,
+      null
+    ],
+    [
+      "host/time",
+      3,
+      "unknown",
+      null,
+      "no uniquely credited parent"
+    ],
+    [
+      "host/time",
+      4,
+      "not applicable",
+      null,
+      null
+    ]
+  ]
+}
