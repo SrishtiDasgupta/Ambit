@@ -1,0 +1,36 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:23:45 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  17:23:45 +0100 (0:00:00.565)       0:00:00.573 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:23:45 +0100 (0:00:00.020)       0:00:00.593 ***** 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/delegation_suite/composite_nested_shared_path/recovery-node1/recover.yml:11:7
+
+ 9       register: holder
+10     - assert: {that: "holder.stdout == 'composite-node1-storage'"}
+11     - command:
+         ^ column 7
+
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-IB", "-"], "delta": "0:00:13.001410", "end": "2026-12-17 16:23:59.218861", "msg": "non-zero return code", "rc": 1, "start": "2026-12-17 16:23:46.217451", "stderr": "rsync: [receiver] set_acl: xacl_set(ambit-worker-profiles-isc-s2-scoped-s2-01-r2-members/.runtime.pyz.PWAsOq, ACL_TYPE_ACCESS): Operation not supported (95)\nrsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]\nTraceback (most recent call last):\n  File \"<stdin>\", line 126, in <module>\n  File \"<stdin>\", line 68, in transfer\n  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['rsync', '-aHAXx', '--delete', '--', '/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/']' returned non-zero exit status 23.", "stderr_lines": ["rsync: [receiver] set_acl: xacl_set(ambit-worker-profiles-isc-s2-scoped-s2-01-r2-members/.runtime.pyz.PWAsOq, ACL_TYPE_ACCESS): Operation not supported (95)", "rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]", "Traceback (most recent call last):", "  File \"<stdin>\", line 126, in <module>", "  File \"<stdin>\", line 68, in transfer", "  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run", "    raise CalledProcessError(retcode, process.args,", "subprocess.CalledProcessError: Command '['rsync', '-aHAXx', '--delete', '--', '/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/']' returned non-zero exit status 23."], "stdout": "before 2492993536", "stdout_lines": ["before 2492993536"]}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  17:23:59 +0100 (0:00:13.638)       0:00:14.231 ***** 
+=============================================================================== 
+command ---------------------------------------------------------------- 13.64s
+command ----------------------------------------------------------------- 0.57s
+assert ------------------------------------------------------------------ 0.02s

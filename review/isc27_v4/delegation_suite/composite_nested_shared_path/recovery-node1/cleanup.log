@@ -1,0 +1,54 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:26:28 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  17:26:29 +0100 (0:00:00.570)       0:00:00.577 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:26:29 +0100 (0:00:00.023)       0:00:00.601 ***** 
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  17:28:30 +0100 (0:02:01.302)       0:02:01.903 ***** 
+ok: [white-lion-node1] => {
+    "cleanup.stdout_lines": [
+        "before 2494537728",
+        "{\"source\": \"/var/tmp/ambit-e2e-closed\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/retired-e2e\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 2642227200}",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/13ba82d21780109c5cdfb3359a4c8af13d9372ed03ccca4df72fe47c29c01e02/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-13ba82d21780109c5cdfb3359a4c8af13d9372ed03ccca4df72fe47c29c01e02/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/36fc3bf666a6f596175000de87b722b55106d8ccb20653b4187ec900101e2dd2/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-36fc3bf666a6f596175000de87b722b55106d8ccb20653b4187ec900101e2dd2/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/69c66ef924accef744d0c433a206cdcefe72bbb4c1a64cfaa6adebc421bfea77/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-69c66ef924accef744d0c433a206cdcefe72bbb4c1a64cfaa6adebc421bfea77/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/6b9e715b14a4074c13c226bedbd72bcbec08eb312ec9510da548024fef6d5c02/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-6b9e715b14a4074c13c226bedbd72bcbec08eb312ec9510da548024fef6d5c02/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/7276841b31b8ce7575fcc0a2d0141be06be783c6576c21ca9f43757ed81fc5c0/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-7276841b31b8ce7575fcc0a2d0141be06be783c6576c21ca9f43757ed81fc5c0/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/0455849badca4a4e1f8651efd92186cd3271ee4e24f329bc08aca6755c2e6958/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-0455849badca4a4e1f8651efd92186cd3271ee4e24f329bc08aca6755c2e6958/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/40ec687aa97e18e4f3647f2ba0b162ecadc37e7594c0a33edecc36cb2a322b85/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-40ec687aa97e18e4f3647f2ba0b162ecadc37e7594c0a33edecc36cb2a322b85/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/5ac064b14cac1f52ec2e3003820944367f707675cbd1329eaade276b9baa720b/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-5ac064b14cac1f52ec2e3003820944367f707675cbd1329eaade276b9baa720b/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/fbddc2b19049ea502679ab3ca19c340438bb218e0406f3cc9d567e510e8ce43a/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-fbddc2b19049ea502679ab3ca19c340438bb218e0406f3cc9d567e510e8ce43a/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/eba67c72a9c49797d4cf409fb4ff12cf3a4f661e7aba05691a148a922686225c/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-eba67c72a9c49797d4cf409fb4ff12cf3a4f661e7aba05691a148a922686225c/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/76304a7288ed61c42288e2e7a21043bb512a964c4e32c927d587ecc3943a9ecf/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-76304a7288ed61c42288e2e7a21043bb512a964c4e32c927d587ecc3943a9ecf/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/b9d7862f790968731caf288cec2d6cad876fe7e4eaacf8b097994d70612322da/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-b9d7862f790968731caf288cec2d6cad876fe7e4eaacf8b097994d70612322da/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/1116f92e955558fbcbfa83d10930fa6cfa778c8e1376945f4f06d349b64b1e1a/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-1116f92e955558fbcbfa83d10930fa6cfa778c8e1376945f4f06d349b64b1e1a/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/486d85914164d7542013b0fd7e73bc27326963c072df226032edd9946bb88ba4/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-486d85914164d7542013b0fd7e73bc27326963c072df226032edd9946bb88ba4/']' returned non-zero exit status 23.",
+        "copy refused Command '['rsync', '-aHAXx', '--delete', '--', '/opt/ambit/slurm-observer/746f478ec978509f916f2a36b04ba97fb00110d0c83ec1f57f454ad19ac414b1/', '/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/.partial-release-746f478ec978509f916f2a36b04ba97fb00110d0c83ec1f57f454ad19ac414b1/']' returned non-zero exit status 23.",
+        "after 2642227200"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  17:28:30 +0100 (0:00:00.018)       0:02:01.921 ***** 
+=============================================================================== 
+command --------------------------------------------------------------- 121.30s
+command ----------------------------------------------------------------- 0.57s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s

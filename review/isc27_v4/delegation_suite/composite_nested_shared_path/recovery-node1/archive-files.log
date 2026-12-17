@@ -1,0 +1,49 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:25:04 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [assert] ******************************************************************
+Thursday 17 December 2026  17:25:04 +0100 (0:00:00.570)       0:00:00.577 ***** 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Thursday 17 December 2026  17:25:04 +0100 (0:00:00.025)       0:00:00.602 ***** 
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  17:25:07 +0100 (0:00:03.130)       0:00:03.733 ***** 
+ok: [white-lion-node1] => {
+    "cleanup.stdout_lines": [
+        "before 2492981248",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2-89ed2aec7e3fa7356df5b69a49cfa6d5712cc63784989614b894d054c61335e7.tar.gz\", \"sha256\": \"89ed2aec7e3fa7356df5b69a49cfa6d5712cc63784989614b894d054c61335e7\", \"free\": 2493145088}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2-scoped-s2-02-987abc0f4afcf44d08a0da6ee8d74641285f7e94477700a8e4afe3922214d572.tar.gz\", \"sha256\": \"987abc0f4afcf44d08a0da6ee8d74641285f7e94477700a8e4afe3922214d572\", \"free\": 2493308928}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2-scoped-s2-03-302ed1d682c8ca884c48b034b69374addc793c8a6bdb168d66500aa4f534875b.tar.gz\", \"sha256\": \"302ed1d682c8ca884c48b034b69374addc793c8a6bdb168d66500aa4f534875b\", \"free\": 2493472768}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2-scoped-s2-04-ef522d6a57922b40dcc18a2db594c9adbc33907779f4ebb6a15ae358fd7cf59f.tar.gz\", \"sha256\": \"ef522d6a57922b40dcc18a2db594c9adbc33907779f4ebb6a15ae358fd7cf59f\", \"free\": 2493636608}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01-ffe7fa7bc4b54da2d1bd379dcbeab4d17d36deebf40e606e6da7c473503d6fb0.tar.gz\", \"sha256\": \"ffe7fa7bc4b54da2d1bd379dcbeab4d17d36deebf40e606e6da7c473503d6fb0\", \"free\": 2493800448}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03-509fca8ca99acf74f58485839674d84e6615ec9365b498dfa40b3f2ddf1f8716.tar.gz\", \"sha256\": \"509fca8ca99acf74f58485839674d84e6615ec9365b498dfa40b3f2ddf1f8716\", \"free\": 2493964288}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04-80fd7716bfd3a7df903b2dc7266170fdeb48525ebc9362e60ecc1e890cfe257e.tar.gz\", \"sha256\": \"80fd7716bfd3a7df903b2dc7266170fdeb48525ebc9362e60ecc1e890cfe257e\", \"free\": 2494103552}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05-47f18b22af84a57c06730665dc18d330c5b47312ed7df3fdbde7822637a54d5f.tar.gz\", \"sha256\": \"47f18b22af84a57c06730665dc18d330c5b47312ed7df3fdbde7822637a54d5f\", \"free\": 2494267392}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2-03d8ab4379d2849a9c209873a3339bb613f321cf0a7b18283c96855654d93485.tar.gz\", \"sha256\": \"03d8ab4379d2849a9c209873a3339bb613f321cf0a7b18283c96855654d93485\", \"free\": 2494308352}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2-268f33658c915095127fbb6a8b80b36250d0476ff4c3860b360d1ed48528f2be.tar.gz\", \"sha256\": \"268f33658c915095127fbb6a8b80b36250d0476ff4c3860b360d1ed48528f2be\", \"free\": 2494492672}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2/replay.tar.gz\", \"dest\": \"/nfshome/ambit-suite-closed/white-lion-node1/composite-closed-replay-custody/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2-2fe166787ea1cd6f00bd61fd9436f530e1df79c749682dca37f23dd7a6110cd1.tar.gz\", \"sha256\": \"2fe166787ea1cd6f00bd61fd9436f530e1df79c749682dca37f23dd7a6110cd1\", \"free\": 2494554112}",
+        "after 2494554112"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  17:25:07 +0100 (0:00:00.018)       0:00:03.752 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 3.13s
+command ----------------------------------------------------------------- 0.57s
+assert ------------------------------------------------------------------ 0.03s
+debug ------------------------------------------------------------------- 0.02s

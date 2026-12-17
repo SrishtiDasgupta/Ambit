@@ -1,0 +1,127 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [shell] *******************************************************************
+Thursday 17 December 2026  17:25:53 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Thursday 17 December 2026  17:25:54 +0100 (0:00:01.289)       0:00:01.296 ***** 
+ok: [white-lion-node1] => {
+    "sizes.stdout_lines": [
+        "Filesystem                             1B-blocks         Used   Available Use% Mounted on",
+        "/dev/vda1                            20617822208  18106494976  2494550016  88% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 542661148672 62923997184  90% /nfshome",
+        "229920768\t/var/lib/ambit",
+        "112259072\t/var/lib/ambit/storage-qualification",
+        "34934784\t/var/lib/ambit/pilot",
+        "25649152\t/var/lib/ambit/observer-sessions",
+        "11001856\t/var/lib/ambit/production",
+        "1765376\t/var/lib/ambit/deployment",
+        "1134592\t/var/lib/ambit/isc-campaign-shell-f23q01",
+        "1044480\t/var/lib/ambit/isc-f23-micro-q01-full",
+        "991232\t/var/lib/ambit/isc-campaign-shell-f23c120",
+        "929792\t/var/lib/ambit/isc-campaign-shell-f23q02",
+        "892928\t/var/lib/ambit/isc-f23-micro-q01-default",
+        "831488\t/var/lib/ambit/isc-campaign-shell-f23c56",
+        "729088\t/var/lib/ambit/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node1",
+        "716800\t/var/lib/ambit/ambit-e2b-arm-b208-e3b-4-1-2-white-lion-node1",
+        "708608\t/var/lib/ambit/ambit-e2b-pilot-b208-e3b-1-on-white-lion-node1",
+        "5478682624\t/opt/ambit",
+        "5109506048\t/opt/ambit/slurm-observer",
+        "213995520\t/opt/ambit/native-sensors",
+        "82296832\t/opt/ambit/distributed-launch",
+        "62316544\t/opt/ambit/native-launch",
+        "9613312\t/opt/ambit/e2b-f2",
+        "864256\t/opt/ambit/nfs-open-handles-v1",
+        "45056\t/opt/ambit/launcher-receipt-q1",
+        "40960\t/opt/ambit/collector-updates",
+        "2680389632\t/var/tmp",
+        "147693568\t/var/tmp/ambit-e2e-closed",
+        "45731840\t/var/tmp/ambit-isc-d1-m01",
+        "41480192\t/var/tmp/ambit-reconcile121401",
+        "31772672\t/var/tmp/isc-campaign-shell-q01",
+        "25772032\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03",
+        "25763840\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01",
+        "25763840\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2",
+        "25755648\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03",
+        "25747456\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04",
+        "25747456\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02",
+        "25743360\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05",
+        "25509888\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-208",
+        "25231360\t/var/tmp/ambit-reconcile121403",
+        "25214976\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04",
+        "1073463296\t/var/log",
+        "1006780416\t/var/log/journal",
+        "5742592\t/var/log/slurm",
+        "716800\t/var/log/sssd",
+        "258048\t/var/log/apt",
+        "200704\t/var/log/unattended-upgrades",
+        "81920\t/var/log/flexcluster-ambit-proxy",
+        "57344\t/var/log/munge",
+        "28672\t/var/log/squid",
+        "4096\t/var/log/private",
+        "4096\t/var/log/landscape",
+        "4096\t/var/log/dist-upgrade",
+        "4096\t/var/log/chrony",
+        "21180416\t/var/cache",
+        "6635520\t/var/cache/apparmor",
+        "5132288\t/var/cache/snapd",
+        "5115904\t/var/cache/debconf",
+        "2244608\t/var/cache/man",
+        "1376256\t/var/cache/fwupd",
+        "475136\t/var/cache/cracklib",
+        "81920\t/var/cache/apt",
+        "40960\t/var/cache/ldconfig",
+        "36864\t/var/cache/fontconfig",
+        "8192\t/var/cache/app-info",
+        "8192\t/var/cache/PackageKit",
+        "4096\t/var/cache/private",
+        "4096\t/var/cache/pollinate",
+        "4096\t/var/cache/ipmimonitoringsdrcache",
+        "2324901888\t/var/lib",
+        "812199936\t/var/lib/snapd",
+        "638275584\t/var/lib/ambit-final-freeze",
+        "437985280\t/var/lib/apt",
+        "229920768\t/var/lib/ambit",
+        "102830080\t/var/lib/cvmfs",
+        "45998080\t/var/lib/dpkg",
+        "33660928\t/var/lib/sss",
+        "10014720\t/var/lib/ubuntu-advantage",
+        "5218304\t/var/lib/gr4j",
+        "3432448\t/var/lib/command-not-found",
+        "1339392\t/var/lib/ambit-readiness",
+        "958464\t/var/lib/ambit-reconciliation-host1214",
+        "720896\t/var/lib/usbutils",
+        "716800\t/var/lib/systemd",
+        "6800125952\t/opt",
+        "5478682624\t/opt/ambit",
+        "1174237184\t/opt/ambit-workflow-script-qualification",
+        "147136512\t/opt/flexcluster",
+        "53248\t/opt/site",
+        "12288\t/opt/modulefiles",
+        "437985280\t/var/lib/apt",
+        "437903360\t/var/lib/apt/lists",
+        "8192\t/var/lib/apt/mirrors",
+        "4096\t/var/lib/apt/periodic",
+        "147693568\t/var/tmp/ambit-e2e-closed",
+        "23715840\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113803",
+        "23715840\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797110555",
+        "23687168\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797113064",
+        "17854464\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797166502",
+        "17846272\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797167030",
+        "15622144\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797164940",
+        "12648448\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797164514",
+        "12599296\t/var/tmp/ambit-e2e-closed/isc-campaign-shell-f23e2e1797111268"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Thursday 17 December 2026  17:25:54 +0100 (0:00:00.021)       0:00:01.318 ***** 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.29s
+debug ------------------------------------------------------------------- 0.02s

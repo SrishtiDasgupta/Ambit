@@ -1,0 +1,55 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'composite-node1-storage-files'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          {{ lookup('file',playbook_dir+'/../../final/storage_rotation.py') | replace("if __name__=='__main__':main()", "") }}
+          if HOST != 'white-lion-node1' or subprocess.check_output(['squeue','-h','-p','ambit']).strip():
+              raise ValueError('host or queue mismatch')
+          if any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json')):
+              raise ValueError('active observer')
+          free=lambda:shutil.disk_usage('/var/lib/ambit').free
+          print('before',free(),flush=True)
+          subprocess.run(['apt-get','clean'],check=True)
+          dest=SHARED/HOST/'composite-closed-replay-custody'
+          for directory in (SHARED,SHARED/HOST,dest): private(directory)
+          for p in sorted(Path('/var/tmp').iterdir()):
+              if free() >= 3500000000: break
+              if not p.name.startswith(('scope-ambit-worker-profiles-isc-','isc-campaign-shell-f23','ambit-worker-profiles-isc-')): continue
+              if p.is_symlink() or not p.is_dir() or p.stat().st_uid: continue
+              q=p/'qualification.json'
+              if not (closed(p,HOST) or ((p/'replay.tar.gz').is_file() and not (p/'replay.tar.gz').is_symlink() and (p/'replay.tar.gz').stat().st_uid==0 and p.name.startswith('scope-ambit-worker-profiles-isc-'))): continue
+              file=p/('qualification-evidence.tar.gz' if closed(p,HOST) else 'replay.tar.gz')
+              if file.is_symlink() or not file.is_file() or file.stat().st_uid or file.stat().st_nlink!=1: continue
+              import hashlib
+              def digest(f):
+                  h=hashlib.sha256()
+                  with f.open('rb') as stream:
+                      for chunk in iter(lambda:stream.read(1048576),b''): h.update(chunk)
+                  return h.hexdigest()
+              key=digest(file)
+              target=dest/(p.name+'-'+key+'.tar.gz')
+              if target.is_symlink(): raise ValueError(target)
+              if not target.exists():
+                  if shutil.disk_usage(dest).free < MIN_SHARED+file.stat().st_size: raise ValueError('shared reserve')
+                  pending=target.with_suffix('.partial')
+                  subprocess.run(['rsync','-aAX','--',str(file),str(pending)],check=True)
+                  if digest(pending)!=key:raise ValueError('copy checksum')
+                  pending.rename(target)
+              if digest(target)!=key or subprocess.check_output(['rsync','-aAXnic','--',str(file),str(target)]):
+                  raise ValueError('archive verification')
+              link=p/'.composite-custody-link'
+              link.symlink_to(target)
+              os.replace(link,file)
+              print(json.dumps(dict(source=str(file),dest=str(target),sha256=key,free=free())),flush=True)
+          print('after',free(),flush=True)
+      register: cleanup
+    - debug: var=cleanup.stdout_lines
