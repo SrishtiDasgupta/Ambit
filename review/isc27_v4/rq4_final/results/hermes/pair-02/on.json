@@ -1,0 +1,7384 @@
+{
+  "workload": "hermes",
+  "wall_ns": 203891094808,
+  "driver_tree_cpu_seconds": 111.86134799999999,
+  "host": "white-lion-login",
+  "backend": "local",
+  "calls": [
+    {
+      "index": 0,
+      "category": "ls",
+      "ns": 1622262203,
+      "exit_code": 0
+    },
+    {
+      "index": 1,
+      "category": "cat",
+      "ns": 148052412,
+      "exit_code": 0
+    },
+    {
+      "index": 2,
+      "category": "grep",
+      "ns": 203126323,
+      "exit_code": 0
+    },
+    {
+      "index": 3,
+      "category": "python3",
+      "ns": 333314690,
+      "exit_code": 0
+    },
+    {
+      "index": 4,
+      "category": "squeue",
+      "ns": 171188805,
+      "exit_code": 0
+    },
+    {
+      "index": 5,
+      "category": "write",
+      "ns": 257311380,
+      "exit_code": 0
+    },
+    {
+      "index": 6,
+      "category": "ls",
+      "ns": 145026695,
+      "exit_code": 0
+    },
+    {
+      "index": 7,
+      "category": "cat",
+      "ns": 144882741,
+      "exit_code": 0
+    },
+    {
+      "index": 8,
+      "category": "grep",
+      "ns": 148318464,
+      "exit_code": 0
+    },
+    {
+      "index": 9,
+      "category": "python3",
+      "ns": 257353519,
+      "exit_code": 0
+    },
+    {
+      "index": 10,
+      "category": "squeue",
+      "ns": 168032168,
+      "exit_code": 0
+    },
+    {
+      "index": 11,
+      "category": "write",
+      "ns": 334241743,
+      "exit_code": 0
+    },
+    {
+      "index": 12,
+      "category": "ls",
+      "ns": 144249129,
+      "exit_code": 0
+    },
+    {
+      "index": 13,
+      "category": "cat",
+      "ns": 167890591,
+      "exit_code": 0
+    },
+    {
+      "index": 14,
+      "category": "grep",
+      "ns": 170131250,
+      "exit_code": 0
+    },
+    {
+      "index": 15,
+      "category": "python3",
+      "ns": 263031156,
+      "exit_code": 0
+    },
+    {
+      "index": 16,
+      "category": "squeue",
+      "ns": 168288208,
+      "exit_code": 0
+    },
+    {
+      "index": 17,
+      "category": "write",
+      "ns": 332836540,
+      "exit_code": 0
+    },
+    {
+      "index": 18,
+      "category": "ls",
+      "ns": 143568063,
+      "exit_code": 0
+    },
+    {
+      "index": 19,
+      "category": "cat",
+      "ns": 147736434,
+      "exit_code": 0
+    },
+    {
+      "index": 20,
+      "category": "grep",
+      "ns": 170093613,
+      "exit_code": 0
+    },
+    {
+      "index": 21,
+      "category": "python3",
+      "ns": 259391485,
+      "exit_code": 0
+    },
+    {
+      "index": 22,
+      "category": "squeue",
+      "ns": 205377437,
+      "exit_code": 0
+    },
+    {
+      "index": 23,
+      "category": "write",
+      "ns": 265234056,
+      "exit_code": 0
+    },
+    {
+      "index": 24,
+      "category": "ls",
+      "ns": 144953041,
+      "exit_code": 0
+    },
+    {
+      "index": 25,
+      "category": "cat",
+      "ns": 130909978,
+      "exit_code": 0
+    },
+    {
+      "index": 26,
+      "category": "grep",
+      "ns": 146932234,
+      "exit_code": 0
+    },
+    {
+      "index": 27,
+      "category": "python3",
+      "ns": 254719072,
+      "exit_code": 0
+    },
+    {
+      "index": 28,
+      "category": "squeue",
+      "ns": 166537745,
+      "exit_code": 0
+    },
+    {
+      "index": 29,
+      "category": "write",
+      "ns": 259406550,
+      "exit_code": 0
+    },
+    {
+      "index": 30,
+      "category": "ls",
+      "ns": 173365123,
+      "exit_code": 0
+    },
+    {
+      "index": 31,
+      "category": "cat",
+      "ns": 146785289,
+      "exit_code": 0
+    },
+    {
+      "index": 32,
+      "category": "grep",
+      "ns": 172130819,
+      "exit_code": 0
+    },
+    {
+      "index": 33,
+      "category": "python3",
+      "ns": 254411843,
+      "exit_code": 0
+    },
+    {
+      "index": 34,
+      "category": "squeue",
+      "ns": 168344491,
+      "exit_code": 0
+    },
+    {
+      "index": 35,
+      "category": "write",
+      "ns": 258108404,
+      "exit_code": 0
+    },
+    {
+      "index": 36,
+      "category": "ls",
+      "ns": 144812532,
+      "exit_code": 0
+    },
+    {
+      "index": 37,
+      "category": "cat",
+      "ns": 145897211,
+      "exit_code": 0
+    },
+    {
+      "index": 38,
+      "category": "grep",
+      "ns": 150709035,
+      "exit_code": 0
+    },
+    {
+      "index": 39,
+      "category": "python3",
+      "ns": 255550273,
+      "exit_code": 0
+    },
+    {
+      "index": 40,
+      "category": "squeue",
+      "ns": 172115891,
+      "exit_code": 0
+    },
+    {
+      "index": 41,
+      "category": "write",
+      "ns": 258769685,
+      "exit_code": 0
+    },
+    {
+      "index": 42,
+      "category": "ls",
+      "ns": 144892852,
+      "exit_code": 0
+    },
+    {
+      "index": 43,
+      "category": "cat",
+      "ns": 146308032,
+      "exit_code": 0
+    },
+    {
+      "index": 44,
+      "category": "grep",
+      "ns": 145793636,
+      "exit_code": 0
+    },
+    {
+      "index": 45,
+      "category": "python3",
+      "ns": 257117107,
+      "exit_code": 0
+    },
+    {
+      "index": 46,
+      "category": "squeue",
+      "ns": 171644470,
+      "exit_code": 0
+    },
+    {
+      "index": 47,
+      "category": "write",
+      "ns": 259807068,
+      "exit_code": 0
+    },
+    {
+      "index": 48,
+      "category": "ls",
+      "ns": 148665047,
+      "exit_code": 0
+    },
+    {
+      "index": 49,
+      "category": "cat",
+      "ns": 148207147,
+      "exit_code": 0
+    },
+    {
+      "index": 50,
+      "category": "grep",
+      "ns": 153955547,
+      "exit_code": 0
+    },
+    {
+      "index": 51,
+      "category": "python3",
+      "ns": 259601458,
+      "exit_code": 0
+    },
+    {
+      "index": 52,
+      "category": "squeue",
+      "ns": 166678910,
+      "exit_code": 0
+    },
+    {
+      "index": 53,
+      "category": "write",
+      "ns": 258878389,
+      "exit_code": 0
+    },
+    {
+      "index": 54,
+      "category": "ls",
+      "ns": 167862999,
+      "exit_code": 0
+    },
+    {
+      "index": 55,
+      "category": "cat",
+      "ns": 149141036,
+      "exit_code": 0
+    },
+    {
+      "index": 56,
+      "category": "grep",
+      "ns": 148918657,
+      "exit_code": 0
+    },
+    {
+      "index": 57,
+      "category": "python3",
+      "ns": 266628998,
+      "exit_code": 0
+    },
+    {
+      "index": 58,
+      "category": "squeue",
+      "ns": 176453879,
+      "exit_code": 0
+    },
+    {
+      "index": 59,
+      "category": "write",
+      "ns": 259032237,
+      "exit_code": 0
+    },
+    {
+      "index": 60,
+      "category": "ls",
+      "ns": 130655532,
+      "exit_code": 0
+    },
+    {
+      "index": 61,
+      "category": "cat",
+      "ns": 148208087,
+      "exit_code": 0
+    },
+    {
+      "index": 62,
+      "category": "grep",
+      "ns": 151521637,
+      "exit_code": 0
+    },
+    {
+      "index": 63,
+      "category": "python3",
+      "ns": 258042745,
+      "exit_code": 0
+    },
+    {
+      "index": 64,
+      "category": "squeue",
+      "ns": 172379000,
+      "exit_code": 0
+    },
+    {
+      "index": 65,
+      "category": "write",
+      "ns": 257563027,
+      "exit_code": 0
+    },
+    {
+      "index": 66,
+      "category": "ls",
+      "ns": 147963151,
+      "exit_code": 0
+    },
+    {
+      "index": 67,
+      "category": "cat",
+      "ns": 147319895,
+      "exit_code": 0
+    },
+    {
+      "index": 68,
+      "category": "grep",
+      "ns": 149360310,
+      "exit_code": 0
+    },
+    {
+      "index": 69,
+      "category": "python3",
+      "ns": 333350713,
+      "exit_code": 0
+    },
+    {
+      "index": 70,
+      "category": "squeue",
+      "ns": 171605671,
+      "exit_code": 0
+    },
+    {
+      "index": 71,
+      "category": "write",
+      "ns": 336038906,
+      "exit_code": 0
+    },
+    {
+      "index": 72,
+      "category": "ls",
+      "ns": 172555092,
+      "exit_code": 0
+    },
+    {
+      "index": 73,
+      "category": "cat",
+      "ns": 151212353,
+      "exit_code": 0
+    },
+    {
+      "index": 74,
+      "category": "grep",
+      "ns": 172265589,
+      "exit_code": 0
+    },
+    {
+      "index": 75,
+      "category": "python3",
+      "ns": 257633151,
+      "exit_code": 0
+    },
+    {
+      "index": 76,
+      "category": "squeue",
+      "ns": 170393078,
+      "exit_code": 0
+    },
+    {
+      "index": 77,
+      "category": "write",
+      "ns": 336967523,
+      "exit_code": 0
+    },
+    {
+      "index": 78,
+      "category": "ls",
+      "ns": 148292497,
+      "exit_code": 0
+    },
+    {
+      "index": 79,
+      "category": "cat",
+      "ns": 146950423,
+      "exit_code": 0
+    },
+    {
+      "index": 80,
+      "category": "grep",
+      "ns": 150066649,
+      "exit_code": 0
+    },
+    {
+      "index": 81,
+      "category": "python3",
+      "ns": 256623044,
+      "exit_code": 0
+    },
+    {
+      "index": 82,
+      "category": "squeue",
+      "ns": 167850016,
+      "exit_code": 0
+    },
+    {
+      "index": 83,
+      "category": "write",
+      "ns": 259104249,
+      "exit_code": 0
+    },
+    {
+      "index": 84,
+      "category": "ls",
+      "ns": 146841887,
+      "exit_code": 0
+    },
+    {
+      "index": 85,
+      "category": "cat",
+      "ns": 147923725,
+      "exit_code": 0
+    },
+    {
+      "index": 86,
+      "category": "grep",
+      "ns": 149320656,
+      "exit_code": 0
+    },
+    {
+      "index": 87,
+      "category": "python3",
+      "ns": 261235781,
+      "exit_code": 0
+    },
+    {
+      "index": 88,
+      "category": "squeue",
+      "ns": 173959107,
+      "exit_code": 0
+    },
+    {
+      "index": 89,
+      "category": "write",
+      "ns": 340671508,
+      "exit_code": 0
+    },
+    {
+      "index": 90,
+      "category": "ls",
+      "ns": 148890223,
+      "exit_code": 0
+    },
+    {
+      "index": 91,
+      "category": "cat",
+      "ns": 147429874,
+      "exit_code": 0
+    },
+    {
+      "index": 92,
+      "category": "grep",
+      "ns": 150853071,
+      "exit_code": 0
+    },
+    {
+      "index": 93,
+      "category": "python3",
+      "ns": 257068312,
+      "exit_code": 0
+    },
+    {
+      "index": 94,
+      "category": "squeue",
+      "ns": 175899623,
+      "exit_code": 0
+    },
+    {
+      "index": 95,
+      "category": "write",
+      "ns": 337454257,
+      "exit_code": 0
+    },
+    {
+      "index": 96,
+      "category": "ls",
+      "ns": 190976191,
+      "exit_code": 0
+    },
+    {
+      "index": 97,
+      "category": "cat",
+      "ns": 146210871,
+      "exit_code": 0
+    },
+    {
+      "index": 98,
+      "category": "grep",
+      "ns": 146233580,
+      "exit_code": 0
+    },
+    {
+      "index": 99,
+      "category": "python3",
+      "ns": 255404483,
+      "exit_code": 0
+    },
+    {
+      "index": 100,
+      "category": "squeue",
+      "ns": 169826287,
+      "exit_code": 0
+    },
+    {
+      "index": 101,
+      "category": "write",
+      "ns": 336864771,
+      "exit_code": 0
+    },
+    {
+      "index": 102,
+      "category": "ls",
+      "ns": 145695667,
+      "exit_code": 0
+    },
+    {
+      "index": 103,
+      "category": "cat",
+      "ns": 147660507,
+      "exit_code": 0
+    },
+    {
+      "index": 104,
+      "category": "grep",
+      "ns": 171154410,
+      "exit_code": 0
+    },
+    {
+      "index": 105,
+      "category": "python3",
+      "ns": 256030126,
+      "exit_code": 0
+    },
+    {
+      "index": 106,
+      "category": "squeue",
+      "ns": 231841865,
+      "exit_code": 0
+    },
+    {
+      "index": 107,
+      "category": "write",
+      "ns": 269672989,
+      "exit_code": 0
+    },
+    {
+      "index": 108,
+      "category": "ls",
+      "ns": 149081472,
+      "exit_code": 0
+    },
+    {
+      "index": 109,
+      "category": "cat",
+      "ns": 144787443,
+      "exit_code": 0
+    },
+    {
+      "index": 110,
+      "category": "grep",
+      "ns": 175118926,
+      "exit_code": 0
+    },
+    {
+      "index": 111,
+      "category": "python3",
+      "ns": 259303505,
+      "exit_code": 0
+    },
+    {
+      "index": 112,
+      "category": "squeue",
+      "ns": 171110606,
+      "exit_code": 0
+    },
+    {
+      "index": 113,
+      "category": "write",
+      "ns": 341001290,
+      "exit_code": 0
+    },
+    {
+      "index": 114,
+      "category": "ls",
+      "ns": 261879186,
+      "exit_code": 0
+    },
+    {
+      "index": 115,
+      "category": "cat",
+      "ns": 182707567,
+      "exit_code": 0
+    },
+    {
+      "index": 116,
+      "category": "grep",
+      "ns": 174868960,
+      "exit_code": 0
+    },
+    {
+      "index": 117,
+      "category": "python3",
+      "ns": 447673382,
+      "exit_code": 0
+    },
+    {
+      "index": 118,
+      "category": "squeue",
+      "ns": 175843245,
+      "exit_code": 0
+    },
+    {
+      "index": 119,
+      "category": "write",
+      "ns": 256167492,
+      "exit_code": 0
+    },
+    {
+      "index": 120,
+      "category": "ls",
+      "ns": 145279983,
+      "exit_code": 0
+    },
+    {
+      "index": 121,
+      "category": "cat",
+      "ns": 147500423,
+      "exit_code": 0
+    },
+    {
+      "index": 122,
+      "category": "grep",
+      "ns": 148927055,
+      "exit_code": 0
+    },
+    {
+      "index": 123,
+      "category": "python3",
+      "ns": 258635078,
+      "exit_code": 0
+    },
+    {
+      "index": 124,
+      "category": "squeue",
+      "ns": 167500801,
+      "exit_code": 0
+    },
+    {
+      "index": 125,
+      "category": "write",
+      "ns": 338024154,
+      "exit_code": 0
+    },
+    {
+      "index": 126,
+      "category": "ls",
+      "ns": 168936565,
+      "exit_code": 0
+    },
+    {
+      "index": 127,
+      "category": "cat",
+      "ns": 147447610,
+      "exit_code": 0
+    },
+    {
+      "index": 128,
+      "category": "grep",
+      "ns": 177107774,
+      "exit_code": 0
+    },
+    {
+      "index": 129,
+      "category": "python3",
+      "ns": 260242706,
+      "exit_code": 0
+    },
+    {
+      "index": 130,
+      "category": "squeue",
+      "ns": 209449976,
+      "exit_code": 0
+    },
+    {
+      "index": 131,
+      "category": "write",
+      "ns": 258878501,
+      "exit_code": 0
+    },
+    {
+      "index": 132,
+      "category": "ls",
+      "ns": 147942649,
+      "exit_code": 0
+    },
+    {
+      "index": 133,
+      "category": "cat",
+      "ns": 171707162,
+      "exit_code": 0
+    },
+    {
+      "index": 134,
+      "category": "grep",
+      "ns": 172015364,
+      "exit_code": 0
+    },
+    {
+      "index": 135,
+      "category": "python3",
+      "ns": 255487999,
+      "exit_code": 0
+    },
+    {
+      "index": 136,
+      "category": "squeue",
+      "ns": 165942853,
+      "exit_code": 0
+    },
+    {
+      "index": 137,
+      "category": "write",
+      "ns": 254603613,
+      "exit_code": 0
+    },
+    {
+      "index": 138,
+      "category": "ls",
+      "ns": 164753423,
+      "exit_code": 0
+    },
+    {
+      "index": 139,
+      "category": "cat",
+      "ns": 150465987,
+      "exit_code": 0
+    },
+    {
+      "index": 140,
+      "category": "grep",
+      "ns": 146780348,
+      "exit_code": 0
+    },
+    {
+      "index": 141,
+      "category": "python3",
+      "ns": 258121243,
+      "exit_code": 0
+    },
+    {
+      "index": 142,
+      "category": "squeue",
+      "ns": 170934955,
+      "exit_code": 0
+    },
+    {
+      "index": 143,
+      "category": "write",
+      "ns": 338186523,
+      "exit_code": 0
+    },
+    {
+      "index": 144,
+      "category": "ls",
+      "ns": 168226759,
+      "exit_code": 0
+    },
+    {
+      "index": 145,
+      "category": "cat",
+      "ns": 146952642,
+      "exit_code": 0
+    },
+    {
+      "index": 146,
+      "category": "grep",
+      "ns": 172829721,
+      "exit_code": 0
+    },
+    {
+      "index": 147,
+      "category": "python3",
+      "ns": 254836475,
+      "exit_code": 0
+    },
+    {
+      "index": 148,
+      "category": "squeue",
+      "ns": 169225507,
+      "exit_code": 0
+    },
+    {
+      "index": 149,
+      "category": "write",
+      "ns": 339406172,
+      "exit_code": 0
+    },
+    {
+      "index": 150,
+      "category": "ls",
+      "ns": 167147488,
+      "exit_code": 0
+    },
+    {
+      "index": 151,
+      "category": "cat",
+      "ns": 171091684,
+      "exit_code": 0
+    },
+    {
+      "index": 152,
+      "category": "grep",
+      "ns": 147346508,
+      "exit_code": 0
+    },
+    {
+      "index": 153,
+      "category": "python3",
+      "ns": 252951676,
+      "exit_code": 0
+    },
+    {
+      "index": 154,
+      "category": "squeue",
+      "ns": 167781092,
+      "exit_code": 0
+    },
+    {
+      "index": 155,
+      "category": "write",
+      "ns": 259464372,
+      "exit_code": 0
+    },
+    {
+      "index": 156,
+      "category": "ls",
+      "ns": 169998439,
+      "exit_code": 0
+    },
+    {
+      "index": 157,
+      "category": "cat",
+      "ns": 172723586,
+      "exit_code": 0
+    },
+    {
+      "index": 158,
+      "category": "grep",
+      "ns": 149024625,
+      "exit_code": 0
+    },
+    {
+      "index": 159,
+      "category": "python3",
+      "ns": 254295901,
+      "exit_code": 0
+    },
+    {
+      "index": 160,
+      "category": "squeue",
+      "ns": 167954808,
+      "exit_code": 0
+    },
+    {
+      "index": 161,
+      "category": "write",
+      "ns": 333556951,
+      "exit_code": 0
+    },
+    {
+      "index": 162,
+      "category": "ls",
+      "ns": 144434391,
+      "exit_code": 0
+    },
+    {
+      "index": 163,
+      "category": "cat",
+      "ns": 202645176,
+      "exit_code": 0
+    },
+    {
+      "index": 164,
+      "category": "grep",
+      "ns": 149015302,
+      "exit_code": 0
+    },
+    {
+      "index": 165,
+      "category": "python3",
+      "ns": 255909730,
+      "exit_code": 0
+    },
+    {
+      "index": 166,
+      "category": "squeue",
+      "ns": 169813463,
+      "exit_code": 0
+    },
+    {
+      "index": 167,
+      "category": "write",
+      "ns": 258360377,
+      "exit_code": 0
+    },
+    {
+      "index": 168,
+      "category": "ls",
+      "ns": 145081784,
+      "exit_code": 0
+    },
+    {
+      "index": 169,
+      "category": "cat",
+      "ns": 142273203,
+      "exit_code": 0
+    },
+    {
+      "index": 170,
+      "category": "grep",
+      "ns": 179336815,
+      "exit_code": 0
+    },
+    {
+      "index": 171,
+      "category": "python3",
+      "ns": 254919014,
+      "exit_code": 0
+    },
+    {
+      "index": 172,
+      "category": "squeue",
+      "ns": 174577694,
+      "exit_code": 0
+    },
+    {
+      "index": 173,
+      "category": "write",
+      "ns": 257955350,
+      "exit_code": 0
+    },
+    {
+      "index": 174,
+      "category": "ls",
+      "ns": 174174259,
+      "exit_code": 0
+    },
+    {
+      "index": 175,
+      "category": "cat",
+      "ns": 157675315,
+      "exit_code": 0
+    },
+    {
+      "index": 176,
+      "category": "grep",
+      "ns": 203852118,
+      "exit_code": 0
+    },
+    {
+      "index": 177,
+      "category": "python3",
+      "ns": 255795466,
+      "exit_code": 0
+    },
+    {
+      "index": 178,
+      "category": "squeue",
+      "ns": 170134398,
+      "exit_code": 0
+    },
+    {
+      "index": 179,
+      "category": "write",
+      "ns": 261927781,
+      "exit_code": 0
+    },
+    {
+      "index": 180,
+      "category": "ls",
+      "ns": 172092465,
+      "exit_code": 0
+    },
+    {
+      "index": 181,
+      "category": "cat",
+      "ns": 202703483,
+      "exit_code": 0
+    },
+    {
+      "index": 182,
+      "category": "grep",
+      "ns": 175882927,
+      "exit_code": 0
+    },
+    {
+      "index": 183,
+      "category": "python3",
+      "ns": 258055744,
+      "exit_code": 0
+    },
+    {
+      "index": 184,
+      "category": "squeue",
+      "ns": 186533407,
+      "exit_code": 0
+    },
+    {
+      "index": 185,
+      "category": "write",
+      "ns": 335305510,
+      "exit_code": 0
+    },
+    {
+      "index": 186,
+      "category": "ls",
+      "ns": 151264619,
+      "exit_code": 0
+    },
+    {
+      "index": 187,
+      "category": "cat",
+      "ns": 145716362,
+      "exit_code": 0
+    },
+    {
+      "index": 188,
+      "category": "grep",
+      "ns": 146939789,
+      "exit_code": 0
+    },
+    {
+      "index": 189,
+      "category": "python3",
+      "ns": 261500652,
+      "exit_code": 0
+    },
+    {
+      "index": 190,
+      "category": "squeue",
+      "ns": 204948694,
+      "exit_code": 0
+    },
+    {
+      "index": 191,
+      "category": "write",
+      "ns": 264401849,
+      "exit_code": 0
+    },
+    {
+      "index": 192,
+      "category": "ls",
+      "ns": 149465487,
+      "exit_code": 0
+    },
+    {
+      "index": 193,
+      "category": "cat",
+      "ns": 149836676,
+      "exit_code": 0
+    },
+    {
+      "index": 194,
+      "category": "grep",
+      "ns": 147006578,
+      "exit_code": 0
+    },
+    {
+      "index": 195,
+      "category": "python3",
+      "ns": 256555428,
+      "exit_code": 0
+    },
+    {
+      "index": 196,
+      "category": "squeue",
+      "ns": 168827447,
+      "exit_code": 0
+    },
+    {
+      "index": 197,
+      "category": "write",
+      "ns": 256581874,
+      "exit_code": 0
+    },
+    {
+      "index": 198,
+      "category": "ls",
+      "ns": 151575247,
+      "exit_code": 0
+    },
+    {
+      "index": 199,
+      "category": "cat",
+      "ns": 144538153,
+      "exit_code": 0
+    },
+    {
+      "index": 200,
+      "category": "grep",
+      "ns": 148210896,
+      "exit_code": 0
+    },
+    {
+      "index": 201,
+      "category": "python3",
+      "ns": 257128776,
+      "exit_code": 0
+    },
+    {
+      "index": 202,
+      "category": "squeue",
+      "ns": 209483014,
+      "exit_code": 0
+    },
+    {
+      "index": 203,
+      "category": "write",
+      "ns": 338190419,
+      "exit_code": 0
+    },
+    {
+      "index": 204,
+      "category": "ls",
+      "ns": 146190926,
+      "exit_code": 0
+    },
+    {
+      "index": 205,
+      "category": "cat",
+      "ns": 146954076,
+      "exit_code": 0
+    },
+    {
+      "index": 206,
+      "category": "grep",
+      "ns": 172349124,
+      "exit_code": 0
+    },
+    {
+      "index": 207,
+      "category": "python3",
+      "ns": 254540059,
+      "exit_code": 0
+    },
+    {
+      "index": 208,
+      "category": "squeue",
+      "ns": 170515445,
+      "exit_code": 0
+    },
+    {
+      "index": 209,
+      "category": "write",
+      "ns": 259107705,
+      "exit_code": 0
+    },
+    {
+      "index": 210,
+      "category": "ls",
+      "ns": 174415342,
+      "exit_code": 0
+    },
+    {
+      "index": 211,
+      "category": "cat",
+      "ns": 171017810,
+      "exit_code": 0
+    },
+    {
+      "index": 212,
+      "category": "grep",
+      "ns": 145764171,
+      "exit_code": 0
+    },
+    {
+      "index": 213,
+      "category": "python3",
+      "ns": 255474138,
+      "exit_code": 0
+    },
+    {
+      "index": 214,
+      "category": "squeue",
+      "ns": 172482528,
+      "exit_code": 0
+    },
+    {
+      "index": 215,
+      "category": "write",
+      "ns": 335789085,
+      "exit_code": 0
+    },
+    {
+      "index": 216,
+      "category": "ls",
+      "ns": 169915254,
+      "exit_code": 0
+    },
+    {
+      "index": 217,
+      "category": "cat",
+      "ns": 169928073,
+      "exit_code": 0
+    },
+    {
+      "index": 218,
+      "category": "grep",
+      "ns": 148688438,
+      "exit_code": 0
+    },
+    {
+      "index": 219,
+      "category": "python3",
+      "ns": 255839019,
+      "exit_code": 0
+    },
+    {
+      "index": 220,
+      "category": "squeue",
+      "ns": 170484436,
+      "exit_code": 0
+    },
+    {
+      "index": 221,
+      "category": "write",
+      "ns": 275967988,
+      "exit_code": 0
+    },
+    {
+      "index": 222,
+      "category": "ls",
+      "ns": 155617118,
+      "exit_code": 0
+    },
+    {
+      "index": 223,
+      "category": "cat",
+      "ns": 143334816,
+      "exit_code": 0
+    },
+    {
+      "index": 224,
+      "category": "grep",
+      "ns": 172200126,
+      "exit_code": 0
+    },
+    {
+      "index": 225,
+      "category": "python3",
+      "ns": 257847661,
+      "exit_code": 0
+    },
+    {
+      "index": 226,
+      "category": "squeue",
+      "ns": 170995592,
+      "exit_code": 0
+    },
+    {
+      "index": 227,
+      "category": "write",
+      "ns": 336162472,
+      "exit_code": 0
+    },
+    {
+      "index": 228,
+      "category": "ls",
+      "ns": 153994116,
+      "exit_code": 0
+    },
+    {
+      "index": 229,
+      "category": "cat",
+      "ns": 150327457,
+      "exit_code": 0
+    },
+    {
+      "index": 230,
+      "category": "grep",
+      "ns": 148814248,
+      "exit_code": 0
+    },
+    {
+      "index": 231,
+      "category": "python3",
+      "ns": 447228579,
+      "exit_code": 0
+    },
+    {
+      "index": 232,
+      "category": "squeue",
+      "ns": 206325178,
+      "exit_code": 0
+    },
+    {
+      "index": 233,
+      "category": "write",
+      "ns": 334715520,
+      "exit_code": 0
+    },
+    {
+      "index": 234,
+      "category": "ls",
+      "ns": 149904859,
+      "exit_code": 0
+    },
+    {
+      "index": 235,
+      "category": "cat",
+      "ns": 146311382,
+      "exit_code": 0
+    },
+    {
+      "index": 236,
+      "category": "grep",
+      "ns": 175475332,
+      "exit_code": 0
+    },
+    {
+      "index": 237,
+      "category": "python3",
+      "ns": 254999588,
+      "exit_code": 0
+    },
+    {
+      "index": 238,
+      "category": "squeue",
+      "ns": 170313383,
+      "exit_code": 0
+    },
+    {
+      "index": 239,
+      "category": "write",
+      "ns": 255112702,
+      "exit_code": 0
+    },
+    {
+      "index": 240,
+      "category": "ls",
+      "ns": 144148159,
+      "exit_code": 0
+    },
+    {
+      "index": 241,
+      "category": "cat",
+      "ns": 147950140,
+      "exit_code": 0
+    },
+    {
+      "index": 242,
+      "category": "grep",
+      "ns": 147078696,
+      "exit_code": 0
+    },
+    {
+      "index": 243,
+      "category": "python3",
+      "ns": 256923814,
+      "exit_code": 0
+    },
+    {
+      "index": 244,
+      "category": "squeue",
+      "ns": 170502967,
+      "exit_code": 0
+    },
+    {
+      "index": 245,
+      "category": "write",
+      "ns": 259544238,
+      "exit_code": 0
+    },
+    {
+      "index": 246,
+      "category": "ls",
+      "ns": 150568922,
+      "exit_code": 0
+    },
+    {
+      "index": 247,
+      "category": "cat",
+      "ns": 146735799,
+      "exit_code": 0
+    },
+    {
+      "index": 248,
+      "category": "grep",
+      "ns": 176042987,
+      "exit_code": 0
+    },
+    {
+      "index": 249,
+      "category": "python3",
+      "ns": 258315207,
+      "exit_code": 0
+    },
+    {
+      "index": 250,
+      "category": "squeue",
+      "ns": 171673464,
+      "exit_code": 0
+    },
+    {
+      "index": 251,
+      "category": "write",
+      "ns": 335301383,
+      "exit_code": 0
+    },
+    {
+      "index": 252,
+      "category": "ls",
+      "ns": 134089609,
+      "exit_code": 0
+    },
+    {
+      "index": 253,
+      "category": "cat",
+      "ns": 143919836,
+      "exit_code": 0
+    },
+    {
+      "index": 254,
+      "category": "grep",
+      "ns": 158180531,
+      "exit_code": 0
+    },
+    {
+      "index": 255,
+      "category": "python3",
+      "ns": 255934440,
+      "exit_code": 0
+    },
+    {
+      "index": 256,
+      "category": "squeue",
+      "ns": 169219857,
+      "exit_code": 0
+    },
+    {
+      "index": 257,
+      "category": "write",
+      "ns": 257592411,
+      "exit_code": 0
+    },
+    {
+      "index": 258,
+      "category": "ls",
+      "ns": 145740004,
+      "exit_code": 0
+    },
+    {
+      "index": 259,
+      "category": "cat",
+      "ns": 141576723,
+      "exit_code": 0
+    },
+    {
+      "index": 260,
+      "category": "grep",
+      "ns": 150512200,
+      "exit_code": 0
+    },
+    {
+      "index": 261,
+      "category": "python3",
+      "ns": 255829945,
+      "exit_code": 0
+    },
+    {
+      "index": 262,
+      "category": "squeue",
+      "ns": 170443615,
+      "exit_code": 0
+    },
+    {
+      "index": 263,
+      "category": "write",
+      "ns": 335650249,
+      "exit_code": 0
+    },
+    {
+      "index": 264,
+      "category": "ls",
+      "ns": 150046369,
+      "exit_code": 0
+    },
+    {
+      "index": 265,
+      "category": "cat",
+      "ns": 168928354,
+      "exit_code": 0
+    },
+    {
+      "index": 266,
+      "category": "grep",
+      "ns": 170676405,
+      "exit_code": 0
+    },
+    {
+      "index": 267,
+      "category": "python3",
+      "ns": 257764973,
+      "exit_code": 0
+    },
+    {
+      "index": 268,
+      "category": "squeue",
+      "ns": 167036439,
+      "exit_code": 0
+    },
+    {
+      "index": 269,
+      "category": "write",
+      "ns": 257653117,
+      "exit_code": 0
+    },
+    {
+      "index": 270,
+      "category": "ls",
+      "ns": 154341345,
+      "exit_code": 0
+    },
+    {
+      "index": 271,
+      "category": "cat",
+      "ns": 148604341,
+      "exit_code": 0
+    },
+    {
+      "index": 272,
+      "category": "grep",
+      "ns": 150474492,
+      "exit_code": 0
+    },
+    {
+      "index": 273,
+      "category": "python3",
+      "ns": 254618096,
+      "exit_code": 0
+    },
+    {
+      "index": 274,
+      "category": "squeue",
+      "ns": 165275092,
+      "exit_code": 0
+    },
+    {
+      "index": 275,
+      "category": "write",
+      "ns": 258230032,
+      "exit_code": 0
+    },
+    {
+      "index": 276,
+      "category": "ls",
+      "ns": 147001372,
+      "exit_code": 0
+    },
+    {
+      "index": 277,
+      "category": "cat",
+      "ns": 168969172,
+      "exit_code": 0
+    },
+    {
+      "index": 278,
+      "category": "grep",
+      "ns": 148972103,
+      "exit_code": 0
+    },
+    {
+      "index": 279,
+      "category": "python3",
+      "ns": 255100430,
+      "exit_code": 0
+    },
+    {
+      "index": 280,
+      "category": "squeue",
+      "ns": 174320979,
+      "exit_code": 0
+    },
+    {
+      "index": 281,
+      "category": "write",
+      "ns": 334950962,
+      "exit_code": 0
+    },
+    {
+      "index": 282,
+      "category": "ls",
+      "ns": 149258804,
+      "exit_code": 0
+    },
+    {
+      "index": 283,
+      "category": "cat",
+      "ns": 147305494,
+      "exit_code": 0
+    },
+    {
+      "index": 284,
+      "category": "grep",
+      "ns": 148042445,
+      "exit_code": 0
+    },
+    {
+      "index": 285,
+      "category": "python3",
+      "ns": 258674516,
+      "exit_code": 0
+    },
+    {
+      "index": 286,
+      "category": "squeue",
+      "ns": 167948660,
+      "exit_code": 0
+    },
+    {
+      "index": 287,
+      "category": "write",
+      "ns": 258258527,
+      "exit_code": 0
+    },
+    {
+      "index": 288,
+      "category": "ls",
+      "ns": 150945252,
+      "exit_code": 0
+    },
+    {
+      "index": 289,
+      "category": "cat",
+      "ns": 145364932,
+      "exit_code": 0
+    },
+    {
+      "index": 290,
+      "category": "grep",
+      "ns": 149376794,
+      "exit_code": 0
+    },
+    {
+      "index": 291,
+      "category": "python3",
+      "ns": 254509436,
+      "exit_code": 0
+    },
+    {
+      "index": 292,
+      "category": "squeue",
+      "ns": 172507596,
+      "exit_code": 0
+    },
+    {
+      "index": 293,
+      "category": "write",
+      "ns": 278938229,
+      "exit_code": 0
+    },
+    {
+      "index": 294,
+      "category": "ls",
+      "ns": 166524522,
+      "exit_code": 0
+    },
+    {
+      "index": 295,
+      "category": "cat",
+      "ns": 149267463,
+      "exit_code": 0
+    },
+    {
+      "index": 296,
+      "category": "grep",
+      "ns": 175912654,
+      "exit_code": 0
+    },
+    {
+      "index": 297,
+      "category": "python3",
+      "ns": 334118480,
+      "exit_code": 0
+    },
+    {
+      "index": 298,
+      "category": "squeue",
+      "ns": 171157130,
+      "exit_code": 0
+    },
+    {
+      "index": 299,
+      "category": "write",
+      "ns": 258524993,
+      "exit_code": 0
+    },
+    {
+      "index": 300,
+      "category": "ls",
+      "ns": 172606819,
+      "exit_code": 0
+    },
+    {
+      "index": 301,
+      "category": "cat",
+      "ns": 145453900,
+      "exit_code": 0
+    },
+    {
+      "index": 302,
+      "category": "grep",
+      "ns": 208702804,
+      "exit_code": 0
+    },
+    {
+      "index": 303,
+      "category": "python3",
+      "ns": 254985315,
+      "exit_code": 0
+    },
+    {
+      "index": 304,
+      "category": "squeue",
+      "ns": 170252135,
+      "exit_code": 0
+    },
+    {
+      "index": 305,
+      "category": "write",
+      "ns": 337286467,
+      "exit_code": 0
+    },
+    {
+      "index": 306,
+      "category": "ls",
+      "ns": 147112265,
+      "exit_code": 0
+    },
+    {
+      "index": 307,
+      "category": "cat",
+      "ns": 189888643,
+      "exit_code": 0
+    },
+    {
+      "index": 308,
+      "category": "grep",
+      "ns": 170390033,
+      "exit_code": 0
+    },
+    {
+      "index": 309,
+      "category": "python3",
+      "ns": 257657920,
+      "exit_code": 0
+    },
+    {
+      "index": 310,
+      "category": "squeue",
+      "ns": 171737274,
+      "exit_code": 0
+    },
+    {
+      "index": 311,
+      "category": "write",
+      "ns": 258942596,
+      "exit_code": 0
+    },
+    {
+      "index": 312,
+      "category": "ls",
+      "ns": 147646075,
+      "exit_code": 0
+    },
+    {
+      "index": 313,
+      "category": "cat",
+      "ns": 172384182,
+      "exit_code": 0
+    },
+    {
+      "index": 314,
+      "category": "grep",
+      "ns": 179172289,
+      "exit_code": 0
+    },
+    {
+      "index": 315,
+      "category": "python3",
+      "ns": 254766984,
+      "exit_code": 0
+    },
+    {
+      "index": 316,
+      "category": "squeue",
+      "ns": 167799748,
+      "exit_code": 0
+    },
+    {
+      "index": 317,
+      "category": "write",
+      "ns": 335988415,
+      "exit_code": 0
+    },
+    {
+      "index": 318,
+      "category": "ls",
+      "ns": 146213524,
+      "exit_code": 0
+    },
+    {
+      "index": 319,
+      "category": "cat",
+      "ns": 146976406,
+      "exit_code": 0
+    },
+    {
+      "index": 320,
+      "category": "grep",
+      "ns": 171303604,
+      "exit_code": 0
+    },
+    {
+      "index": 321,
+      "category": "python3",
+      "ns": 257436618,
+      "exit_code": 0
+    },
+    {
+      "index": 322,
+      "category": "squeue",
+      "ns": 168719669,
+      "exit_code": 0
+    },
+    {
+      "index": 323,
+      "category": "write",
+      "ns": 257877063,
+      "exit_code": 0
+    },
+    {
+      "index": 324,
+      "category": "ls",
+      "ns": 145896277,
+      "exit_code": 0
+    },
+    {
+      "index": 325,
+      "category": "cat",
+      "ns": 147708240,
+      "exit_code": 0
+    },
+    {
+      "index": 326,
+      "category": "grep",
+      "ns": 148956513,
+      "exit_code": 0
+    },
+    {
+      "index": 327,
+      "category": "python3",
+      "ns": 253044608,
+      "exit_code": 0
+    },
+    {
+      "index": 328,
+      "category": "squeue",
+      "ns": 172863069,
+      "exit_code": 0
+    },
+    {
+      "index": 329,
+      "category": "write",
+      "ns": 272554083,
+      "exit_code": 0
+    },
+    {
+      "index": 330,
+      "category": "ls",
+      "ns": 145425387,
+      "exit_code": 0
+    },
+    {
+      "index": 331,
+      "category": "cat",
+      "ns": 145678964,
+      "exit_code": 0
+    },
+    {
+      "index": 332,
+      "category": "grep",
+      "ns": 153054223,
+      "exit_code": 0
+    },
+    {
+      "index": 333,
+      "category": "python3",
+      "ns": 449367409,
+      "exit_code": 0
+    },
+    {
+      "index": 334,
+      "category": "squeue",
+      "ns": 179042411,
+      "exit_code": 0
+    },
+    {
+      "index": 335,
+      "category": "write",
+      "ns": 335504314,
+      "exit_code": 0
+    },
+    {
+      "index": 336,
+      "category": "ls",
+      "ns": 149878423,
+      "exit_code": 0
+    },
+    {
+      "index": 337,
+      "category": "cat",
+      "ns": 148351251,
+      "exit_code": 0
+    },
+    {
+      "index": 338,
+      "category": "grep",
+      "ns": 173099152,
+      "exit_code": 0
+    },
+    {
+      "index": 339,
+      "category": "python3",
+      "ns": 257332520,
+      "exit_code": 0
+    },
+    {
+      "index": 340,
+      "category": "squeue",
+      "ns": 170639759,
+      "exit_code": 0
+    },
+    {
+      "index": 341,
+      "category": "write",
+      "ns": 333850834,
+      "exit_code": 0
+    },
+    {
+      "index": 342,
+      "category": "ls",
+      "ns": 148854608,
+      "exit_code": 0
+    },
+    {
+      "index": 343,
+      "category": "cat",
+      "ns": 145933947,
+      "exit_code": 0
+    },
+    {
+      "index": 344,
+      "category": "grep",
+      "ns": 146693923,
+      "exit_code": 0
+    },
+    {
+      "index": 345,
+      "category": "python3",
+      "ns": 254105056,
+      "exit_code": 0
+    },
+    {
+      "index": 346,
+      "category": "squeue",
+      "ns": 172710787,
+      "exit_code": 0
+    },
+    {
+      "index": 347,
+      "category": "write",
+      "ns": 332964987,
+      "exit_code": 0
+    },
+    {
+      "index": 348,
+      "category": "ls",
+      "ns": 173888052,
+      "exit_code": 0
+    },
+    {
+      "index": 349,
+      "category": "cat",
+      "ns": 152178753,
+      "exit_code": 0
+    },
+    {
+      "index": 350,
+      "category": "grep",
+      "ns": 172869034,
+      "exit_code": 0
+    },
+    {
+      "index": 351,
+      "category": "python3",
+      "ns": 257944932,
+      "exit_code": 0
+    },
+    {
+      "index": 352,
+      "category": "squeue",
+      "ns": 173617699,
+      "exit_code": 0
+    },
+    {
+      "index": 353,
+      "category": "write",
+      "ns": 334880613,
+      "exit_code": 0
+    },
+    {
+      "index": 354,
+      "category": "ls",
+      "ns": 147409371,
+      "exit_code": 0
+    },
+    {
+      "index": 355,
+      "category": "cat",
+      "ns": 172172015,
+      "exit_code": 0
+    },
+    {
+      "index": 356,
+      "category": "grep",
+      "ns": 148649757,
+      "exit_code": 0
+    },
+    {
+      "index": 357,
+      "category": "python3",
+      "ns": 273177773,
+      "exit_code": 0
+    },
+    {
+      "index": 358,
+      "category": "squeue",
+      "ns": 176877847,
+      "exit_code": 0
+    },
+    {
+      "index": 359,
+      "category": "write",
+      "ns": 258404992,
+      "exit_code": 0
+    },
+    {
+      "index": 360,
+      "category": "ls",
+      "ns": 142765148,
+      "exit_code": 0
+    },
+    {
+      "index": 361,
+      "category": "cat",
+      "ns": 145191919,
+      "exit_code": 0
+    },
+    {
+      "index": 362,
+      "category": "grep",
+      "ns": 149456851,
+      "exit_code": 0
+    },
+    {
+      "index": 363,
+      "category": "python3",
+      "ns": 257418901,
+      "exit_code": 0
+    },
+    {
+      "index": 364,
+      "category": "squeue",
+      "ns": 169583323,
+      "exit_code": 0
+    },
+    {
+      "index": 365,
+      "category": "write",
+      "ns": 333720333,
+      "exit_code": 0
+    },
+    {
+      "index": 366,
+      "category": "ls",
+      "ns": 148430132,
+      "exit_code": 0
+    },
+    {
+      "index": 367,
+      "category": "cat",
+      "ns": 145837592,
+      "exit_code": 0
+    },
+    {
+      "index": 368,
+      "category": "grep",
+      "ns": 149298380,
+      "exit_code": 0
+    },
+    {
+      "index": 369,
+      "category": "python3",
+      "ns": 255193332,
+      "exit_code": 0
+    },
+    {
+      "index": 370,
+      "category": "squeue",
+      "ns": 171538325,
+      "exit_code": 0
+    },
+    {
+      "index": 371,
+      "category": "write",
+      "ns": 336291954,
+      "exit_code": 0
+    },
+    {
+      "index": 372,
+      "category": "ls",
+      "ns": 146039284,
+      "exit_code": 0
+    },
+    {
+      "index": 373,
+      "category": "cat",
+      "ns": 169148527,
+      "exit_code": 0
+    },
+    {
+      "index": 374,
+      "category": "grep",
+      "ns": 147742178,
+      "exit_code": 0
+    },
+    {
+      "index": 375,
+      "category": "python3",
+      "ns": 260012526,
+      "exit_code": 0
+    },
+    {
+      "index": 376,
+      "category": "squeue",
+      "ns": 169148785,
+      "exit_code": 0
+    },
+    {
+      "index": 377,
+      "category": "write",
+      "ns": 258828067,
+      "exit_code": 0
+    },
+    {
+      "index": 378,
+      "category": "ls",
+      "ns": 145436583,
+      "exit_code": 0
+    },
+    {
+      "index": 379,
+      "category": "cat",
+      "ns": 171319925,
+      "exit_code": 0
+    },
+    {
+      "index": 380,
+      "category": "grep",
+      "ns": 172702603,
+      "exit_code": 0
+    },
+    {
+      "index": 381,
+      "category": "python3",
+      "ns": 258523710,
+      "exit_code": 0
+    },
+    {
+      "index": 382,
+      "category": "squeue",
+      "ns": 170041382,
+      "exit_code": 0
+    },
+    {
+      "index": 383,
+      "category": "write",
+      "ns": 264011180,
+      "exit_code": 0
+    },
+    {
+      "index": 384,
+      "category": "ls",
+      "ns": 145909274,
+      "exit_code": 0
+    },
+    {
+      "index": 385,
+      "category": "cat",
+      "ns": 146345963,
+      "exit_code": 0
+    },
+    {
+      "index": 386,
+      "category": "grep",
+      "ns": 171692328,
+      "exit_code": 0
+    },
+    {
+      "index": 387,
+      "category": "python3",
+      "ns": 258021384,
+      "exit_code": 0
+    },
+    {
+      "index": 388,
+      "category": "squeue",
+      "ns": 166714015,
+      "exit_code": 0
+    },
+    {
+      "index": 389,
+      "category": "write",
+      "ns": 257059785,
+      "exit_code": 0
+    },
+    {
+      "index": 390,
+      "category": "ls",
+      "ns": 145511419,
+      "exit_code": 0
+    },
+    {
+      "index": 391,
+      "category": "cat",
+      "ns": 145339243,
+      "exit_code": 0
+    },
+    {
+      "index": 392,
+      "category": "grep",
+      "ns": 149090813,
+      "exit_code": 0
+    },
+    {
+      "index": 393,
+      "category": "python3",
+      "ns": 262183760,
+      "exit_code": 0
+    },
+    {
+      "index": 394,
+      "category": "squeue",
+      "ns": 173517727,
+      "exit_code": 0
+    },
+    {
+      "index": 395,
+      "category": "write",
+      "ns": 257168343,
+      "exit_code": 0
+    },
+    {
+      "index": 396,
+      "category": "ls",
+      "ns": 145043387,
+      "exit_code": 0
+    },
+    {
+      "index": 397,
+      "category": "cat",
+      "ns": 146199074,
+      "exit_code": 0
+    },
+    {
+      "index": 398,
+      "category": "grep",
+      "ns": 169774767,
+      "exit_code": 0
+    },
+    {
+      "index": 399,
+      "category": "python3",
+      "ns": 260228285,
+      "exit_code": 0
+    },
+    {
+      "index": 400,
+      "category": "squeue",
+      "ns": 169776377,
+      "exit_code": 0
+    },
+    {
+      "index": 401,
+      "category": "write",
+      "ns": 257740217,
+      "exit_code": 0
+    },
+    {
+      "index": 402,
+      "category": "ls",
+      "ns": 144024981,
+      "exit_code": 0
+    },
+    {
+      "index": 403,
+      "category": "cat",
+      "ns": 150785540,
+      "exit_code": 0
+    },
+    {
+      "index": 404,
+      "category": "grep",
+      "ns": 171570158,
+      "exit_code": 0
+    },
+    {
+      "index": 405,
+      "category": "python3",
+      "ns": 256646498,
+      "exit_code": 0
+    },
+    {
+      "index": 406,
+      "category": "squeue",
+      "ns": 169073485,
+      "exit_code": 0
+    },
+    {
+      "index": 407,
+      "category": "write",
+      "ns": 335382417,
+      "exit_code": 0
+    },
+    {
+      "index": 408,
+      "category": "ls",
+      "ns": 147699136,
+      "exit_code": 0
+    },
+    {
+      "index": 409,
+      "category": "cat",
+      "ns": 145594709,
+      "exit_code": 0
+    },
+    {
+      "index": 410,
+      "category": "grep",
+      "ns": 149669999,
+      "exit_code": 0
+    },
+    {
+      "index": 411,
+      "category": "python3",
+      "ns": 254877844,
+      "exit_code": 0
+    },
+    {
+      "index": 412,
+      "category": "squeue",
+      "ns": 169393851,
+      "exit_code": 0
+    },
+    {
+      "index": 413,
+      "category": "write",
+      "ns": 258040551,
+      "exit_code": 0
+    },
+    {
+      "index": 414,
+      "category": "ls",
+      "ns": 195363094,
+      "exit_code": 0
+    },
+    {
+      "index": 415,
+      "category": "cat",
+      "ns": 168501841,
+      "exit_code": 0
+    },
+    {
+      "index": 416,
+      "category": "grep",
+      "ns": 146500562,
+      "exit_code": 0
+    },
+    {
+      "index": 417,
+      "category": "python3",
+      "ns": 255994201,
+      "exit_code": 0
+    },
+    {
+      "index": 418,
+      "category": "squeue",
+      "ns": 169176329,
+      "exit_code": 0
+    },
+    {
+      "index": 419,
+      "category": "write",
+      "ns": 259634154,
+      "exit_code": 0
+    },
+    {
+      "index": 420,
+      "category": "ls",
+      "ns": 147317110,
+      "exit_code": 0
+    },
+    {
+      "index": 421,
+      "category": "cat",
+      "ns": 171049465,
+      "exit_code": 0
+    },
+    {
+      "index": 422,
+      "category": "grep",
+      "ns": 174368140,
+      "exit_code": 0
+    },
+    {
+      "index": 423,
+      "category": "python3",
+      "ns": 257936027,
+      "exit_code": 0
+    },
+    {
+      "index": 424,
+      "category": "squeue",
+      "ns": 169236549,
+      "exit_code": 0
+    },
+    {
+      "index": 425,
+      "category": "write",
+      "ns": 259299487,
+      "exit_code": 0
+    },
+    {
+      "index": 426,
+      "category": "ls",
+      "ns": 143668621,
+      "exit_code": 0
+    },
+    {
+      "index": 427,
+      "category": "cat",
+      "ns": 146222764,
+      "exit_code": 0
+    },
+    {
+      "index": 428,
+      "category": "grep",
+      "ns": 146882617,
+      "exit_code": 0
+    },
+    {
+      "index": 429,
+      "category": "python3",
+      "ns": 256010840,
+      "exit_code": 0
+    },
+    {
+      "index": 430,
+      "category": "squeue",
+      "ns": 170204041,
+      "exit_code": 0
+    },
+    {
+      "index": 431,
+      "category": "write",
+      "ns": 341461301,
+      "exit_code": 0
+    },
+    {
+      "index": 432,
+      "category": "ls",
+      "ns": 144927754,
+      "exit_code": 0
+    },
+    {
+      "index": 433,
+      "category": "cat",
+      "ns": 157778453,
+      "exit_code": 0
+    },
+    {
+      "index": 434,
+      "category": "grep",
+      "ns": 174104047,
+      "exit_code": 0
+    },
+    {
+      "index": 435,
+      "category": "python3",
+      "ns": 257090863,
+      "exit_code": 0
+    },
+    {
+      "index": 436,
+      "category": "squeue",
+      "ns": 174703205,
+      "exit_code": 0
+    },
+    {
+      "index": 437,
+      "category": "write",
+      "ns": 334567551,
+      "exit_code": 0
+    },
+    {
+      "index": 438,
+      "category": "ls",
+      "ns": 147226443,
+      "exit_code": 0
+    },
+    {
+      "index": 439,
+      "category": "cat",
+      "ns": 146471200,
+      "exit_code": 0
+    },
+    {
+      "index": 440,
+      "category": "grep",
+      "ns": 148609159,
+      "exit_code": 0
+    },
+    {
+      "index": 441,
+      "category": "python3",
+      "ns": 252837385,
+      "exit_code": 0
+    },
+    {
+      "index": 442,
+      "category": "squeue",
+      "ns": 169393327,
+      "exit_code": 0
+    },
+    {
+      "index": 443,
+      "category": "write",
+      "ns": 334288193,
+      "exit_code": 0
+    },
+    {
+      "index": 444,
+      "category": "ls",
+      "ns": 144891466,
+      "exit_code": 0
+    },
+    {
+      "index": 445,
+      "category": "cat",
+      "ns": 199134555,
+      "exit_code": 0
+    },
+    {
+      "index": 446,
+      "category": "grep",
+      "ns": 151657739,
+      "exit_code": 0
+    },
+    {
+      "index": 447,
+      "category": "python3",
+      "ns": 253430819,
+      "exit_code": 0
+    },
+    {
+      "index": 448,
+      "category": "squeue",
+      "ns": 168622055,
+      "exit_code": 0
+    },
+    {
+      "index": 449,
+      "category": "write",
+      "ns": 334925968,
+      "exit_code": 0
+    },
+    {
+      "index": 450,
+      "category": "ls",
+      "ns": 153378872,
+      "exit_code": 0
+    },
+    {
+      "index": 451,
+      "category": "cat",
+      "ns": 168703339,
+      "exit_code": 0
+    },
+    {
+      "index": 452,
+      "category": "grep",
+      "ns": 144045951,
+      "exit_code": 0
+    },
+    {
+      "index": 453,
+      "category": "python3",
+      "ns": 258508336,
+      "exit_code": 0
+    },
+    {
+      "index": 454,
+      "category": "squeue",
+      "ns": 271879880,
+      "exit_code": 0
+    },
+    {
+      "index": 455,
+      "category": "write",
+      "ns": 459126782,
+      "exit_code": 0
+    },
+    {
+      "index": 456,
+      "category": "ls",
+      "ns": 169975823,
+      "exit_code": 0
+    },
+    {
+      "index": 457,
+      "category": "cat",
+      "ns": 144971790,
+      "exit_code": 0
+    },
+    {
+      "index": 458,
+      "category": "grep",
+      "ns": 171340987,
+      "exit_code": 0
+    },
+    {
+      "index": 459,
+      "category": "python3",
+      "ns": 261280577,
+      "exit_code": 0
+    },
+    {
+      "index": 460,
+      "category": "squeue",
+      "ns": 176343679,
+      "exit_code": 0
+    },
+    {
+      "index": 461,
+      "category": "write",
+      "ns": 256858307,
+      "exit_code": 0
+    },
+    {
+      "index": 462,
+      "category": "ls",
+      "ns": 202132735,
+      "exit_code": 0
+    },
+    {
+      "index": 463,
+      "category": "cat",
+      "ns": 151174107,
+      "exit_code": 0
+    },
+    {
+      "index": 464,
+      "category": "grep",
+      "ns": 184682338,
+      "exit_code": 0
+    },
+    {
+      "index": 465,
+      "category": "python3",
+      "ns": 258168175,
+      "exit_code": 0
+    },
+    {
+      "index": 466,
+      "category": "squeue",
+      "ns": 202384858,
+      "exit_code": 0
+    },
+    {
+      "index": 467,
+      "category": "write",
+      "ns": 258784726,
+      "exit_code": 0
+    },
+    {
+      "index": 468,
+      "category": "ls",
+      "ns": 146675222,
+      "exit_code": 0
+    },
+    {
+      "index": 469,
+      "category": "cat",
+      "ns": 168320524,
+      "exit_code": 0
+    },
+    {
+      "index": 470,
+      "category": "grep",
+      "ns": 174464029,
+      "exit_code": 0
+    },
+    {
+      "index": 471,
+      "category": "python3",
+      "ns": 258441548,
+      "exit_code": 0
+    },
+    {
+      "index": 472,
+      "category": "squeue",
+      "ns": 166239220,
+      "exit_code": 0
+    },
+    {
+      "index": 473,
+      "category": "write",
+      "ns": 255892538,
+      "exit_code": 0
+    },
+    {
+      "index": 474,
+      "category": "ls",
+      "ns": 148875961,
+      "exit_code": 0
+    },
+    {
+      "index": 475,
+      "category": "cat",
+      "ns": 155085223,
+      "exit_code": 0
+    },
+    {
+      "index": 476,
+      "category": "grep",
+      "ns": 151837936,
+      "exit_code": 0
+    },
+    {
+      "index": 477,
+      "category": "python3",
+      "ns": 256332526,
+      "exit_code": 0
+    },
+    {
+      "index": 478,
+      "category": "squeue",
+      "ns": 177663612,
+      "exit_code": 0
+    },
+    {
+      "index": 479,
+      "category": "write",
+      "ns": 336908667,
+      "exit_code": 0
+    },
+    {
+      "index": 480,
+      "category": "ls",
+      "ns": 147021914,
+      "exit_code": 0
+    },
+    {
+      "index": 481,
+      "category": "cat",
+      "ns": 146900067,
+      "exit_code": 0
+    },
+    {
+      "index": 482,
+      "category": "grep",
+      "ns": 149355746,
+      "exit_code": 0
+    },
+    {
+      "index": 483,
+      "category": "python3",
+      "ns": 259723293,
+      "exit_code": 0
+    },
+    {
+      "index": 484,
+      "category": "squeue",
+      "ns": 171032716,
+      "exit_code": 0
+    },
+    {
+      "index": 485,
+      "category": "write",
+      "ns": 260265942,
+      "exit_code": 0
+    },
+    {
+      "index": 486,
+      "category": "ls",
+      "ns": 156410751,
+      "exit_code": 0
+    },
+    {
+      "index": 487,
+      "category": "cat",
+      "ns": 144322981,
+      "exit_code": 0
+    },
+    {
+      "index": 488,
+      "category": "grep",
+      "ns": 169498270,
+      "exit_code": 0
+    },
+    {
+      "index": 489,
+      "category": "python3",
+      "ns": 255598856,
+      "exit_code": 0
+    },
+    {
+      "index": 490,
+      "category": "squeue",
+      "ns": 181600723,
+      "exit_code": 0
+    },
+    {
+      "index": 491,
+      "category": "write",
+      "ns": 335990366,
+      "exit_code": 0
+    },
+    {
+      "index": 492,
+      "category": "ls",
+      "ns": 151443441,
+      "exit_code": 0
+    },
+    {
+      "index": 493,
+      "category": "cat",
+      "ns": 164240793,
+      "exit_code": 0
+    },
+    {
+      "index": 494,
+      "category": "grep",
+      "ns": 175226558,
+      "exit_code": 0
+    },
+    {
+      "index": 495,
+      "category": "python3",
+      "ns": 262338931,
+      "exit_code": 0
+    },
+    {
+      "index": 496,
+      "category": "squeue",
+      "ns": 172041191,
+      "exit_code": 0
+    },
+    {
+      "index": 497,
+      "category": "write",
+      "ns": 255801123,
+      "exit_code": 0
+    },
+    {
+      "index": 498,
+      "category": "ls",
+      "ns": 188616778,
+      "exit_code": 0
+    },
+    {
+      "index": 499,
+      "category": "cat",
+      "ns": 147483304,
+      "exit_code": 0
+    },
+    {
+      "index": 500,
+      "category": "grep",
+      "ns": 170847062,
+      "exit_code": 0
+    },
+    {
+      "index": 501,
+      "category": "python3",
+      "ns": 257106943,
+      "exit_code": 0
+    },
+    {
+      "index": 502,
+      "category": "squeue",
+      "ns": 258282681,
+      "exit_code": 0
+    },
+    {
+      "index": 503,
+      "category": "write",
+      "ns": 334748258,
+      "exit_code": 0
+    },
+    {
+      "index": 504,
+      "category": "ls",
+      "ns": 146858142,
+      "exit_code": 0
+    },
+    {
+      "index": 505,
+      "category": "cat",
+      "ns": 146535336,
+      "exit_code": 0
+    },
+    {
+      "index": 506,
+      "category": "grep",
+      "ns": 175592440,
+      "exit_code": 0
+    },
+    {
+      "index": 507,
+      "category": "python3",
+      "ns": 256453247,
+      "exit_code": 0
+    },
+    {
+      "index": 508,
+      "category": "squeue",
+      "ns": 166100463,
+      "exit_code": 0
+    },
+    {
+      "index": 509,
+      "category": "write",
+      "ns": 255827707,
+      "exit_code": 0
+    },
+    {
+      "index": 510,
+      "category": "ls",
+      "ns": 169795964,
+      "exit_code": 0
+    },
+    {
+      "index": 511,
+      "category": "cat",
+      "ns": 150287614,
+      "exit_code": 0
+    },
+    {
+      "index": 512,
+      "category": "grep",
+      "ns": 146172989,
+      "exit_code": 0
+    },
+    {
+      "index": 513,
+      "category": "python3",
+      "ns": 257103709,
+      "exit_code": 0
+    },
+    {
+      "index": 514,
+      "category": "squeue",
+      "ns": 168083321,
+      "exit_code": 0
+    },
+    {
+      "index": 515,
+      "category": "write",
+      "ns": 258484417,
+      "exit_code": 0
+    },
+    {
+      "index": 516,
+      "category": "ls",
+      "ns": 152548890,
+      "exit_code": 0
+    },
+    {
+      "index": 517,
+      "category": "cat",
+      "ns": 170567687,
+      "exit_code": 0
+    },
+    {
+      "index": 518,
+      "category": "grep",
+      "ns": 170802764,
+      "exit_code": 0
+    },
+    {
+      "index": 519,
+      "category": "python3",
+      "ns": 255016165,
+      "exit_code": 0
+    },
+    {
+      "index": 520,
+      "category": "squeue",
+      "ns": 165924758,
+      "exit_code": 0
+    },
+    {
+      "index": 521,
+      "category": "write",
+      "ns": 256737104,
+      "exit_code": 0
+    },
+    {
+      "index": 522,
+      "category": "ls",
+      "ns": 144186860,
+      "exit_code": 0
+    },
+    {
+      "index": 523,
+      "category": "cat",
+      "ns": 146329419,
+      "exit_code": 0
+    },
+    {
+      "index": 524,
+      "category": "grep",
+      "ns": 151375251,
+      "exit_code": 0
+    },
+    {
+      "index": 525,
+      "category": "python3",
+      "ns": 255127800,
+      "exit_code": 0
+    },
+    {
+      "index": 526,
+      "category": "squeue",
+      "ns": 169103285,
+      "exit_code": 0
+    },
+    {
+      "index": 527,
+      "category": "write",
+      "ns": 256679735,
+      "exit_code": 0
+    },
+    {
+      "index": 528,
+      "category": "ls",
+      "ns": 144539208,
+      "exit_code": 0
+    },
+    {
+      "index": 529,
+      "category": "cat",
+      "ns": 142334252,
+      "exit_code": 0
+    },
+    {
+      "index": 530,
+      "category": "grep",
+      "ns": 145114901,
+      "exit_code": 0
+    },
+    {
+      "index": 531,
+      "category": "python3",
+      "ns": 259662595,
+      "exit_code": 0
+    },
+    {
+      "index": 532,
+      "category": "squeue",
+      "ns": 176279660,
+      "exit_code": 0
+    },
+    {
+      "index": 533,
+      "category": "write",
+      "ns": 337418553,
+      "exit_code": 0
+    },
+    {
+      "index": 534,
+      "category": "ls",
+      "ns": 151537130,
+      "exit_code": 0
+    },
+    {
+      "index": 535,
+      "category": "cat",
+      "ns": 144605082,
+      "exit_code": 0
+    },
+    {
+      "index": 536,
+      "category": "grep",
+      "ns": 172540843,
+      "exit_code": 0
+    },
+    {
+      "index": 537,
+      "category": "python3",
+      "ns": 258281944,
+      "exit_code": 0
+    },
+    {
+      "index": 538,
+      "category": "squeue",
+      "ns": 176926557,
+      "exit_code": 0
+    },
+    {
+      "index": 539,
+      "category": "write",
+      "ns": 259654316,
+      "exit_code": 0
+    },
+    {
+      "index": 540,
+      "category": "ls",
+      "ns": 176830546,
+      "exit_code": 0
+    },
+    {
+      "index": 541,
+      "category": "cat",
+      "ns": 145254290,
+      "exit_code": 0
+    },
+    {
+      "index": 542,
+      "category": "grep",
+      "ns": 173120179,
+      "exit_code": 0
+    },
+    {
+      "index": 543,
+      "category": "python3",
+      "ns": 255237928,
+      "exit_code": 0
+    },
+    {
+      "index": 544,
+      "category": "squeue",
+      "ns": 169169554,
+      "exit_code": 0
+    },
+    {
+      "index": 545,
+      "category": "write",
+      "ns": 454103336,
+      "exit_code": 0
+    },
+    {
+      "index": 546,
+      "category": "ls",
+      "ns": 167156811,
+      "exit_code": 0
+    },
+    {
+      "index": 547,
+      "category": "cat",
+      "ns": 169590440,
+      "exit_code": 0
+    },
+    {
+      "index": 548,
+      "category": "grep",
+      "ns": 173922477,
+      "exit_code": 0
+    },
+    {
+      "index": 549,
+      "category": "python3",
+      "ns": 256136693,
+      "exit_code": 0
+    },
+    {
+      "index": 550,
+      "category": "squeue",
+      "ns": 168855314,
+      "exit_code": 0
+    },
+    {
+      "index": 551,
+      "category": "write",
+      "ns": 256923951,
+      "exit_code": 0
+    },
+    {
+      "index": 552,
+      "category": "ls",
+      "ns": 144143096,
+      "exit_code": 0
+    },
+    {
+      "index": 553,
+      "category": "cat",
+      "ns": 145614849,
+      "exit_code": 0
+    },
+    {
+      "index": 554,
+      "category": "grep",
+      "ns": 146531580,
+      "exit_code": 0
+    },
+    {
+      "index": 555,
+      "category": "python3",
+      "ns": 257106198,
+      "exit_code": 0
+    },
+    {
+      "index": 556,
+      "category": "squeue",
+      "ns": 166781794,
+      "exit_code": 0
+    },
+    {
+      "index": 557,
+      "category": "write",
+      "ns": 255735968,
+      "exit_code": 0
+    },
+    {
+      "index": 558,
+      "category": "ls",
+      "ns": 147011088,
+      "exit_code": 0
+    },
+    {
+      "index": 559,
+      "category": "cat",
+      "ns": 146840544,
+      "exit_code": 0
+    },
+    {
+      "index": 560,
+      "category": "grep",
+      "ns": 146344255,
+      "exit_code": 0
+    },
+    {
+      "index": 561,
+      "category": "python3",
+      "ns": 256334558,
+      "exit_code": 0
+    },
+    {
+      "index": 562,
+      "category": "squeue",
+      "ns": 166567542,
+      "exit_code": 0
+    },
+    {
+      "index": 563,
+      "category": "write",
+      "ns": 256222166,
+      "exit_code": 0
+    },
+    {
+      "index": 564,
+      "category": "ls",
+      "ns": 147738080,
+      "exit_code": 0
+    },
+    {
+      "index": 565,
+      "category": "cat",
+      "ns": 144960931,
+      "exit_code": 0
+    },
+    {
+      "index": 566,
+      "category": "grep",
+      "ns": 148121168,
+      "exit_code": 0
+    },
+    {
+      "index": 567,
+      "category": "python3",
+      "ns": 342959075,
+      "exit_code": 0
+    },
+    {
+      "index": 568,
+      "category": "squeue",
+      "ns": 176340448,
+      "exit_code": 0
+    },
+    {
+      "index": 569,
+      "category": "write",
+      "ns": 454338917,
+      "exit_code": 0
+    },
+    {
+      "index": 570,
+      "category": "ls",
+      "ns": 128173632,
+      "exit_code": 0
+    },
+    {
+      "index": 571,
+      "category": "cat",
+      "ns": 167402566,
+      "exit_code": 0
+    },
+    {
+      "index": 572,
+      "category": "grep",
+      "ns": 146999616,
+      "exit_code": 0
+    },
+    {
+      "index": 573,
+      "category": "python3",
+      "ns": 258734772,
+      "exit_code": 0
+    },
+    {
+      "index": 574,
+      "category": "squeue",
+      "ns": 167510733,
+      "exit_code": 0
+    },
+    {
+      "index": 575,
+      "category": "write",
+      "ns": 258813655,
+      "exit_code": 0
+    },
+    {
+      "index": 576,
+      "category": "ls",
+      "ns": 146990573,
+      "exit_code": 0
+    },
+    {
+      "index": 577,
+      "category": "cat",
+      "ns": 147180617,
+      "exit_code": 0
+    },
+    {
+      "index": 578,
+      "category": "grep",
+      "ns": 154702575,
+      "exit_code": 0
+    },
+    {
+      "index": 579,
+      "category": "python3",
+      "ns": 266885551,
+      "exit_code": 0
+    },
+    {
+      "index": 580,
+      "category": "squeue",
+      "ns": 165098879,
+      "exit_code": 0
+    },
+    {
+      "index": 581,
+      "category": "write",
+      "ns": 253316408,
+      "exit_code": 0
+    },
+    {
+      "index": 582,
+      "category": "ls",
+      "ns": 147864350,
+      "exit_code": 0
+    },
+    {
+      "index": 583,
+      "category": "cat",
+      "ns": 167749434,
+      "exit_code": 0
+    },
+    {
+      "index": 584,
+      "category": "grep",
+      "ns": 172120208,
+      "exit_code": 0
+    },
+    {
+      "index": 585,
+      "category": "python3",
+      "ns": 260919591,
+      "exit_code": 0
+    },
+    {
+      "index": 586,
+      "category": "squeue",
+      "ns": 169734418,
+      "exit_code": 0
+    },
+    {
+      "index": 587,
+      "category": "write",
+      "ns": 336730105,
+      "exit_code": 0
+    },
+    {
+      "index": 588,
+      "category": "ls",
+      "ns": 151130764,
+      "exit_code": 0
+    },
+    {
+      "index": 589,
+      "category": "cat",
+      "ns": 145825595,
+      "exit_code": 0
+    },
+    {
+      "index": 590,
+      "category": "grep",
+      "ns": 149359864,
+      "exit_code": 0
+    },
+    {
+      "index": 591,
+      "category": "python3",
+      "ns": 260266255,
+      "exit_code": 0
+    },
+    {
+      "index": 592,
+      "category": "squeue",
+      "ns": 187621574,
+      "exit_code": 0
+    },
+    {
+      "index": 593,
+      "category": "write",
+      "ns": 341150009,
+      "exit_code": 0
+    },
+    {
+      "index": 594,
+      "category": "ls",
+      "ns": 151036718,
+      "exit_code": 0
+    },
+    {
+      "index": 595,
+      "category": "cat",
+      "ns": 147256321,
+      "exit_code": 0
+    },
+    {
+      "index": 596,
+      "category": "grep",
+      "ns": 149647064,
+      "exit_code": 0
+    },
+    {
+      "index": 597,
+      "category": "python3",
+      "ns": 451086912,
+      "exit_code": 0
+    },
+    {
+      "index": 598,
+      "category": "squeue",
+      "ns": 170415997,
+      "exit_code": 0
+    },
+    {
+      "index": 599,
+      "category": "write",
+      "ns": 257117830,
+      "exit_code": 0
+    },
+    {
+      "index": 600,
+      "category": "ls",
+      "ns": 166898737,
+      "exit_code": 0
+    },
+    {
+      "index": 601,
+      "category": "cat",
+      "ns": 166778643,
+      "exit_code": 0
+    },
+    {
+      "index": 602,
+      "category": "grep",
+      "ns": 147238701,
+      "exit_code": 0
+    },
+    {
+      "index": 603,
+      "category": "python3",
+      "ns": 255758971,
+      "exit_code": 0
+    },
+    {
+      "index": 604,
+      "category": "squeue",
+      "ns": 171841249,
+      "exit_code": 0
+    },
+    {
+      "index": 605,
+      "category": "write",
+      "ns": 330435281,
+      "exit_code": 0
+    },
+    {
+      "index": 606,
+      "category": "ls",
+      "ns": 150324997,
+      "exit_code": 0
+    },
+    {
+      "index": 607,
+      "category": "cat",
+      "ns": 148637564,
+      "exit_code": 0
+    },
+    {
+      "index": 608,
+      "category": "grep",
+      "ns": 147671472,
+      "exit_code": 0
+    },
+    {
+      "index": 609,
+      "category": "python3",
+      "ns": 253146613,
+      "exit_code": 0
+    },
+    {
+      "index": 610,
+      "category": "squeue",
+      "ns": 174520142,
+      "exit_code": 0
+    },
+    {
+      "index": 611,
+      "category": "write",
+      "ns": 257030637,
+      "exit_code": 0
+    },
+    {
+      "index": 612,
+      "category": "ls",
+      "ns": 144258770,
+      "exit_code": 0
+    },
+    {
+      "index": 613,
+      "category": "cat",
+      "ns": 147145733,
+      "exit_code": 0
+    },
+    {
+      "index": 614,
+      "category": "grep",
+      "ns": 150067409,
+      "exit_code": 0
+    },
+    {
+      "index": 615,
+      "category": "python3",
+      "ns": 260004811,
+      "exit_code": 0
+    },
+    {
+      "index": 616,
+      "category": "squeue",
+      "ns": 168992942,
+      "exit_code": 0
+    },
+    {
+      "index": 617,
+      "category": "write",
+      "ns": 264883208,
+      "exit_code": 0
+    },
+    {
+      "index": 618,
+      "category": "ls",
+      "ns": 146361774,
+      "exit_code": 0
+    },
+    {
+      "index": 619,
+      "category": "cat",
+      "ns": 148537565,
+      "exit_code": 0
+    },
+    {
+      "index": 620,
+      "category": "grep",
+      "ns": 172251344,
+      "exit_code": 0
+    },
+    {
+      "index": 621,
+      "category": "python3",
+      "ns": 253971813,
+      "exit_code": 0
+    },
+    {
+      "index": 622,
+      "category": "squeue",
+      "ns": 171494358,
+      "exit_code": 0
+    },
+    {
+      "index": 623,
+      "category": "write",
+      "ns": 258572072,
+      "exit_code": 0
+    },
+    {
+      "index": 624,
+      "category": "ls",
+      "ns": 145814207,
+      "exit_code": 0
+    },
+    {
+      "index": 625,
+      "category": "cat",
+      "ns": 145898714,
+      "exit_code": 0
+    },
+    {
+      "index": 626,
+      "category": "grep",
+      "ns": 169329113,
+      "exit_code": 0
+    },
+    {
+      "index": 627,
+      "category": "python3",
+      "ns": 343279561,
+      "exit_code": 0
+    },
+    {
+      "index": 628,
+      "category": "squeue",
+      "ns": 173724199,
+      "exit_code": 0
+    },
+    {
+      "index": 629,
+      "category": "write",
+      "ns": 258284127,
+      "exit_code": 0
+    },
+    {
+      "index": 630,
+      "category": "ls",
+      "ns": 129976610,
+      "exit_code": 0
+    },
+    {
+      "index": 631,
+      "category": "cat",
+      "ns": 144226760,
+      "exit_code": 0
+    },
+    {
+      "index": 632,
+      "category": "grep",
+      "ns": 173710970,
+      "exit_code": 0
+    },
+    {
+      "index": 633,
+      "category": "python3",
+      "ns": 255109702,
+      "exit_code": 0
+    },
+    {
+      "index": 634,
+      "category": "squeue",
+      "ns": 170289189,
+      "exit_code": 0
+    },
+    {
+      "index": 635,
+      "category": "write",
+      "ns": 257122633,
+      "exit_code": 0
+    },
+    {
+      "index": 636,
+      "category": "ls",
+      "ns": 131558140,
+      "exit_code": 0
+    },
+    {
+      "index": 637,
+      "category": "cat",
+      "ns": 143210786,
+      "exit_code": 0
+    },
+    {
+      "index": 638,
+      "category": "grep",
+      "ns": 171474961,
+      "exit_code": 0
+    },
+    {
+      "index": 639,
+      "category": "python3",
+      "ns": 256266097,
+      "exit_code": 0
+    },
+    {
+      "index": 640,
+      "category": "squeue",
+      "ns": 173357254,
+      "exit_code": 0
+    },
+    {
+      "index": 641,
+      "category": "write",
+      "ns": 258192088,
+      "exit_code": 0
+    },
+    {
+      "index": 642,
+      "category": "ls",
+      "ns": 154577895,
+      "exit_code": 0
+    },
+    {
+      "index": 643,
+      "category": "cat",
+      "ns": 146450142,
+      "exit_code": 0
+    },
+    {
+      "index": 644,
+      "category": "grep",
+      "ns": 150817323,
+      "exit_code": 0
+    },
+    {
+      "index": 645,
+      "category": "python3",
+      "ns": 448794293,
+      "exit_code": 0
+    },
+    {
+      "index": 646,
+      "category": "squeue",
+      "ns": 180544857,
+      "exit_code": 0
+    },
+    {
+      "index": 647,
+      "category": "write",
+      "ns": 256036187,
+      "exit_code": 0
+    },
+    {
+      "index": 648,
+      "category": "ls",
+      "ns": 144502210,
+      "exit_code": 0
+    },
+    {
+      "index": 649,
+      "category": "cat",
+      "ns": 147979823,
+      "exit_code": 0
+    },
+    {
+      "index": 650,
+      "category": "grep",
+      "ns": 149615501,
+      "exit_code": 0
+    },
+    {
+      "index": 651,
+      "category": "python3",
+      "ns": 256555526,
+      "exit_code": 0
+    },
+    {
+      "index": 652,
+      "category": "squeue",
+      "ns": 205400450,
+      "exit_code": 0
+    },
+    {
+      "index": 653,
+      "category": "write",
+      "ns": 259063113,
+      "exit_code": 0
+    },
+    {
+      "index": 654,
+      "category": "ls",
+      "ns": 148876785,
+      "exit_code": 0
+    },
+    {
+      "index": 655,
+      "category": "cat",
+      "ns": 142354089,
+      "exit_code": 0
+    },
+    {
+      "index": 656,
+      "category": "grep",
+      "ns": 145300129,
+      "exit_code": 0
+    },
+    {
+      "index": 657,
+      "category": "python3",
+      "ns": 264286615,
+      "exit_code": 0
+    },
+    {
+      "index": 658,
+      "category": "squeue",
+      "ns": 170009216,
+      "exit_code": 0
+    },
+    {
+      "index": 659,
+      "category": "write",
+      "ns": 341733426,
+      "exit_code": 0
+    },
+    {
+      "index": 660,
+      "category": "ls",
+      "ns": 176038937,
+      "exit_code": 0
+    },
+    {
+      "index": 661,
+      "category": "cat",
+      "ns": 149154255,
+      "exit_code": 0
+    },
+    {
+      "index": 662,
+      "category": "grep",
+      "ns": 154817597,
+      "exit_code": 0
+    },
+    {
+      "index": 663,
+      "category": "python3",
+      "ns": 255641071,
+      "exit_code": 0
+    },
+    {
+      "index": 664,
+      "category": "squeue",
+      "ns": 206024765,
+      "exit_code": 0
+    },
+    {
+      "index": 665,
+      "category": "write",
+      "ns": 256283052,
+      "exit_code": 0
+    },
+    {
+      "index": 666,
+      "category": "ls",
+      "ns": 169453214,
+      "exit_code": 0
+    },
+    {
+      "index": 667,
+      "category": "cat",
+      "ns": 147367370,
+      "exit_code": 0
+    },
+    {
+      "index": 668,
+      "category": "grep",
+      "ns": 148988665,
+      "exit_code": 0
+    },
+    {
+      "index": 669,
+      "category": "python3",
+      "ns": 257708445,
+      "exit_code": 0
+    },
+    {
+      "index": 670,
+      "category": "squeue",
+      "ns": 204529721,
+      "exit_code": 0
+    },
+    {
+      "index": 671,
+      "category": "write",
+      "ns": 260133732,
+      "exit_code": 0
+    },
+    {
+      "index": 672,
+      "category": "ls",
+      "ns": 143473937,
+      "exit_code": 0
+    },
+    {
+      "index": 673,
+      "category": "cat",
+      "ns": 166193641,
+      "exit_code": 0
+    },
+    {
+      "index": 674,
+      "category": "grep",
+      "ns": 149949147,
+      "exit_code": 0
+    },
+    {
+      "index": 675,
+      "category": "python3",
+      "ns": 259449326,
+      "exit_code": 0
+    },
+    {
+      "index": 676,
+      "category": "squeue",
+      "ns": 168956057,
+      "exit_code": 0
+    },
+    {
+      "index": 677,
+      "category": "write",
+      "ns": 339550695,
+      "exit_code": 0
+    },
+    {
+      "index": 678,
+      "category": "ls",
+      "ns": 144094729,
+      "exit_code": 0
+    },
+    {
+      "index": 679,
+      "category": "cat",
+      "ns": 178649256,
+      "exit_code": 0
+    },
+    {
+      "index": 680,
+      "category": "grep",
+      "ns": 192185649,
+      "exit_code": 0
+    },
+    {
+      "index": 681,
+      "category": "python3",
+      "ns": 450514530,
+      "exit_code": 0
+    },
+    {
+      "index": 682,
+      "category": "squeue",
+      "ns": 175271598,
+      "exit_code": 0
+    },
+    {
+      "index": 683,
+      "category": "write",
+      "ns": 257704864,
+      "exit_code": 0
+    },
+    {
+      "index": 684,
+      "category": "ls",
+      "ns": 147611919,
+      "exit_code": 0
+    },
+    {
+      "index": 685,
+      "category": "cat",
+      "ns": 146273031,
+      "exit_code": 0
+    },
+    {
+      "index": 686,
+      "category": "grep",
+      "ns": 170757194,
+      "exit_code": 0
+    },
+    {
+      "index": 687,
+      "category": "python3",
+      "ns": 281065932,
+      "exit_code": 0
+    },
+    {
+      "index": 688,
+      "category": "squeue",
+      "ns": 169393345,
+      "exit_code": 0
+    },
+    {
+      "index": 689,
+      "category": "write",
+      "ns": 335085989,
+      "exit_code": 0
+    },
+    {
+      "index": 690,
+      "category": "ls",
+      "ns": 166805253,
+      "exit_code": 0
+    },
+    {
+      "index": 691,
+      "category": "cat",
+      "ns": 167033613,
+      "exit_code": 0
+    },
+    {
+      "index": 692,
+      "category": "grep",
+      "ns": 154656000,
+      "exit_code": 0
+    },
+    {
+      "index": 693,
+      "category": "python3",
+      "ns": 255719093,
+      "exit_code": 0
+    },
+    {
+      "index": 694,
+      "category": "squeue",
+      "ns": 172932917,
+      "exit_code": 0
+    },
+    {
+      "index": 695,
+      "category": "write",
+      "ns": 260760513,
+      "exit_code": 0
+    },
+    {
+      "index": 696,
+      "category": "ls",
+      "ns": 170889871,
+      "exit_code": 0
+    },
+    {
+      "index": 697,
+      "category": "cat",
+      "ns": 144135119,
+      "exit_code": 0
+    },
+    {
+      "index": 698,
+      "category": "grep",
+      "ns": 152041634,
+      "exit_code": 0
+    },
+    {
+      "index": 699,
+      "category": "python3",
+      "ns": 256889090,
+      "exit_code": 0
+    },
+    {
+      "index": 700,
+      "category": "squeue",
+      "ns": 174846065,
+      "exit_code": 0
+    },
+    {
+      "index": 701,
+      "category": "write",
+      "ns": 257171234,
+      "exit_code": 0
+    },
+    {
+      "index": 702,
+      "category": "ls",
+      "ns": 143979667,
+      "exit_code": 0
+    },
+    {
+      "index": 703,
+      "category": "cat",
+      "ns": 144934057,
+      "exit_code": 0
+    },
+    {
+      "index": 704,
+      "category": "grep",
+      "ns": 170391061,
+      "exit_code": 0
+    },
+    {
+      "index": 705,
+      "category": "python3",
+      "ns": 256471368,
+      "exit_code": 0
+    },
+    {
+      "index": 706,
+      "category": "squeue",
+      "ns": 168059729,
+      "exit_code": 0
+    },
+    {
+      "index": 707,
+      "category": "write",
+      "ns": 335249940,
+      "exit_code": 0
+    },
+    {
+      "index": 708,
+      "category": "ls",
+      "ns": 146522482,
+      "exit_code": 0
+    },
+    {
+      "index": 709,
+      "category": "cat",
+      "ns": 167927100,
+      "exit_code": 0
+    },
+    {
+      "index": 710,
+      "category": "grep",
+      "ns": 169501520,
+      "exit_code": 0
+    },
+    {
+      "index": 711,
+      "category": "python3",
+      "ns": 259726244,
+      "exit_code": 0
+    },
+    {
+      "index": 712,
+      "category": "squeue",
+      "ns": 169757471,
+      "exit_code": 0
+    },
+    {
+      "index": 713,
+      "category": "write",
+      "ns": 339810603,
+      "exit_code": 0
+    },
+    {
+      "index": 714,
+      "category": "ls",
+      "ns": 149499394,
+      "exit_code": 0
+    },
+    {
+      "index": 715,
+      "category": "cat",
+      "ns": 147881510,
+      "exit_code": 0
+    },
+    {
+      "index": 716,
+      "category": "grep",
+      "ns": 170001723,
+      "exit_code": 0
+    },
+    {
+      "index": 717,
+      "category": "python3",
+      "ns": 254683432,
+      "exit_code": 0
+    },
+    {
+      "index": 718,
+      "category": "squeue",
+      "ns": 194061433,
+      "exit_code": 0
+    },
+    {
+      "index": 719,
+      "category": "write",
+      "ns": 258161587,
+      "exit_code": 0
+    },
+    {
+      "index": 720,
+      "category": "ls",
+      "ns": 170885125,
+      "exit_code": 0
+    },
+    {
+      "index": 721,
+      "category": "cat",
+      "ns": 147492673,
+      "exit_code": 0
+    },
+    {
+      "index": 722,
+      "category": "grep",
+      "ns": 149207367,
+      "exit_code": 0
+    },
+    {
+      "index": 723,
+      "category": "python3",
+      "ns": 259103903,
+      "exit_code": 0
+    },
+    {
+      "index": 724,
+      "category": "squeue",
+      "ns": 176614311,
+      "exit_code": 0
+    },
+    {
+      "index": 725,
+      "category": "write",
+      "ns": 336263220,
+      "exit_code": 0
+    },
+    {
+      "index": 726,
+      "category": "ls",
+      "ns": 167534907,
+      "exit_code": 0
+    },
+    {
+      "index": 727,
+      "category": "cat",
+      "ns": 144956697,
+      "exit_code": 0
+    },
+    {
+      "index": 728,
+      "category": "grep",
+      "ns": 147712677,
+      "exit_code": 0
+    },
+    {
+      "index": 729,
+      "category": "python3",
+      "ns": 256797816,
+      "exit_code": 0
+    },
+    {
+      "index": 730,
+      "category": "squeue",
+      "ns": 167237760,
+      "exit_code": 0
+    },
+    {
+      "index": 731,
+      "category": "write",
+      "ns": 338672572,
+      "exit_code": 0
+    },
+    {
+      "index": 732,
+      "category": "ls",
+      "ns": 168345934,
+      "exit_code": 0
+    },
+    {
+      "index": 733,
+      "category": "cat",
+      "ns": 170785827,
+      "exit_code": 0
+    },
+    {
+      "index": 734,
+      "category": "grep",
+      "ns": 172556352,
+      "exit_code": 0
+    },
+    {
+      "index": 735,
+      "category": "python3",
+      "ns": 259551753,
+      "exit_code": 0
+    },
+    {
+      "index": 736,
+      "category": "squeue",
+      "ns": 172102383,
+      "exit_code": 0
+    },
+    {
+      "index": 737,
+      "category": "write",
+      "ns": 259940637,
+      "exit_code": 0
+    },
+    {
+      "index": 738,
+      "category": "ls",
+      "ns": 150796819,
+      "exit_code": 0
+    },
+    {
+      "index": 739,
+      "category": "cat",
+      "ns": 146016926,
+      "exit_code": 0
+    },
+    {
+      "index": 740,
+      "category": "grep",
+      "ns": 147342009,
+      "exit_code": 0
+    },
+    {
+      "index": 741,
+      "category": "python3",
+      "ns": 257387862,
+      "exit_code": 0
+    },
+    {
+      "index": 742,
+      "category": "squeue",
+      "ns": 169793740,
+      "exit_code": 0
+    },
+    {
+      "index": 743,
+      "category": "write",
+      "ns": 454877218,
+      "exit_code": 0
+    },
+    {
+      "index": 744,
+      "category": "ls",
+      "ns": 147368510,
+      "exit_code": 0
+    },
+    {
+      "index": 745,
+      "category": "cat",
+      "ns": 170173501,
+      "exit_code": 0
+    },
+    {
+      "index": 746,
+      "category": "grep",
+      "ns": 153786026,
+      "exit_code": 0
+    },
+    {
+      "index": 747,
+      "category": "python3",
+      "ns": 338262114,
+      "exit_code": 0
+    },
+    {
+      "index": 748,
+      "category": "squeue",
+      "ns": 171688816,
+      "exit_code": 0
+    },
+    {
+      "index": 749,
+      "category": "write",
+      "ns": 334531746,
+      "exit_code": 0
+    },
+    {
+      "index": 750,
+      "category": "ls",
+      "ns": 147423895,
+      "exit_code": 0
+    },
+    {
+      "index": 751,
+      "category": "cat",
+      "ns": 169401156,
+      "exit_code": 0
+    },
+    {
+      "index": 752,
+      "category": "grep",
+      "ns": 172044313,
+      "exit_code": 0
+    },
+    {
+      "index": 753,
+      "category": "python3",
+      "ns": 254221790,
+      "exit_code": 0
+    },
+    {
+      "index": 754,
+      "category": "squeue",
+      "ns": 172000892,
+      "exit_code": 0
+    },
+    {
+      "index": 755,
+      "category": "write",
+      "ns": 258739234,
+      "exit_code": 0
+    },
+    {
+      "index": 756,
+      "category": "ls",
+      "ns": 151871386,
+      "exit_code": 0
+    },
+    {
+      "index": 757,
+      "category": "cat",
+      "ns": 152223810,
+      "exit_code": 0
+    },
+    {
+      "index": 758,
+      "category": "grep",
+      "ns": 170373715,
+      "exit_code": 0
+    },
+    {
+      "index": 759,
+      "category": "python3",
+      "ns": 256163166,
+      "exit_code": 0
+    },
+    {
+      "index": 760,
+      "category": "squeue",
+      "ns": 172018171,
+      "exit_code": 0
+    },
+    {
+      "index": 761,
+      "category": "write",
+      "ns": 255539388,
+      "exit_code": 0
+    },
+    {
+      "index": 762,
+      "category": "ls",
+      "ns": 127981772,
+      "exit_code": 0
+    },
+    {
+      "index": 763,
+      "category": "cat",
+      "ns": 166055183,
+      "exit_code": 0
+    },
+    {
+      "index": 764,
+      "category": "grep",
+      "ns": 170870072,
+      "exit_code": 0
+    },
+    {
+      "index": 765,
+      "category": "python3",
+      "ns": 260513420,
+      "exit_code": 0
+    },
+    {
+      "index": 766,
+      "category": "squeue",
+      "ns": 181762136,
+      "exit_code": 0
+    },
+    {
+      "index": 767,
+      "category": "write",
+      "ns": 344414395,
+      "exit_code": 0
+    },
+    {
+      "index": 768,
+      "category": "ls",
+      "ns": 145266006,
+      "exit_code": 0
+    },
+    {
+      "index": 769,
+      "category": "cat",
+      "ns": 176705716,
+      "exit_code": 0
+    },
+    {
+      "index": 770,
+      "category": "grep",
+      "ns": 148172768,
+      "exit_code": 0
+    },
+    {
+      "index": 771,
+      "category": "python3",
+      "ns": 255677477,
+      "exit_code": 0
+    },
+    {
+      "index": 772,
+      "category": "squeue",
+      "ns": 170263801,
+      "exit_code": 0
+    },
+    {
+      "index": 773,
+      "category": "write",
+      "ns": 261489768,
+      "exit_code": 0
+    },
+    {
+      "index": 774,
+      "category": "ls",
+      "ns": 128682871,
+      "exit_code": 0
+    },
+    {
+      "index": 775,
+      "category": "cat",
+      "ns": 146190638,
+      "exit_code": 0
+    },
+    {
+      "index": 776,
+      "category": "grep",
+      "ns": 148338079,
+      "exit_code": 0
+    },
+    {
+      "index": 777,
+      "category": "python3",
+      "ns": 259425982,
+      "exit_code": 0
+    },
+    {
+      "index": 778,
+      "category": "squeue",
+      "ns": 148480278,
+      "exit_code": 0
+    },
+    {
+      "index": 779,
+      "category": "write",
+      "ns": 258139836,
+      "exit_code": 0
+    },
+    {
+      "index": 780,
+      "category": "ls",
+      "ns": 148330811,
+      "exit_code": 0
+    },
+    {
+      "index": 781,
+      "category": "cat",
+      "ns": 144700146,
+      "exit_code": 0
+    },
+    {
+      "index": 782,
+      "category": "grep",
+      "ns": 170339656,
+      "exit_code": 0
+    },
+    {
+      "index": 783,
+      "category": "python3",
+      "ns": 257800842,
+      "exit_code": 0
+    },
+    {
+      "index": 784,
+      "category": "squeue",
+      "ns": 174876072,
+      "exit_code": 0
+    },
+    {
+      "index": 785,
+      "category": "write",
+      "ns": 626024442,
+      "exit_code": 0
+    },
+    {
+      "index": 786,
+      "category": "ls",
+      "ns": 148993706,
+      "exit_code": 0
+    },
+    {
+      "index": 787,
+      "category": "cat",
+      "ns": 146682738,
+      "exit_code": 0
+    },
+    {
+      "index": 788,
+      "category": "grep",
+      "ns": 205842929,
+      "exit_code": 0
+    },
+    {
+      "index": 789,
+      "category": "python3",
+      "ns": 259494096,
+      "exit_code": 0
+    },
+    {
+      "index": 790,
+      "category": "squeue",
+      "ns": 193082489,
+      "exit_code": 0
+    },
+    {
+      "index": 791,
+      "category": "write",
+      "ns": 262990787,
+      "exit_code": 0
+    },
+    {
+      "index": 792,
+      "category": "ls",
+      "ns": 173638522,
+      "exit_code": 0
+    },
+    {
+      "index": 793,
+      "category": "cat",
+      "ns": 145204917,
+      "exit_code": 0
+    },
+    {
+      "index": 794,
+      "category": "grep",
+      "ns": 170450353,
+      "exit_code": 0
+    },
+    {
+      "index": 795,
+      "category": "python3",
+      "ns": 297327357,
+      "exit_code": 0
+    },
+    {
+      "index": 796,
+      "category": "squeue",
+      "ns": 208337369,
+      "exit_code": 0
+    },
+    {
+      "index": 797,
+      "category": "write",
+      "ns": 255799916,
+      "exit_code": 0
+    },
+    {
+      "index": 798,
+      "category": "ls",
+      "ns": 167812733,
+      "exit_code": 0
+    },
+    {
+      "index": 799,
+      "category": "cat",
+      "ns": 149911424,
+      "exit_code": 0
+    },
+    {
+      "index": 800,
+      "category": "grep",
+      "ns": 148660494,
+      "exit_code": 0
+    },
+    {
+      "index": 801,
+      "category": "python3",
+      "ns": 257837892,
+      "exit_code": 0
+    },
+    {
+      "index": 802,
+      "category": "squeue",
+      "ns": 167287065,
+      "exit_code": 0
+    },
+    {
+      "index": 803,
+      "category": "write",
+      "ns": 257970630,
+      "exit_code": 0
+    },
+    {
+      "index": 804,
+      "category": "ls",
+      "ns": 142339613,
+      "exit_code": 0
+    },
+    {
+      "index": 805,
+      "category": "cat",
+      "ns": 150335300,
+      "exit_code": 0
+    },
+    {
+      "index": 806,
+      "category": "grep",
+      "ns": 171547600,
+      "exit_code": 0
+    },
+    {
+      "index": 807,
+      "category": "python3",
+      "ns": 260435022,
+      "exit_code": 0
+    },
+    {
+      "index": 808,
+      "category": "squeue",
+      "ns": 166940782,
+      "exit_code": 0
+    },
+    {
+      "index": 809,
+      "category": "write",
+      "ns": 257763171,
+      "exit_code": 0
+    },
+    {
+      "index": 810,
+      "category": "ls",
+      "ns": 146716414,
+      "exit_code": 0
+    },
+    {
+      "index": 811,
+      "category": "cat",
+      "ns": 150590742,
+      "exit_code": 0
+    },
+    {
+      "index": 812,
+      "category": "grep",
+      "ns": 150758602,
+      "exit_code": 0
+    },
+    {
+      "index": 813,
+      "category": "python3",
+      "ns": 259018353,
+      "exit_code": 0
+    },
+    {
+      "index": 814,
+      "category": "squeue",
+      "ns": 168466630,
+      "exit_code": 0
+    },
+    {
+      "index": 815,
+      "category": "write",
+      "ns": 258696103,
+      "exit_code": 0
+    },
+    {
+      "index": 816,
+      "category": "ls",
+      "ns": 143651675,
+      "exit_code": 0
+    },
+    {
+      "index": 817,
+      "category": "cat",
+      "ns": 158817925,
+      "exit_code": 0
+    },
+    {
+      "index": 818,
+      "category": "grep",
+      "ns": 147043532,
+      "exit_code": 0
+    },
+    {
+      "index": 819,
+      "category": "python3",
+      "ns": 254445793,
+      "exit_code": 0
+    },
+    {
+      "index": 820,
+      "category": "squeue",
+      "ns": 172083723,
+      "exit_code": 0
+    },
+    {
+      "index": 821,
+      "category": "write",
+      "ns": 337695171,
+      "exit_code": 0
+    },
+    {
+      "index": 822,
+      "category": "ls",
+      "ns": 145939009,
+      "exit_code": 0
+    },
+    {
+      "index": 823,
+      "category": "cat",
+      "ns": 170878728,
+      "exit_code": 0
+    },
+    {
+      "index": 824,
+      "category": "grep",
+      "ns": 146227375,
+      "exit_code": 0
+    },
+    {
+      "index": 825,
+      "category": "python3",
+      "ns": 257166559,
+      "exit_code": 0
+    },
+    {
+      "index": 826,
+      "category": "squeue",
+      "ns": 239480107,
+      "exit_code": 0
+    },
+    {
+      "index": 827,
+      "category": "write",
+      "ns": 334447486,
+      "exit_code": 0
+    },
+    {
+      "index": 828,
+      "category": "ls",
+      "ns": 167857654,
+      "exit_code": 0
+    },
+    {
+      "index": 829,
+      "category": "cat",
+      "ns": 144931341,
+      "exit_code": 0
+    },
+    {
+      "index": 830,
+      "category": "grep",
+      "ns": 144295504,
+      "exit_code": 0
+    },
+    {
+      "index": 831,
+      "category": "python3",
+      "ns": 261248871,
+      "exit_code": 0
+    },
+    {
+      "index": 832,
+      "category": "squeue",
+      "ns": 181090940,
+      "exit_code": 0
+    },
+    {
+      "index": 833,
+      "category": "write",
+      "ns": 255796451,
+      "exit_code": 0
+    },
+    {
+      "index": 834,
+      "category": "ls",
+      "ns": 140470446,
+      "exit_code": 0
+    },
+    {
+      "index": 835,
+      "category": "cat",
+      "ns": 143460902,
+      "exit_code": 0
+    },
+    {
+      "index": 836,
+      "category": "grep",
+      "ns": 170233377,
+      "exit_code": 0
+    },
+    {
+      "index": 837,
+      "category": "python3",
+      "ns": 257545312,
+      "exit_code": 0
+    },
+    {
+      "index": 838,
+      "category": "squeue",
+      "ns": 168622804,
+      "exit_code": 0
+    },
+    {
+      "index": 839,
+      "category": "write",
+      "ns": 256840878,
+      "exit_code": 0
+    },
+    {
+      "index": 840,
+      "category": "ls",
+      "ns": 168552296,
+      "exit_code": 0
+    },
+    {
+      "index": 841,
+      "category": "cat",
+      "ns": 146498620,
+      "exit_code": 0
+    },
+    {
+      "index": 842,
+      "category": "grep",
+      "ns": 174251306,
+      "exit_code": 0
+    },
+    {
+      "index": 843,
+      "category": "python3",
+      "ns": 257164105,
+      "exit_code": 0
+    },
+    {
+      "index": 844,
+      "category": "squeue",
+      "ns": 168767380,
+      "exit_code": 0
+    },
+    {
+      "index": 845,
+      "category": "write",
+      "ns": 258573954,
+      "exit_code": 0
+    },
+    {
+      "index": 846,
+      "category": "ls",
+      "ns": 149214675,
+      "exit_code": 0
+    },
+    {
+      "index": 847,
+      "category": "cat",
+      "ns": 145729340,
+      "exit_code": 0
+    },
+    {
+      "index": 848,
+      "category": "grep",
+      "ns": 207789155,
+      "exit_code": 0
+    },
+    {
+      "index": 849,
+      "category": "python3",
+      "ns": 334236988,
+      "exit_code": 0
+    },
+    {
+      "index": 850,
+      "category": "squeue",
+      "ns": 212297181,
+      "exit_code": 0
+    },
+    {
+      "index": 851,
+      "category": "write",
+      "ns": 337136175,
+      "exit_code": 0
+    },
+    {
+      "index": 852,
+      "category": "ls",
+      "ns": 145426057,
+      "exit_code": 0
+    },
+    {
+      "index": 853,
+      "category": "cat",
+      "ns": 172291725,
+      "exit_code": 0
+    },
+    {
+      "index": 854,
+      "category": "grep",
+      "ns": 172539415,
+      "exit_code": 0
+    },
+    {
+      "index": 855,
+      "category": "python3",
+      "ns": 253734655,
+      "exit_code": 0
+    },
+    {
+      "index": 856,
+      "category": "squeue",
+      "ns": 166814506,
+      "exit_code": 0
+    },
+    {
+      "index": 857,
+      "category": "write",
+      "ns": 258501779,
+      "exit_code": 0
+    },
+    {
+      "index": 858,
+      "category": "ls",
+      "ns": 144783564,
+      "exit_code": 0
+    },
+    {
+      "index": 859,
+      "category": "cat",
+      "ns": 144224116,
+      "exit_code": 0
+    },
+    {
+      "index": 860,
+      "category": "grep",
+      "ns": 171660961,
+      "exit_code": 0
+    },
+    {
+      "index": 861,
+      "category": "python3",
+      "ns": 259753623,
+      "exit_code": 0
+    },
+    {
+      "index": 862,
+      "category": "squeue",
+      "ns": 166511505,
+      "exit_code": 0
+    },
+    {
+      "index": 863,
+      "category": "write",
+      "ns": 333883721,
+      "exit_code": 0
+    },
+    {
+      "index": 864,
+      "category": "ls",
+      "ns": 143693850,
+      "exit_code": 0
+    },
+    {
+      "index": 865,
+      "category": "cat",
+      "ns": 146109117,
+      "exit_code": 0
+    },
+    {
+      "index": 866,
+      "category": "grep",
+      "ns": 171040087,
+      "exit_code": 0
+    },
+    {
+      "index": 867,
+      "category": "python3",
+      "ns": 260133568,
+      "exit_code": 0
+    },
+    {
+      "index": 868,
+      "category": "squeue",
+      "ns": 169660591,
+      "exit_code": 0
+    },
+    {
+      "index": 869,
+      "category": "write",
+      "ns": 335823850,
+      "exit_code": 0
+    },
+    {
+      "index": 870,
+      "category": "ls",
+      "ns": 143372796,
+      "exit_code": 0
+    },
+    {
+      "index": 871,
+      "category": "cat",
+      "ns": 152136676,
+      "exit_code": 0
+    },
+    {
+      "index": 872,
+      "category": "grep",
+      "ns": 146814929,
+      "exit_code": 0
+    },
+    {
+      "index": 873,
+      "category": "python3",
+      "ns": 332176118,
+      "exit_code": 0
+    },
+    {
+      "index": 874,
+      "category": "squeue",
+      "ns": 173073470,
+      "exit_code": 0
+    },
+    {
+      "index": 875,
+      "category": "write",
+      "ns": 258445066,
+      "exit_code": 0
+    },
+    {
+      "index": 876,
+      "category": "ls",
+      "ns": 145797828,
+      "exit_code": 0
+    },
+    {
+      "index": 877,
+      "category": "cat",
+      "ns": 145166870,
+      "exit_code": 0
+    },
+    {
+      "index": 878,
+      "category": "grep",
+      "ns": 169250470,
+      "exit_code": 0
+    },
+    {
+      "index": 879,
+      "category": "python3",
+      "ns": 336077559,
+      "exit_code": 0
+    },
+    {
+      "index": 880,
+      "category": "squeue",
+      "ns": 203505886,
+      "exit_code": 0
+    },
+    {
+      "index": 881,
+      "category": "write",
+      "ns": 260408679,
+      "exit_code": 0
+    },
+    {
+      "index": 882,
+      "category": "ls",
+      "ns": 149426671,
+      "exit_code": 0
+    },
+    {
+      "index": 883,
+      "category": "cat",
+      "ns": 159075749,
+      "exit_code": 0
+    },
+    {
+      "index": 884,
+      "category": "grep",
+      "ns": 175415872,
+      "exit_code": 0
+    },
+    {
+      "index": 885,
+      "category": "python3",
+      "ns": 256447092,
+      "exit_code": 0
+    },
+    {
+      "index": 886,
+      "category": "squeue",
+      "ns": 167394726,
+      "exit_code": 0
+    },
+    {
+      "index": 887,
+      "category": "write",
+      "ns": 336050056,
+      "exit_code": 0
+    },
+    {
+      "index": 888,
+      "category": "ls",
+      "ns": 178251024,
+      "exit_code": 0
+    },
+    {
+      "index": 889,
+      "category": "cat",
+      "ns": 255284246,
+      "exit_code": 0
+    },
+    {
+      "index": 890,
+      "category": "grep",
+      "ns": 148904704,
+      "exit_code": 0
+    },
+    {
+      "index": 891,
+      "category": "python3",
+      "ns": 448943299,
+      "exit_code": 0
+    },
+    {
+      "index": 892,
+      "category": "squeue",
+      "ns": 210715489,
+      "exit_code": 0
+    },
+    {
+      "index": 893,
+      "category": "write",
+      "ns": 336931207,
+      "exit_code": 0
+    },
+    {
+      "index": 894,
+      "category": "ls",
+      "ns": 182455112,
+      "exit_code": 0
+    },
+    {
+      "index": 895,
+      "category": "cat",
+      "ns": 147769126,
+      "exit_code": 0
+    },
+    {
+      "index": 896,
+      "category": "grep",
+      "ns": 173689698,
+      "exit_code": 0
+    },
+    {
+      "index": 897,
+      "category": "python3",
+      "ns": 260079014,
+      "exit_code": 0
+    },
+    {
+      "index": 898,
+      "category": "squeue",
+      "ns": 173616290,
+      "exit_code": 0
+    },
+    {
+      "index": 899,
+      "category": "write",
+      "ns": 260484395,
+      "exit_code": 0
+    },
+    {
+      "index": 900,
+      "category": "ls",
+      "ns": 146420909,
+      "exit_code": 0
+    },
+    {
+      "index": 901,
+      "category": "cat",
+      "ns": 142519364,
+      "exit_code": 0
+    },
+    {
+      "index": 902,
+      "category": "grep",
+      "ns": 168376038,
+      "exit_code": 0
+    },
+    {
+      "index": 903,
+      "category": "python3",
+      "ns": 256508820,
+      "exit_code": 0
+    },
+    {
+      "index": 904,
+      "category": "squeue",
+      "ns": 168064427,
+      "exit_code": 0
+    },
+    {
+      "index": 905,
+      "category": "write",
+      "ns": 259949185,
+      "exit_code": 0
+    },
+    {
+      "index": 906,
+      "category": "ls",
+      "ns": 168121114,
+      "exit_code": 0
+    },
+    {
+      "index": 907,
+      "category": "cat",
+      "ns": 181255747,
+      "exit_code": 0
+    },
+    {
+      "index": 908,
+      "category": "grep",
+      "ns": 150372799,
+      "exit_code": 0
+    },
+    {
+      "index": 909,
+      "category": "python3",
+      "ns": 257503049,
+      "exit_code": 0
+    },
+    {
+      "index": 910,
+      "category": "squeue",
+      "ns": 175680009,
+      "exit_code": 0
+    },
+    {
+      "index": 911,
+      "category": "write",
+      "ns": 248352417,
+      "exit_code": 0
+    },
+    {
+      "index": 912,
+      "category": "ls",
+      "ns": 167526124,
+      "exit_code": 0
+    },
+    {
+      "index": 913,
+      "category": "cat",
+      "ns": 147345535,
+      "exit_code": 0
+    },
+    {
+      "index": 914,
+      "category": "grep",
+      "ns": 173716578,
+      "exit_code": 0
+    },
+    {
+      "index": 915,
+      "category": "python3",
+      "ns": 288091469,
+      "exit_code": 0
+    },
+    {
+      "index": 916,
+      "category": "squeue",
+      "ns": 172271596,
+      "exit_code": 0
+    },
+    {
+      "index": 917,
+      "category": "write",
+      "ns": 332788053,
+      "exit_code": 0
+    },
+    {
+      "index": 918,
+      "category": "ls",
+      "ns": 148906888,
+      "exit_code": 0
+    },
+    {
+      "index": 919,
+      "category": "cat",
+      "ns": 146716466,
+      "exit_code": 0
+    },
+    {
+      "index": 920,
+      "category": "grep",
+      "ns": 146906257,
+      "exit_code": 0
+    },
+    {
+      "index": 921,
+      "category": "python3",
+      "ns": 258801052,
+      "exit_code": 0
+    },
+    {
+      "index": 922,
+      "category": "squeue",
+      "ns": 171779949,
+      "exit_code": 0
+    },
+    {
+      "index": 923,
+      "category": "write",
+      "ns": 258229328,
+      "exit_code": 0
+    },
+    {
+      "index": 924,
+      "category": "ls",
+      "ns": 145893348,
+      "exit_code": 0
+    },
+    {
+      "index": 925,
+      "category": "cat",
+      "ns": 144665205,
+      "exit_code": 0
+    },
+    {
+      "index": 926,
+      "category": "grep",
+      "ns": 145941493,
+      "exit_code": 0
+    },
+    {
+      "index": 927,
+      "category": "python3",
+      "ns": 255114214,
+      "exit_code": 0
+    },
+    {
+      "index": 928,
+      "category": "squeue",
+      "ns": 170159426,
+      "exit_code": 0
+    },
+    {
+      "index": 929,
+      "category": "write",
+      "ns": 261338886,
+      "exit_code": 0
+    },
+    {
+      "index": 930,
+      "category": "ls",
+      "ns": 174916959,
+      "exit_code": 0
+    },
+    {
+      "index": 931,
+      "category": "cat",
+      "ns": 146121061,
+      "exit_code": 0
+    },
+    {
+      "index": 932,
+      "category": "grep",
+      "ns": 173003991,
+      "exit_code": 0
+    },
+    {
+      "index": 933,
+      "category": "python3",
+      "ns": 260743871,
+      "exit_code": 0
+    },
+    {
+      "index": 934,
+      "category": "squeue",
+      "ns": 169476425,
+      "exit_code": 0
+    },
+    {
+      "index": 935,
+      "category": "write",
+      "ns": 262205344,
+      "exit_code": 0
+    },
+    {
+      "index": 936,
+      "category": "ls",
+      "ns": 149568092,
+      "exit_code": 0
+    },
+    {
+      "index": 937,
+      "category": "cat",
+      "ns": 147200500,
+      "exit_code": 0
+    },
+    {
+      "index": 938,
+      "category": "grep",
+      "ns": 169984240,
+      "exit_code": 0
+    },
+    {
+      "index": 939,
+      "category": "python3",
+      "ns": 333254236,
+      "exit_code": 0
+    },
+    {
+      "index": 940,
+      "category": "squeue",
+      "ns": 170557092,
+      "exit_code": 0
+    },
+    {
+      "index": 941,
+      "category": "write",
+      "ns": 335708425,
+      "exit_code": 0
+    },
+    {
+      "index": 942,
+      "category": "ls",
+      "ns": 168778370,
+      "exit_code": 0
+    },
+    {
+      "index": 943,
+      "category": "cat",
+      "ns": 145150676,
+      "exit_code": 0
+    },
+    {
+      "index": 944,
+      "category": "grep",
+      "ns": 144711504,
+      "exit_code": 0
+    },
+    {
+      "index": 945,
+      "category": "python3",
+      "ns": 257774026,
+      "exit_code": 0
+    },
+    {
+      "index": 946,
+      "category": "squeue",
+      "ns": 168841670,
+      "exit_code": 0
+    },
+    {
+      "index": 947,
+      "category": "write",
+      "ns": 338893579,
+      "exit_code": 0
+    },
+    {
+      "index": 948,
+      "category": "ls",
+      "ns": 147848722,
+      "exit_code": 0
+    },
+    {
+      "index": 949,
+      "category": "cat",
+      "ns": 167352450,
+      "exit_code": 0
+    },
+    {
+      "index": 950,
+      "category": "grep",
+      "ns": 148527174,
+      "exit_code": 0
+    },
+    {
+      "index": 951,
+      "category": "python3",
+      "ns": 465244252,
+      "exit_code": 0
+    },
+    {
+      "index": 952,
+      "category": "squeue",
+      "ns": 175296952,
+      "exit_code": 0
+    },
+    {
+      "index": 953,
+      "category": "write",
+      "ns": 393776664,
+      "exit_code": 0
+    },
+    {
+      "index": 954,
+      "category": "ls",
+      "ns": 146487444,
+      "exit_code": 0
+    },
+    {
+      "index": 955,
+      "category": "cat",
+      "ns": 173023979,
+      "exit_code": 0
+    },
+    {
+      "index": 956,
+      "category": "grep",
+      "ns": 169065342,
+      "exit_code": 0
+    },
+    {
+      "index": 957,
+      "category": "python3",
+      "ns": 257946094,
+      "exit_code": 0
+    },
+    {
+      "index": 958,
+      "category": "squeue",
+      "ns": 289642553,
+      "exit_code": 0
+    },
+    {
+      "index": 959,
+      "category": "write",
+      "ns": 334584519,
+      "exit_code": 0
+    },
+    {
+      "index": 960,
+      "category": "ls",
+      "ns": 144603457,
+      "exit_code": 0
+    },
+    {
+      "index": 961,
+      "category": "cat",
+      "ns": 203034509,
+      "exit_code": 0
+    },
+    {
+      "index": 962,
+      "category": "grep",
+      "ns": 148966889,
+      "exit_code": 0
+    },
+    {
+      "index": 963,
+      "category": "python3",
+      "ns": 258371004,
+      "exit_code": 0
+    },
+    {
+      "index": 964,
+      "category": "squeue",
+      "ns": 167177449,
+      "exit_code": 0
+    },
+    {
+      "index": 965,
+      "category": "write",
+      "ns": 262301636,
+      "exit_code": 0
+    },
+    {
+      "index": 966,
+      "category": "ls",
+      "ns": 144055362,
+      "exit_code": 0
+    },
+    {
+      "index": 967,
+      "category": "cat",
+      "ns": 147355379,
+      "exit_code": 0
+    },
+    {
+      "index": 968,
+      "category": "grep",
+      "ns": 174942808,
+      "exit_code": 0
+    },
+    {
+      "index": 969,
+      "category": "python3",
+      "ns": 260718542,
+      "exit_code": 0
+    },
+    {
+      "index": 970,
+      "category": "squeue",
+      "ns": 169723312,
+      "exit_code": 0
+    },
+    {
+      "index": 971,
+      "category": "write",
+      "ns": 335236362,
+      "exit_code": 0
+    },
+    {
+      "index": 972,
+      "category": "ls",
+      "ns": 147028691,
+      "exit_code": 0
+    },
+    {
+      "index": 973,
+      "category": "cat",
+      "ns": 146617176,
+      "exit_code": 0
+    },
+    {
+      "index": 974,
+      "category": "grep",
+      "ns": 147957882,
+      "exit_code": 0
+    },
+    {
+      "index": 975,
+      "category": "python3",
+      "ns": 258645650,
+      "exit_code": 0
+    },
+    {
+      "index": 976,
+      "category": "squeue",
+      "ns": 168864209,
+      "exit_code": 0
+    },
+    {
+      "index": 977,
+      "category": "write",
+      "ns": 267090737,
+      "exit_code": 0
+    },
+    {
+      "index": 978,
+      "category": "ls",
+      "ns": 204199294,
+      "exit_code": 0
+    },
+    {
+      "index": 979,
+      "category": "cat",
+      "ns": 167105188,
+      "exit_code": 0
+    },
+    {
+      "index": 980,
+      "category": "grep",
+      "ns": 146037329,
+      "exit_code": 0
+    },
+    {
+      "index": 981,
+      "category": "python3",
+      "ns": 256054491,
+      "exit_code": 0
+    },
+    {
+      "index": 982,
+      "category": "squeue",
+      "ns": 166258669,
+      "exit_code": 0
+    },
+    {
+      "index": 983,
+      "category": "write",
+      "ns": 259106187,
+      "exit_code": 0
+    },
+    {
+      "index": 984,
+      "category": "ls",
+      "ns": 144018999,
+      "exit_code": 0
+    },
+    {
+      "index": 985,
+      "category": "cat",
+      "ns": 173753170,
+      "exit_code": 0
+    },
+    {
+      "index": 986,
+      "category": "grep",
+      "ns": 179148519,
+      "exit_code": 0
+    },
+    {
+      "index": 987,
+      "category": "python3",
+      "ns": 337238867,
+      "exit_code": 0
+    },
+    {
+      "index": 988,
+      "category": "squeue",
+      "ns": 167368280,
+      "exit_code": 0
+    },
+    {
+      "index": 989,
+      "category": "write",
+      "ns": 340193781,
+      "exit_code": 0
+    },
+    {
+      "index": 990,
+      "category": "ls",
+      "ns": 154623619,
+      "exit_code": 0
+    },
+    {
+      "index": 991,
+      "category": "cat",
+      "ns": 146680418,
+      "exit_code": 0
+    },
+    {
+      "index": 992,
+      "category": "grep",
+      "ns": 150892172,
+      "exit_code": 0
+    },
+    {
+      "index": 993,
+      "category": "python3",
+      "ns": 263453166,
+      "exit_code": 0
+    },
+    {
+      "index": 994,
+      "category": "squeue",
+      "ns": 168791034,
+      "exit_code": 0
+    },
+    {
+      "index": 995,
+      "category": "write",
+      "ns": 257576572,
+      "exit_code": 0
+    },
+    {
+      "index": 996,
+      "category": "ls",
+      "ns": 144424530,
+      "exit_code": 0
+    },
+    {
+      "index": 997,
+      "category": "cat",
+      "ns": 145615119,
+      "exit_code": 0
+    },
+    {
+      "index": 998,
+      "category": "grep",
+      "ns": 150853648,
+      "exit_code": 0
+    },
+    {
+      "index": 999,
+      "category": "python3",
+      "ns": 258652435,
+      "exit_code": 0
+    }
+  ],
+  "cpu": {
+    "start": {
+      "scope_members": {
+        "/user.slice/user-1000.slice/session-11504.scope": {
+          "complete": true,
+          "members": {
+            "3095787": {
+              "tracked": false,
+              "start_ticks": 251879980,
+              "comm": "sshd"
+            },
+            "3095821": {
+              "tracked": false,
+              "start_ticks": 251880028,
+              "comm": "sshd"
+            },
+            "3097794": {
+              "tracked": false,
+              "start_ticks": 251898182,
+              "comm": "python3"
+            },
+            "3097795": {
+              "tracked": false,
+              "start_ticks": 251898183,
+              "comm": "python3"
+            },
+            "3097796": {
+              "tracked": false,
+              "start_ticks": 251898184,
+              "comm": "python3"
+            },
+            "3097798": {
+              "tracked": true,
+              "start_ticks": 251898208,
+              "comm": "python3.10"
+            },
+            "3097849": {
+              "tracked": true,
+              "start_ticks": 251900455,
+              "comm": "python3.10"
+            },
+            "3097850": {
+              "tracked": true,
+              "start_ticks": 251900695,
+              "comm": "python3.10"
+            },
+            "3097851": {
+              "tracked": true,
+              "start_ticks": 251900939,
+              "comm": "process_collect"
+            },
+            "3097852": {
+              "tracked": true,
+              "start_ticks": 251900941,
+              "comm": "python3.10"
+            },
+            "3097861": {
+              "tracked": true,
+              "start_ticks": 251901186,
+              "comm": "successful_exec"
+            },
+            "3097862": {
+              "tracked": true,
+              "start_ticks": 251901187,
+              "comm": "python3.10"
+            },
+            "3097865": {
+              "tracked": true,
+              "start_ticks": 251901438,
+              "comm": "filesystem_coll"
+            },
+            "3097867": {
+              "tracked": true,
+              "start_ticks": 251901439,
+              "comm": "python3.10"
+            },
+            "3097875": {
+              "tracked": true,
+              "start_ticks": 251901688,
+              "comm": "network_dns_col"
+            },
+            "3097876": {
+              "tracked": true,
+              "start_ticks": 251901693,
+              "comm": "python3.10"
+            },
+            "3097879": {
+              "tracked": true,
+              "start_ticks": 251901938,
+              "comm": "network_connect"
+            },
+            "3097880": {
+              "tracked": true,
+              "start_ticks": 251901942,
+              "comm": "python3.10"
+            }
+          }
+        }
+      },
+      "clock": "monotonic_ns",
+      "start_ns": 2519050703065795,
+      "end_ns": 2519050748754669,
+      "workload_cgroup": "/user.slice/user-39200065.slice/isc-campaign-shell-f23e2e1797541044170881000",
+      "groups": {
+        "/user.slice/user-39200065.slice/isc-campaign-shell-f23e2e1797541044170881000": {
+          "inode": 977982,
+          "cpu_stat": {
+            "usage_usec": 13690943,
+            "user_usec": 12640873,
+            "system_usec": 1050069
+          }
+        },
+        "/user.slice/user-1000.slice/session-11504.scope": {
+          "inode": 977291,
+          "cpu_stat": {
+            "usage_usec": 94383201,
+            "user_usec": 76157196,
+            "system_usec": 18226005
+          }
+        }
+      },
+      "processes": {
+        "3097798": {
+          "parent": 3097796,
+          "ticks": 413,
+          "start_ticks": 251898208,
+          "nice": 0,
+          "role": "observer",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097849": {
+          "parent": 3097798,
+          "ticks": 514,
+          "start_ticks": 251900455,
+          "nice": 0,
+          "role": "storage",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097850": {
+          "parent": 3097798,
+          "ticks": 505,
+          "start_ticks": 251900695,
+          "nice": 0,
+          "role": "storage",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097851": {
+          "parent": 3097798,
+          "ticks": 7,
+          "start_ticks": 251900939,
+          "nice": -5,
+          "role": "collector",
+          "executable": "process_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097852": {
+          "parent": 3097798,
+          "ticks": 411,
+          "start_ticks": 251900941,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097861": {
+          "parent": 3097798,
+          "ticks": 7,
+          "start_ticks": 251901186,
+          "nice": -5,
+          "role": "collector",
+          "executable": "successful_exec_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097862": {
+          "parent": 3097798,
+          "ticks": 399,
+          "start_ticks": 251901187,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097865": {
+          "parent": 3097798,
+          "ticks": 92,
+          "start_ticks": 251901438,
+          "nice": -5,
+          "role": "collector",
+          "executable": "filesystem_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097867": {
+          "parent": 3097798,
+          "ticks": 373,
+          "start_ticks": 251901439,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097875": {
+          "parent": 3097798,
+          "ticks": 19,
+          "start_ticks": 251901688,
+          "nice": -5,
+          "role": "collector",
+          "executable": "network_dns_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097876": {
+          "parent": 3097798,
+          "ticks": 373,
+          "start_ticks": 251901693,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097879": {
+          "parent": 3097798,
+          "ticks": 13,
+          "start_ticks": 251901938,
+          "nice": -5,
+          "role": "collector",
+          "executable": "network_connect_shutdown_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097880": {
+          "parent": 3097798,
+          "ticks": 373,
+          "start_ticks": 251901942,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "ticks_per_second": 100,
+      "errors": []
+    },
+    "end": {
+      "scope_members": {
+        "/user.slice/user-1000.slice/session-11504.scope": {
+          "complete": true,
+          "members": {
+            "3095787": {
+              "tracked": false,
+              "start_ticks": 251879980,
+              "comm": "sshd"
+            },
+            "3095821": {
+              "tracked": false,
+              "start_ticks": 251880028,
+              "comm": "sshd"
+            },
+            "3097794": {
+              "tracked": false,
+              "start_ticks": 251898182,
+              "comm": "python3"
+            },
+            "3097795": {
+              "tracked": false,
+              "start_ticks": 251898183,
+              "comm": "python3"
+            },
+            "3097796": {
+              "tracked": false,
+              "start_ticks": 251898184,
+              "comm": "python3"
+            },
+            "3097798": {
+              "tracked": true,
+              "start_ticks": 251898208,
+              "comm": "python3.10"
+            },
+            "3097849": {
+              "tracked": true,
+              "start_ticks": 251900455,
+              "comm": "python3.10"
+            },
+            "3097850": {
+              "tracked": true,
+              "start_ticks": 251900695,
+              "comm": "python3.10"
+            },
+            "3097851": {
+              "tracked": true,
+              "start_ticks": 251900939,
+              "comm": "process_collect"
+            },
+            "3097852": {
+              "tracked": true,
+              "start_ticks": 251900941,
+              "comm": "python3.10"
+            },
+            "3097861": {
+              "tracked": true,
+              "start_ticks": 251901186,
+              "comm": "successful_exec"
+            },
+            "3097862": {
+              "tracked": true,
+              "start_ticks": 251901187,
+              "comm": "python3.10"
+            },
+            "3097865": {
+              "tracked": true,
+              "start_ticks": 251901438,
+              "comm": "filesystem_coll"
+            },
+            "3097867": {
+              "tracked": true,
+              "start_ticks": 251901439,
+              "comm": "python3.10"
+            },
+            "3097875": {
+              "tracked": true,
+              "start_ticks": 251901688,
+              "comm": "network_dns_col"
+            },
+            "3097876": {
+              "tracked": true,
+              "start_ticks": 251901693,
+              "comm": "python3.10"
+            },
+            "3097879": {
+              "tracked": true,
+              "start_ticks": 251901938,
+              "comm": "network_connect"
+            },
+            "3097880": {
+              "tracked": true,
+              "start_ticks": 251901942,
+              "comm": "python3.10"
+            },
+            "3111290": {
+              "tracked": false,
+              "start_ticks": 251925442,
+              "comm": "sh"
+            },
+            "3111293": {
+              "tracked": false,
+              "start_ticks": 251925443,
+              "comm": "sudo"
+            },
+            "3111296": {
+              "tracked": false,
+              "start_ticks": 251925445,
+              "comm": "sh"
+            },
+            "3111297": {
+              "tracked": false,
+              "start_ticks": 251925445,
+              "comm": "python3"
+            }
+          }
+        }
+      },
+      "clock": "monotonic_ns",
+      "start_ns": 2519254640429423,
+      "end_ns": 2519254689857719,
+      "workload_cgroup": "/user.slice/user-39200065.slice/isc-campaign-shell-f23e2e1797541044170881000",
+      "groups": {
+        "/user.slice/user-39200065.slice/isc-campaign-shell-f23e2e1797541044170881000": {
+          "inode": 977982,
+          "cpu_stat": {
+            "usage_usec": 126027509,
+            "user_usec": 85268538,
+            "system_usec": 40758971
+          }
+        },
+        "/user.slice/user-1000.slice/session-11504.scope": {
+          "inode": 977291,
+          "cpu_stat": {
+            "usage_usec": 202749696,
+            "user_usec": 158085497,
+            "system_usec": 44664199
+          }
+        }
+      },
+      "processes": {
+        "3097798": {
+          "parent": 3097796,
+          "ticks": 673,
+          "start_ticks": 251898208,
+          "nice": 0,
+          "role": "observer",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097849": {
+          "parent": 3097798,
+          "ticks": 2445,
+          "start_ticks": 251900455,
+          "nice": 0,
+          "role": "storage",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097850": {
+          "parent": 3097798,
+          "ticks": 2470,
+          "start_ticks": 251900695,
+          "nice": 0,
+          "role": "storage",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097851": {
+          "parent": 3097798,
+          "ticks": 77,
+          "start_ticks": 251900939,
+          "nice": -5,
+          "role": "collector",
+          "executable": "process_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097852": {
+          "parent": 3097798,
+          "ticks": 1412,
+          "start_ticks": 251900941,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097861": {
+          "parent": 3097798,
+          "ticks": 50,
+          "start_ticks": 251901186,
+          "nice": -5,
+          "role": "collector",
+          "executable": "successful_exec_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097862": {
+          "parent": 3097798,
+          "ticks": 1566,
+          "start_ticks": 251901187,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097865": {
+          "parent": 3097798,
+          "ticks": 556,
+          "start_ticks": 251901438,
+          "nice": -5,
+          "role": "collector",
+          "executable": "filesystem_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097867": {
+          "parent": 3097798,
+          "ticks": 1294,
+          "start_ticks": 251901439,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097875": {
+          "parent": 3097798,
+          "ticks": 30,
+          "start_ticks": 251901688,
+          "nice": -5,
+          "role": "collector",
+          "executable": "network_dns_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097876": {
+          "parent": 3097798,
+          "ticks": 1244,
+          "start_ticks": 251901693,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097879": {
+          "parent": 3097798,
+          "ticks": 46,
+          "start_ticks": 251901938,
+          "nice": -5,
+          "role": "collector",
+          "executable": "network_connect_shutdown_collector",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "3097880": {
+          "parent": 3097798,
+          "ticks": 1287,
+          "start_ticks": 251901942,
+          "nice": 0,
+          "role": "reader",
+          "executable": "python3.10",
+          "cgroup": "/user.slice/user-1000.slice/session-11504.scope",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "ticks_per_second": 100,
+      "errors": []
+    },
+    "cgroup_cpu_seconds": {
+      "/user.slice/user-39200065.slice/isc-campaign-shell-f23e2e1797541044170881000": 112.336566,
+      "/user.slice/user-1000.slice/session-11504.scope": 108.366495
+    },
+    "matched_process_cpu_seconds": {
+      "storage": 38.959999999999994,
+      "reader": 48.74,
+      "collector": 6.21,
+      "observer": 2.6
+    },
+    "unmatched_pids": [],
+    "component_basis": "Matched PID and start ticks. A shared cgroup is counted once; its total includes all members."
+  },
+  "terminal": {
+    "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "budget_enforcement": "segment-rollover-no-cumulative-cutoff",
+    "budget_exceeded": false,
+    "capture_cgroup": "/sys/fs/cgroup/ambit-observed/isc-campaign-shell-f23e2e1797541044170881000",
+    "capture_lifecycle_complete": true,
+    "capture_scope": "target_and_descendants",
+    "capture_stopped_boottime_ns": 2519270162150585,
+    "collector_exit_codes": {
+      "filesystem": 0,
+      "network-connect": 0,
+      "network-dns": 0,
+      "process": 0,
+      "success": 0
+    },
+    "collector_failures": {},
+    "errors": [],
+    "filesystem_output_health": {
+      "clean": true,
+      "collector_stdout_sha256": "75558b5cc2c8e303a2d5839884f71168ba6eab022256b5e18886ce2cdb68c723",
+      "collector_terminal_sha256": "a8c0b0a499499064011c43f1bde9685f3494b914550e8fba8a0a5acada4f0c3f",
+      "counters": {
+        "accepted_bytes": 153210624,
+        "capacity_bytes": 67108864,
+        "maximum_queued_bytes": 65184,
+        "memory_bytes_are_durable": false,
+        "overflow_failures": 0,
+        "poll_clock_errors": 0,
+        "poll_wait_calls": 0,
+        "poll_wait_nanoseconds": 0,
+        "schema_version": "ambit.filesystem-async-output/v0.1",
+        "shutdown_milliseconds": 5000,
+        "shutdown_timeouts": 0,
+        "write_failed": 0,
+        "written_bytes": 153210624
+      },
+      "measurement_complete": false,
+      "memory_bytes_are_durable": false,
+      "schema_version": "ambit.observer-filesystem-output-health/v0.1"
+    },
+    "maximum_output_bytes": null,
+    "measurement_complete": false,
+    "observed_output_bytes": 2324487,
+    "observed_output_bytes_basis": "capture-metadata-only; native-segment-counters-in-storage-report",
+    "permission_stream_required": false,
+    "raw_sources_finalized": true,
+    "schema_version": "ambit.slurm-observer-capture-session/v0.4",
+    "session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+    "setup_ready": true,
+    "source_host": "white-lion-login",
+    "source_semantic_verification": "pending-independent-replay",
+    "stop_reason": "requested",
+    "storage": {
+      "archive_publication_complete_for_closed_streams": true,
+      "archive_terminal_receipts": {
+        "filesystem": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797541044170881000-white-lion-login",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "e268e0ccaae02cbbe2fda21f77c7fcc3bf0afc019bb566a2f823f26e77e14bae",
+          "terminal_sha256": "bd455ddc25545ec95385f56fb5f9b02905ff40bb27dea434afbe95e8eb060809"
+        },
+        "network-connect": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797541044170881000-white-lion-login",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "43a905a083a73e8fb706d46136ebb231c4c2cf799dbf5c9b34b0991ddbcc4cf2",
+          "terminal_sha256": "ac99e7ca53438aaa83b74cf78c5f9df1ab2b3b0c7d6330090c3218a236369270"
+        },
+        "network-dns": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797541044170881000-white-lion-login",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "7b7d679676e6ab3615e29bf5b15797c0b0f999abed94d6d628753b1d104b704f",
+          "terminal_sha256": "45b2b19b26aacbca63b7d7817600fe32013fe5cdee3112d26be37dd24cf192a0"
+        },
+        "process": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797541044170881000-white-lion-login",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "cb47b4f0904cecb0f4a2776d109c39fc8982b6eda702e97c0e7838b5d917ef8e",
+          "terminal_sha256": "12fd76f1c49d06a129d4f89b5c47dc09c09bbb1d06ed42b328907c42ce4edb10"
+        },
+        "success": {
+          "archive_root": "/nfshome/isc-campaign-shell-f23e2e1797541044170881000-white-lion-login",
+          "measurement_complete": false,
+          "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+          "stream_id": "af3a71a22a47d9a47a362e9b62a314ecb70239faf2d58017944a581f2438627d",
+          "terminal_sha256": "329ffd86d49eb75063fff0bd15d01fa557955e555cb30650faac666ba19d9c3d"
+        }
+      },
+      "backlog": {
+        "available_bytes": 4120817664,
+        "bytes_by_state": {
+          "reclaimed": 177738262
+        },
+        "measurement_complete": false,
+        "states": {
+          "reclaimed": 363
+        },
+        "unacknowledged_bytes": 0
+      },
+      "backlog_scope": "entire-local-ledger",
+      "delivery_workers": [
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        },
+        {
+          "forced": false,
+          "returncode": 0,
+          "shutdown_acknowledged": true
+        }
+      ],
+      "errors": [],
+      "measurement_complete": false,
+      "recording_readers": {
+        "filesystem": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-connect": {
+          "forced": false,
+          "returncode": 0
+        },
+        "network-dns": {
+          "forced": false,
+          "returncode": 0
+        },
+        "process": {
+          "forced": false,
+          "returncode": 0
+        },
+        "success": {
+          "forced": false,
+          "returncode": 0
+        }
+      },
+      "schema_version": "ambit.observer-capture-storage/v0.1",
+      "streams": {
+        "filesystem": {
+          "bytes_read": 153210624,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 0,
+          "record_bytes": 672,
+          "records_written": 227992,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "capture_session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+            "channel": "filesystem",
+            "producer_instance_id": "filesystem-sensor:3801c175-178f-4dbd-85b1-a428d9def463",
+            "source_context_sha256": "fe70e4c9ff0cefb51afc4a10c6f8a548fe802362e19522bef903418df5cc596e",
+            "source_host": "white-lion-login",
+            "storage_generation_id": "f58e0a85-ef4e-4af5-9d26-b4bb6e44c784"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 121711206,
+            "maximum_ingest_poll_nanoseconds": 4583783,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 307232808,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 210883945,
+            "maximum_sync_nanoseconds": 106406597,
+            "native_loss_cause_established": false,
+            "pipe_buffer": null,
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 10,
+            "segment_write_batches": 3148
+          },
+          "storage_terminal_sha256": "bd455ddc25545ec95385f56fb5f9b02905ff40bb27dea434afbe95e8eb060809",
+          "stream_id": "e268e0ccaae02cbbe2fda21f77c7fcc3bf0afc019bb566a2f823f26e77e14bae"
+        },
+        "network-connect": {
+          "bytes_read": 2238368,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 352,
+          "records_written": 6359,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "capture_session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+            "channel": "network-connect",
+            "producer_instance_id": "dynamic-network:b49c06c1-a60a-477a-9571-ff43c1cbe38b",
+            "source_context_sha256": "96756a0a14f0d612c31749d11d5fedd0a303852195cb4f235d918375ea261e65",
+            "source_host": "white-lion-login",
+            "storage_generation_id": "884a9760-72de-4d2b-aadf-d7bccf1d3c3e"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 55051807,
+            "maximum_ingest_poll_nanoseconds": 2630178,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 84358983,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 88784668,
+            "maximum_sync_nanoseconds": 35024193,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 2238368,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 4576,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 8,
+            "segment_write_batches": 1003
+          },
+          "storage_terminal_sha256": "ac99e7ca53438aaa83b74cf78c5f9df1ab2b3b0c7d6330090c3218a236369270",
+          "stream_id": "43a905a083a73e8fb706d46136ebb231c4c2cf799dbf5c9b34b0991ddbcc4cf2"
+        },
+        "network-dns": {
+          "bytes_read": 0,
+          "encoding": "fixed",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": 1184,
+          "records_written": 0,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "capture_session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+            "channel": "network-dns",
+            "producer_instance_id": "dynamic-network:653cd39d-3f89-422d-9ae4-ab12d8e1ae88",
+            "source_context_sha256": "42b65ab7832972138ba92675df0a39f75d624cc59dd2342a0c6b858b7b04150d",
+            "source_host": "white-lion-login",
+            "storage_generation_id": "7cd4aee2-e7bf-4552-ad62-4439d0e4fbcb"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 0,
+            "maximum_ingest_poll_nanoseconds": 1031338,
+            "maximum_pending_publications": 0,
+            "maximum_poll_nanoseconds": 18335103,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 0,
+            "maximum_sync_nanoseconds": 0,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 0,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 0,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 0,
+            "segment_write_batches": 0
+          },
+          "storage_terminal_sha256": "45b2b19b26aacbca63b7d7817600fe32013fe5cdee3112d26be37dd24cf192a0",
+          "stream_id": "7b7d679676e6ab3615e29bf5b15797c0b0f999abed94d6d628753b1d104b704f"
+        },
+        "process": {
+          "bytes_read": 15233292,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 30168,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "capture_session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+            "channel": "process",
+            "producer_instance_id": "process-sensor:f88db256-d33f-4220-aa78-3d2436a5e43c",
+            "source_context_sha256": "c194068ba28cf824f77e582d60e525ca74ef1095205a7d3b9cb8d46d98cbac6f",
+            "source_host": "white-lion-login",
+            "storage_generation_id": "3d4f6a81-e359-4bb1-b33f-334ad0502026"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 125266476,
+            "maximum_ingest_poll_nanoseconds": 3555935,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 222620889,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 207782112,
+            "maximum_sync_nanoseconds": 41233181,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 15231881,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 13604,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 8,
+            "segment_write_batches": 2015
+          },
+          "storage_terminal_sha256": "12fd76f1c49d06a129d4f89b5c47dc09c09bbb1d06ed42b328907c42ce4edb10",
+          "stream_id": "cb47b4f0904cecb0f4a2776d109c39fc8982b6eda702e97c0e7838b5d917ef8e"
+        },
+        "success": {
+          "bytes_read": 4907618,
+          "encoding": "jsonl",
+          "measurement_complete": false,
+          "native_channel_clean": null,
+          "pending_bytes": 0,
+          "prefetch_capacity_bytes": 16777216,
+          "record_bytes": null,
+          "records_written": 4026,
+          "schema_version": "ambit.observer-recording-report/v0.2",
+          "source_context": {
+            "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "capture_session_id": "isc-campaign-shell-f23e2e1797541044170881000",
+            "channel": "success",
+            "producer_instance_id": "25db612f-24cd-4501-a831-59d1abdd7141",
+            "source_context_sha256": "267369058044e64be553300e722353f4f25ee94e5f99890e2e8f7269db233ae7",
+            "source_host": "white-lion-login",
+            "storage_generation_id": "032bebb4-68a9-4079-9ed7-a61a0ed4a733"
+          },
+          "status": "eof",
+          "storage_pressure": {
+            "clock_kind": "process-local-monotonic-duration",
+            "maximum_enqueue_nanoseconds": 68969798,
+            "maximum_ingest_poll_nanoseconds": 3876361,
+            "maximum_pending_publications": 1,
+            "maximum_poll_nanoseconds": 192232864,
+            "maximum_publication_wait_nanoseconds": 0,
+            "maximum_seal_nanoseconds": 170609043,
+            "maximum_sync_nanoseconds": 135713084,
+            "native_loss_cause_established": false,
+            "pipe_buffer": {
+              "backpressure_wait_nanoseconds": 0,
+              "bytes_received": 4907163,
+              "end_of_stream_observed": true,
+              "maximum_bytes": 16777216,
+              "maximum_queued_bytes": 6433,
+              "memory_bytes_are_durable": false,
+              "queued_bytes": 0,
+              "reader_failed": false,
+              "retained_tail_bytes": 0,
+              "schema_version": "ambit.observer-pipe-buffer/v0.1"
+            },
+            "publication_mode": "background-local-commit",
+            "publication_queue_limit": 2,
+            "schema_version": "ambit.observer-storage-pressure/v0.1",
+            "seal_count": 337,
+            "segment_write_batches": 1364
+          },
+          "storage_terminal_sha256": "329ffd86d49eb75063fff0bd15d01fa557955e555cb30650faac666ba19d9c3d",
+          "stream_id": "af3a71a22a47d9a47a362e9b62a314ecb70239faf2d58017944a581f2438627d"
+        }
+      }
+    },
+    "workflow_attribution": "not-established"
+  }
+}
