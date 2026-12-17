@@ -24,6 +24,15 @@ def worker_pairs():
     for workload in ('lammps','opens','steps'):
         for index,order in enumerate(plan['pairs'][workload],1):
             package=HERE/'results'/workload/f'pair-{index:02}'
+            if package.exists():
+                for mode in order:
+                    path = package / (mode + '.json')
+                    published = subprocess.check_output(
+                        ['git', 'show', 'refs/remotes/private/isc27-v4-scenarios:' + str(path.relative_to(REPO))],
+                        cwd=REPO)
+                    if path.read_bytes() != published:
+                        raise ValueError(f'completed pair differs from published evidence: {path}')
+                continue
             package.mkdir(parents=True,exist_ok=False)
             try:
                 for mode in order:
