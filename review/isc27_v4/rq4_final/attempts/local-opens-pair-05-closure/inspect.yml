@@ -1,0 +1,13 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        a=/var/lib/ambit-uid-reservations
+        test "$(cat "$a/active/owner")" = suite-rq4-1797563184593735000-g
+        ls -l "$a/suite-rq4-1797563184593735000-g"
+        squeue -h -u user_srishti
+        sacct -nP -j 17480 -o JobIDRaw,State,ExitCode,Start,End
+      changed_when: false
+      register: current
+    - debug: var=current.stdout_lines

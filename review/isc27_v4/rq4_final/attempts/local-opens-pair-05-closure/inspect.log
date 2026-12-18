@@ -1,0 +1,40 @@
+
+PLAY [white-lion-login] ********************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  10:33:44 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  10:33:46 +0100 (0:00:02.113)       0:00:02.120 ******* 
+ok: [white-lion-login] => {
+    "current.stdout_lines": [
+        "total 44",
+        "-r-------- 1 root root    0 Dec 18 03:06 begin-queue.txt",
+        "-r-------- 1 root root  918 Dec 18 03:06 begin-white-lion-login.json",
+        "-r-------- 1 root root  170 Dec 18 03:06 begin-white-lion-node1.json",
+        "-r-------- 1 root root  170 Dec 18 03:06 begin-white-lion-node2.json",
+        "-r-------- 1 root root  170 Dec 18 03:06 begin-white-lion-node3.json",
+        "-r-------- 1 root root  170 Dec 18 03:06 begin-white-lion-node4.json",
+        "-r-------- 1 root root    0 Dec 18 03:27 end-queue.txt",
+        "-r-------- 1 root root 2732 Dec 18 03:27 end-white-lion-login.json",
+        "-r-------- 1 root root  791 Dec 18 03:27 end-white-lion-node1.json",
+        "-r-------- 1 root root  791 Dec 18 03:27 end-white-lion-node2.json",
+        "-r-------- 1 root root  791 Dec 18 03:27 end-white-lion-node3.json",
+        "-r-------- 1 root root  655 Dec 18 03:27 end-white-lion-node4.json",
+        "-r-------- 1 root root   19 Dec 18 03:06 start-ns",
+        "17480|COMPLETED|0:0|2026-12-18T03:25:49|2026-12-18T03:26:17",
+        "17480.batch|COMPLETED|0:0|2026-12-18T03:25:49|2026-12-18T03:26:17",
+        "17480.extern|COMPLETED|0:0|2026-12-18T03:25:49|2026-12-18T03:26:17"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  10:33:46 +0100 (0:00:00.024)       0:00:02.145 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.11s
+debug ------------------------------------------------------------------- 0.02s

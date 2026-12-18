@@ -1,0 +1,28 @@
+
+PLAY [white-lion-login] ********************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  10:44:26 +0100 (0:00:00.010)       0:00:00.010 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  10:44:28 +0100 (0:00:02.083)       0:00:02.093 ******* 
+ok: [white-lion-login] => {
+    "evidence.stdout_lines": [
+        "97e1fb2a8cdc8e0e906c7e8f1f2fe258226a1fd829754179515f37e2b9c8df14  end-white-lion-login.json",
+        "72f8f37abee38d79a3838dba73eb205e90900d7c8aca38f55a6c514948b28401  end-white-lion-node1.json",
+        "b5e8141249eb63f05a3d159b847832b33578e2da1f7220ebd3356ed1e826ee33  end-white-lion-node2.json",
+        "7f5d56b7e1064d3ac9edb6e92620aabb1157c2a1e04c5c3fe82a18d3978cab6c  end-white-lion-node3.json",
+        "b0e9ea4cdf288824079cf0f65a1ad780bc9ab95cb774e7853664ffced33ba236  end-white-lion-node4.json"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  10:44:28 +0100 (0:00:00.022)       0:00:02.116 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 2.08s
+debug ------------------------------------------------------------------- 0.02s

@@ -1,0 +1,19 @@
+- hosts: white-lion-login
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        set -eu
+        r=/var/lib/ambit-uid-reservations
+        test "$(cat "$r/active/owner")" = "{{ label }}"
+        cd "$r/{{ label }}"
+        test ! -e released
+        test ! -s end-queue.txt
+        test -z "$(squeue -h -u user_srishti)"
+        for host in white-lion-login white-lion-node1 white-lion-node2 white-lion-node3 white-lion-node4; do
+          test -s "end-$host.json"
+          sha256sum "end-$host.json"
+        done
+      changed_when: false
+      register: evidence
+    - debug: var=evidence.stdout_lines
