@@ -1,0 +1,11 @@
+mechanism,component,view,denominator,correct,wrong,unknown,no witness,not applicable
+other,login executions,AMBIT,6,6,0,0,0,0
+other,login executions,V1,6,0,0,6,0,0
+other,login executions,V2,6,0,0,6,0,0
+other,login executions,V3,6,0,0,6,0,0
+other,login executions,V4,6,6,0,0,0,0
+other,submitted job set,AMBIT,6,6,0,0,0,0
+other,submitted job set,V1,6,0,0,6,0,0
+other,submitted job set,V2,6,0,0,6,0,0
+other,submitted job set,V3,6,0,0,6,0,0
+other,submitted job set,V4,6,6,0,0,0,0

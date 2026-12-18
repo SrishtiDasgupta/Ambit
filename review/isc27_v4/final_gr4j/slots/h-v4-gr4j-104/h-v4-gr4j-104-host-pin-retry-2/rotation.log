@@ -1,0 +1,131 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 18 December 2026  20:58:25 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Friday 18 December 2026  20:58:26 +0100 (0:00:00.606)       0:00:00.613 ******* 
+ok: [white-lion-login] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node1] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node3] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node2] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node4] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-login] => (item=runtime_archive.py)
+ok: [white-lion-node1] => (item=runtime_archive.py)
+ok: [white-lion-node3] => (item=runtime_archive.py)
+ok: [white-lion-node4] => (item=runtime_archive.py)
+ok: [white-lion-node2] => (item=runtime_archive.py)
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  20:58:29 +0100 (0:00:03.280)       0:00:03.894 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  20:58:36 +0100 (0:00:07.392)       0:00:11.286 ******* 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-login\", \"before\": 3789766656, \"after\": 3789766656, \"target\": 4763942912, \"required\": 3690201088}",
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"before\": 3134603264, \"after\": 3134603264, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node2\", \"before\": 3595481088, \"after\": 3595481088, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"before\": 4046344192, \"after\": 4046344192, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"before\": 2738913280, \"after\": 2738913280, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Friday 18 December 2026  20:58:36 +0100 (0:00:00.043)       0:00:11.329 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Friday 18 December 2026  20:58:36 +0100 (0:00:00.034)       0:00:11.364 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  20:58:36 +0100 (0:00:00.024)       0:00:11.388 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Hash the transferred archive independently on login] *********************
+Friday 18 December 2026  20:58:36 +0100 (0:00:00.023)       0:00:11.411 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  20:58:37 +0100 (0:00:00.024)       0:00:11.436 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  20:58:37 +0100 (0:00:00.021)       0:00:11.457 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  20:58:37 +0100 (0:00:00.023)       0:00:11.481 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 7.39s
+copy -------------------------------------------------------------------- 3.28s
+file -------------------------------------------------------------------- 0.61s
+debug ------------------------------------------------------------------- 0.04s
+set_fact ---------------------------------------------------------------- 0.03s
+Hash the transferred archive independently on login --------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+debug ------------------------------------------------------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s

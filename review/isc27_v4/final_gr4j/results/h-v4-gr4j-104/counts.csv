@@ -1,0 +1,11 @@
+view,question,adjudication,agreement,units,login_verdict_basis
+AMBIT,Q3,whole answer unverified,agree,6,reference reconstruction
+AMBIT,Q4,unknown,unresolved_pair,1,
+V1,Q3,unknown,unresolved_pair,6,reference reconstruction
+V1,Q4,unknown,unresolved_pair,1,
+V2,Q3,unknown,unresolved_pair,6,reference reconstruction
+V2,Q4,unknown,unresolved_pair,1,
+V3,Q3,unknown,unresolved_pair,6,reference reconstruction
+V3,Q4,unknown,unresolved_pair,1,
+V4,Q3,whole answer unverified,agree,6,reference reconstruction
+V4,Q4,unknown,unresolved_pair,1,
