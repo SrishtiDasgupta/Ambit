@@ -1,0 +1,30 @@
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  17:50:59 +0100 (0:00:00.004)       0:00:00.004 ******* 
+ok: [white-lion-login -> localhost]
+
+PLAY [login] *******************************************************************
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  17:51:00 +0100 (0:00:00.474)       0:00:00.478 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/temp/final-gr4j-dispatch/review/isc27_v4/stage_campaign/round1/handoff/journal.yml:13:7
+
+11   become: true
+12   tasks:
+13     - command:
+         ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3.10", "-IB", "-c", "import json,sys\nfrom pathlib import Path\nsys.path.insert(0,'/nfshome/ambit-live-round1/src/ambit')\nfrom isc_campaign_call_witness import STORE,read_journal\nslot=sys.argv[1]\npath=STORE/slot/'events.jsonl'\ncalls=read_journal(path,slot)\nprint(json.dumps({k:{'status':v['status'],'bindings':len(v['executor_windows'])} for k,v in calls.items()}))\nassert calls and any(v['executor_windows'] for v in calls.values())\n", "h-v4-gr4j-101"], "delta": "0:00:00.149701", "end": "2026-12-18 16:51:00.744650", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 16:51:00.594949", "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\nAssertionError", "stderr_lines": ["Traceback (most recent call last):", "  File \"<string>\", line 9, in <module>", "AssertionError"], "stdout": "{}", "stdout_lines": ["{}"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=1    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  17:51:00 +0100 (0:00:00.780)       0:00:01.258 ******* 
+=============================================================================== 
+command ----------------------------------------------------------------- 0.78s
+command ----------------------------------------------------------------- 0.47s

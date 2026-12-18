@@ -81,11 +81,21 @@ def main():
     await_qualification()
     stamp=(HERE/'qualification/stamp').read_text().strip()
     lock=HERE.parent/'final_lammps/exclusivity'
-    publish('Qualify GR4J on the concurrent-capture release',HERE/'qualification',
+    if not (HERE/'resume.json').exists():
+        publish('Qualify GR4J on the concurrent-capture release',HERE/'qualification',
             lock/'ledgers'/('suite-'+stamp+'-g'))
     prior=None
     assignments=read(HERE/'schedule.json')['slots']
     replacements=[]
+    if (HERE/'resume.json').is_file():
+        resume=read(HERE/'resume.json')
+        assert resume['schedule_sha256']==sha(HERE/'schedule.json')
+        prior=resume['closed_slot']
+        assert prior==assignments[0]['slot']
+        replacement=read(HERE/'results'/prior/'deviation.json')['replacement']
+        assert replacement['replaces']==prior and replacement['population']==assignments[0]['population']
+        replacements.append(replacement)
+        assignments=assignments[1:]+replacements.copy()
     for row in assignments:
         slot=row['slot']
         logs=HERE/'slots'/slot
@@ -118,7 +128,7 @@ def main():
             folder.mkdir(parents=True,exist_ok=True)
             for name in ('science.json','packet.json','window.json','closure.json'):
                 if (result/name).is_file():shutil.copyfile(result/name,folder/name)
-            extra=dict(row,index=len(assignments)+1,slot=f'h-v4-gr4j-{101+len(assignments)}',
+            extra=dict(row,index=assignments[-1]['index']+1,slot=f"h-v4-gr4j-{101+assignments[-1]['index']}",
                        replaces=row.get('replaces',slot))
             assignments.append(extra); replacements.append(extra)
             save(folder/'deviation.json',dict(reason=reason,slot=slot,replacement=extra,

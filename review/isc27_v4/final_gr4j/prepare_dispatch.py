@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -118,7 +119,30 @@ scores=score(''')
                             "          {{ lookup('file',playbook_dir+'/bootstrap.py.txt') }}\n          {{ lookup('file',playbook_dir+'/../delegation_suite/ownership_sources.py') }}")
     (export_dir/'export.yml').write_text(export)
     (export_dir/'export-body.py.txt').write_text((ROOT/'review/isc27_v4/final_lammps/export-body.py.txt').read_text().replace('/var/lib/ambit-final-lammps',REMOTE))
-    files=set(release['dispatch_files']) | {str(lifetime),str(ctrl),'src/ambit/isc_worker_lifetime.py',
+    # The provider renamed this deployment. Keep the model, retry policy and prompts.
+    operator=Path('review/isc27_v4/multistep/scaled/operator')
+    bundle=operator/'controls.pyz'
+    profile=operator/'controller-profile.json'
+    original=read(OLD/profile)
+    assert sha(OLD/bundle)==original['controller_bundle_sha256']
+    model=b'GPT-OSS-120b - an open model released by OpenAI in August 2025'
+    member='src/ambit/noaa_oisst_controller.py'
+    with zipfile.ZipFile(OLD/bundle) as before, zipfile.ZipFile(WORK/bundle,'w') as after:
+        for entry in before.infolist():
+            content=before.read(entry)
+            if entry.filename==member:
+                assert content.count(b'01 - '+model)==1
+                content=content.replace(b'01 - '+model,model)
+            after.writestr(entry,content)
+    with zipfile.ZipFile(OLD/bundle) as before, zipfile.ZipFile(WORK/bundle) as after:
+        assert before.namelist()==after.namelist()
+        assert [n for n in before.namelist() if before.read(n)!=after.read(n)]==[member]
+    save(WORK/profile,dict(original,controller_bundle_sha256=sha(WORK/bundle)))
+    control=(WORK/ctrl).read_text()
+    old_profile='/var/lib/ambit-readiness/profile.json'
+    assert control.count(old_profile)==1
+    (WORK/ctrl).write_text(control.replace(old_profile,REMOTE+'/controller-profile.json'))
+    files=set(release['dispatch_files']) | {str(bundle),str(profile),str(lifetime),str(ctrl),'src/ambit/isc_worker_lifetime.py',
            'src/ambit/isc_campaign_shell_site.py',*[str(DEP/name) for name in overlay]}
     release.update(authorized_slots=list(entries),dispatch_files={k:sha(WORK/k) for k in sorted(files)})
     save(WORK/RELEASE,release)

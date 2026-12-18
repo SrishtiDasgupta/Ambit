@@ -1,0 +1,24 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Verify the production provider path with one separately enrolled process] ***
+Friday 18 December 2026  18:00:49 +0100 (0:00:00.008)       0:00:00.008 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  18:00:55 +0100 (0:00:06.379)       0:00:06.387 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"request_sha256\": \"398a181197140e48cb78ef2539ab81efeb60b6a26872de0cbe29f429265aa481\", \"response_sha256\": \"b718e2b1fc99ff08a7a9a9dde39125375a1fc3d0009e9e97a69a6c3fbaff18db\", \"http\": 200, \"bytes\": 740, \"model\": \"GPT-OSS-120b - an open model released by OpenAI in August 2025\", \"finish_reasons\": [\"stop\"]}"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  18:00:55 +0100 (0:00:00.022)       0:00:06.410 ******* 
+=============================================================================== 
+Verify the production provider path with one separately enrolled process --- 6.38s
+debug ------------------------------------------------------------------- 0.02s

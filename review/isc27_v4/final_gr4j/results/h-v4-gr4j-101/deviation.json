@@ -1,0 +1,21 @@
+{
+  "archives": {
+    "white-lion-login-evidence.tar.gz": "69d18378a1ed539c517c513dd194deef54eb68b73d94784365a10b118c700b42",
+    "white-lion-node1-evidence.tar.gz": "73c59eb2d6fccd04715a9a37ffbd83ab089cbeb440384843adf72e03d9950966",
+    "white-lion-node2-evidence.tar.gz": "b5d607f6b8223281d406f97c85e672c99e6d10fa6db6ee5b1c585147c0d2cc5c",
+    "white-lion-node3-evidence.tar.gz": "5e6c39354ee0d5d83d7896e866af3cddbd8497c028aa2499e042a4e4f219df15",
+    "white-lion-node4-evidence.tar.gz": "608c1307751f972e7fe74f7d4e7e008f8c790bbc95565a9af1963e011f0e707d"
+  },
+  "jobs": [],
+  "provider_message": "custom didn't answer after 8 attempts \u2014 it looks temporarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n\nProvider said: HTTP 404: {\"error\":\"Model '01 - GPT-OSS-120b - an open model released by OpenAI in August 2025' not found. Available models can be listed at /v1/models.\"}",
+  "reason": "provider model ID rejected before first call; journal closure failed",
+  "replacement": {
+    "deadline_minutes": 30,
+    "index": 11,
+    "population": "ordinary",
+    "replaces": "h-v4-gr4j-101",
+    "slot": "h-v4-gr4j-111"
+  },
+  "science": "unscored",
+  "slot": "h-v4-gr4j-101"
+}
