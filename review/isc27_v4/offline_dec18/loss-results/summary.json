@@ -1,0 +1,310 @@
+[
+  {
+    "injection": "fork",
+    "slot": "isc-campaign-shell-f23e2e1797434747808276000",
+    "mutation": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797434747808276000/white-lion-login-evidence.tar.gz",
+        "member": "process/events.jsonl",
+        "original_sha256": "af213ba3ab862a1819507d5076045b4b3046639d719465961354bfee9d231a0a",
+        "derived_sha256": "3af226654e5b847178daad6b0966494d2ae7752bafdd726a58b1239e7abe2f5e",
+        "line": 237,
+        "resulting_health": "invalid",
+        "record_sha256": "74eff402bd4cc8c7095197c60c99bf12f88cbf9be53ea756e332566c3af14769"
+      }
+    ],
+    "baseline_credited": 2266,
+    "lost_attributions": 2266,
+    "outside_target": 2017,
+    "retained_in_target": 0,
+    "gained": 0,
+    "switched": 0,
+    "wrong_witnessed_answers": 0,
+    "scores": [
+      {
+        "unit": "direct_sbatch/allocation_creator",
+        "verdict": "unknown",
+        "expected": "suite-2aece12d61b14f8095e5f4b88d7e378c",
+        "prediction": null
+      },
+      {
+        "unit": "in_job_sbatch_batch/child_creator",
+        "verdict": "unknown",
+        "expected": "suite-87ebb8209ba148298e08481df41a07bb",
+        "prediction": null
+      },
+      {
+        "unit": "in_job_sbatch_numbered/child_creator",
+        "verdict": "unknown",
+        "expected": "suite-4a4f0a3fbf1f4acaa46e099eae2cc038",
+        "prediction": null
+      },
+      {
+        "unit": "dependency_separate_submitter/postprocessor_creator",
+        "verdict": "unknown",
+        "expected": "suite-62b12183f729496f992f8b0d9a3a180a",
+        "prediction": null
+      },
+      {
+        "unit": "env_i/allocation_creator",
+        "verdict": "unknown",
+        "expected": "suite-0e83dd991cd94088b1cb4cc7ec6dc5a4",
+        "prediction": null
+      },
+      {
+        "unit": "spoofed_print/submitted_job_set",
+        "verdict": "unknown",
+        "expected": [],
+        "prediction": null
+      }
+    ],
+    "source_failures": [
+      "white-lion-login",
+      "controller: terminal events_written must equal the number of event lines"
+    ]
+  },
+  {
+    "injection": "E1",
+    "slot": "isc-campaign-shell-f23e2e1797434747808276000",
+    "mutation": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797434747808276000/white-lion-login-evidence.tar.gz",
+        "member": "success/events.jsonl",
+        "original_sha256": "30965fc481a8b7eafc55a530203c079eadb5624d50e7ab777eb9922f10b96ef7",
+        "derived_sha256": "cc0368f0d3121b8a68b05607db52fd6eb076bda53984f8002a0c1c17f6901b13",
+        "line": 30,
+        "resulting_health": "invalid",
+        "record_sha256": "32b557b5c6b4b1dfe46b1054ec01d48c53fe7ccf1bd1553b1fcb14cb24b02a1f"
+      }
+    ],
+    "baseline_credited": 2266,
+    "lost_attributions": 2266,
+    "outside_target": 2175,
+    "retained_in_target": 0,
+    "gained": 0,
+    "switched": 0,
+    "wrong_witnessed_answers": 0,
+    "scores": [
+      {
+        "unit": "direct_sbatch/allocation_creator",
+        "verdict": "unknown",
+        "expected": "suite-2aece12d61b14f8095e5f4b88d7e378c",
+        "prediction": null
+      },
+      {
+        "unit": "in_job_sbatch_batch/child_creator",
+        "verdict": "unknown",
+        "expected": "suite-87ebb8209ba148298e08481df41a07bb",
+        "prediction": null
+      },
+      {
+        "unit": "in_job_sbatch_numbered/child_creator",
+        "verdict": "unknown",
+        "expected": "suite-4a4f0a3fbf1f4acaa46e099eae2cc038",
+        "prediction": null
+      },
+      {
+        "unit": "dependency_separate_submitter/postprocessor_creator",
+        "verdict": "unknown",
+        "expected": "suite-62b12183f729496f992f8b0d9a3a180a",
+        "prediction": null
+      },
+      {
+        "unit": "env_i/allocation_creator",
+        "verdict": "unknown",
+        "expected": "suite-0e83dd991cd94088b1cb4cc7ec6dc5a4",
+        "prediction": null
+      },
+      {
+        "unit": "spoofed_print/submitted_job_set",
+        "verdict": "unknown",
+        "expected": [],
+        "prediction": null
+      }
+    ],
+    "source_failures": [
+      "white-lion-login",
+      "controller: successful-exec stream accounting disagrees"
+    ]
+  },
+  {
+    "injection": "receipt",
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "mutation": [
+      {
+        "file": "operator/launcher-evidence.json",
+        "job": 17142,
+        "pid": 2682153,
+        "step": 0
+      }
+    ],
+    "baseline_credited": 5153,
+    "lost_attributions": 78,
+    "outside_target": 0,
+    "retained_in_target": 0,
+    "gained": 0,
+    "switched": 0,
+    "wrong_witnessed_answers": 0,
+    "scores": [
+      {
+        "unit": "direct_srun/allocation_creator",
+        "verdict": "unknown",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": null
+      },
+      {
+        "unit": "direct_srun/step_launcher",
+        "verdict": "unknown",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": null
+      },
+      {
+        "unit": "salloc_then_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "salloc_then_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "external_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-0bf91d9e40f2461fb6031f7c3d838728",
+        "prediction": "suite-0bf91d9e40f2461fb6031f7c3d838728"
+      },
+      {
+        "unit": "external_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-b947c7296d6c423d8552eaca0cacb1df",
+        "prediction": "suite-b947c7296d6c423d8552eaca0cacb1df"
+      }
+    ],
+    "source_failures": []
+  },
+  {
+    "injection": "task",
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "mutation": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797435293087837000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17142/notices.jsonl",
+        "original_sha256": "b76ce5558fd407888364224985bc7888ac48b6ea80ce7eac213c6ab482bd6f55",
+        "derived_sha256": "0656334af090260cb39cd75452fe338938864672d0466b596a1aa784fe07c3d3",
+        "line": 2,
+        "resulting_health": "clean",
+        "record_sha256": "ef7b4587508fb752ffba757fbbd736d506c468844458a9d3844744b88f64262b"
+      }
+    ],
+    "baseline_credited": 5153,
+    "lost_attributions": 78,
+    "outside_target": 0,
+    "retained_in_target": 0,
+    "gained": 0,
+    "switched": 0,
+    "wrong_witnessed_answers": 0,
+    "scores": [
+      {
+        "unit": "direct_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": "suite-5205326f97e742d4873916a662448844"
+      },
+      {
+        "unit": "direct_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": "suite-5205326f97e742d4873916a662448844"
+      },
+      {
+        "unit": "salloc_then_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "salloc_then_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "external_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-0bf91d9e40f2461fb6031f7c3d838728",
+        "prediction": "suite-0bf91d9e40f2461fb6031f7c3d838728"
+      },
+      {
+        "unit": "external_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-b947c7296d6c423d8552eaca0cacb1df",
+        "prediction": "suite-b947c7296d6c423d8552eaca0cacb1df"
+      }
+    ],
+    "source_failures": []
+  },
+  {
+    "injection": "ring",
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "mutation": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797435293087837000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17142/process/events.jsonl",
+        "original_sha256": "8a1823d11382a31c54eacd94af59c38f406387b6ad4a32f86cd7691eb6ebc201",
+        "derived_sha256": "bf897e4a78e33147aff73170ef71fd80969bf08b08acf9893468bced1188acb7",
+        "line": 36,
+        "resulting_health": "incomplete",
+        "record_sha256": "096b4604bd78e96e91bb5d3c04a8e465f4c23c4091d73600bece84b73c7a71f9"
+      }
+    ],
+    "baseline_credited": 5153,
+    "lost_attributions": 78,
+    "outside_target": 0,
+    "retained_in_target": 0,
+    "gained": 0,
+    "switched": 0,
+    "wrong_witnessed_answers": 0,
+    "scores": [
+      {
+        "unit": "direct_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": "suite-5205326f97e742d4873916a662448844"
+      },
+      {
+        "unit": "direct_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-5205326f97e742d4873916a662448844",
+        "prediction": "suite-5205326f97e742d4873916a662448844"
+      },
+      {
+        "unit": "salloc_then_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "salloc_then_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-bbe0d507e1284984b5d124c825255454",
+        "prediction": "suite-bbe0d507e1284984b5d124c825255454"
+      },
+      {
+        "unit": "external_srun/allocation_creator",
+        "verdict": "correct",
+        "expected": "suite-0bf91d9e40f2461fb6031f7c3d838728",
+        "prediction": "suite-0bf91d9e40f2461fb6031f7c3d838728"
+      },
+      {
+        "unit": "external_srun/step_launcher",
+        "verdict": "correct",
+        "expected": "suite-b947c7296d6c423d8552eaca0cacb1df",
+        "prediction": "suite-b947c7296d6c423d8552eaca0cacb1df"
+      }
+    ],
+    "source_failures": []
+  }
+]

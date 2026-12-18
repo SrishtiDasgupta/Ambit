@@ -1,0 +1,86 @@
+[
+  {
+    "rep": 1,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797434747808276000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17136"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17135"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17141"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17138"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17140"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-dd5a9041114241bcaf0a5bdea509a471"
+      }
+    },
+    "label": "suite-1797434747808276000-a",
+    "target": {
+      "job": "17135",
+      "node": "white-lion-node1",
+      "pid": 2677962,
+      "birth": 2412696687440454,
+      "exec_ns": 2412696744965852
+    },
+    "injections": [
+      "fork",
+      "E1"
+    ]
+  },
+  {
+    "rep": 1,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17142"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17142.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17144"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17144.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17143"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17143.0"
+      }
+    },
+    "label": "suite-1797435293087837000-b",
+    "target": {
+      "job": "17142",
+      "node": "white-lion-node1"
+    },
+    "injections": [
+      "receipt",
+      "task",
+      "ring"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    analysis: /var/lib/ambit-offline-dec18-v1
+  tasks:
+    - copy:
+        src: "{{ playbook_dir }}/{{ item }}"
+        dest: "{{ analysis }}/{{ item }}"
+        mode: '0400'
+      loop: [loss.py, loss-plan.json]
+    - command:
+        argv: [nice, -n, '10', /usr/bin/python3.10, -B, "{{ analysis }}/loss.py"]
+    - fetch:
+        src: "{{ analysis }}/loss-results.json.gz"
+        dest: "{{ playbook_dir }}/../../../temp/offline-dec18/loss-results.json.gz"
+        flat: true
