@@ -1,0 +1,11 @@
+mechanism,view,denominator,correct,wrong,unknown
+direct srun allocation,V1,4,0,0,4
+direct srun allocation,V2,4,0,0,4
+direct srun allocation,V3,4,0,0,4
+direct srun allocation,V4,4,2,0,2
+direct srun allocation,AMBIT,4,2,0,2
+post-return execution,V1,27,0,0,27
+post-return execution,V2,27,0,0,27
+post-return execution,V3,27,0,0,27
+post-return execution,V4,27,0,27,0
+post-return execution,AMBIT,27,27,0,0
