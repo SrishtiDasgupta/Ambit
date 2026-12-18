@@ -1,0 +1,1171 @@
+[
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-101",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-101",
+    "reader": "73d4baa7",
+    "journal": "37e88da121c4a19c27c680137dc9ae31d3d7c831d83e2b48ab1d9e9aef09e4fc",
+    "manifest": "872d20650cb3dbd793db80bc661a8990fee6f7f931695000b1f45c6be31f272a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "cbb4482b65ccde2e47ac3ce324b25d20fc9c3715d949e56d1df68acdc289ed96",
+      "white-lion-node1-evidence.tar.gz": "df894ddc6d15ab36c9ab967426b0a3bfe1e86222bf295b6b7e28a546e8afce88",
+      "white-lion-node2-evidence.tar.gz": "4d022e5e3e925a26f4514a90bcc276d24e621e284a4decd6e80b1605f59e11d3"
+    },
+    "output": "h-v4-lammps-101.json.gz",
+    "sha256": "28a653ecf140edb5fecebafea75f3a6e07fb8fc52c39bdf5bf29b204bd5dc8a4",
+    "question_rows": 540,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-102",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-102",
+    "reader": "73d4baa7",
+    "journal": "3a6cbc14cdecf45568861afda4e2cdb93f379e92f97bf8ef0aeb659897df895c",
+    "manifest": "35433d0e35756a8ff9bb6a243bf51c7a2ced6bec149ecaf0cb72bc4eed16789f",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "d30a84d2de41e7f49e52c30721504c85e4b8fc82b36b85beeb74720306057d86",
+      "white-lion-node1-evidence.tar.gz": "9742523f679dd5484da8a67a6dd59ccb4b978d848aad62e094ab8c580b267e65",
+      "white-lion-node2-evidence.tar.gz": "2f173cfcc2eddca405b98645d136785d8d46e140a3c91ea8a43356a4e5f1f534"
+    },
+    "output": "h-v4-lammps-102.json.gz",
+    "sha256": "ef3797a7a79a9012358d495bfcdc2456c86dd711458476064d301a3ce08f844d",
+    "question_rows": 525,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-103",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-103",
+    "reader": "73d4baa7",
+    "journal": "d16ad8c8b7306cb8cd4b6b6022ddb3d9b9838b1845bac75f13a97a22c9d7a3f1",
+    "manifest": "1b3d68ebe3a52eee55f1d7c0bfc80605cd634e7757fbda93502c32065dc092d7",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "b4ebd5296efe3402abe869b7ee2dbed14f1e51ee9ad71d13036dda9488787538",
+      "white-lion-node1-evidence.tar.gz": "0108c2e2ec5a1b7f8d79500c492bda65358a60983f44319047805d323de2e904",
+      "white-lion-node2-evidence.tar.gz": "baa7919c5c968cb4e8018ecaebf9c8301271bc0dd05d666201289f489902862b"
+    },
+    "output": "h-v4-lammps-103.json.gz",
+    "sha256": "f0745fb5618cabfa079db58008eb92418e61795e48bc8a58387de529ff3501c2",
+    "question_rows": 270,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-104",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-104",
+    "reader": "73d4baa7",
+    "journal": "57249a5c0eb16356b2b710e2547f3515a3b62b25b0679d36ebad9f43129ce11a",
+    "manifest": "1fcab2de24d00f8d8d735e6ac7f418c2d17557c01ae12c5510abc1df140aa801",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "6251f60d54ba846e4310d85eac2b4a3de3391466700489a497ea5849ce3eac5d",
+      "white-lion-node1-evidence.tar.gz": "757ce32ba6e1516e637f829b3bf6193af7dc478ab91c80a346e16abf82f6f916",
+      "white-lion-node2-evidence.tar.gz": "b16d1c7114a8a4e5740bb4530bbd32088851e8652a566f79cc28b7ccb796abc0"
+    },
+    "output": "h-v4-lammps-104.json.gz",
+    "sha256": "e61f8e5609b92c562b5c1995bab69ecd44a4e662d2d85d03a4239004f151b5c6",
+    "question_rows": 1320,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-106",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-106",
+    "reader": "73d4baa7",
+    "journal": "602668eefbbd871a29b9d735312309f2d82a3f10d4c6dc70e827bcf8cc1a5cec",
+    "manifest": "f09c6a30f03860bf078668c2cbdd15039a9d8b892b0639a0bae8d199cbcef07e",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "57284eeb385a0b2bbddc5a19e2c9d256f652fe9d17e4831721100ec4385083fc",
+      "white-lion-node1-evidence.tar.gz": "00cfaeb9ca871fbae2602ebc3b959b69e6888031a78cd56cdbda69ee11c79ad9",
+      "white-lion-node2-evidence.tar.gz": "7a75cbfe48530338baa215b3f7db2334709ecd44859a3458a6beee42c8c37a73"
+    },
+    "output": "h-v4-lammps-106.json.gz",
+    "sha256": "8f8faca9ab259ccc61759070e1115b1d40120e431843dd1e4ac2d78a5db38e22",
+    "question_rows": 260,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-108",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-108",
+    "reader": "73d4baa7",
+    "journal": "ffb9b7dfac6b4b180eda464bc75ee4840e1f8726b4ea5a94b4dabe681b093ca9",
+    "manifest": "a05b3ff8275b81c59155d5e719ce02c17c3e3efaf0eca3586673dde5b7378687",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "6f4bc728ad6914c792f58bea8126dd7f1b13edbfd243531d372114bc7ea4b4b4",
+      "white-lion-node1-evidence.tar.gz": "7056cce7e92bcb1e56554ea626594bb8cf6dab5131038a5d2ef09f8cca1cfc45"
+    },
+    "output": "h-v4-lammps-108.json.gz",
+    "sha256": "aa63e08ca315b1d52f2de947039ac9106e4db957dbb6042238d8248f2f0442db",
+    "question_rows": 670,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-109",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-109",
+    "reader": "73d4baa7",
+    "journal": "3ecf48d80f0244a70cee3a9b4e5bcc629bdb69d7f15d24821a9cc55acc3150ad",
+    "manifest": "4034202a779840164af8eb508aabf5e63a6ab9dd25dd19d4709c36c03ea4c31a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "262ea978ed88b7157bb4eb5e6052b318fc1131119f1cdee6092e1d25eae73b77"
+    },
+    "output": "h-v4-lammps-109.json.gz",
+    "sha256": "db017835bc1f5bd40eb0d1aabd3d27fbb6a7b461da6643f646f20cd818c63780",
+    "question_rows": 40,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-110",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-110",
+    "reader": "73d4baa7",
+    "journal": "da73ffa8bc983800348dc331c040969f86f1f90fe8e1251a83ff52b6d45e8436",
+    "manifest": "25243b127259397ed671eb40a99bdf1d3c6eb0fb824b845e4eef4a6a564c174c",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "35280bd6b1023dcb449ae099f468ee3c10fb378d3888e40edf4c769a5c75cb25",
+      "white-lion-node1-evidence.tar.gz": "e86be90f8a46d48e8e07e17989a463674ee2c9c83620bc5192081f9627b1cada",
+      "white-lion-node2-evidence.tar.gz": "d2d78e42106be4f370ccab97d743ae5e51161810a99814e55322cb6bbef82448"
+    },
+    "output": "h-v4-lammps-110.json.gz",
+    "sha256": "21bb4951b534f832c582fed244c171bf98d0a5bd308ad411951f997b3a46062e",
+    "question_rows": 315,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-111",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-111",
+    "reader": "73d4baa7",
+    "journal": "2dc94f4c32e8495b99ccc2ad62809c0c9ef440635380d5ec04f11244b55dcc27",
+    "manifest": "b8d4d7b20cc6ccc7f2d0cdb3a4856700a9325e1d2fecf5645024cade3053ba63",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "68cc9cb16c0e41e00c50ebfea0423a39f7422d584c6f3df236e0e233a7458f3c",
+      "white-lion-node1-evidence.tar.gz": "7a440150ec89c6860fe8903c19f6bbc6789a2e8bf137f88d4e7a17d3b6585636",
+      "white-lion-node2-evidence.tar.gz": "7e6719c5708a9536ec377d05de91e9c1d0fa2102731a565aab43473589121e58",
+      "white-lion-node3-evidence.tar.gz": "15d83bfb3ecb2dfe4b767dcee9017efe5ca9139f3d49e1e6fb77ace0efcfe911",
+      "white-lion-node4-evidence.tar.gz": "6fc87a654cd49f7f6ef22cbdf0072251bcc7de946dfe34d1667f7a24429841c1"
+    },
+    "output": "h-v4-lammps-111.json.gz",
+    "sha256": "6ee2de99a7226885b428d2045ed19e99057cfa89cd0d5932d9cb902fcc25b51e",
+    "question_rows": 1520,
+    "source_failures": []
+  },
+  {
+    "population": "LAMMPS",
+    "slot": "h-v4-lammps-112",
+    "archived_checker": "/nfshome/ambit-suite-closed/white-lion-login/closed-option-b-trials/h-v4-lammps-112",
+    "reader": "73d4baa7",
+    "journal": "e481b90bea5423a05ff2191e7c53513bfa29237ffef486d6e5e3cb912d42e4e2",
+    "manifest": "5be4e24728a735d380f1f067dd5e32ef54a34776bb1ba2ad9fc17aa06f3ca482",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "7ff479f590acadd756ecb120649bc073fa7314c64b49da7817231d319495e46a",
+      "white-lion-node1-evidence.tar.gz": "d8224625384c483c76642c98ec9e40d388afe65d229de90fbfb6964a6956c9f9",
+      "white-lion-node2-evidence.tar.gz": "5541098b19bbd550117dd3069953bf2e8e972daae69c13975bdb5d154e601ccc"
+    },
+    "output": "h-v4-lammps-112.json.gz",
+    "sha256": "e31dd58a04f1ab86a38b52f8fa76acef00cd0ab68db79d663ea08e37b759b1f1",
+    "question_rows": 780,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-102",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "d8b8161606b2ffae97f8378175d003f22cd328a608281294c0ed8d152e254624",
+    "manifest": "1217373d059fca7544bbe3461ca488510027cacba1c428ef457ce485e1d5829a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "b82964f55df197de08908cb24038177797107f95de6e45597506a1fe287f949c",
+      "white-lion-node1-evidence.tar.gz": "de9c6cf85cf1964109137aa9e51ef0f1d8313cd2e7e89280e49d1b3038ae5fe1",
+      "white-lion-node2-evidence.tar.gz": "c160ec4702e9995dc11be0dc0ff78098ea88c3c4e5aec036af990360412822e1",
+      "white-lion-node3-evidence.tar.gz": "429f4c653a7536b16f9d56d495cc584ff92cdf58d527ac85125e10880e507fc4"
+    },
+    "output": "h-v4-gr4j-102.json.gz",
+    "sha256": "3c187008439610b6dfaf27a0068472a352b37c81a28704a09d8cfcc561c3eb1a",
+    "question_rows": 885,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-104",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "968081c132e8847145dcac395b624901bc3816d70bdf8c2ca8fa5edae386c88a",
+    "manifest": "3da436f88095306aa705a206186fc77f51960fcc57d2b7cfe2c6df83ccf0fa1a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "a470380469946088231b8f275d071102a73be7fed569eb583edd89b49f20e0ee"
+    },
+    "output": "h-v4-gr4j-104.json.gz",
+    "sha256": "a3dca76fb96594df08a31cfdb81d290a90cf781032406c29ff1096aa199463a8",
+    "question_rows": 35,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-105",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "10458eea20496c40e4709e242b62593ff4f1add7a73140c56ef5fdad56dba379",
+    "manifest": "372f9b4a827bccaa3d6496cf5d8bb6a07565388b3bdbef0d682de67f22602879",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "47928f479c4d3c6f65a706e14e3b58db04147256c90ffaed7b05a9d8613e57d6",
+      "white-lion-node1-evidence.tar.gz": "b7a7b85225a19a9fa5c92da61b5f56831dcb13e52f58ef551f005364fc7cc8de"
+    },
+    "output": "h-v4-gr4j-105.json.gz",
+    "sha256": "a8431270149899ca0a915e77507187199e55233e6e33ca8cba96c98a40f70533",
+    "question_rows": 240,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-106",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "cdf52be501e4343547bad658871c1d60053d3193851b3545909114ced37b77e4",
+    "manifest": "91d7c1804f8591f93720c3297687c6befe6cd0975f151c88e964f21538cad6f5",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "dba4ac9bebfb75c74e5adaeef2001c6fc0511a347d6d6a6509728cb1f4d29aac",
+      "white-lion-node1-evidence.tar.gz": "b3da9b124b5d3cf407617fdd1238193ed53ded0e0d7a9d0c2dc607aa3d9570f0"
+    },
+    "output": "h-v4-gr4j-106.json.gz",
+    "sha256": "28d7e0f0377b24665445af025540f796b54400cb14269f5cfa6dc087f2fe31a0",
+    "question_rows": 220,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-107",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9d869b514f5083c709d2057abf2256b15f6944bebd02857e6c6edb7a413b8257",
+    "manifest": "82e8472739f687b90357cb5ff801253d9884539f2524789650178710704a5ac5",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "01a9992c9168c3be5748774c0051b2cbadb7ee56ce17203df559e2ed36a7b6ab"
+    },
+    "output": "h-v4-gr4j-107.json.gz",
+    "sha256": "983e202c06f43b01f3a24f3b9aeabd23e0d1e3257e53baf12ed42b1aaa60b894",
+    "question_rows": 50,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-108",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "a568d9a28827e3a1eb28d3727a6507a7405c120e2ecdd9fe853758207de122d2",
+    "manifest": "f0f4103bcdb5eace090a3cc9129c173754ea845689f9f7ac2d132225ecc019a4",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "8249dd25fafefa945734bea6141c0e4c9fe40a425296c86700c31035c4965dee",
+      "white-lion-node1-evidence.tar.gz": "f1a658419b5515145001b2fe1dd20a167133249a77f89307632c80a7173d8fad"
+    },
+    "output": "h-v4-gr4j-108.json.gz",
+    "sha256": "4d8f41916645fa016865274df9dce717c2db8d509fd066056605f4339aeba73f",
+    "question_rows": 190,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-109",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9d242d891e451382db5bd85920126487bd07657920054255918d5a13470e3627",
+    "manifest": "73010fe63070638d70c689acf6ef500ffc5a12134b97c0b5073dd3cd3ec8f755",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "93f0c86f7ecc48201d4e4d7a38d246fae0ba7db293a5d1037e2ec5f87f07a484",
+      "white-lion-node1-evidence.tar.gz": "d898cfb3cef973d5fe4baac88202fabdf0fb2f93806c7ae74e26480df9905fc3"
+    },
+    "output": "h-v4-gr4j-109.json.gz",
+    "sha256": "7fbd18050821cc64c43494306c5ea0266e4173212263965de8c53804aeb66d51",
+    "question_rows": 805,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-110",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "41346f6aec4bbcdf3cf50d0544a8396a1d709d8810a8bc33ba6d4a7c4f9004ef",
+    "manifest": "bffbcf52ba5f8fe2d6c021aa6ab891b0fded72e6fec25aa0f353b937807bfb99",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "667f6f43cf54cc9e973884a03d7f056fb640cafc8f69fdadc1db0142bb74d08a",
+      "white-lion-node1-evidence.tar.gz": "b50f20e6187c00f60a6f9925abc734d283fa2aae10212811aa7cbe50b5a5fd57"
+    },
+    "output": "h-v4-gr4j-110.json.gz",
+    "sha256": "4a842acc290940772ba295d83e402f12c0ce6c3c01c1e32aafadcb7f7f4f6a8b",
+    "question_rows": 230,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-111",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "ff524a66c3c4c65d2686c36e4d1eacc2c824e241a1fbbad188ce8e2267b52798",
+    "manifest": "9c162c3fd545864b713a6e00c943315a2550a6d0cf1c044051d8543138160b83",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "eda06eb777d6415a16c5aa38e946b00a96d38dc7f53b51d0d690d6a767b6a2c1",
+      "white-lion-node1-evidence.tar.gz": "eef40a502c27c92b0d570a517296966504c2d72a1f5294ad22169cae11d24a31"
+    },
+    "output": "h-v4-gr4j-111.json.gz",
+    "sha256": "cd47df4bbb446b6a9b61138bd02fe789bdbaffc9508bf329a70c6e33125e35fa",
+    "question_rows": 235,
+    "source_failures": []
+  },
+  {
+    "population": "GR4J",
+    "slot": "h-v4-gr4j-112",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "8e2ed7efcd8aee9497fb7da0f6722b6c5f1b77236691517a3571f2f078f9ba77",
+    "manifest": "981be0cc792e64a870c81a87acae18cf8bd2a5319742a822bcf979ac6f708f8b",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "0d4b42160de05bcfa15cf704a18386291ffb404513f3388a23aa859976b2e59f",
+      "white-lion-node1-evidence.tar.gz": "3492d64a4a53d5d8566df554da5104a1de0521e0a2c9c162c1575a4a195979fc"
+    },
+    "output": "h-v4-gr4j-112.json.gz",
+    "sha256": "0e28d3a372d0b86aa6f1dc04e1f99a4d194515645f547a93c6416d968df14adf",
+    "question_rows": 350,
+    "source_failures": []
+  },
+  {
+    "population": "suite-A",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797434747808276000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "75cff69d7ffe6270e43a291256ed4ebf1b031f8778676e2e5c99c32e8ab2c757",
+    "manifest": "663e1992af3f7a194d78095763e4e7664cba7e83f867c2cb2e515342183df61d",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "2c637d625c9f5e7214705ea10eb7ae395eb0a70fbe142ea718dbec8639958d19",
+      "white-lion-node1-evidence.tar.gz": "805e2bf5c0e58933cb5a7d19762edf16a8a3f39d3fd19b5f0afaa4ff79888a93",
+      "white-lion-node2-evidence.tar.gz": "861fccc890dc8a6adb60264ba81e4719539bfb5e62fff10320def8ebf7515b84",
+      "white-lion-node3-evidence.tar.gz": "1c3bffe10c8f7d082f1353c59c8e4ab922686b0270bba34b5c82a1a856d735b4",
+      "white-lion-node4-evidence.tar.gz": "057acc031deff31c6198d790c7b037fdad9a0ea1dbe2906e693d3607daee0207"
+    },
+    "output": "isc-campaign-shell-f23e2e1797434747808276000.json.gz",
+    "sha256": "5516083ca47c59a286830dcb616952f011f45bf75f7087c3bf5e8074e5ab1e69",
+    "question_rows": 915,
+    "source_failures": []
+  },
+  {
+    "population": "suite-B",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "2008124bab209e61ed25c5696e212f9accdb5a3543a47e3e71204032f09f558e",
+    "manifest": "e0bab210ede9f34f0e20f8d0c712cd03ca202eb5257f003aa605707973ccd450",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "38fb17d546d32a40306e301cc353845f85184227b25a2dbb88a4525a3e57ac18",
+      "white-lion-node1-evidence.tar.gz": "dd5ab4c8f6fb1342fac0bead0689900a1622e4eef2aff0c3ad463f6053489c08",
+      "white-lion-node2-evidence.tar.gz": "17e63b031788daec231a3cb204e24e13ea68cb96f4a097a33cb97f5375d44cc1",
+      "white-lion-node3-evidence.tar.gz": "88d45b51f933d579b0a5de426c43cefe94f0f648c469adf79bc611420ccb1416"
+    },
+    "output": "isc-campaign-shell-f23e2e1797435293087837000.json.gz",
+    "sha256": "08bbc88956e373afd250c6aa2627a41b306f228693ee9e49369779b6b7ea46bc",
+    "question_rows": 415,
+    "source_failures": []
+  },
+  {
+    "population": "suite-C",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797435777179753000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "6cdc7ebe45f1404e06dae09394ed6c0f24105ec84e506515843b7b9dc51496fb",
+    "manifest": "eb02d96299f2e2dc7c2a96ff8832510ba836c2f656e7e5781534aad98cd2cbc5",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "78a3989594c34b0801b0653e9559de4691720a6b0880b3bc65a93764a3ac221a",
+      "white-lion-node1-evidence.tar.gz": "b97cfb09d9e122b0fed222be6b47a48868985bd104cec76863d15238ed22e9eb",
+      "white-lion-node3-evidence.tar.gz": "5ce632598538ac25c96706f5e46715917b41934f05ee3ce9e9bb72eedbe8d3f9"
+    },
+    "output": "isc-campaign-shell-f23e2e1797435777179753000.json.gz",
+    "sha256": "11a048f91e647b863fd4be57eba1f578d96e282c2d37ccca14bccd0f25cbd24f",
+    "question_rows": 405,
+    "source_failures": []
+  },
+  {
+    "population": "suite-D",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797436203747730000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "bf5733514bb85e42d4a9d6f8197ddb1f653bda45e046fef661c89fb67481d045",
+    "manifest": "22da3bb51fa6e11a49737704516a518461c3bd647eb818d16e64bcf83145e647",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "76de7859b5b6998d35bc29d87e4cf480bdfa621a0554396e8cdef2712eefa8b8",
+      "white-lion-node1-evidence.tar.gz": "b07148c9ff701923128e6f57a1c9cf0a284a5baa33b7c5b01191b0b2ff33b974",
+      "white-lion-node2-evidence.tar.gz": "ccc6213c7ec449855629ee4c4242b1e2bf3cac4f1d85c1a118997ebc1c19d81f",
+      "white-lion-node3-evidence.tar.gz": "d61b90de9e9794ae2d45af5b5dcc590b0bb1e922c23eaa0f519f6d34f75edfe0"
+    },
+    "output": "isc-campaign-shell-f23e2e1797436203747730000.json.gz",
+    "sha256": "ddaccdd414a03b77fbd57b218277a08000e912bdca664d1301d0592ce321ab8e",
+    "question_rows": 665,
+    "source_failures": []
+  },
+  {
+    "population": "suite-E",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797436807716778000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "d6b628d1df9fa9874d2d6e032561402f458d40e8855ba394de8dcb02c5d65739",
+    "manifest": "4a5d6910d4b8e76d40a98c0a81d5a5f26ad8b50cc0640cddc8fafc9787b26125",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "ecb698e20fefe7bc7f49e08444ac06380610a250813c72d26ca2e8e0eca0d88b",
+      "white-lion-node1-evidence.tar.gz": "1ea8c7f8b70676317a2532865d51cce72d22c28b0d68dbf9c20d4af3c73df8c9"
+    },
+    "output": "isc-campaign-shell-f23e2e1797436807716778000.json.gz",
+    "sha256": "c6ab45d51c7b9fbd6181506f6736f4ff19f717d5a2bd91107ae23e0d8d90b5b9",
+    "question_rows": 385,
+    "source_failures": []
+  },
+  {
+    "population": "suite-G",
+    "rep": 1,
+    "slot": "isc-campaign-shell-f23e2e1797459194429822000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "b20229caebeea33cd7ccfdb64cc7b7779f864ec3c0a046beda00e2275f9162dd",
+    "manifest": "6f7670f66c6e4c5aa1c77ea73d15f0fd59981f7f3e10784ae9284d4927da410a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "53e25b4df8b0747d4b65653b48a231c43e223ff0a1f9b245241c8531dd05c882",
+      "white-lion-node1-evidence.tar.gz": "5be2d424b93c079d2f45685b44ffbcedaa9597d4fd8c092f074d1a5eb9d4685a",
+      "white-lion-node2-evidence.tar.gz": "7c3131cb17b38efe568c2c7b636ee6e879aa6a8003f9ee1f84126cf34c0dfb95"
+    },
+    "output": "isc-campaign-shell-f23e2e1797459194429822000.json.gz",
+    "sha256": "32042695e9cefa103fa7e2441ea0bc7ee397859050fe152bd91b4bea822bb944",
+    "question_rows": 790,
+    "source_failures": []
+  },
+  {
+    "population": "suite-A",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797437226915474000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "16e6eac6fed84facbf9e2e410f7e3e5ec4175396956da06f2cf28d650e8c77f1",
+    "manifest": "2f9b72bb287bc6f349107528f1a6eb51c51fc6ad5f954102eea369ccc89bb1b5",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "7602e617488515f069977c89a9d1f3801e9aa5c0950761984ad043e7c55d8ff3",
+      "white-lion-node1-evidence.tar.gz": "6670482e64ea0e294fd863dde222858787506d69a4dc7c98e7d8a697f1577841",
+      "white-lion-node2-evidence.tar.gz": "ceb1fc3a30aadae49c0e641a331ed82d3aaceb2a234eede3217a1e399ad1ad3e",
+      "white-lion-node3-evidence.tar.gz": "4046bb9e2603c51218acec55b77e2539a6c411cd67cbb765b490734f6dda4884",
+      "white-lion-node4-evidence.tar.gz": "68e22a8cd8a85969d5831ce0fcf5da095f6f78f4b8b126732dfee8c40107d607"
+    },
+    "output": "isc-campaign-shell-f23e2e1797437226915474000.json.gz",
+    "sha256": "ccdd19e77f200389087ffd47b59dda042b5d946e4679595714365478a1ebe239",
+    "question_rows": 915,
+    "source_failures": []
+  },
+  {
+    "population": "suite-B",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797437771739507000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "1223a4778fe1f981dd712e0be1c79461b3d1196f0042a50c7bc760ec695f18fc",
+    "manifest": "e699ed843f0a6fe6dbcef886e13287aad87749010835c0d00e157a7b2d1fe5ba",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "6c1c93aa754b447a3761a163f021647de73d872b5a6f6a150e0603e8002e7c06",
+      "white-lion-node1-evidence.tar.gz": "f965399eaf43fb3a41f6d5f429af9a2362e24916696b5155eb7f93d72e2f5969",
+      "white-lion-node2-evidence.tar.gz": "9a308bec1ada6cc890007a8fb624d550bf5e48c3692e56b58b7d14e072555462",
+      "white-lion-node3-evidence.tar.gz": "149a6ebe4eaf12af176bd602923f77f1171b6abc4d3b39a1f48fad6db3e77db0"
+    },
+    "output": "isc-campaign-shell-f23e2e1797437771739507000.json.gz",
+    "sha256": "4c1820ce9b8689033dec8f632a35d4ae7b10293b67fd02a966f36c552c2b8a70",
+    "question_rows": 415,
+    "source_failures": []
+  },
+  {
+    "population": "suite-C",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797438251133455000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "055e2fa21488642e4b0c1bcb5b1e34a16222000c3b7012cbb6d2020426fda9ae",
+    "manifest": "755afb17ec139d6efabf4ddd1f9a389d3a15bfcb9480eafc2a61bc6b550a7ff9",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "7bc76d23341384795752e3e922572a152dd20bff73ec7b13f30e8b299ed604c2",
+      "white-lion-node1-evidence.tar.gz": "60f4f65e03eee07a60b48b1bd4e36d1947070d8a8ee3b9d1c5b8eeef3afdc2d3",
+      "white-lion-node3-evidence.tar.gz": "12c1075c8504870b7eb7398606e69b99ccd5c819503e5ab646addc148406c631"
+    },
+    "output": "isc-campaign-shell-f23e2e1797438251133455000.json.gz",
+    "sha256": "6c387221fcee671c291cecba1ddc281aefc96e0dba0895ab2d6b292c71ae5b02",
+    "question_rows": 405,
+    "source_failures": []
+  },
+  {
+    "population": "suite-D",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797438678756756000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "44b1bdc330cb311271ab83808050981fac4e4b8ed7a5b877dfb3552c706c47b7",
+    "manifest": "1173bd67429824b1fda90e7ff7f6e927f6faa665c5c6de2230a54653194a496a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "42be5c040f0ebff6945f1ade4192df958b38d65e15c8d84a279150fceb8f50d8",
+      "white-lion-node1-evidence.tar.gz": "f0184967e4edfb72728445cf3cb2bb2852fd94491ed10d386a8567cfab2471a4",
+      "white-lion-node2-evidence.tar.gz": "c99d1383693775966ec0ee0e8dde54c267e408672b71a770d3d560aef444121d",
+      "white-lion-node3-evidence.tar.gz": "f2d4d49c58dacb44b027c9a7f79fa2aac3da663453ea0e718d5971d2f24b18e1"
+    },
+    "output": "isc-campaign-shell-f23e2e1797438678756756000.json.gz",
+    "sha256": "f26f3af3779f3261a1da8d2bffc5d3761bddc1bfefd38832f2dfdf8b0e243b7b",
+    "question_rows": 665,
+    "source_failures": []
+  },
+  {
+    "population": "suite-E",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797439282282826000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "1098cfa71a033586f2bca48d9e1124d92b750b29540be0f4573e4810965c2162",
+    "manifest": "a20415d0c6a18bc25c8ac3c8c3af4234283de452414281c8b3a0bed8f5d05e60",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "7f9b5ba4bdbee26437f6b96db4e2799a85cc20ad4b220895bb1c5b72fa4e2373",
+      "white-lion-node1-evidence.tar.gz": "485165be39d68895144e96978c85f797c745068a8474cfd31a01e606a4521c32"
+    },
+    "output": "isc-campaign-shell-f23e2e1797439282282826000.json.gz",
+    "sha256": "26a240da7abd4b3aa74ac84ec95ade557621b4f549a9a2273309a5422cb73daf",
+    "question_rows": 385,
+    "source_failures": []
+  },
+  {
+    "population": "suite-G",
+    "rep": 2,
+    "slot": "isc-campaign-shell-f23e2e1797459935501988000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "00b9c1421ed3dbdef730862f02ebaa346c75bf6abe773d6e73d129efca44d62e",
+    "manifest": "0a96af24f92e7a4e05deee20da3710eecae5ecdbe4236aeef9aedc1f8f1cb7fa",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "e2b87934dec6fdf1ceecb082df5d1870041fac6c6ad76300ab6b1f5fa73b8329",
+      "white-lion-node1-evidence.tar.gz": "9d53175d7ee70b726d1c9434cb1c3983d04346dda1465931b6866c227b4b5de9",
+      "white-lion-node2-evidence.tar.gz": "f4764ff60f12219a1799d63c73a1080d55c82c8b64edef0381771bc8948d583b"
+    },
+    "output": "isc-campaign-shell-f23e2e1797459935501988000.json.gz",
+    "sha256": "e3403fe59baa9477aaaf707522336bf048f56c9f2ff319f655f532357ba541d2",
+    "question_rows": 790,
+    "source_failures": []
+  },
+  {
+    "population": "suite-A",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797439711795656000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "2e47f2e6356e100f3c2b033c4469c21ee422f20b79b067e42e3180915e73a645",
+    "manifest": "869e98bba86c1b3523bdda811a455717774444df870258d3b00e44a03ebbb2ec",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "a28d4c19b849ae328098782d11f15ea4b3d88ec2f580b7092194120c513a2364",
+      "white-lion-node1-evidence.tar.gz": "de83e800f8f9c7c6b2c3c8028223b08aa2a2e678d7b9a6c0c57b04514db0ea9d",
+      "white-lion-node2-evidence.tar.gz": "39c7f0a48eddc0bad95106664a285978e24872e4bf358d793abed476efec4654",
+      "white-lion-node3-evidence.tar.gz": "97ad02d72f2242796f0d88ac172bc8ac7c339a575211fede0a99db759b1480ee",
+      "white-lion-node4-evidence.tar.gz": "ff7c12a6391196c5a3217fdfe33dd77eb6d8f8584b2c4f0c6bc017355b9f12ca"
+    },
+    "output": "isc-campaign-shell-f23e2e1797439711795656000.json.gz",
+    "sha256": "ce59750552c601bcc12aafd40273fedaa517afe7a9403faca9fe5ad62efaf494",
+    "question_rows": 915,
+    "source_failures": []
+  },
+  {
+    "population": "suite-B",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797440260426071000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "8002ffe7335fe0504fc5ca44cc19961ddc450fb973a469ba553d01479fbc7708",
+    "manifest": "d5c1ddf96216fdeb02ff8d84d8afcd4c7b77bbbbbd0e9e5e13b0c644de537d9f",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "2d2395e7db98f608da36a3cd2583e0444d6bb5f3fce302f0aa8b6bcb8b43a9a0",
+      "white-lion-node1-evidence.tar.gz": "d823778b98ded9f7d28a9bd7b237246e181b6409535b38c1e5c17c704bfa22c8",
+      "white-lion-node2-evidence.tar.gz": "e5820da9879b7c6636626c8c732ac2f41430dcc465edf9ce5894d4c8bda08a10",
+      "white-lion-node3-evidence.tar.gz": "453b1a1fb4f2e0e1cd601aa6e4e02e13a484094da55031fd318f80c4f27673cd"
+    },
+    "output": "isc-campaign-shell-f23e2e1797440260426071000.json.gz",
+    "sha256": "8257c59cb0b34000bf31122f2d94c50f21163d58b3d045649013b33728a4bc3c",
+    "question_rows": 415,
+    "source_failures": []
+  },
+  {
+    "population": "suite-C",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797440741146226000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "96af93ad1a5f3d8e7649c2dca06e47f3c5bc0622058f8a10e8a67cd4afbab9a3",
+    "manifest": "e6be62e5c73436c302b220f63d5f70766ac40af41e136a4b6d791debc003e5dc",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "c7192b65984ce53d7d4c773a22bd4d92396991758cad4e412602d10b8643bf47",
+      "white-lion-node1-evidence.tar.gz": "744a72d8ae546455a292b956f991cb75c86733731549bd134ca1e9cefb84fe8c",
+      "white-lion-node3-evidence.tar.gz": "d0edad90da4ae4213d101d9f08103e0151487054683412fe1b6c9b09e34788a2"
+    },
+    "output": "isc-campaign-shell-f23e2e1797440741146226000.json.gz",
+    "sha256": "ab12b923aad91b67460aa84a2c84535c7f72f7a7560cb9791124a01e796ac56a",
+    "question_rows": 405,
+    "source_failures": []
+  },
+  {
+    "population": "suite-D",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797441173974917000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9dc4ed1cad15dc8fa72105d1fa921de54a42fee5a82882c570edb9e6f710a3ae",
+    "manifest": "7771cbeeac964772ddbf54dc83c37a0eaf623b3f4b35b0a7c55b6153a10daac2",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "65af3a5c1d3474c16c04b8449b5531f50b981376860cbae59b2f3985abc501ac",
+      "white-lion-node1-evidence.tar.gz": "32674de79734f06350106abca0595a7a82a17ce4627f01ad188392305236d21c",
+      "white-lion-node2-evidence.tar.gz": "ea25d2a5ffe0457f1056be1f51f43e8d987b6a4d52d0bd9c17820fe9e2f5751f",
+      "white-lion-node3-evidence.tar.gz": "8f7de03a15de43db17bb004f49c8dce5c57c73ce3b59916fb19f673783f12889"
+    },
+    "output": "isc-campaign-shell-f23e2e1797441173974917000.json.gz",
+    "sha256": "4c05101ee6527ae260d4e5b8af6e7909fe27e541bfa1ec1bfbce6594d34e7653",
+    "question_rows": 665,
+    "source_failures": []
+  },
+  {
+    "population": "suite-E",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797445438065542000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "485ace125649d9009119788ee079f3754b1c1c6e0ff2e826416fa4fc4bef2f95",
+    "manifest": "e6b53ca83867763c347cd6e6031a811fe1eb15b618978df40768851d33069e9b",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "59c94ae11d0960de2b3a11bbbc78ff2346d7e0558011e7fdefece55338b6b583",
+      "white-lion-node1-evidence.tar.gz": "c548613efef812deed7b1c2ff43f7a8c5f9b40ce9535cab0f0e0f145b1a065c7"
+    },
+    "output": "isc-campaign-shell-f23e2e1797445438065542000.json.gz",
+    "sha256": "5d57625eb41732ac990d2c4d5e53b065cf9993d285c49cf16d9204525f4a2695",
+    "question_rows": 385,
+    "source_failures": []
+  },
+  {
+    "population": "suite-G",
+    "rep": 3,
+    "slot": "isc-campaign-shell-f23e2e1797460675933154000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "141045cb361152b7ce058bd9ad638f25bcb5f8b3215a44735dafa4d57f6cd2cf",
+    "manifest": "b18f8957a8a0e7a5f77265a8fd4f6ca6353ed42c2699236a104f43f052d4b76f",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "d6b5ffc547819b657fabbe17825879eb6057d123482ff9e879c1ed9f7b37883a",
+      "white-lion-node1-evidence.tar.gz": "fda61901a7170202b4764c49a4e727b12760b4b68b96d8a593ee38188055599f",
+      "white-lion-node2-evidence.tar.gz": "eba1a89aee4d7851985bef50ae4edb1f2746272c42206e9c3780e26a270e2339"
+    },
+    "output": "isc-campaign-shell-f23e2e1797460675933154000.json.gz",
+    "sha256": "57081c4a760d3e19c2130317233d176832937b8fbdce78cacabebbc0d6d99bd4",
+    "question_rows": 790,
+    "source_failures": []
+  },
+  {
+    "population": "suite-A",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797445991898895000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "6ad2b8bd07ec6ed06228f436c91a0414f4cdc434d68f9f9c578f44461c26f9b1",
+    "manifest": "018ea0c8bec263078a7be31ac575bac82c69117320349796b747ec9d79d08c4b",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "dfc4b572ebcde4f92c1ab22b4ac6f5ba36c5010fb7cdde1f442c748f67f5892a",
+      "white-lion-node1-evidence.tar.gz": "a99cb1e65c3fdec6f42233f175994162a53397d7dd55c6a08522c67aab08d6fc",
+      "white-lion-node2-evidence.tar.gz": "31efa9c3983aa5ccb680520c29ac43355fc576be489c6b626bb58c54ee4b59ad",
+      "white-lion-node3-evidence.tar.gz": "ef0bdb29561697016ab71f287d02390be07f8c8c30e274490362d2dfd70ee09e",
+      "white-lion-node4-evidence.tar.gz": "5d971153f4ae5e18e62949f95d6a1f466de5cb282da10bdb77f17efd4a0c1243"
+    },
+    "output": "isc-campaign-shell-f23e2e1797445991898895000.json.gz",
+    "sha256": "459d8e8a438ce6ee53e5fa51a7f788ca43b854462f37d7d188affd7caf174711",
+    "question_rows": 915,
+    "source_failures": []
+  },
+  {
+    "population": "suite-B",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797446631529718000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "b84872bc0d5682ca8dd1df5c96b8508b2c20826db32c14c332bd156104051fe0",
+    "manifest": "268bd4325d5fe0110c66346358d7312d5c7c1bf89284071ea1a1e084d5084d9b",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "124fa78ffe65aa71f9ee28d01d1cfdfa39556ecd3a6cfbc52cd7ca9652d40866",
+      "white-lion-node1-evidence.tar.gz": "2a1d786bdbb2529e68fafac1154a4624d637dccad06316132f91369c7bf047cf",
+      "white-lion-node2-evidence.tar.gz": "7d1bc967ef795776504c7abbb85f9e1b78b207c20ef0e2b3fc0f5842c01ffdb7",
+      "white-lion-node3-evidence.tar.gz": "e42fed36aa2653c319d2120c13d206da750d73952739dd27d2c86c4fb59fe100"
+    },
+    "output": "isc-campaign-shell-f23e2e1797446631529718000.json.gz",
+    "sha256": "4bae735ef1bbd452b6adcc964aeaad7f4cb814f2ce94c42cb692874e9b708cfc",
+    "question_rows": 415,
+    "source_failures": []
+  },
+  {
+    "population": "suite-C",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797447223798951000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9baaa05f2cd660095ee6706e528558795d45a8eb2b205679df680535d3a3ef2a",
+    "manifest": "612052e7763f6f677cef3497e2249937add7455af5fa26891aefa4b2f348671a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "447d35243bcc570861d2ca12b53149e2053c9c72bfdff119ff70f4a822769967",
+      "white-lion-node1-evidence.tar.gz": "8f0895aeb5a05032077e4ba2d03f45f7b2b36afe4e039d007583579421f2accd",
+      "white-lion-node3-evidence.tar.gz": "2436270d53c3ab043fc8ba5496ef845163f978008ee2f3f5c7ed90a67e008978"
+    },
+    "output": "isc-campaign-shell-f23e2e1797447223798951000.json.gz",
+    "sha256": "36c04f89474776145d5890566075ffc15eb2594cdb2781aef121178666d135e5",
+    "question_rows": 405,
+    "source_failures": []
+  },
+  {
+    "population": "suite-D",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797450489535853000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9577124f9a14e7c61e558aa756bae1bbbaa205a7421cf2503a51b85d8e0b5ea1",
+    "manifest": "0fe0cc6467abd3901e0deaed26a45aef6c126c642629eef675dd4c17b70db82a",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "f89bf742874b7eac55c4206348a7feb79296564156206155b539ebc8187c50e4",
+      "white-lion-node1-evidence.tar.gz": "41691e9e6d732741b29a5b5b63e20af258436c0f71fe030f61e1dc04ad8810a9",
+      "white-lion-node2-evidence.tar.gz": "044a36e9ca289c0b4dcc4a12c7facf9dd673163d2e9769ecc03c8cec7698df4a",
+      "white-lion-node3-evidence.tar.gz": "4f23dafb7526ffe224d16bd124196280420b1ccdd90084779b56a45202421aed"
+    },
+    "output": "isc-campaign-shell-f23e2e1797450489535853000.json.gz",
+    "sha256": "9d8211bcaf56f826d629835deb49a3eabc495cd5dfb8a34accfb5140c2bc9ee6",
+    "question_rows": 665,
+    "source_failures": []
+  },
+  {
+    "population": "suite-E",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797451193027494000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "f67be7ec9c18e51b38cb76b99447224d2c9a0f12c15554a694ea3f170d61f6c1",
+    "manifest": "1333cb971752d47eec7f43e32beeb18e2a77f91d9960279bcd3d361eee062e42",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "e515bee97625e896026c69693c9b2682ef0e72ff28972c23f9fa6e314205ce87",
+      "white-lion-node1-evidence.tar.gz": "d9005372ea4554e3ab0af172744f71dc44eeb4b0a09e716723aac403eaa9194c"
+    },
+    "output": "isc-campaign-shell-f23e2e1797451193027494000.json.gz",
+    "sha256": "848d2f1871a27c7d6ea3ec0991479106d30a4163535a663c17dda473c419878c",
+    "question_rows": 385,
+    "source_failures": []
+  },
+  {
+    "population": "suite-G",
+    "rep": 4,
+    "slot": "isc-campaign-shell-f23e2e1797461399275271000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "0321256923897f194b4ef96e70996fd0a1c5074bbd5e3526edaf85826c196543",
+    "manifest": "14f0c575dcc9b6883d622e492b4c50c0c87f8d982e6661071cf4aad062ac6a7b",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "9e5f10839eca753d4eb042db7543d394acc763be540e924ccebabfdd1db14c37",
+      "white-lion-node1-evidence.tar.gz": "df9982e744f76b7f72d7688a954f923a11c657401a8db644fbaa1d60e37f8125",
+      "white-lion-node2-evidence.tar.gz": "a36e229c15e7fe9c1ae8f78837339bec40fcb88164b26b86ed31cf25baca36e3"
+    },
+    "output": "isc-campaign-shell-f23e2e1797461399275271000.json.gz",
+    "sha256": "3330d8b134449b1e9f31135f7e3389d4ca244284f0b5808d420dc77b60884ab0",
+    "question_rows": 790,
+    "source_failures": []
+  },
+  {
+    "population": "suite-A",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797452107507747000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "af37bf8d795e4ef277ac45d9a601f88828ebf574352a3dcdfe660a783dbf4888",
+    "manifest": "fd7e222ecaf0128d04994bd234cc1a8bf3f32997611e1d6ef28f82a7d36750a5",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "ae21cb4cdbd6a0e00fba8ce727b6d63b1ff24ec3781908455db1fcdfab001fcf",
+      "white-lion-node1-evidence.tar.gz": "7b0efa7156ca13eb37bcd6714e3fa6180812af84033d2f18bb5995cb757fb8d9",
+      "white-lion-node2-evidence.tar.gz": "e247b25d9fd9ce8d98c4688690f8e0f0f0bf4f16ccb31458a19de1219d6addb5",
+      "white-lion-node3-evidence.tar.gz": "944d5ed11826b6e168eaefbb07152213dbada9ed4eb7b08c1dfc2a783159c752",
+      "white-lion-node4-evidence.tar.gz": "d503d94b041fd30d9e1e31a3fa8179bf1d5521ba251eb455613a59e511560db9"
+    },
+    "output": "isc-campaign-shell-f23e2e1797452107507747000.json.gz",
+    "sha256": "2815a4bf5c1a6df83ae9ff1ba2b52281b08f291a2b2de673399875d17429433a",
+    "question_rows": 915,
+    "source_failures": []
+  },
+  {
+    "population": "suite-B",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797452734646428000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "f2b2c6db081b690795813a3084a0c72b9e783183a7557da37561cd100dbdd6f7",
+    "manifest": "76ac9b5a0ce0af4cb5ef3a732b32b0befe18199bb6d7e2d1f082c27ca598baa3",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "213315d2a64db3be22d52d9a95b9f587f10ddc59cd6848a881c59615234bd64b",
+      "white-lion-node1-evidence.tar.gz": "6a23711074467b0f83be84af8eb80cc998d67699912abdac9153371461ca7306",
+      "white-lion-node2-evidence.tar.gz": "ee172c4bd88fb860bd62309095f89fac5dae97de0040e4d34cd252fe2527f5d1",
+      "white-lion-node3-evidence.tar.gz": "54dd6534590e70453252a6e5832129d0e5689133ccdb2c3f15d2ca69a358da0c"
+    },
+    "output": "isc-campaign-shell-f23e2e1797452734646428000.json.gz",
+    "sha256": "e73c66b8468d7e36e8355c96eec1f630483a48f35fa9425e46e816ba7c301164",
+    "question_rows": 415,
+    "source_failures": []
+  },
+  {
+    "population": "suite-C",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797453713841945000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "66d2c0fe69e1d8a7495c5fb51e01dae7815e0468d6157e881e6c893926863c3b",
+    "manifest": "c66a25673ec364becc4d998bb15ecf6c71613686f7561098d7a39e1435a345af",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "94ef477b65d7bd60305f33e2d45289f31ebf36560d22d3374c2c5eedd75b64f5",
+      "white-lion-node1-evidence.tar.gz": "9cb9f0cdbdd26dfe8dbe1f9642c4b7922f67ec32504a82cbfd711f527bb40dcd",
+      "white-lion-node3-evidence.tar.gz": "412a1eea7a5492cac73695f0c5976589f197e21242b5df4e30adee611ebf655c"
+    },
+    "output": "isc-campaign-shell-f23e2e1797453713841945000.json.gz",
+    "sha256": "b60deb08cdb5871575581e4360aa289f3a44f9a10ae551237119b2345512aa03",
+    "question_rows": 405,
+    "source_failures": []
+  },
+  {
+    "population": "suite-D",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797454255109426000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9dc10d96f24217efe5f9bcdc2e1a83f057f1de4931b686dc16833bd5c6b8b2ec",
+    "manifest": "f0a7f32b07c1ad71aec4b88513957b527441c05ca8cda56696dcbcb5bdb65aba",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "ce86a04c583491f7bf0c8465aa4284c91ceeed0a6a8f0085f46bcd940ee69830",
+      "white-lion-node1-evidence.tar.gz": "64b4920402b47cde41fd094d66bb03969df798c77d34f6f6b6079f70736b69b7",
+      "white-lion-node2-evidence.tar.gz": "e508b4bcf6e52ca4dde887fea100237f67ed9ca3187474b4a6e83652a2159352",
+      "white-lion-node3-evidence.tar.gz": "619418fa67aeb8f1899c75a63eabff95fc2c4b19bb59916eb9d597e2cc4c0a36"
+    },
+    "output": "isc-campaign-shell-f23e2e1797454255109426000.json.gz",
+    "sha256": "f88055ce97b3abe40346bda1c7cfb7d4516e450ee78c931aa9e440edb9399864",
+    "question_rows": 665,
+    "source_failures": []
+  },
+  {
+    "population": "suite-E",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797454977151902000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "c50729eb814ecaad9c087c149624175d0bf3e65431e36d069a91c88d5bee2304",
+    "manifest": "c540b906eafa00f3786d2b1e78a1e60b2183ee4174a85b0eee7d757336542c24",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "0e79b5d62e05cafb7660f23615f5cd9005a0b8487db2a3d928d5ef044801beb4",
+      "white-lion-node1-evidence.tar.gz": "98721e757db5920ac652eccd4da9736feeb404f59b3580874d94800de65c386a"
+    },
+    "output": "isc-campaign-shell-f23e2e1797454977151902000.json.gz",
+    "sha256": "69ff36a9ff22cc80848297181b7e54bff89a35e3ff702ee314b46645a02cff49",
+    "question_rows": 385,
+    "source_failures": []
+  },
+  {
+    "population": "suite-G",
+    "rep": 5,
+    "slot": "isc-campaign-shell-f23e2e1797462113427046000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "df9e084fd8a9542adcdd492779a3c8b20a42a53296802364f1f5e09c64d0b014",
+    "manifest": "4820fa13fedb74fb105f70e8286cc666c354d5bba59e446b191053f6389860a6",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "597ebfdf9e784f85a2c6cbb7a700a8bf91afe51063254f90caaa0207ec032e55",
+      "white-lion-node1-evidence.tar.gz": "c11921446c056dac157fc0c23b948d5d81909bc64cbd965d36577999747e0cd9",
+      "white-lion-node2-evidence.tar.gz": "5ec492d3670d50f0af995fdd2cd9813d760f71a2a47a1d9ca3b15fcc6339b532"
+    },
+    "output": "isc-campaign-shell-f23e2e1797462113427046000.json.gz",
+    "sha256": "05d688a4f9546af9e72c91e22cf19cfc1dc570c932a5c0a54129d5d8535ce595",
+    "question_rows": 790,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "window_h",
+    "repetition": "repetition-1",
+    "slot": "isc-campaign-shell-f23e2e1797603234290145000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "ae12f75b630d76317e8b64ee66e3a26a20590b7eb6acb621cd2447c0f730fba5",
+    "manifest": "a9195f7e10a7f11ecde7a1447ed78abf063115c4f5059118a06b2fae1aa94f0c",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "484947e62922de54559e047170a4d42f78fef3a8c67a6188d30e100e352147a2",
+      "white-lion-node1-evidence.tar.gz": "748033a9404e007197cfcb8124319845c893b5b1bcfdabde1a45444b9bf6bc36",
+      "white-lion-node2-evidence.tar.gz": "063b83588ee3a10c39f767f890c8f8b1f8a74b2f23af48c379d97f36fca36240"
+    },
+    "output": "isc-campaign-shell-f23e2e1797603234290145000.json.gz",
+    "sha256": "f80fb8d358ecfa638c9bb6290c3ca43e688cc45ecb2c14fb92ae4f03e353c4e0",
+    "question_rows": 305,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "window_h",
+    "repetition": "repetition-2",
+    "slot": "isc-campaign-shell-f23e2e1797606229218646000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9a2765e3a19b4cd77cfcdf06ff52603319acea6f991fcb1d7a91cac4db62842a",
+    "manifest": "013374308c3577f0761657b46042139ef481eff5fc1b783e68fc4e41c49d490c",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "2d4d692060bf2b8a843f44ff2117b07ee943ac8ec3ee7947fd57020487b88b63",
+      "white-lion-node1-evidence.tar.gz": "bc1661840a4d7c97e99a8346c54e6f31010d7bb98f1b627bbad17b13e479d2d2",
+      "white-lion-node2-evidence.tar.gz": "28e978c1d3db5fc085b7ab3deb19ce0e72e603fca7dd905c7071fb3055f11ed5"
+    },
+    "output": "isc-campaign-shell-f23e2e1797606229218646000.json.gz",
+    "sha256": "7c2883881e63f5ad92df1c57f5e8ff70bc267732cabd8587f4d77bcc431392be",
+    "question_rows": 305,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "window_h",
+    "repetition": "repetition-3",
+    "slot": "isc-campaign-shell-f23e2e1797606834751757000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "03ea64b8c925d2474868b881b6edf246fe9a01a824c95a86ab1e18a0cc2008ee",
+    "manifest": "6deaab8b36f940ef43039c3531aa0173b0e45acafa72d10e89e4469e70675af7",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "858edaf60ffb4bcb0e971fc201a1cbea595cde243515071b1289d8112d8db1be",
+      "white-lion-node1-evidence.tar.gz": "e273dcbbd3dd6073152b53d9a5fee27e2c1f3495798dbf2b1b42a8481100c1b8",
+      "white-lion-node2-evidence.tar.gz": "372e48511b923aa90ed1a5f9898e77d1c51ff18ec6e90281625ec2ded6bb3dc3"
+    },
+    "output": "isc-campaign-shell-f23e2e1797606834751757000.json.gz",
+    "sha256": "143acf20450d5dc098e736e4f8e3e05d25afcb548745f05c0107fc6711d0aa16",
+    "question_rows": 305,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "window_h",
+    "repetition": "repetition-4",
+    "slot": "isc-campaign-shell-f23e2e1797607445099498000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "7a1aa4b4091f98b8a5deb166ae901403ad5fe42b6ec969bee33ac79eff8f4ec5",
+    "manifest": "7b8e0da47247c087642745f39203f259738a0a2bee3092550becc359f107d28f",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "2d51466afca9763a765ce1b934013f3fcb9cf489051dee4ae14cd254c5e5e49c",
+      "white-lion-node1-evidence.tar.gz": "5d6f495adf3237dea257956e68d563a40d1b4f9576230e28a7169ccca59c1d39",
+      "white-lion-node2-evidence.tar.gz": "1b083f6d2b6462b61fe83b0b61b56c3889e1d3f0109847388a22c18d32624e77"
+    },
+    "output": "isc-campaign-shell-f23e2e1797607445099498000.json.gz",
+    "sha256": "18a3f17a9a7acff262dd3c59ee29b99e2195dbd3e3846ea2ffba00c6d6dfacfc",
+    "question_rows": 305,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "window_h",
+    "repetition": "repetition-5",
+    "slot": "isc-campaign-shell-f23e2e1797608070603083000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "ff174b5b53756d1bffa9e7ff7ac3385f9861298916f0853207cd34badab92b79",
+    "manifest": "288c14cd2b0eba9e2ba987b9a66a95f3592d31f35c56b93dd97c96d05d36c246",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "ac3bcd32341159c45917632d47def9619e350d0e1135ceeaf1758d0becd5adbd",
+      "white-lion-node1-evidence.tar.gz": "b3c6759340edd756dc2f52a63dd2a2bd05b43acca1280f9638bd810f34c32cc5",
+      "white-lion-node2-evidence.tar.gz": "7799284e6b787c22d3d2fdf388783e3cd381dfcdbf540f032c7161e11e74d03d"
+    },
+    "output": "isc-campaign-shell-f23e2e1797608070603083000.json.gz",
+    "sha256": "e23ec5fbe6ff38064badf26ef3de86a91f40159351bded48160a7219695486ea",
+    "question_rows": 305,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-1",
+    "slot": "isc-campaign-shell-f23e2e1797528184329149000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "f27075678877e30454b8907ebb9d3bc6d8bee5b53114b5ddb9616952aa560229",
+    "manifest": "5eb23220dd018237a62b63e6d459f40211bc920347f1b0d0f31ca19e936e7dcc",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "9b131c1266c753b5aa770af902718efd64bcbd934bbb2259b83e80fd1a75652c",
+      "white-lion-node1-evidence.tar.gz": "495ef7eaec949cdaeede48675e0fe78b6819c50848ec15905f1b554b74270506",
+      "white-lion-node2-evidence.tar.gz": "5005a0e526deb2c695aad6c352e2ee8df5567dbe0ea82317accc8d4a3b592d64"
+    },
+    "output": "isc-campaign-shell-f23e2e1797528184329149000.json.gz",
+    "sha256": "5e06669955b09f532705428b83bbe29d7a3788ce7ace4fc9a2a53f6bcf471854",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "untagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-1",
+    "slot": "isc-campaign-shell-f23e2e1797527524964630000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "58e8812eaf351559679033a671cc7d1da5790ec4ac6a278c4f88be9649988286",
+    "manifest": "e7a4fd01cb1e6f97fbdc9925aba10f3aa3bc833a8d200930e7e2d6586f5e6913",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "2d589abd1163f80c2866ed788510405c461dc104965f3a974d81e0670c099a22",
+      "white-lion-node1-evidence.tar.gz": "8d5bc70c6091f23e3070cea12099aa8e05de0c51cb3600d7b207c83553344e42",
+      "white-lion-node2-evidence.tar.gz": "5490bb7240924bc80b3fb1944288db0c3208a458532292896cc2152039de1558"
+    },
+    "output": "isc-campaign-shell-f23e2e1797527524964630000.json.gz",
+    "sha256": "a68ff3cee99cd36b48c5ae94b1b644cda76bb8fd31620b1a26328538e11c8f85",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-2",
+    "slot": "isc-campaign-shell-f23e2e1797529484513654000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "c59ffa7dbad65962efc396822d2187514fd49a9496551c9eb40266b7dc76c055",
+    "manifest": "ba3190edfad5351ffa561eff5cc67da4066f3c4997708608be84d0bf4f81319f",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "8d5e7d2bbe3a0476b509020ca83c5fc40f6075113ba513f30cfef2f446046cb0",
+      "white-lion-node1-evidence.tar.gz": "abfe1f42d3a53cc54a74e9d1bf6a49f14d3811e4c148cd18ab99f7c92555936c",
+      "white-lion-node2-evidence.tar.gz": "29c4636a1781da026258897515dc5beb2c3fbac59e7bd3a1cb4e58c033b79bfb"
+    },
+    "output": "isc-campaign-shell-f23e2e1797529484513654000.json.gz",
+    "sha256": "ee2c4e25d0e94378d1b0c5d2e7b333e4c8890c96c27ccac50ebf400db0609d47",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "untagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-2",
+    "slot": "isc-campaign-shell-f23e2e1797528841394527000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "7b86787a56501a20ba64b087e8b3c20d0dd339e71d12528453fab04400a1a393",
+    "manifest": "699bde37686641c668168f067bb289758ac9444d9b9141456202014ef0ff5bc8",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "5c1ca9b47c00aad85fd2ec7f467ab8aebc9f771735dd334bf6d8574cbcf1f823",
+      "white-lion-node1-evidence.tar.gz": "1181d96691c8a398e58e1b210ef26ace8423d1e1aee8ad122285b1c3ec8cfb92",
+      "white-lion-node2-evidence.tar.gz": "bead7430d9e9789dedb07442021d6398407cade42532f4e9fdc933fcafa82d7b"
+    },
+    "output": "isc-campaign-shell-f23e2e1797528841394527000.json.gz",
+    "sha256": "70a0be9bcb2ae2fa8a8e84d561e8a6416a1d7db26d05c8e7702c28fde34241d1",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-3",
+    "slot": "isc-campaign-shell-f23e2e1797530805227839000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "c4c0ccf6f414ae75349288388172ca98c1e4938e374c0ca12c4b237dd0891b8d",
+    "manifest": "ff2533437039f74f378b3abca8f32bcc6b04467ef630cfd74d6478fd55066ac0",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "b14c6015f60a6d680a2aea806cb7f9547b8625dac524972cffa471435b31158c",
+      "white-lion-node1-evidence.tar.gz": "88f191506464e4bef3894962e3eb7fd81f0c80771a113bde6c665ff3db8705d8",
+      "white-lion-node2-evidence.tar.gz": "a3ed226043f753b6dbf3578aab65c0acffb9939179abd4cf03e539f3a930576d"
+    },
+    "output": "isc-campaign-shell-f23e2e1797530805227839000.json.gz",
+    "sha256": "4ea7f06f04e24d243f9ef35fdaa582e1f71c62b2276af9941db87a6b61d4c150",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "untagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-3",
+    "slot": "isc-campaign-shell-f23e2e1797530144843878000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "0f2712ca6440af400239fdde1bdec351f5293f81763ed0b73883f25275ac8397",
+    "manifest": "86cc0c97f52e4a7f57ab0b52f1dc2e4d2ef281e57c7a29b690bcbb78929dfa77",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "c04271afdafcc4d7c341c25954480f4a172544e92edc1c3bfa92a9b830789182",
+      "white-lion-node1-evidence.tar.gz": "b4dcfc3e19f0ba47dbf1300214fb974022624a45040f7e404e3b59b605e11d6e",
+      "white-lion-node2-evidence.tar.gz": "608e4d69335f3a8e2db84f02dc662fd0e6c1e3d68fa0a5aefcb353c9a198e803"
+    },
+    "output": "isc-campaign-shell-f23e2e1797530144843878000.json.gz",
+    "sha256": "8e0f265f016ba77ba05168435c2b0aff3011f9b8a6e6cbe92feb7aa6b0e2d38d",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-4",
+    "slot": "isc-campaign-shell-f23e2e1797533665014268000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "25b0523bb4c5f7938693f511a3cffde5be692f9059590ec7e9ed0021859d0124",
+    "manifest": "b86c4d7f8316ccb9979046e8be2f3945b21be362d1d75f92947b334da0bf6d3e",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "6efc66baa6cc5ce245abf696d67f596827e9351485b63dee8ee923e28016e0eb",
+      "white-lion-node1-evidence.tar.gz": "fb21fd30446d2663f5f3874573c9ee52ca9a69a5d1f188e0f4d9333259d1370b",
+      "white-lion-node2-evidence.tar.gz": "54735493fcb0a5bdd92e15258c5e1fe8f3fa8d6ba1797040d41f23f9f1e255c4"
+    },
+    "output": "isc-campaign-shell-f23e2e1797533665014268000.json.gz",
+    "sha256": "859e7d42e408dbc7e97ee5e5e8e632f5cf8c10a9e65abb728fb393b5e9f1f555",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "untagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-4",
+    "slot": "isc-campaign-shell-f23e2e1797533028768268000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "3bb41994066b42484462ae3ff7ec469a182600e3275903979e3c851b956aa434",
+    "manifest": "e80bc7b55c55b12872c3bdcbe043a275c933dc50c2df2e20419be3a65e91f22e",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "794a21779f06d01e5baa9a96a41de5dc649c4c6e293d512ab3237b5df378e164",
+      "white-lion-node1-evidence.tar.gz": "aa7c08862fc97b3adac82cf11c26713063caf3e18afe9b6b39cbbec54b528c52",
+      "white-lion-node2-evidence.tar.gz": "2c2f8c00696032bee3b61f02a5def2c8aeccafd5f30c64641e744cd46e43e4c0"
+    },
+    "output": "isc-campaign-shell-f23e2e1797533028768268000.json.gz",
+    "sha256": "433151e78e8fb346673a863415473f61a9580bfe74599467e27826421716f0d4",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "tagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-5",
+    "slot": "isc-campaign-shell-f23e2e1797535955944912000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "9a12a49bfca158741098baf131e4bb1074b9f56693d0b6cd8ca8633634826524",
+    "manifest": "d1507b747e57a954d445896f558bac91dec2f2ddff96d1c9241399c20b511688",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "754a1c5491d26c33dfd5b5be3df0e00d6aef4a01e0f2a3c42d275f6a633b5565",
+      "white-lion-node1-evidence.tar.gz": "f4c91e4677d29080533505eeffb1cefe88e1d8223cc68f51dff9f01fb6fe3014",
+      "white-lion-node2-evidence.tar.gz": "dbefcc0fcfffe022e3b3617e68a9d3dc18067d25ec16a1ebd1d0f2175ad1da33"
+    },
+    "output": "isc-campaign-shell-f23e2e1797535955944912000.json.gz",
+    "sha256": "9d419b5bf67f924c9d43ca9cb54d208f794ab017159ecffc4fb88f57ac48894f",
+    "question_rows": 565,
+    "source_failures": []
+  },
+  {
+    "arm": "untagged",
+    "population": "composite_nested_shared_path",
+    "repetition": "repetition-5",
+    "slot": "isc-campaign-shell-f23e2e1797535333509093000",
+    "archived_checker": null,
+    "reader": "73d4baa7",
+    "journal": "bebff22763e20ff483e9f0aede1d845ddbd2c9ad1265eb2655e22c76f8206ec2",
+    "manifest": "267e0bf4d05a3ab26c2092d0cfa3e4a94d223eb92d7ff385ab7b936e4222aca7",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "ff92ad09c9983a06f34c95655ea5925a0476760eb69ef437c27ebbc0ee8aeba9",
+      "white-lion-node1-evidence.tar.gz": "ec8f23752e672da82996c5e06fec7f7c0b97b8155e97332f1b50ec9177a2793a",
+      "white-lion-node2-evidence.tar.gz": "ae9cbdce6128e43e8524e5481bd623574d04aa3036872aed5a873ef4bc42fd2e"
+    },
+    "output": "isc-campaign-shell-f23e2e1797535333509093000.json.gz",
+    "sha256": "218ec149636916d97cd110c2603b099db3c4d9d59450d9d7be390114f3c53f55",
+    "question_rows": 565,
+    "source_failures": []
+  }
+]
