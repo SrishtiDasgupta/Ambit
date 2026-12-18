@@ -1,0 +1,24 @@
+{
+  "values": [
+    "suite-bdce6c9e15ff49549cb355c9e9698cf4",
+    "suite-bdce6c9e15ff49549cb355c9e9698cf4",
+    "suite-bdce6c9e15ff49549cb355c9e9698cf4",
+    true,
+    [
+      "suite-bdce6c9e15ff49549cb355c9e9698cf4",
+      "suite-6efd6269b8244d668b7547e20e59bc6f"
+    ]
+  ],
+  "ledger_sequences": [
+    5,
+    1,
+    2,
+    8,
+    7,
+    3,
+    4,
+    10,
+    6
+  ],
+  "challenge": "170a979fb8d911e293bb1a25618dc2e3d6f8f86debb46fba"
+}
