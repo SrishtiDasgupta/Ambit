@@ -95,6 +95,15 @@ def stage_names_release(key, host, staged, closed):
             and key in staged.get('releases', {}).values())
 
 
+def closed_snapshot(trial: Path) -> bool:
+    snapshot = trial / 'scientific-snapshot'
+    if (not re.fullmatch(r'h-v4-lammps-[0-9]+', trial.name) or trial.is_symlink()
+            or snapshot.is_symlink() or not snapshot.is_dir()):
+        return False
+    return all(p.is_file() and not p.is_symlink() and p.stat().st_size
+               for p in (trial/'closure-approved.json', trial/'science.json'))
+
+
 def maintain_headroom(base, minimum):
     host = base.HOST
     before = shutil.disk_usage(base.BASE).free
@@ -152,6 +161,16 @@ def maintain_headroom(base, minimum):
         dest = custody / 'historical-exports'
         base.private(dest)
         base.transfer(src, dest / src.name)
+    if host == 'white-lion-login' and shutil.disk_usage(base.BASE).free < target:
+        trials = Path('/var/lib/ambit-option-b/trials')
+        dest = custody / 'closed-scientific-snapshots'
+        base.private(dest)
+        for trial in sorted(trials.glob('h-v4-lammps-*')):
+            if shutil.disk_usage(base.BASE).free >= target:
+                break
+            if closed_snapshot(trial) and all(p.stat().st_uid == 0 for p in
+                    (trial, trial/'closure-approved.json', trial/'science.json')):
+                base.transfer(trial/'scientific-snapshot', dest/trial.name)
     print(json.dumps(dict(host=host, before=before, after=shutil.disk_usage(base.BASE).free,
                           target=target, required=minimum)), flush=True)
 

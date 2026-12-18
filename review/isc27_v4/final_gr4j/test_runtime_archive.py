@@ -47,3 +47,18 @@ def test_historical_profile_uses_verified_archive_even_outside_install_root(tmp_
     assert archive.archive_target(src, history / src.name, base) == history / 'profile.tar'
     assert archive.archive_target(base / 'abc', tmp_path / 'release-abc', base) == tmp_path / 'release-abc.tar'
     assert archive.archive_target(src, tmp_path / 'spool', base) is None
+
+
+def test_only_closed_historical_snapshots_are_selected(tmp_path):
+    trial = tmp_path / 'h-v4-lammps-01'
+    trial.mkdir()
+    snapshot = trial / 'scientific-snapshot'
+    snapshot.mkdir()
+    assert not archive.closed_snapshot(trial)
+    (trial/'closure-approved.json').write_text('{}')
+    assert not archive.closed_snapshot(trial)
+    (trial/'science.json').write_text('{}')
+    assert archive.closed_snapshot(trial)
+    snapshot.rename(trial/'relocated')
+    snapshot.symlink_to(trial/'relocated')
+    assert not archive.closed_snapshot(trial)
