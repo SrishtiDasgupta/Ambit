@@ -1,0 +1,79 @@
+
+PLAY [white-lion-login] ********************************************************
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  03:21:56 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Friday 18 December 2026  03:21:57 +0100 (0:00:01.613)       0:00:01.620 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  03:21:58 +0100 (0:00:00.021)       0:00:01.641 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  03:22:28 +0100 (0:00:30.222)       0:00:31.863 ******* 
+ok: [white-lion-login] => {
+    "clean.stdout_lines": [
+        "verified /var/lib/ambit-multistep-qualification/source.tar.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/source.tar.gz-47ba16a9e6c213db327a58dfbbbfb4c4d2b814c85c81f2ab54a799937c71f2df 47ba16a9e6c213db327a58dfbbbfb4c4d2b814c85c81f2ab54a799937c71f2df",
+        "verified /var/log/sssd/krb5_child.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/krb5_child.log.1-95805e5f0ac73c8e5d35ba6356e044b9d13d9227b6668ab283e75ae5f56f3ad7 95805e5f0ac73c8e5d35ba6356e044b9d13d9227b6668ab283e75ae5f56f3ad7",
+        "verified /var/log/sssd/krb5_child.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/krb5_child.log.2.gz-3a3aab0403df24fc110a6ed782e861a5a2a03dee6d43fd4341db76367cf13b31 3a3aab0403df24fc110a6ed782e861a5a2a03dee6d43fd4341db76367cf13b31",
+        "verified /var/log/sssd/krb5_child.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/krb5_child.log.3.gz-acff23cdfcf55cc4f79d21596ffd96a7a928af888c2767ab31f71cd5c00ff220 acff23cdfcf55cc4f79d21596ffd96a7a928af888c2767ab31f71cd5c00ff220",
+        "verified /var/log/sssd/ldap_child.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/ldap_child.log.1-9ccb092125a2cd1606332fdeb03839b6179acbd67deda448f44706eefe53eec9 9ccb092125a2cd1606332fdeb03839b6179acbd67deda448f44706eefe53eec9",
+        "verified /var/log/sssd/ldap_child.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/ldap_child.log.2.gz-900ba4cff0960d484da232724c695c5935ac50476852cc92a1dd028b2ea3eac3 900ba4cff0960d484da232724c695c5935ac50476852cc92a1dd028b2ea3eac3",
+        "verified /var/log/sssd/ldap_child.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/ldap_child.log.3.gz-7887f195e20901dd4a50320f3030406466eab6081c0209543a7c5d5103d0075f 7887f195e20901dd4a50320f3030406466eab6081c0209543a7c5d5103d0075f",
+        "verified /var/log/sssd/ldap_child.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/ldap_child.log.4.gz-082070034f066aef6e7a0dd6346d2cfd5b2a5f2560bfce904c71305715ba25a3 082070034f066aef6e7a0dd6346d2cfd5b2a5f2560bfce904c71305715ba25a3",
+        "verified /var/log/sssd/sssd.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd.log.1-9b743df189a40361527e4a6247391ae4278eecbb537dbdea6068d866bff35933 9b743df189a40361527e4a6247391ae4278eecbb537dbdea6068d866bff35933",
+        "verified /var/log/sssd/sssd.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd.log.2.gz-c86fea4d0a47fb3c21fbbfd2885880f8a38e79b76d91a98b3707e4eb59df26ee c86fea4d0a47fb3c21fbbfd2885880f8a38e79b76d91a98b3707e4eb59df26ee",
+        "verified /var/log/sssd/sssd.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd.log.3.gz-314ab74f80bd4e525be8be2f41ceb5120b4874c70b0066b73d114cd4b9062487 314ab74f80bd4e525be8be2f41ceb5120b4874c70b0066b73d114cd4b9062487",
+        "verified /var/log/sssd/sssd.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd.log.4.gz-6ab44e97c1123ddea506e0143c624fccf1b9bdca74f7265e39e08ac756e6b7fb 6ab44e97c1123ddea506e0143c624fccf1b9bdca74f7265e39e08ac756e6b7fb",
+        "verified /var/log/sssd/sssd_autofs.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_autofs.log.1-77f4e0feae8973b2c6c034f31924a068ef98ba6958fbf6655260c1c3d4f97e0b 77f4e0feae8973b2c6c034f31924a068ef98ba6958fbf6655260c1c3d4f97e0b",
+        "verified /var/log/sssd/sssd_autofs.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_autofs.log.2.gz-6d60939f9c28ec1c9c2e15fd01eb88d7c1acb6556ba9f651a410c4b2678fd67e 6d60939f9c28ec1c9c2e15fd01eb88d7c1acb6556ba9f651a410c4b2678fd67e",
+        "verified /var/log/sssd/sssd_autofs.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_autofs.log.3.gz-e1ff86ad6ae9855d5a8e694630a4866132ea405f80b89f0e6853ee7b0fffd329 e1ff86ad6ae9855d5a8e694630a4866132ea405f80b89f0e6853ee7b0fffd329",
+        "verified /var/log/sssd/sssd_autofs.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_autofs.log.4.gz-907554813db8a3bf25fd4d1b21d5efac4868154efc8100e89252a649d0012950 907554813db8a3bf25fd4d1b21d5efac4868154efc8100e89252a649d0012950",
+        "verified /var/log/sssd/sssd_gcs-devcloud.hpc.lrz.de.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_gcs-devcloud.hpc.lrz.de.log.1-fdbac09d8c3d728fb632663c25c44f817551bfcbaaa52d2448a81628b279ef64 fdbac09d8c3d728fb632663c25c44f817551bfcbaaa52d2448a81628b279ef64",
+        "verified /var/log/sssd/sssd_gcs-devcloud.hpc.lrz.de.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_gcs-devcloud.hpc.lrz.de.log.2.gz-19700b81f37036247d54aab57d4790676591208cea30ad00b0cde99605ff34c1 19700b81f37036247d54aab57d4790676591208cea30ad00b0cde99605ff34c1",
+        "verified /var/log/sssd/sssd_gcs-devcloud.hpc.lrz.de.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_gcs-devcloud.hpc.lrz.de.log.3.gz-0fc9fe1af5fc4563c8377caba9aaa9f31ce41b103c8224e31d636920b9a648a0 0fc9fe1af5fc4563c8377caba9aaa9f31ce41b103c8224e31d636920b9a648a0",
+        "verified /var/log/sssd/sssd_gcs-devcloud.hpc.lrz.de.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_gcs-devcloud.hpc.lrz.de.log.4.gz-bc6ac0707ef1ef6e3adf7a45afdd91f6d798f061b8edf071cee5c22b2d065913 bc6ac0707ef1ef6e3adf7a45afdd91f6d798f061b8edf071cee5c22b2d065913",
+        "verified /var/log/sssd/sssd_ifp.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ifp.log.1-4d91703b62f5e6d7b905229c5db45cec525e75f3fd64bea8a847fbd9e995d03a 4d91703b62f5e6d7b905229c5db45cec525e75f3fd64bea8a847fbd9e995d03a",
+        "verified /var/log/sssd/sssd_ifp.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ifp.log.2.gz-7acc324ff5a4862f9d3eebb37d23fe164c02c1bef7a72740b4666dff41b8f0a2 7acc324ff5a4862f9d3eebb37d23fe164c02c1bef7a72740b4666dff41b8f0a2",
+        "verified /var/log/sssd/sssd_nss.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_nss.log.1-e7428249e4380b6605504042affa8a2fedacba216eda74db5f48be6473e8b765 e7428249e4380b6605504042affa8a2fedacba216eda74db5f48be6473e8b765",
+        "verified /var/log/sssd/sssd_nss.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_nss.log.2.gz-0e0c96212e6d6bde25d1cf4701e6ca6227e4097176201c2683dced25f2afa20a 0e0c96212e6d6bde25d1cf4701e6ca6227e4097176201c2683dced25f2afa20a",
+        "verified /var/log/sssd/sssd_nss.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_nss.log.3.gz-d0f4965b24ab8eddd5bae093c724bde797dff3fc0922e13e1a749695391f3500 d0f4965b24ab8eddd5bae093c724bde797dff3fc0922e13e1a749695391f3500",
+        "verified /var/log/sssd/sssd_nss.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_nss.log.4.gz-ab517ba60c57ca297eff6421361a0b4f163e7f1a55079f9d870ed0f7fd863e8e ab517ba60c57ca297eff6421361a0b4f163e7f1a55079f9d870ed0f7fd863e8e",
+        "verified /var/log/sssd/sssd_pac.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pac.log.1-4bd3c8fe388ce24b34af4f827f8034ce5c7846362bedc625f91dbb571ef37802 4bd3c8fe388ce24b34af4f827f8034ce5c7846362bedc625f91dbb571ef37802",
+        "verified /var/log/sssd/sssd_pac.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pac.log.2.gz-9b5a2ff7133d2a81adf81855e943d1e38e2e363d2cf7a580fac38f65516c5189 9b5a2ff7133d2a81adf81855e943d1e38e2e363d2cf7a580fac38f65516c5189",
+        "verified /var/log/sssd/sssd_pac.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pac.log.3.gz-a9683e2ed14063b2725dfe70f6c3fd12148c0d283c5d636a85a1a8444a5d8788 a9683e2ed14063b2725dfe70f6c3fd12148c0d283c5d636a85a1a8444a5d8788",
+        "verified /var/log/sssd/sssd_pac.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pac.log.4.gz-52efe1d3cc201f5354670a3f0fe7a43a6760337c6e667b13e75c4effe9509120 52efe1d3cc201f5354670a3f0fe7a43a6760337c6e667b13e75c4effe9509120",
+        "verified /var/log/sssd/sssd_pam.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pam.log.1-8060f10e36b22ea5408f43a4682b31d4c8b59cb5357da8ead13fd09b5efa320c 8060f10e36b22ea5408f43a4682b31d4c8b59cb5357da8ead13fd09b5efa320c",
+        "verified /var/log/sssd/sssd_pam.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pam.log.2.gz-e4eb086a1a1ca775440d1c8d5c7b1ddcafa1bbb804e60ef89fce088519027655 e4eb086a1a1ca775440d1c8d5c7b1ddcafa1bbb804e60ef89fce088519027655",
+        "verified /var/log/sssd/sssd_pam.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pam.log.3.gz-6e8e83a94a286554ab8572482a34a804dd745ba91de768034eb7e5799ec66eae 6e8e83a94a286554ab8572482a34a804dd745ba91de768034eb7e5799ec66eae",
+        "verified /var/log/sssd/sssd_pam.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_pam.log.4.gz-a6b9a7c351fceaafc70e23a8ead2d9775c7d12f3fb118f070b84506bc65945de a6b9a7c351fceaafc70e23a8ead2d9775c7d12f3fb118f070b84506bc65945de",
+        "verified /var/log/sssd/sssd_ssh.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ssh.log.1-4ecf498eef38da2adddedf0a2d5d034f8aeb5efd76532d23e910a7c77b6a3cdd 4ecf498eef38da2adddedf0a2d5d034f8aeb5efd76532d23e910a7c77b6a3cdd",
+        "verified /var/log/sssd/sssd_ssh.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ssh.log.2.gz-7a803e438cfc9687e5baa3fa0b6d9522640fa70599e2223039b2c9eb47c8e50d 7a803e438cfc9687e5baa3fa0b6d9522640fa70599e2223039b2c9eb47c8e50d",
+        "verified /var/log/sssd/sssd_ssh.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ssh.log.3.gz-2ef1a3a7c9916d5a6885670a9f5566806e2646f3b32252d62ab376bbd77af308 2ef1a3a7c9916d5a6885670a9f5566806e2646f3b32252d62ab376bbd77af308",
+        "verified /var/log/sssd/sssd_ssh.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_ssh.log.4.gz-143ff14f3b1a555961e2690024021fe284726c80dfb123386dacda7353959408 143ff14f3b1a555961e2690024021fe284726c80dfb123386dacda7353959408",
+        "verified /var/log/sssd/sssd_sudo.log.1 /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_sudo.log.1-b89f0fe8aa313ebc6acadc94b403fae6ba5ef272142d6ba67aad3ecdf00ff112 b89f0fe8aa313ebc6acadc94b403fae6ba5ef272142d6ba67aad3ecdf00ff112",
+        "verified /var/log/sssd/sssd_sudo.log.2.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_sudo.log.2.gz-6352dcb88defa7b07d07283ca740c656684bcf63a9ef6a7a0050f3c147ec17c2 6352dcb88defa7b07d07283ca740c656684bcf63a9ef6a7a0050f3c147ec17c2",
+        "verified /var/log/sssd/sssd_sudo.log.3.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_sudo.log.3.gz-91a4eda006d79b9774da1901cf6365f561c885dd800d953412d53dc9608f7f44 91a4eda006d79b9774da1901cf6365f561c885dd800d953412d53dc9608f7f44",
+        "verified /var/log/sssd/sssd_sudo.log.4.gz /nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody/sssd_sudo.log.4.gz-b29a0fb176483e69981364e5e3dede7bdc9c97edcceaa79ca9f3744afddf3712 b29a0fb176483e69981364e5e3dede7bdc9c97edcceaa79ca9f3744afddf3712",
+        "available_after 4401418240"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  03:22:28 +0100 (0:00:00.021)       0:00:31.885 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 30.22s
+command ----------------------------------------------------------------- 1.61s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s

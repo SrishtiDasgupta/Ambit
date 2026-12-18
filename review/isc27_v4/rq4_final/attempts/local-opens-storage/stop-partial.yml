@@ -1,0 +1,25 @@
+- hosts: white-lion-login:white-lion-node4
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          import os,signal,socket
+          from pathlib import Path
+          host=socket.gethostname()
+          target={'white-lion-login':3429768,'white-lion-node4':1327743}[host]
+          proc=Path('/proc')/str(target)
+          if proc.exists():
+              cmd=(proc/'cmdline').read_bytes().split(b'\0')
+              source='/var/lib/ambit/storage-qualification/obs-fast-20261119-001-'+host+'/'
+              dest='/nfshome/ambit-suite-closed/'+host+'/rq4-local-opens-custody/.partial-storage-obs-fast-20261119-001-'+host+'/'
+              assert cmd==[b'rsync',b'-aHAXx',b'--delete',b'--',source.encode(),dest.encode(),b'']
+              assert Path(source).is_dir() and not Path(source).is_symlink()
+              os.kill(target,signal.SIGTERM)
+              print('Stopped unverified transfer; original retained',source)
+    - command: cat /etc/logrotate.d/sssd
+      when: inventory_hostname == 'white-lion-login'
+      register: cfg
+    - debug: var=cfg.stdout_lines
+      when: inventory_hostname == 'white-lion-login'

@@ -1,0 +1,49 @@
+- hosts: white-lion-login
+  become: true
+  gather_facts: false
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: holder
+      changed_when: false
+    - assert: {that: "holder.stdout == 'rq4-local-opens-extra'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          import hashlib, os, re, shutil, stat, subprocess
+          from pathlib import Path
+          base=Path('/var/log/sssd')
+          archive=Path('/nfshome/ambit-suite-closed/white-lion-login/rq4-local-opens-custody')
+          for p in (archive,archive.parent,archive.parent.parent):
+              assert p.resolve()==p and p.stat().st_uid==0 and not p.stat().st_mode & 0o077
+          assert not subprocess.check_output(['squeue','-h','-p','ambit']).strip()
+          assert not any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json'))
+          def digest(p):
+              return subprocess.check_output(['sha256sum','--',p],text=True).split()[0]
+          def backup(p):
+              assert p.resolve()==p and p.stat().st_uid==0 and not p.stat().st_mode&0o077 and stat.S_ISREG(p.stat().st_mode)
+              h=digest(p)
+              q=archive/(p.name+'-'+h)
+              assert not q.is_symlink() and shutil.disk_usage(archive).free>2**30*30+p.stat().st_size
+              subprocess.run(['rsync','--timeout=45','-aAX','--',p,q],check=True,timeout=100)
+              assert digest(q)==h and not subprocess.check_output(['rsync','-aAXnic','--',p,q])
+              print('verified',p,q,h,flush=True)
+              return q
+          # Root-only offline source bundle, outside the capture and runtime paths.
+          src=Path('/var/lib/ambit-multistep-qualification/source.tar.gz')
+          if src.exists() and not src.is_symlink():
+              q=backup(src)
+              tmp=src.with_name('.rq4-source-custody')
+              tmp.symlink_to(q)
+              os.replace(tmp,src)
+          if shutil.disk_usage('/var/lib/ambit').free<3690201088+550*2**20:
+              cfg=Path('/etc/logrotate.d/sssd-common')
+              assert cfg.resolve()==cfg and cfg.stat().st_uid==0 and not cfg.stat().st_mode & 0o022
+              settings=cfg.read_text()
+              assert '/var/log/sssd/' in settings and 'compress' in settings
+              for p in sorted(base.iterdir()):
+                  if re.fullmatch(r'.*\.log\.\d+(?:\.gz)?',p.name):backup(p)
+              # Site-managed SSSD rotation only, with the site's usual reopen hook.
+              subprocess.run(['/usr/sbin/logrotate','--force',cfg],check=True,timeout=120)
+          print('available_after',shutil.disk_usage('/var/lib/ambit').free)
+      register: clean
+    - debug: var=clean.stdout_lines

@@ -1,0 +1,11 @@
+- hosts: white-lion-login
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        ls /etc/logrotate.d; cat /etc/logrotate.d/*sss*
+        ls -l /etc/logrotate.conf /etc/logrotate.d/*sss*
+        stat -c '%F %s %a %U %n' /var/lib/ambit-multistep-qualification/source.tar.gz
+      register: settings
+      changed_when: false
+    - debug: var=settings.stdout_lines

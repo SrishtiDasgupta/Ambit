@@ -1,0 +1,38 @@
+{
+  "white-lion-login": {
+    "worst_interval_bytes": 22114304,
+    "required_above_reserve_bytes": 509394944,
+    "actual_above_reserve_bytes": 711204864,
+    "passed": true
+  },
+  "NFS": {
+    "worst_interval_bytes": 929038336,
+    "required_above_reserve_bytes": 19654508544,
+    "actual_above_reserve_bytes": 38406193152,
+    "passed": true
+  },
+  "white-lion-node1": {
+    "worst_interval_bytes": 13426688,
+    "required_above_reserve_bytes": 335642624,
+    "actual_above_reserve_bytes": 495357952,
+    "passed": true
+  },
+  "white-lion-node2": {
+    "worst_interval_bytes": 4861952,
+    "required_above_reserve_bytes": 164347904,
+    "actual_above_reserve_bytes": 311971840,
+    "passed": true
+  },
+  "white-lion-node3": {
+    "worst_interval_bytes": 12963840,
+    "required_above_reserve_bytes": 326385664,
+    "actual_above_reserve_bytes": 1767297024,
+    "passed": true
+  },
+  "white-lion-node4": {
+    "worst_interval_bytes": 4730880,
+    "required_above_reserve_bytes": 161726464,
+    "actual_above_reserve_bytes": 166150144,
+    "passed": true
+  }
+}

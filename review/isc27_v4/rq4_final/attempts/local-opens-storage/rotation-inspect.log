@@ -1,0 +1,54 @@
+
+PLAY [white-lion-login] ********************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  03:21:27 +0100 (0:00:00.004)       0:00:00.004 ******* 
+ok: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  03:21:28 +0100 (0:00:00.550)       0:00:00.555 ******* 
+ok: [white-lion-login] => {
+    "settings.stdout_lines": [
+        "alternatives",
+        "apport",
+        "apt",
+        "bootlog",
+        "btmp",
+        "chrony",
+        "cloud-init",
+        "dpkg",
+        "fail2ban",
+        "munge",
+        "rsyslog",
+        "squid",
+        "sssd-common",
+        "ubuntu-pro-client",
+        "ufw",
+        "unattended-upgrades",
+        "wtmp",
+        "/var/log/sssd/*.log {",
+        "\trotate 4",
+        "\tweekly",
+        "\tmissingok",
+        "\tnotifempty",
+        "\tcompress",
+        "\tdelaycompress",
+        "\tpostrotate",
+        "\t\tkill -HUP `cat /var/run/sssd.pid` > /dev/null 2>&1 || true",
+        "\tendscript",
+        "}",
+        "-rw-r--r-- 1 root root 592 Jan 24  2022 /etc/logrotate.conf",
+        "-rw-r--r-- 1 root root 174 May 18  2022 /etc/logrotate.d/sssd-common",
+        "regular file 81757295 600 root /var/lib/ambit-multistep-qualification/source.tar.gz"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  03:21:28 +0100 (0:00:00.010)       0:00:00.565 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 0.55s
+debug ------------------------------------------------------------------- 0.01s

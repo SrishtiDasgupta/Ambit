@@ -1,0 +1,47 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'rq4-local-opens-budget'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          {{ lookup('file',playbook_dir+'/../../../delegation_suite/final/storage_rotation.py') | replace("if __name__=='__main__':main()", "") }}
+
+          if subprocess.check_output(['squeue','-h','-p','ambit']).strip() or any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('s','owner.json')):
+              raise ValueError('active workload')
+          target = 3690201088+448*1024**2 if HOST=='white-lion-login' else 2500747264+256*1024**2
+          def free():return shutil.disk_usage('/var/lib/ambit').free
+          print('before',free(),'target',target,flush=True)
+          dest=SHARED/HOST/'rq4-local-opens-custody'
+          for directory in (SHARED,SHARED/HOST,dest): private(directory)
+          retired=Path('/var/tmp/ambit-e2e-closed')
+          if free()<target and retired.is_dir() and not retired.is_symlink():
+              transfer(retired,dest/'retired-e2e')
+          candidates=[]
+          for p in Path('/var/tmp').iterdir():
+              if p.is_symlink() or not p.is_dir() or p.stat().st_uid or not p.name.startswith(('isc-','ambit-','scope-ambit-','pilot-b208-','arm-b208-')):continue
+              for n in ('replay','reconstructed'):
+                  r=p/n
+                  if not r.is_dir() or r.is_symlink() or r.stat().st_uid:continue
+                  if not any((p/a).is_file() for a in ('replay.tar.gz','qualification-evidence.tar.gz','qualification.json')):continue
+                  # Preserve any existing relative references and non-root access.
+                  if any(x.is_symlink() or x.lstat().st_uid or (x.is_file() and x.stat().st_mode & 0o077) for x in r.rglob('*')):continue
+                  candidates.append((r,dest/(p.name+'-'+n)))
+          storage=Path('/var/lib/ambit/storage-qualification')
+          if storage.is_dir() and not storage.is_symlink():
+              for r in storage.iterdir():
+                  if r.is_symlink() or not r.is_dir() or r.stat().st_uid or '202611' not in r.name:continue
+                  if any(x.is_symlink() or x.lstat().st_uid or (x.is_file() and x.stat().st_mode & 0o077) for x in r.rglob('*')):continue
+                  candidates.append((r,dest/('storage-'+r.name)))
+          for r,q in candidates:
+              if free()>=target:break
+              transfer(r,q)
+          print('after',free(),'target',target,flush=True)
+      register: recovery
+    - debug: var=recovery.stdout_lines

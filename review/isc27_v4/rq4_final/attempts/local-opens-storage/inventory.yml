@@ -1,0 +1,13 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        for p in /var/lib/ambit /opt/ambit /var/log /var/tmp; do du -xm -d1 "$p" | sort -rn | head -10; done
+        ls -ld /var/lib/ambit/storage-qualification /var/log/sssd /var/tmp/isc-campaign-shell-* /var/tmp/scope-ambit-* 2>/dev/null | awk '$1 !~ /^l/ {s[$1" "$3]++} END {for(k in s)print k,s[k]}'
+        du -sm /var/log/sssd/*.1 2>/dev/null || true
+        df -T /var/lib/ambit
+      register: inventory
+      changed_when: false
+    - debug: var=inventory.stdout_lines

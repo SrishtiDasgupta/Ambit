@@ -1,0 +1,17 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - shell: |
+        df -B1 /var/lib/ambit /nfshome
+        ps -eo pid,ppid,etimes,stat,wchan:28,comm | awk '$6 ~ /^(rsync|du|python3|ssh)$/ && $3 < 4000'
+        for pid in $(pgrep -x rsync || true); do
+          printf 'rsync %s ' "$pid"
+          tr '\0' ' ' < /proc/$pid/cmdline
+          echo
+          tail -4 /proc/$pid/io
+        done
+        ls -ltd /nfshome/ambit-suite-closed/$(hostname)/rq4-local-opens-custody/* /nfshome/ambit-suite-closed/$(hostname)/rq4-local-opens-custody/.partial-* 2>/dev/null | head -6
+      register: state
+      changed_when: false
+    - debug: var=state.stdout_lines
