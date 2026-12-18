@@ -19,9 +19,12 @@ def verify_limit(expected_minutes: int | str, record: Path) -> None:
 
 
 def active_jobs() -> list[str]:
-    raw = subprocess.check_output(['/usr/bin/squeue','-h','-u','user_srishti','-p','ambit','-o','%i'],
+    raw = subprocess.check_output(['/usr/bin/squeue','--array','-h','-u','user_srishti','-p','ambit','-o','%i'],
                                   text=True, timeout=10)
-    return raw.split()
+    jobs = raw.split()
+    if any(not re.fullmatch(r"[0-9]+(?:_[0-9]+)?", job) for job in jobs):
+        raise ValueError(f"Unexpected Slurm job identifiers: {jobs}")
+    return jobs
 
 
 # Each login supervisor process serves one trial. Its deadline callback and
@@ -46,23 +49,37 @@ def terminal_history(job: str, accounting: str) -> bool:
 
 
 def confirmed_terminal(jobs: set[str]) -> bool:
-    for job in sorted(jobs):
-        history = subprocess.check_output(
-            ["/usr/bin/sacct", "-nP", "-j", job, "-o", "JobID,State,End,Start"],
-            text=True, timeout=15)
-        if not terminal_history(job, history):
+    if not jobs:
+        return True
+    # Fetch all elements and steps of each parent together, including pending
+    # elements that Slurm would otherwise collapse into a range.
+    parents = sorted({job.split("_")[0] for job in jobs})
+    history = subprocess.check_output(
+        ["/usr/bin/sacct", "--array", "-nP", "-j", ",".join(parents),
+         "-o", "JobID,State,End,Start"], text=True, timeout=15)
+    records = {}
+    for row in history.splitlines():
+        element = row.split("|", 1)[0].split(".", 1)[0]
+        records.setdefault(element, []).append(row)
+    for job in jobs:
+        if not terminal_history(job, "\n".join(records.get(job, []))):
             return False
     return True
 
 
 def cancel_jobs(jobs: list[str]) -> None:
-    for job in sorted(set(jobs) - _requested):
+    # The account and partition are exclusive to the trial. Cancel a whole
+    # array once, retaining each visible element for the retirement proof.
+    groups = {}
+    for job in set(jobs) - _requested:
+        groups.setdefault(job.split("_")[0], set()).add(job)
+    for parent, elements in sorted(groups.items()):
         result = subprocess.run(
-            ["/usr/bin/scancel", "--user=user_srishti", "--partition=ambit", job],
+            ["/usr/bin/scancel", "--user=user_srishti", "--partition=ambit", parent],
             capture_output=True, text=True, timeout=15)
         if result.returncode and "Invalid job id specified" not in result.stderr:
             raise RuntimeError(result.stderr)
-        _requested.add(job)
+        _requested.update(elements)
 
 
 def drain(deadline: float, *, queue=active_jobs, cancel=cancel_jobs, clock=time.monotonic,

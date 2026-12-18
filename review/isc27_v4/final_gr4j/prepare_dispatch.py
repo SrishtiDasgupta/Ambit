@@ -144,6 +144,10 @@ scores=score(''')
     (WORK/ctrl).write_text(control.replace(old_profile,REMOTE+'/controller-profile.json'))
     files=set(release['dispatch_files']) | {str(bundle),str(profile),str(lifetime),str(ctrl),'src/ambit/isc_worker_lifetime.py',
            'src/ambit/isc_campaign_shell_site.py',*[str(DEP/name) for name in overlay]}
+    amendment=read(HERE/'slot4-lifecycle.json')
+    helper=Path(amendment['file'])
+    assert release['dispatch_files'][str(helper)]==amendment['before'] and sha(ROOT/helper)==amendment['after']
+    shutil.copyfile(ROOT/helper,WORK/helper)
     release.update(authorized_slots=list(entries),dispatch_files={k:sha(WORK/k) for k in sorted(files)})
     save(WORK/RELEASE,release)
 

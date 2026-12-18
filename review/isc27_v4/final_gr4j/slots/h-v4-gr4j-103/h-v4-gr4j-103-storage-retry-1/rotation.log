@@ -1,0 +1,173 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 18 December 2026  19:06:17 +0100 (0:00:00.023)       0:00:00.023 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Friday 18 December 2026  19:06:18 +0100 (0:00:00.871)       0:00:00.895 ******* 
+ok: [white-lion-login] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node2] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node3] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node4] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node1] => (item=../delegation_suite/final/storage_rotation.py)
+changed: [white-lion-login] => (item=runtime_archive.py)
+changed: [white-lion-node2] => (item=runtime_archive.py)
+changed: [white-lion-node1] => (item=runtime_archive.py)
+changed: [white-lion-node3] => (item=runtime_archive.py)
+changed: [white-lion-node4] => (item=runtime_archive.py)
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  19:06:22 +0100 (0:00:04.510)       0:00:05.405 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+changed: [white-lion-node2]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:15.507)       0:00:20.913 ******* 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-01.tar\", \"sha256\": \"2378d59b5f1a83a8629ea303196dae85600cd787ffa866494b3f5e7a4d8095fb\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3837603840}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1.tar\", \"sha256\": \"79a1b358055b92457e5cb1bfce436504d2cf122bc69fbe7476de37ae2db1ddbc\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3841007616}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f2.tar\", \"sha256\": \"b108f70c1ba4e9440b4c3326ee397fbbe6778537e6e13fc0c477b9da50eef4f4\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3844370432}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21.tar\", \"sha256\": \"1b544b93ea1f38035a283e25ffe3eb3174adfba935c11477ed0997c3ca7ee14b\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3847761920}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1.tar\", \"sha256\": \"66041fee5ca18ec6a4cb9b49ce0edc243627a5ec5604fbade304885b4e61a25c\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3851169792}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2.tar\", \"sha256\": \"be527df904f9536731ce0fb0e74a084d8a583b24347eb706ccce58c36f308445\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3854565376}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1.tar\", \"sha256\": \"784a6a8e6e2f9aa3ad9704f154e6d3118174cdfaa75b989b667da3762732a9b7\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3857969152}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f2.tar\", \"sha256\": \"e4b3c9a71d5e069129b4ff5437e82c42eb348ebc0e87251a5163bc1528987d7a\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3861336064}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1.tar\", \"sha256\": \"d7b883670f18390e7e93a3b430167807218683ce721b3c83a483a60cfd7c1bf8\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3864743936}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f2.tar\", \"sha256\": \"75d0eb46f0390b97f7270afd3e666686f3744ed9aea8cd0f5c6ef9fc98ca3a0d\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3868110848}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1.tar\", \"sha256\": \"e2a5492a335307d1f69f869427d1604b350ac173477508f9af88ca88c85a89fc\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3871485952}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f2.tar\", \"sha256\": \"13378abc3772b83af74247e76206551d80300babbe128be7fc3d38aed5a1c68d\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3874856960}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-01-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3b-scoped-s3-01-f2.tar\", \"sha256\": \"ba08ad1fbc86c0104db6eb12a5dfbdaff4ae1d4de1b1a3697a297bb78331802a\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3878227968}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-02-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3b-scoped-s3-02-f2.tar\", \"sha256\": \"86f6d3764a1d7cc2bf3d38f2fc91765c961f5ce10307643858a261e18da9e1ef\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3881594880}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2.tar\", \"sha256\": \"5dc8f394fc76e4dc2f4bbd6fb9ad782ccaeade3bcd1b241457a09c3e6524a6b9\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3884961792}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2.tar\", \"sha256\": \"20cbcb483513abb79c947b4d34a231c372d7390ee149373cf53c8d67244a57ee\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3888304128}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc.tar\", \"sha256\": \"60e2587e82f0044d0244e79bd6d918401948ed386b74350e3371ab628f56fbb0\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3891646464}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2.tar\", \"sha256\": \"b584bacb40895914a637a8f271b19271a123e0e560489e2bff2e4f65ae30f838\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3895083008}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21.tar\", \"sha256\": \"b13111fa78d467a1d4f6ab34d9a122d5bb0cc7a7a15bab5ebb8ba6b38f8fc3f8\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3898417152}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2.tar\", \"sha256\": \"b05046e3f1394f0b5a30f3f9585cb39a9b4529cdee47b82b1db5db97070dd51c\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3901779968}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc.tar\", \"sha256\": \"d7cfc575ae898333d729f1e330a311322e26e981dd2b74c1236ba506fbe2b5a7\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3905155072}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2.tar\", \"sha256\": \"071d78ae633a3f2b73a72d5dbcd8804a2c8c3951f6dc9c1e40a49435691b2103\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3908489216}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21.tar\", \"sha256\": \"70d9bc0b24faa26ea2c8c608f6482c78ff0ddfd175ea8b0480fa017596f72cd6\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3911852032}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2.tar\", \"sha256\": \"b293206f0c2b64e352173cb24253d8bd1e49fff44d166131f7550bd260717fec\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3915239424}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc.tar\", \"sha256\": \"bfbec2fa24b54fa0304e9bb46345d49810682e9a8e8e23ef2890c8d8a4fbea73\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3918610432}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-f21.tar\", \"sha256\": \"106d4f72d03edae8055e8d683b7bf3a6ac3abd9edca71516dd0c64c8cc968f81\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3921944576}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc.tar\", \"sha256\": \"601f7682342bd1612d741bb47d098ee78cca38649eb535e285e6e56610de211f\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3925315584}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21.tar\", \"sha256\": \"8b149c7ba037068262f2ae8df9a814409b869b500b979d02a7775916ea6b7bb0\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3928674304}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc.tar\", \"sha256\": \"1a8b6f27dcfbf3e0f4c3483166a7de4eacf632c68e4cdec74920371fb4663453\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3932045312}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21.tar\", \"sha256\": \"b19aee881983599209d23f65c011c102a5520c74e71e133b679bf4ae2bb43847\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3935408128}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3d-scoped-s3-01-f2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/historical-exports/scope-ambit-worker-profiles-isc-s3d-scoped-s3-01-f2.tar\", \"sha256\": \"4240d533a9a848893789db56dfae67344c35e431f5daf5d92668f2ccccbf7b1c\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3938775040}",
+        "{\"host\": \"white-lion-login\", \"before\": 3834195968, \"after\": 3938775040, \"target\": 4763942912, \"required\": 3690201088}",
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"before\": 3170816000, \"after\": 3170816000, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-01.tar\", \"sha256\": \"eee996c1e39711ba4e7612d28dd20b3ea4602b3de2197261a4498cd941d6b09f\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3329650688}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2.tar\", \"sha256\": \"02d26481588ba8aba40e69a58e7a491b7224b0a085526c7841a39c26797a3795\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3354476544}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-02.tar\", \"sha256\": \"7c27ad73097168e53f27bdfd96c6ca48ef41f8d045cf3b8ef397f77af57a936a\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3379290112}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-03.tar\", \"sha256\": \"f826ec808569c1caff6f448090918cbfe0ca3d59d9dfe54951c32e9d61c41c06\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3404099584}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-04.tar\", \"sha256\": \"3c1b6f7a1c5bbc489fa42487e1aeb5dfa440333353d1d501e58266c12f56bb46\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3428909056}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-05\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2-scoped-s2-05.tar\", \"sha256\": \"91bea0b9f18125b53f967d5f5e65f1ec1880fba72319bf643cdd949e9717df5b\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3453714432}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01.tar\", \"sha256\": \"d3345a81577aeea9862d4c565e7677bebac107bfff24d9e1cb149c19b7714130\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3478523904}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02.tar\", \"sha256\": \"9de41b51d6c451dae41dbada45284c46cfab9f779183efb44a3ea99b64be1c60\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3503345664}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03.tar\", \"sha256\": \"eeb0233299c118ac09251abbdc8c2da50f075b569562a07865213bf0f67a00e2\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3528151040}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04.tar\", \"sha256\": \"67305fa7e45a28675d5269da3e1d030225f59b9e222a7391a031d35b3459036a\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3552960512}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05.tar\", \"sha256\": \"66e3d9576e7bb26222c53e91d871636129f9285ed9c6bff7bd74ef15a6c65fa9\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3577769984}",
+        "{\"host\": \"white-lion-node2\", \"before\": 3304828928, \"after\": 3577769984, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"before\": 4090056704, \"after\": 4090056704, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"before\": 2782597120, \"after\": 2782597120, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.046)       0:00:20.959 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.036)       0:00:20.995 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.023)       0:00:21.018 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Hash the transferred archive independently on login] *********************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.025)       0:00:21.043 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.022)       0:00:21.066 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.019)       0:00:21.086 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  19:06:38 +0100 (0:00:00.023)       0:00:21.110 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 15.51s
+copy -------------------------------------------------------------------- 4.51s
+file -------------------------------------------------------------------- 0.87s
+debug ------------------------------------------------------------------- 0.05s
+set_fact ---------------------------------------------------------------- 0.04s
+command ----------------------------------------------------------------- 0.03s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+Hash the transferred archive independently on login --------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s

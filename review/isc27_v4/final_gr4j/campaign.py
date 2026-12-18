@@ -99,6 +99,17 @@ def main():
         for completed in resume.get('completed', []):
             if assignments[0]['slot'] != completed['slot']:
                 raise ValueError('Resume would skip a scheduled slot')
+            if 'deviation_sha256' in completed:
+                path=HERE/'results'/completed['slot']/'deviation.json'
+                if sha(path)!=completed['deviation_sha256']:
+                    raise ValueError('Prior deviation differs from the reviewed record')
+                extra=read(path)['replacement']
+                if extra['replaces']!=completed['slot'] or extra['population']!=assignments[0]['population']:
+                    raise ValueError('Replacement differs from the original slot')
+                replacements.append(extra)
+                assignments.append(extra)
+                prior=assignments.pop(0)['slot']
+                continue
             path=HERE/'results'/completed['slot']/'packet.json'
             if sha(path)!=completed['packet_sha256'] or read(path)['stop_events'] or read(path)['controller_rc']!=0:
                 raise ValueError('Prior closure packet differs from the reviewed completion')

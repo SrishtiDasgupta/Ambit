@@ -1,0 +1,30 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - shell: |
+        set -eu
+        label=h-v4-gr4j-103-storage-retry-1
+        root=/var/lib/ambit-uid-reservations
+        test "$(cat "$root/active/owner")" = "$label"
+        cd "$root/$label"
+        test -f end-queue.txt
+        cp -n end-queue.txt first-end-queue.txt
+        cat first-end-queue.txt
+        squeue -h -u user_srishti -o '%F|%P' > recovery-queue.txt
+        cat recovery-queue.txt
+        if test -s recovery-queue.txt; then
+          awk -F'|' '($1!="17534" && $1!="17550") || $2!="ambit"{exit 1}' recovery-queue.txt
+          scancel --user=user_srishti --partition=ambit 17534 17550
+        fi
+      register: recovery
+    - debug: var=recovery.stdout_lines
+    - command: squeue -h -u user_srishti
+      register: queue
+      until: queue.stdout == ''
+      retries: 12
+      delay: 5
+      changed_when: false
+- import_playbook: ../final_lammps/exclusivity/boundary.yml
+  vars: {label: h-v4-gr4j-103-storage-retry-1, phase: end}

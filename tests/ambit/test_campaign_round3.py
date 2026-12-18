@@ -88,3 +88,22 @@ def test_missing_terminal_proof_stops_closure():
     with pytest.raises(RuntimeError,match='retirement unconfirmed'):
         drain(10,queue=lambda:next(jobs),clock=lambda:next(clock),sleep=lambda _:None,
               cancel=lambda ids:None,confirmed=lambda ids:False)
+
+
+def test_array_closure_uses_concrete_elements_and_cancels_array_once(monkeypatch):
+    from types import SimpleNamespace
+    from src.ambit import isc_campaign_trial_lifecycle as life
+    def queue(argv, **kwargs):
+        assert '--array' in argv
+        return '17534_81\n17534_82\n17550\n'
+    monkeypatch.setattr(life.subprocess, 'check_output', queue)
+    monkeypatch.setattr(life, '_requested', set())
+    sent = []
+    def cancel(argv, **kwargs):
+        sent.append(argv[-1])
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(life.subprocess, 'run', cancel)
+    jobs = life.active_jobs()
+    life.cancel_jobs(jobs)
+    assert sent == ['17534', '17550']
+    assert life._requested == set(jobs)

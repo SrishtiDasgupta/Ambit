@@ -1,0 +1,29 @@
+
+PLAY [login] *******************************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  20:27:19 +0100 (0:00:00.007)       0:00:00.007 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/recover-103.yml:6:7
+
+4   any_errors_fatal: true
+5   tasks:
+6     - shell: |
+        ^ column 7
+
+fatal: [white-lion-login]: FAILED! => {"changed": true, "cmd": "set -eu\nlabel=h-v4-gr4j-103-storage-retry-1\nroot=/var/lib/ambit-uid-reservations\ntest \"$(cat \"$root/active/owner\")\" = \"$label\"\ncd \"$root/$label\"\ntest -f end-queue.txt\ncp -n end-queue.txt first-end-queue.txt\ncat first-end-queue.txt\nsqueue -h -u user_srishti -o '%F|%P' > recovery-queue.txt\ncat recovery-queue.txt\nif test -s recovery-queue.txt; then\n  awk -F'|' '$1!=\"17534\" || $2!=\"ambit\"{exit 1}' recovery-queue.txt\n  scancel --user=user_srishti --partition=ambit 17534\nfi\n", "delta": "0:00:00.053354", "end": "2026-12-18 19:27:20.805367", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 19:27:20.752013", "stderr": "", "stderr_lines": [], "stdout": "17534_[97-499%20]|PENDING|gr4j_ensemble|\n17550|PENDING|gr4j_combine|\n17534_96|RUNNING|gr4j_ensemble|white-lion-node1\n17534_95|RUNNING|gr4j_ensemble|white-lion-node3\n17534_94|RUNNING|gr4j_ensemble|white-lion-node217534|ambit\n17550|ambit\n17534|ambit\n17534|ambit\n17534|ambit", "stdout_lines": ["17534_[97-499%20]|PENDING|gr4j_ensemble|", "17550|PENDING|gr4j_combine|", "17534_96|RUNNING|gr4j_ensemble|white-lion-node1", "17534_95|RUNNING|gr4j_ensemble|white-lion-node3", "17534_94|RUNNING|gr4j_ensemble|white-lion-node217534|ambit", "17550|ambit", "17534|ambit", "17534|ambit", "17534|ambit"]}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  20:27:20 +0100 (0:00:01.830)       0:00:01.837 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 1.83s
+Traceback (most recent call last):
+  File "/Users/di54nuv/CodeBase/Container_Vulner/temp/gr4j-reconcile-103.py", line 14, in <module>
+    subprocess.run(['./deploy/ansible/run_white_lion_ansible.sh','review/isc27_v4/final_gr4j/recover-103.yml'],env=dict(os.environ,AMBIT_WHITE_LION_PROTOCOL_TOKEN=token,AMBIT_ANSIBLE_LIMIT=hosts),check=True)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.14_3/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['./deploy/ansible/run_white_lion_ansible.sh', 'review/isc27_v4/final_gr4j/recover-103.yml']' returned non-zero exit status 2.
