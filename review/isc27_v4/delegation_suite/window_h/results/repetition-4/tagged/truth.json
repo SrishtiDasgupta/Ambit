@@ -1,0 +1,38 @@
+{
+  "values": [
+    "suite-9e5ae78e68604df6a55932142a7f3ef5",
+    "suite-9e5ae78e68604df6a55932142a7f3ef5",
+    "suite-9e5ae78e68604df6a55932142a7f3ef5",
+    true,
+    [
+      "suite-9e5ae78e68604df6a55932142a7f3ef5",
+      "suite-6095338f7ec9411c87e088e8f02283ac"
+    ]
+  ],
+  "ledger_sequences": [
+    5,
+    1,
+    2,
+    8,
+    7,
+    3,
+    4,
+    10,
+    6
+  ],
+  "challenge": "771bf16fb44a1700a50268cfda8fae4f08d2e4d8a0db9dd8",
+  "actor_outcomes": {
+    "0": {
+      "ledger_sequence": 7,
+      "written_sha256": "9ba5a753db90d934db3e5581c8b6161554a2b04966ee1f8d39817614929f97d4"
+    },
+    "1": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    },
+    "2": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  }
+}
