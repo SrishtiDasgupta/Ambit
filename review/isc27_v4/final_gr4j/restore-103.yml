@@ -1,0 +1,41 @@
+- hosts: compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: owner
+    - assert: {that: "owner.stdout == 'gr4j-103-restore-idle-v2'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          import json,os,stat,subprocess,sys
+          from pathlib import Path
+          tag='isc-campaign-shell-f23r11797617261'
+          root=Path('/var/tmp')/tag
+          assert root.stat().st_uid==0 and not root.is_symlink()
+          assert not subprocess.check_output(['squeue','-h','-p','ambit']).strip()
+          endpoint=Path('/run/ambit-slurm-observer/s')
+          owner=endpoint.parent/'owner.json'
+          assert json.loads(owner.read_bytes())=={'session_id':tag}
+          assert endpoint.lstat().st_uid==0 and stat.S_ISSOCK(endpoint.lstat().st_mode)
+          assert str(endpoint) not in Path('/proc/net/unix').read_text()
+          import hashlib
+          runtime=root/'runtime.pyz'
+          assert hashlib.sha256(runtime.read_bytes()).hexdigest()==json.loads((root/'candidate.json').read_bytes())['runtime_sha256']
+          sys.path[:0]=[str(runtime),str(root)]
+          from session import replace_stack
+          stack=Path('/etc/slurm/plugstack.conf')
+          idle=(root/'idle-stack.backup').read_bytes()
+          def hook(key):
+              return ('optional /opt/ambit/slurm-observer/'+key+'/observer.so notice-socket='+str(endpoint)+'\n').encode()
+          assert idle==hook('ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab')
+          replace_stack(stack,hook('cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a'),idle,service_owner=(128,128))
+          assert stack.read_bytes()==idle
+          endpoint.unlink()
+          owner.unlink()
+          print('Restored verified pre-trial hook and retired unbound slot-3 endpoint')
+      register: restored
+    - debug: var=restored.stdout

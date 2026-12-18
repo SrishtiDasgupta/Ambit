@@ -1,0 +1,54 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 18 December 2026  20:30:11 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+TASK [copy] ********************************************************************
+Friday 18 December 2026  20:30:11 +0100 (0:00:00.646)       0:00:00.654 ******* 
+ok: [white-lion-login] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node2] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node1] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node4] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node3] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-login] => (item=runtime_archive.py)
+ok: [white-lion-node2] => (item=runtime_archive.py)
+ok: [white-lion-node1] => (item=runtime_archive.py)
+ok: [white-lion-node4] => (item=runtime_archive.py)
+ok: [white-lion-node3] => (item=runtime_archive.py)
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  20:30:15 +0100 (0:00:04.143)       0:00:04.797 ******* 
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/rotate.yml:9:7
+
+7     - copy: {src: '{{ item }}',dest: '/var/lib/ambit-gr4j-rotation/{{ item | basename }}',owner: root,mode: '0400'}
+8       loop: [../delegation_suite/final/storage_rotation.py, runtime_archive.py]
+9     - command: /usr/bin/python3 -EsB /var/lib/ambit-gr4j-rotation/runtime_archive.py {{ 2147483648 + (lookup('file'...
+        ^ column 7
+
+fatal: [white-lion-node1]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-EsB", "/var/lib/ambit-gr4j-rotation/runtime_archive.py", "2500747264"], "delta": "0:00:00.161352", "end": "2026-12-18 19:30:16.514327", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 19:30:16.352975", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>\n    rotate()\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate\n    base.main()\n  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main\n    raise ValueError('capture or queue active')\nValueError: capture or queue active", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>", "    rotate()", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate", "    base.main()", "  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main", "    raise ValueError('capture or queue active')", "ValueError: capture or queue active"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node2]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-EsB", "/var/lib/ambit-gr4j-rotation/runtime_archive.py", "2500747264"], "delta": "0:00:00.161609", "end": "2026-12-18 19:30:16.532635", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 19:30:16.371026", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>\n    rotate()\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate\n    base.main()\n  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main\n    raise ValueError('capture or queue active')\nValueError: capture or queue active", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>", "    rotate()", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate", "    base.main()", "  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main", "    raise ValueError('capture or queue active')", "ValueError: capture or queue active"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node4]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-EsB", "/var/lib/ambit-gr4j-rotation/runtime_archive.py", "2500747264"], "delta": "0:00:00.169204", "end": "2026-12-18 19:30:16.533495", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 19:30:16.364291", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>\n    rotate()\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate\n    base.main()\n  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main\n    raise ValueError('capture or queue active')\nValueError: capture or queue active", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>", "    rotate()", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate", "    base.main()", "  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main", "    raise ValueError('capture or queue active')", "ValueError: capture or queue active"], "stdout": "", "stdout_lines": []}
+fatal: [white-lion-node3]: FAILED! => {"changed": true, "cmd": ["/usr/bin/python3", "-EsB", "/var/lib/ambit-gr4j-rotation/runtime_archive.py", "2500747264"], "delta": "0:00:00.181971", "end": "2026-12-18 19:30:16.772193", "msg": "non-zero return code", "rc": 1, "start": "2026-12-18 19:30:16.590222", "stderr": "Traceback (most recent call last):\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>\n    rotate()\n  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate\n    base.main()\n  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main\n    raise ValueError('capture or queue active')\nValueError: capture or queue active", "stderr_lines": ["Traceback (most recent call last):", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 193, in <module>", "    rotate()", "  File \"/var/lib/ambit-gr4j-rotation/runtime_archive.py\", line 184, in rotate", "    base.main()", "  File \"/var/lib/ambit-gr4j-rotation/storage_rotation.py\", line 92, in main", "    raise ValueError('capture or queue active')", "ValueError: capture or queue active"], "stdout": "", "stdout_lines": []}
+changed: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  20:30:19 +0100 (0:00:03.315)       0:00:08.113 ******* 
+=============================================================================== 
+copy -------------------------------------------------------------------- 4.14s
+command ----------------------------------------------------------------- 3.32s
+file -------------------------------------------------------------------- 0.65s

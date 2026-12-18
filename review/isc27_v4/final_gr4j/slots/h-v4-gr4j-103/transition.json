@@ -1,0 +1,33 @@
+{
+  "capture_lifecycle_complete": false,
+  "disposition": "Population replacement; original retained",
+  "evidence": {
+    "accounting_sha256": "dd5ed6d9b215f5b6ad019c7b04717f200c8e7f3ecfe2f97d5a2541f94175828e",
+    "archives": {
+      "white-lion-login-evidence.tar.gz": "cf62f8b37f3b4c31f02ef12fe03230fde0057d4d6613eeb2fa6831ea1d6adac6",
+      "white-lion-node1-evidence.tar.gz": "5a892f6dc66d0fff027c1878dfdc80532e5e1d76e5628c167f5d9f460cfce71d",
+      "white-lion-node2-evidence.tar.gz": "5a892f6dc66d0fff027c1878dfdc80532e5e1d76e5628c167f5d9f460cfce71d",
+      "white-lion-node3-evidence.tar.gz": "5a892f6dc66d0fff027c1878dfdc80532e5e1d76e5628c167f5d9f460cfce71d",
+      "white-lion-node4-evidence.tar.gz": "5a892f6dc66d0fff027c1878dfdc80532e5e1d76e5628c167f5d9f460cfce71d"
+    },
+    "operator_errors": {
+      "white-lion-login-operator.json": "p/isc-campaign-shell-f23r11797617261/isc_campaign_trial_lifecycle.py\", line 79, in drain\n    cancel(sorted(jobs - requested))\n  File \"/var/tmp/isc-campaign-shell-f23r11797617261/isc_campaign_trial_lifecycle.py\", line 64, in cancel_jobs\n    raise RuntimeError(result.stderr)\nRuntimeError: scancel: error: _parse_single_range: Invalid range: `81-499%20'\nscancel: error: Invalid job id 17534_[81-499%20]",
+      "white-lion-node1-operator.json": "Timeout exceeded",
+      "white-lion-node2-operator.json": "Timeout exceeded",
+      "white-lion-node3-operator.json": "Timeout exceeded",
+      "white-lion-node4-operator.json": "Timeout exceeded"
+    },
+    "reason": "capture closure failed",
+    "replacement": {
+      "deadline_minutes": 60,
+      "index": 12,
+      "population": "multi-step",
+      "replaces": "h-v4-gr4j-103",
+      "slot": "h-v4-gr4j-112"
+    },
+    "science": "unscored",
+    "slot": "h-v4-gr4j-103"
+  },
+  "successor": "h-v4-gr4j-104",
+  "trial": "h-v4-gr4j-103"
+}
