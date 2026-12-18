@@ -34,6 +34,8 @@ def natural_rows():
         folder=BASE/f'h-v4-lammps-{100+slot}'
         calls=journal(folder)
         ops=[r for r in lines(folder/'operations.jsonl.gz') if r['operation']=='exec' and r['host']=='white-lion-login']
+        from executor_projection import login_candidates
+        eligible=login_candidates(folder,ops)
         components=[r for r in lines(folder/'review-components.jsonl.gz') if r['view']=='V4']
         observed={r['unit'][0]:r['observed'] for r in components if r['component']=='submitted job set'}
         # The frozen Q3 projection reports jobs even in trials with no positive Q7 unit.
@@ -65,9 +67,13 @@ def natural_rows():
             else:
                 # The frozen natural reader first requires executor membership.
                 # Preserve that filter and extend only its return-time predicate.
+                strict=Counter(o['filename'] for o in ops if unit in eligible[o['id']] and
+                               calls[unit]['dispatch_ns']<=o['at']<=calls[unit]['returned_ns'])
+                if before is not None and dict(strict)!=before:
+                    raise ValueError(('strict login projection differs',slot,unit))
                 for s in (1,2,3):
                     a,b,_,_=windows(calls,s)[unit]
-                    delta=Counter(o['filename'] for o in ops if o.get('call')==unit and
+                    delta=Counter(o['filename'] for o in ops if unit in eligible[o['id']] and
                                   calls[unit]['returned_ns']<o['at']<=b)
                     if delta:
                         values[s]=dict(Counter(before or {})+delta)
