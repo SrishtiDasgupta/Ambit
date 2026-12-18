@@ -1,0 +1,81 @@
+{
+  "admitted_jobs": {
+    "17641": "chatcmpl-tool-a488932b09b48e3d"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 249,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361523435,
+      "min_offset_ns": 1795022258361496709
+    },
+    {
+      "anchors": 5,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702931,
+      "min_offset_ns": 1796681350248702151
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-111/white-lion-node1-evidence.tar.gz",
+        "member": "job-17641/replay/filesystem/filesystem.raw",
+        "ordinal": 1313,
+        "source_sha256": "99340ba6bbbc8bafbda71baf0e67e3aa22e8c1b741677cf839d7caa73503d1c3"
+      },
+      "consumer_range_ns": [
+        1797634087661459150,
+        1797634087661459930
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 524288,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-ab3ddb472ab3dacb",
+        "chatcmpl-tool-a488932b09b48e3d",
+        "17641",
+        "/nfshome/ambit-projects/h-v4-gr4j-111/project/run_gr4j.py"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-111/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 58960,
+        "source_sha256": "e89c92990b8827d63e9cf63c3f91408880869eaaec8a31db2cb5bc9a1972f9bb"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797634054069025337,
+        1797634054069052063
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "17641": 3,
+    "login": 455
+  },
+  "worker_inputs": {
+    "17641": [
+      "/nfshome/ambit-projects/h-v4-gr4j-111/project/inputs/current.dly",
+      "/nfshome/ambit-projects/h-v4-gr4j-111/project/run_gr4j.py",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/gr4j/lib/gr4j.py",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17641/slurm_script"
+    ]
+  },
+  "worker_read_opens": 16
+}
