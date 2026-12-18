@@ -1,0 +1,10 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        du -xm -d1 /var/lib/ambit /opt/ambit /var/tmp | sort -rn | head -55
+        for p in /opt/ambit-workflow-script-qualification/*/workflow.sif; do namei -l "$p"; sha256sum "$p"; done
+      changed_when: false
+      register: layout
+    - debug: var=layout.stdout_lines

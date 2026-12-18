@@ -1,0 +1,11 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - shell: |
+        df -h / /nfshome
+        du -x -m -d1 /var /var/log /var/cache /opt /var/lib /usr/src | sort -rn | head -65
+        find /var/log /var/cache /var/lib/ambit /var/tmp /opt -xdev -type f -size +8M -printf '%s %u %m %n %p\n' | sort -rn | head -65
+      register: inventory
+      changed_when: false
+    - debug: var=inventory.stdout_lines

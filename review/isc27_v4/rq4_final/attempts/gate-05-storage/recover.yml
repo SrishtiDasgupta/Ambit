@@ -1,0 +1,46 @@
+- hosts: white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      register: holder
+      changed_when: false
+    - assert: {that: "holder.stdout == 'rq4-gate05-storage'"}
+    - command:
+        argv: [/usr/bin/python3, -IB, '-']
+        stdin: |
+          import hashlib, os, stat, subprocess, shutil
+          from pathlib import Path
+          base = Path('/opt/ambit-workflow-script-qualification')
+          keep = base/'q20261113-authored-slurm-001/workflow.sif'
+          old = base/'qmpi-20261113-225448/workflow.sif'
+          archive = Path('/nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/qmpi-20261113-225448-workflow.sif')
+          expected = 'a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4'
+          def digest(p):
+              return subprocess.check_output(['sha256sum','--',p],text=True).split()[0]
+          assert not subprocess.check_output(['squeue','-h','-p','ambit']).strip()
+          assert not any(os.path.lexists('/run/ambit-slurm-observer/'+x) for x in ('s','owner.json'))
+          for p in (keep, old):
+              s = p.lstat()
+              assert stat.S_ISREG(s.st_mode) and stat.S_IMODE(s.st_mode)==0o444 and s.st_uid==s.st_gid==0
+              assert p.resolve()==p and digest(p)==expected
+          assert keep.stat().st_dev==old.stat().st_dev!=archive.parent.stat().st_dev
+          assert sorted(os.listxattr(old))==sorted(os.listxattr(keep))
+          assert all(os.getxattr(old,x)==os.getxattr(keep,x) for x in os.listxattr(old))
+          for p in (archive.parent,archive.parent.parent,archive.parent.parent.parent):
+              assert p.resolve()==p and p.stat().st_uid==0 and not p.stat().st_mode&0o077
+          assert shutil.disk_usage(archive.parent).free > 10737418240 + old.stat().st_size
+          assert not archive.is_symlink()
+          if not archive.exists():
+              subprocess.run(['rsync','-aAX','--',old,archive],check=True)
+          assert digest(archive)==expected
+          if not keep.samefile(old):
+              assert old.stat().st_nlink==1 and not subprocess.check_output(['rsync','-aAXnic','--',old,archive])
+              replacement = old.with_name('.rq4-verified-image-link')
+              os.link(keep,replacement)
+              os.replace(replacement,old)
+          assert keep.samefile(old)
+          print('archive',archive,'sha256',expected,'retained paths',keep,old,'free',shutil.disk_usage(base).free)
+      register: recovery
+    - debug: var=recovery.stdout_lines

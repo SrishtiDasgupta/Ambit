@@ -1,0 +1,92 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  01:00:59 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  01:01:11 +0100 (0:00:12.851)       0:00:12.858 ******* 
+ok: [white-lion-node1] => {
+    "layout.stdout_lines": [
+        "5225\t/opt/ambit",
+        "4873\t/opt/ambit/slurm-observer",
+        "2403\t/var/tmp",
+        "220\t/var/lib/ambit",
+        "205\t/opt/ambit/native-sensors",
+        "108\t/var/lib/ambit/storage-qualification",
+        "79\t/opt/ambit/distributed-launch",
+        "60\t/opt/ambit/native-launch",
+        "44\t/var/tmp/ambit-isc-d1-m01",
+        "40\t/var/tmp/ambit-reconcile121401",
+        "34\t/var/lib/ambit/pilot",
+        "31\t/var/tmp/isc-campaign-shell-q01",
+        "25\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-208",
+        "25\t/var/tmp/ambit-reconcile121403",
+        "25\t/var/lib/ambit/observer-sessions",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02",
+        "24\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2",
+        "24\t/var/tmp/isc-transit-f12",
+        "24\t/var/tmp/isc-campaign-shell-f23r3drain01",
+        "24\t/var/tmp/isc-campaign-shell-f23grnatural02",
+        "23\t/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04",
+        "23\t/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04",
+        "22\t/var/tmp/isc-transit-f11",
+        "22\t/var/tmp/isc-campaign-shell-q02",
+        "22\t/var/tmp/isc-campaign-shell-f23r3limit03",
+        "22\t/var/tmp/isc-campaign-shell-f23g03",
+        "22\t/var/tmp/isc-campaign-shell-f23f25names3",
+        "22\t/var/tmp/isc-campaign-shell-f23f25names",
+        "22\t/var/tmp/ambit-nfs-lj121201",
+        "19\t/var/tmp/pilot-b208-lammps-default-01",
+        "19\t/var/tmp/ambit-nfs-jobs121202",
+        "17\t/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01",
+        "16\t/var/tmp/pilot-b208-noaa-default-01",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-05-f1",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-04-f1",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-03-f1",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-02-f1",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-01-f1",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05-disk",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04-disk",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03-disk",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02-disk",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-02",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-disk",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01",
+        "16\t/var/tmp/ambit-worker-profiles-isc-s1-scoped-qual-02",
+        "16\t/var/tmp/ambit-isc-d1-nm01",
+        "15\t/var/tmp/pilot-b208-gr4j-default-03",
+        "f: /opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif",
+        "drwxr-xr-x root root /",
+        "drwxr-xr-x root root opt",
+        "drwxr-xr-x root root ambit-workflow-script-qualification",
+        "drwxr-xr-x root root q20261113-authored-slurm-001",
+        "-r--r--r-- root root workflow.sif",
+        "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4  /opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif",
+        "f: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+        "drwxr-xr-x root root /",
+        "drwxr-xr-x root root opt",
+        "drwxr-xr-x root root ambit-workflow-script-qualification",
+        "drwxr-xr-x root root qmpi-20261113-225448",
+        "-r--r--r-- root root workflow.sif",
+        "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4  /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  01:01:11 +0100 (0:00:00.020)       0:00:12.878 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------ 12.85s
+debug ------------------------------------------------------------------- 0.02s

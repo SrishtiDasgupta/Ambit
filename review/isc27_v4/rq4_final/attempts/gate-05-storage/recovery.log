@@ -1,0 +1,37 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  01:02:47 +0100 (0:00:00.010)       0:00:00.010 ******* 
+ok: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [assert] ******************************************************************
+Friday 18 December 2026  01:02:47 +0100 (0:00:00.576)       0:00:00.586 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  01:02:47 +0100 (0:00:00.022)       0:00:00.609 ******* 
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  01:03:03 +0100 (0:00:16.026)       0:00:16.636 ******* 
+ok: [white-lion-node1] => {
+    "recovery.stdout_lines": [
+        "archive /nfshome/ambit-suite-closed/white-lion-node1/closed-rq4-custody/qmpi-20261113-225448-workflow.sif sha256 a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4 retained paths /opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif free 3085168640"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  01:03:03 +0100 (0:00:00.023)       0:00:16.659 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 16.03s
+command ----------------------------------------------------------------- 0.58s
+debug ------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s

@@ -1,0 +1,82 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [shell] *******************************************************************
+Friday 18 December 2026  00:54:26 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  00:54:31 +0100 (0:00:05.506)       0:00:05.514 ******* 
+ok: [white-lion-node1] => {
+    "inventory.stdout_lines": [
+        "Filesystem                           Size  Used Avail Use% Mounted on",
+        "/dev/vda1                             20G   17G  2.4G  88% /",
+        "10.0.1.155:/mnt/nfs_storage/nfshome  590G  515G   50G  92% /nfshome",
+        "6486\t/opt",
+        "5819\t/var",
+        "5225\t/opt/ambit",
+        "2403\t/var/tmp",
+        "2339\t/var/lib",
+        "1120\t/opt/ambit-workflow-script-qualification",
+        "1052\t/var/log",
+        "282\t/usr/src",
+        "141\t/opt/flexcluster",
+        "117\t/usr/src/linux-headers-5.15.0-208",
+        "117\t/usr/src/linux-headers-5.15.0-204",
+        "25\t/usr/src/linux-headers-5.15.0-208-generic",
+        "25\t/usr/src/linux-headers-5.15.0-204-generic",
+        "21\t/var/cache",
+        "4\t/var/backups",
+        "3\t/var/spool",
+        "1\t/var/snap",
+        "1\t/var/opt",
+        "1\t/var/mail",
+        "1\t/var/local",
+        "1\t/var/crash",
+        "1\t/usr/src/python3.10",
+        "1\t/opt/site",
+        "1\t/opt/modulefiles",
+        "11446403212 root 664 1 /var/log/lastlog",
+        "586051584 root 444 1 /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+        "586051584 root 444 1 /opt/ambit-workflow-script-qualification/q20261113-authored-slurm-001/workflow.sif",
+        "92274688 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@d2f763d289b149558d66caa7eb9b9e75-000000000007c9c3-00066289fae5c201.journal",
+        "92274688 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@d2f763d289b149558d66caa7eb9b9e75-000000000005c6a9-000662205d38bdcf.journal",
+        "83886080 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@d2f763d289b149558d66caa7eb9b9e75-000000000003dc4f-000661d7c66ae5a6.journal",
+        "83886080 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-000000000005c6a8-000662205d376886.journal",
+        "83886080 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-000000000003d41d-0006619146316fb0.journal",
+        "75497472 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-000000000007c9c2-00066289fae35447.journal",
+        "41943040 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-00000000000322a6-00065f2ce062562e.journal",
+        "41943040 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000026cb6-00065cc890ada85a.journal",
+        "33554432 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@d2f763d289b149558d66caa7eb9b9e75-0000000000026ce6-00065cc891b87022.journal",
+        "33554432 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000016fd1-000656b04a3dbdc3.journal",
+        "33554432 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-000000000000acd3-000651e799e0ed90.journal",
+        "33554432 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system.journal",
+        "33319784 root 600 1 /opt/flexcluster/ambit-egress/slurm-dev.b64",
+        "25165824 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@d2f763d289b149558d66caa7eb9b9e75-0000000000032410-00065f37c9e06f1f.journal",
+        "25165824 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000.journal",
+        "25165824 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-000000000001f687-00065914968981f4.journal",
+        "25165824 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000012618-0006544bed601ff5.journal",
+        "25165824 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000005974-00064f833a2304c2.journal",
+        "24989838 root 644 1 /opt/flexcluster/ambit-egress/slurm-dev.deb",
+        "17352308 syslog 640 1 /var/log/syslog",
+        "16777216 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/user-1000@4d4ee819d0494be39237d4bc5c9aa042-000000000000285c-00064f1b95015644.journal",
+        "16777216 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000023c21-00065b78e5ff6ccb.journal",
+        "16777216 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000003f4b-00064f1d23185e82.journal",
+        "16777216 root 640 1 /var/log/journal/c95a81b98b3f48a3a2bd9f01278cb0cb/system@01173bff18ab444c9dc9dbafda3dfbe1-0000000000000001-00064ede04c7725f.journal",
+        "16559850 syslog 640 1 /var/log/syslog.1",
+        "13803520 root 600 1 /var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1/delivery.sqlite3",
+        "13361053 syslog 640 1 /var/log/auth.log.1",
+        "12503132 syslog 640 1 /var/log/auth.log",
+        "9380972 root 644 1 /opt/flexcluster/ambit-egress/headers/usr/lib/x86_64-linux-gnu/slurm/accounting_storage_mysql.a"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  00:54:31 +0100 (0:00:00.018)       0:00:05.532 ******* 
+=============================================================================== 
+shell ------------------------------------------------------------------- 5.51s
+debug ------------------------------------------------------------------- 0.02s
