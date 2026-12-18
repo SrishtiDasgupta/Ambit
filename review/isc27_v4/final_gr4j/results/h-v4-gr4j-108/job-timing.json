@@ -1,0 +1,88 @@
+[
+  {
+    "eligible": "2026-12-18T21:07:39",
+    "eligible_to_start_seconds": 0.0,
+    "job": "17635",
+    "nodes": {
+      "white-lion-node1": {
+        "batch_host": "white-lion-node1",
+        "batch_tree_execs": [
+          {
+            "at": 946727591880387,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+              "member": "job-17635/replay/success/events.jsonl",
+              "ordinal": 1,
+              "source_sha256": "3215fdc4d72c66d9efed8fef9676db1f9484958fdc54f26c9112b0039cc4f32b"
+            },
+            "filename": "/var/spool/slurmd/job17635/slurm_script",
+            "pid": 3218570
+          },
+          {
+            "at": 946727602312824,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+              "member": "job-17635/replay/success/events.jsonl",
+              "ordinal": 2,
+              "source_sha256": "3215fdc4d72c66d9efed8fef9676db1f9484958fdc54f26c9112b0039cc4f32b"
+            },
+            "filename": "/usr/share/lmod/lmod/libexec/lmod",
+            "pid": 3218571
+          },
+          {
+            "at": 946727673380166,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+              "member": "job-17635/replay/success/events.jsonl",
+              "ordinal": 3,
+              "source_sha256": "3215fdc4d72c66d9efed8fef9676db1f9484958fdc54f26c9112b0039cc4f32b"
+            },
+            "filename": "/bin/sh",
+            "pid": 3218572
+          },
+          {
+            "at": 946727691576967,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+              "member": "job-17635/replay/success/events.jsonl",
+              "ordinal": 4,
+              "source_sha256": "3215fdc4d72c66d9efed8fef9676db1f9484958fdc54f26c9112b0039cc4f32b"
+            },
+            "filename": "/usr/bin/stty",
+            "pid": 3218573
+          },
+          {
+            "at": 946727701488397,
+            "evidence": {
+              "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+              "member": "job-17635/replay/success/events.jsonl",
+              "ordinal": 5,
+              "source_sha256": "3215fdc4d72c66d9efed8fef9676db1f9484958fdc54f26c9112b0039cc4f32b"
+            },
+            "filename": "/opt/site/science/bin/python3",
+            "pid": 3218575
+          }
+        ],
+        "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+        "disposition": "ready",
+        "entry": 946709895009308,
+        "first_batch": {
+          "ns": 946727591880387,
+          "path": "/var/spool/slurmd/job17635/slurm_script",
+          "pid": 3218570,
+          "producer": "e6c22579-1064-4f6a-b10b-aa6e055d3424",
+          "seq": 1
+        },
+        "first_batch_after_release_seconds": 0.128738271,
+        "first_numbered_task": null,
+        "first_numbered_task_after_release_seconds": null,
+        "gate_seconds": 17.568132808,
+        "ready": 946727404471483,
+        "release": 946727463142116
+      }
+    },
+    "start": "2026-12-18T21:07:39",
+    "state": "TIMEOUT",
+    "submit": "2026-12-18T21:07:39"
+  }
+]

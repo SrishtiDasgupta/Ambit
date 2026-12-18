@@ -1,0 +1,24 @@
+{
+  "detail": "[Errno 2] No such file or directory: '/var/lib/ambit-option-b/trials/h-v4-gr4j-108/scientific-snapshot/birch.csv'",
+  "operator_verifier": "",
+  "outputs": {
+    "alder.csv": {
+      "available": true,
+      "bytes": 11087,
+      "sha256": "4358f3d060720bdae539a4fa8d85fa28458c849aaa0b14a605552a4af1a7938d"
+    },
+    "birch.csv": {
+      "available": false
+    },
+    "cedar.csv": {
+      "available": false
+    },
+    "fir.csv": {
+      "available": false
+    },
+    "regional.csv": {
+      "available": false
+    }
+  },
+  "task_success": false
+}

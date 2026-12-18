@@ -1,0 +1,10 @@
+Batch Script for 17635
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --partition=ambit
+#SBATCH --job-name=gr4j_ensemble
+#SBATCH --output=gr4j_ensemble.out
+#SBATCH --error=gr4j_ensemble.err
+
+module load gr4j
+python3 run_gr4j_ensemble.py

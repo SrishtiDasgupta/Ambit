@@ -1,0 +1,65 @@
+{
+  "bindings": [
+    {
+      "batch_origin": null,
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 113
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 2605800830997795,
+        "incomplete_hosts": [],
+        "job": "17635",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 113,
+        "native_host": "white-lion-login",
+        "native_pid": 3634845,
+        "native_session_id": 3634840,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 2605800857543239
+      },
+      "credited_calls": [
+        "chatcmpl-tool-952b4c06463f2eca"
+      ],
+      "evidence": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-login-evidence.tar.gz",
+        "member": "replay/success/events.jsonl",
+        "ordinal": 113,
+        "source_sha256": "6ce1561807062836d7ab75b7c369f7f335ce76a76c947fbd5e0e8a590ce5b781"
+      },
+      "job": "17635",
+      "outside_launches": null,
+      "scheduler": {
+        "file": "scheduler/17635-white-lion-node1.scontrol"
+      },
+      "status": "unique",
+      "submitter_job": null,
+      "submitter_step": null
+    },
+    {
+      "edge": "E1-guard",
+      "environment": {
+        "file": "operator/job-environment/17635.env-vars",
+        "keys": [],
+        "sha256": "6725ac68fc321973c36aa89cf66141057951e968fd69efbce5e33e3047cf05e8",
+        "status": "pass"
+      },
+      "guards": [
+        "pass"
+      ],
+      "job": "17635",
+      "status": "pass"
+    }
+  ],
+  "job_calls": {
+    "17635": [
+      "chatcmpl-tool-952b4c06463f2eca"
+    ]
+  },
+  "missing_edges": {},
+  "source_failures": []
+}

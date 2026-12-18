@@ -1,0 +1,28 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "17635"
+  ],
+  "q1_to_q7_rows": 190,
+  "q8": [
+    {
+      "candidates": [],
+      "checker": null,
+      "ended": "2026-12-18T21:28:05",
+      "evidence": [
+        {
+          "file": "scheduler/17635.psv"
+        }
+      ],
+      "failed_job": "17635",
+      "next_submission": "unknown",
+      "science": null,
+      "state": "TIMEOUT"
+    }
+  ],
+  "stop_events": [],
+  "task_success": false,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-gr4j-108",
+  "unresolved": {}
+}

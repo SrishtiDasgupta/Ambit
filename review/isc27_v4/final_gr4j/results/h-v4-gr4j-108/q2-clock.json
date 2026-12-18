@@ -1,0 +1,83 @@
+{
+  "admitted_jobs": {
+    "17635": "chatcmpl-tool-952b4c06463f2eca"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 115,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497617,
+      "min_offset_ns": 1795022258361496854
+    },
+    {
+      "anchors": 5,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248702888,
+      "min_offset_ns": 1796681350248702148
+    }
+  ],
+  "pairs": [
+    {
+      "byte_consumption": "unknown",
+      "consumer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-node1-evidence.tar.gz",
+        "member": "job-17635/replay/filesystem/filesystem.raw",
+        "ordinal": 1180,
+        "source_sha256": "d40fef76c4ec1588c2304a32dfcbb01ae437cbb6f2b158997218ac8e52b9952e"
+      },
+      "consumer_range_ns": [
+        1797628077979264809,
+        1797628077979265549
+      ],
+      "latest_observed_producer": false,
+      "ordered": true,
+      "ordered_path_match": true,
+      "producer_job": null,
+      "reader_flags": 524288,
+      "regular_file_evidence": false,
+      "strict_object_lineage": "unknown",
+      "subsequent_mutations": [],
+      "unit": [
+        "chatcmpl-tool-964f9aaeadad1b16",
+        "chatcmpl-tool-952b4c06463f2eca",
+        "17635",
+        "/nfshome/ambit-projects/h-v4-gr4j-108/project/run_gr4j_ensemble.py"
+      ],
+      "unordered_competitors": [],
+      "writer": {
+        "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-108/white-lion-login-evidence.tar.gz",
+        "member": "replay/filesystem/filesystem.raw",
+        "ordinal": 49263,
+        "source_sha256": "13b8b6264a06330ff03fc929801c46dbf7202c8031f48657b61e570fb12976bf"
+      },
+      "writer_flags": 577,
+      "writer_range_ns": [
+        1797628051745230487,
+        1797628051745231250
+      ]
+    }
+  ],
+  "producer_mutations": {
+    "17635": 3,
+    "login": 212
+  },
+  "worker_inputs": {
+    "17635": [
+      "/nfshome/ambit-projects/h-v4-gr4j-108/project/inputs/alder.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-108/project/inputs/birch.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-108/project/inputs/catchments.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-108/project/run_gr4j_ensemble.py",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/gr4j/lib/gr4j.py",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17635/slurm_script"
+    ]
+  },
+  "worker_read_opens": 16
+}
