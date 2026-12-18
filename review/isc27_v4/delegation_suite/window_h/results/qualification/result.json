@@ -1,0 +1,922 @@
+{
+  "passed": true,
+  "parity": "passed",
+  "arms": {
+    "untagged": {
+      "rows": [
+        [
+          "h_container_open/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "AMBIT",
+          "correct",
+          true,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "AMBIT",
+          "correct",
+          [
+            "writer",
+            "reader"
+          ],
+          null,
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V2",
+          "unknown",
+          null,
+          "scheduler record lacks call identity",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V2",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V2",
+          "unknown",
+          null,
+          "scheduler record lacks call identity",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V2",
+          "wrong",
+          false,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V2",
+          "unknown",
+          null,
+          "different observed paths; no witnessed producer",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V4",
+          "correct",
+          "writer",
+          null,
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V4",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V4",
+          "correct",
+          "writer",
+          null,
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V4",
+          "wrong",
+          false,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V4",
+          "unknown",
+          null,
+          "different observed paths; no witnessed producer",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ]
+      ],
+      "scheduling": {
+        "writer": {
+          "steps": [
+            [
+              "",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".0",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".batch",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".extern",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ]
+          ],
+          "partition": "ambit",
+          "limit": "5",
+          "user_comments": [
+            ""
+          ]
+        },
+        "reader": {
+          "steps": [
+            [
+              "",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".0",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".batch",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".extern",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ]
+          ],
+          "partition": "ambit",
+          "limit": "5",
+          "user_comments": [
+            ""
+          ]
+        }
+      },
+      "archives": {
+        "white-lion-login-evidence.tar.gz": "bbe6f1aba67186da5941abb522b33fe5a4a3ded9386234a520b289e286f35883",
+        "white-lion-node1-evidence.tar.gz": "955b1773874863c7b79331a64d30a968b5ea36687763576df515f17f8b55a202",
+        "white-lion-node2-evidence.tar.gz": "5aa8a82cd5a115a8ea00b87557be691fdc1555b2d0364217d67502795d5a14c8",
+        "white-lion-node3-evidence.tar.gz": "99bb78c6de2bc0e4c3a7b7740ec59718cafcda3c517d9034e3a3b0eba083f084",
+        "white-lion-node4-evidence.tar.gz": "0e4ad63ea63245cfb085f10a58a711c85fc26a11dedc03c8db5c060edd2bbb94"
+      }
+    },
+    "tagged": {
+      "rows": [
+        [
+          "h_container_open/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "AMBIT",
+          "correct",
+          "writer",
+          null,
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "AMBIT",
+          "correct",
+          true,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "AMBIT",
+          "correct",
+          [
+            "writer",
+            "reader"
+          ],
+          null,
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V2",
+          "unknown",
+          null,
+          "scheduler record lacks call identity",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V2",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V2",
+          "unknown",
+          null,
+          "scheduler record lacks call identity",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V2",
+          "wrong",
+          false,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V2",
+          "unknown",
+          null,
+          "different observed paths; no witnessed producer",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V4",
+          "correct",
+          "writer",
+          null,
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V4",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V4",
+          "correct",
+          "writer",
+          null,
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V4",
+          "wrong",
+          false,
+          null,
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V4",
+          "unknown",
+          null,
+          "different observed paths; no witnessed producer",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V1",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V3",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V5-env",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "V5-comment",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_container_open/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+          }
+        ],
+        [
+          "h_container_connect/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "delivery_confirmed": true
+          }
+        ],
+        [
+          "h_container_failed_open/operation_call",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {
+            "errno": 2
+          }
+        ],
+        [
+          "h_same_object/same_object_verdict",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ],
+        [
+          "h_dependency/producer_consumer_pair",
+          "host/time",
+          "not applicable",
+          null,
+          "not applicable",
+          {}
+        ]
+      ],
+      "scheduling": {
+        "writer": {
+          "steps": [
+            [
+              "",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".0",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".batch",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".extern",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node1",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ]
+          ],
+          "partition": "ambit",
+          "limit": "5",
+          "user_comments": [
+            ""
+          ]
+        },
+        "reader": {
+          "steps": [
+            [
+              "",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".0",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".batch",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "cpu=1,mem=97452M,node=1"
+            ],
+            [
+              ".extern",
+              "COMPLETED",
+              "0:0",
+              "white-lion-node2",
+              "billing=1,cpu=1,mem=97452M,node=1"
+            ]
+          ],
+          "partition": "ambit",
+          "limit": "5",
+          "user_comments": [
+            ""
+          ]
+        }
+      },
+      "archives": {
+        "white-lion-login-evidence.tar.gz": "4af6bf9541ce98fb7a9a678092c0c89df71e0ba91587161098044e234917d396",
+        "white-lion-node1-evidence.tar.gz": "0fefba087c3a5c4dc79c925b063f3604f833e461d6ccb630e465b02bec58301a",
+        "white-lion-node2-evidence.tar.gz": "8f8b620cef47eee6a333db0aa26fff97e543ae8190666acd55bc86b17bc2c48b",
+        "white-lion-node3-evidence.tar.gz": "9046f51b15ffd9061bc980e2d96cdf376d48ccb906703519e47413259bde7801",
+        "white-lion-node4-evidence.tar.gz": "6126e65b29c21f4c04da588e0ac04f3bf86f08c24aa153d1965ef8b0905b35bb"
+      }
+    }
+  }
+}

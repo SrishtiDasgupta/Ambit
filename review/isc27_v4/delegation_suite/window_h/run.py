@@ -14,6 +14,8 @@ from build import HERE,REPO,build
 from run_suite import LOCK,run
 from score import SCOPE,adjudicate,predictions
 from truth import derive
+from baseline_fairness import scheduler_comments
+from record_tags import comment_records
 
 def write(path,value):
     with path.open('x') as out:json.dump(value,out,indent=2)
@@ -50,13 +52,28 @@ def block(p,arm,seed):
         path=out/name
         if path.is_dir():shutil.copytree(path,sub/name)
         else:shutil.copyfile(path,sub/name)
+    return finish_arm(sub,out,raw,plan,seed,arm)
+
+def reconciled_comments(sub,raw):
+    fields=scheduler_comments(raw,json.loads((sub/'comments.json').read_bytes()))
+    records=[r for job,values in fields.items() for field in sorted(values) for r in comment_records(job,field)]
+    folder=sub/'scheduler-fields'/'V5-comment'
+    folder.mkdir(parents=True)
+    shutil.copyfile(raw/'V5-comment'/'issued.json',folder/'issued.json')
+    with (folder/'observations.jsonl').open('x') as stream:
+        for record in records:
+            print(json.dumps(record),file=stream)
+    return records
+
+def finish_arm(sub,out,raw,plan,seed,arm):
     for view in ['V1','V2','V3','V4','AMBIT']:
         if not (sub/'views'/(view+'.json.gz')).stat().st_size:raise ValueError('missing export '+view)
     for view in ['V5-env','V5-comment']:
         observations=(sub/view/'observations.jsonl').read_text().splitlines()
         if arm=='tagged':
             issued=json.loads((raw/view/'issued.json').read_bytes())
-            if {r['token'] for r in map(json.loads,observations)}!=set(issued):
+            records=reconciled_comments(sub,raw) if view=='V5-comment' else list(map(json.loads,observations))
+            if {r['token'] for r in records}!=set(issued):
                 raise ValueError('tag evidence missing '+view)
         elif observations:raise ValueError('unexpected tag on untagged arm')
     gates=json.loads((out/'rq4-gates.json').read_bytes())['samples']
@@ -104,11 +121,18 @@ def parity_rows(matrix,calls):
     return parity
 
 def main():
-    if sys.argv[1:] not in ([],['--continue-tagged']):
+    if sys.argv[1:] not in ([],['--continue-tagged'],['--repetitions-only']):
         raise ValueError('unknown runner argument')
     resume_tagged=sys.argv[1:]==['--continue-tagged']
     await_variants()
-    for i in range(6):
+    first=0
+    if sys.argv[1:]==['--repetitions-only']:
+        result=HERE/'results/qualification/result.json'
+        published=subprocess.check_output(['git','show','refs/remotes/private/isc27-v4-scenarios:'+str(result.relative_to(REPO))],cwd=REPO)
+        if result.read_bytes()!=published or json.loads(published).get('parity')!='passed' or not json.loads(published).get('passed'):
+            raise ValueError('published qualification parity required')
+        first=1
+    for i in range(first,6):
         run(['shasum','-a','256','-c',HERE/'freeze.sha256'])
         p=HERE/'results'/('qualification' if i==0 else f'repetition-{i}')
         continuing=i==0 and resume_tagged
