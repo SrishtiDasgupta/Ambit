@@ -1,0 +1,30 @@
+{
+  "authenticated_calls": 9,
+  "capture": {
+    "white-lion-login": {
+      "login": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ]
+    },
+    "white-lion-node1": {},
+    "white-lion-node2": {},
+    "white-lion-node3": {},
+    "white-lion-node4": {}
+  },
+  "dispatched_replies": 9,
+  "provider_requests": 15,
+  "proxy": {
+    "white-lion-login": "5102b85ba6f20803dac6f47256f25724a2b9b0930a234c4e7ecb2170726b2c98",
+    "white-lion-node1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "white-lion-node4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rejected_proposals": {},
+  "tool_replies": 9,
+  "wire_requests": 15
+}

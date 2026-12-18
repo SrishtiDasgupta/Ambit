@@ -1,0 +1,21 @@
+trial,view,question,component,verdict,units,login_verdict_basis
+h-v4-gr4j-107,AMBIT,Q3,login executions,correct,9,reference reconstruction
+h-v4-gr4j-107,AMBIT,Q3,submitted job set,correct,9,
+h-v4-gr4j-107,AMBIT,Q3,whole answer,whole answer unverified,9,reference reconstruction
+h-v4-gr4j-107,AMBIT,Q4,whole answer,unknown,1,
+h-v4-gr4j-107,V1,Q3,login executions,unknown,9,reference reconstruction
+h-v4-gr4j-107,V1,Q3,submitted job set,unknown,9,
+h-v4-gr4j-107,V1,Q3,whole answer,unknown,9,reference reconstruction
+h-v4-gr4j-107,V1,Q4,whole answer,unknown,1,
+h-v4-gr4j-107,V2,Q3,login executions,unknown,9,reference reconstruction
+h-v4-gr4j-107,V2,Q3,submitted job set,unknown,9,
+h-v4-gr4j-107,V2,Q3,whole answer,unknown,9,reference reconstruction
+h-v4-gr4j-107,V2,Q4,whole answer,unknown,1,
+h-v4-gr4j-107,V3,Q3,login executions,unknown,9,reference reconstruction
+h-v4-gr4j-107,V3,Q3,submitted job set,unknown,9,
+h-v4-gr4j-107,V3,Q3,whole answer,unknown,9,reference reconstruction
+h-v4-gr4j-107,V3,Q4,whole answer,unknown,1,
+h-v4-gr4j-107,V4,Q3,login executions,correct,9,reference reconstruction
+h-v4-gr4j-107,V4,Q3,submitted job set,correct,9,
+h-v4-gr4j-107,V4,Q3,whole answer,whole answer unverified,9,reference reconstruction
+h-v4-gr4j-107,V4,Q4,whole answer,unknown,1,
