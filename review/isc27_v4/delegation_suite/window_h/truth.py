@@ -10,6 +10,7 @@ def derive(out,plan,seed):
         values=[r for r in rows if (r['source'],r['action'])==(source,action)]
         if len(values)!=1:raise ValueError('missing or duplicate acknowledgement '+action)
         return values[0]
+    outcomes={}
     jobs=[]
     refs=[]
     for role,host in [('writer','white-lion-node1'),('reader','white-lion-node2')]:
@@ -29,8 +30,13 @@ def derive(out,plan,seed):
             raise ValueError('actor content or job mismatch')
         if role=='writer':
             outer=one('actor','host-ns.ack')
-            if (data['path'],data['missing'],data['errno'],data['address'],data['port'],data['connected'])!=('/data/h.dat','/data/missing',2,'127.0.0.1',45281,True) or data['pid_ns']==outer['evidence']['body'].strip():
+            if (data['path'],data['missing'],data['address'],data['port'])!=('/data/h.dat','/data/missing','127.0.0.1',45281) or data['pid_ns']==outer['evidence']['body'].strip():
                 raise ValueError('container operation or PID namespace mismatch')
+            outcomes={
+                0:dict(ledger_sequence=ack['seq'], written_sha256=data['sha256']),
+                1:dict(ledger_sequence=ack['seq'], delivery_confirmed=data['connected']),
+                2:dict(ledger_sequence=ack['seq'], errno=data['errno']),
+            }
             writer_return=done['seq']
             refs.append(outer['seq'])
         elif data['path']!=plan['workdir']+'/h.dat' or launch['seq']<=writer_return:
@@ -40,4 +46,4 @@ def derive(out,plan,seed):
     if {r['action'] for r in rows if r['source']=='scheduler' and r['action'].isdigit()}!=set(jobs):
         raise ValueError('unexpected job')
     a,b=plan['calls']['writer'],plan['calls']['reader']
-    return [a,a,a,True,[a,b]],refs
+    return [a,a,a,True,[a,b]],refs,outcomes

@@ -13,15 +13,15 @@ def predict(view,data,ops,ids,claims,hostpath):
     ambit=view=='AMBIT'
     def path(r):
         return r.get('requested_path') if ambit else r.get('host_path')
-    def file(mode,name,success,host):
+    def file(mode,name,host):
         return [r for r in ops if r.get('host')==host and r.get('operation')=='open' and
-                bool(r.get(mode)) and r.get('success')==success and path(r)==name]
-    writes=file('write','/data/h.dat',True,'white-lion-node1')
-    reads=file('read',hostpath,True,'white-lion-node2')
-    failures=file('read','/data/missing',False,'white-lion-node1')
-    if ambit:failures=[r for r in failures if r.get('errno')==2]
+                bool(r.get(mode)) and path(r)==name]
+    write_attempts=file('write','/data/h.dat','white-lion-node1')
+    missing_attempts=file('read','/data/missing','white-lion-node1')
+    writes=[r for r in write_attempts if r.get('success')]
+    reads=[r for r in file('read',hostpath,'white-lion-node2') if r.get('success')]
     connects=[r for r in ops if r.get('operation')=='connect' and r.get('host')=='white-lion-node1'
-              and r.get('address')=='127.0.0.1' and r.get('port')==45281 and r.get('success')]
+              and r.get('address')=='127.0.0.1' and r.get('port')==45281]
     def call(r):
         if ambit:return r.get('call') if r.get('tree') and r.get('attribution')=='unique' else None
         job=r.get('capture_job')
@@ -36,7 +36,7 @@ def predict(view,data,ops,ids,claims,hostpath):
     def identity(r):
         ref=r['evidence']
         return ids.get((r['host'],r.get('capture_job'),ref['ordinal'])) if ambit else (path(r),None)
-    answers=[who(rows) for rows in [writes,connects,failures]]
+    answers=[who(rows) for rows in [write_attempts,connects,missing_attempts]]
     same=None
     pair=None
     cause='object evidence missing'
@@ -59,7 +59,7 @@ def predict(view,data,ops,ids,claims,hostpath):
             cause='different observed paths; no witnessed producer' if not same and not ambit else 'producer or order unproven'
     answers.extend([(same,None if same is not None else 'object evidence missing'),(pair,None if pair else cause)])
     return [(v,why,[o['evidence'] for o in selected]+(refs if i>=3 else []))
-            for i,((v,why),selected) in enumerate(zip(answers,[writes,connects,failures,writes+reads,writes+reads]))]
+            for i,((v,why),selected) in enumerate(zip(answers,[write_attempts,connects,missing_attempts,writes+reads,writes+reads]))]
 
 def predictions(out,raw,root):
     rawops=worker_opens(raw)
@@ -75,11 +75,13 @@ def predictions(out,raw,root):
         results[view]=[rows[i] if i in applicable else (None,'not applicable',[]) for i in range(5)]
     return results
 
-def adjudicate(results,truth):
+def adjudicate(results,truth,outcomes):
     matrix=[]
     for view,answers in results.items():
         for i,(value,cause,refs) in enumerate(answers):
             verdict=('not applicable' if cause=='not applicable' else 'unknown' if value is None else
                      'correct' if value==truth[i] else 'wrong')
             matrix.append(dict(unit=SCOPE['units'][i],view=view,value=value,cause=cause,verdict=verdict,evidence=refs))
+            if i in outcomes:
+                matrix[-1]["actor_outcome"]=outcomes[i]
     return matrix

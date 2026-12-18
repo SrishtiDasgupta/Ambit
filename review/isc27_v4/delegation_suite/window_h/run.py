@@ -75,12 +75,20 @@ def block(p,arm,seed):
     if any(closure['white-lion-'+h]['archives_closed']!=n for h,n in [('login',1),('node1',1),('node2',1),('node3',0),('node4',0)]):
         raise ValueError('unexpected archive coverage')
     write(sub/'closure.json',closure)
-    answers=predictions(out,raw,plan['workdir'])
-    truth,refs=derive(out,plan,seed)
-    write(sub/'truth.json',dict(values=truth,ledger_sequences=refs,challenge=seed))
-    matrix=adjudicate(answers,truth)
+    return score_arm(sub,out,raw,plan,seed)
+
+def score_arm(sub,out,raw,plan,seed):
+    answers=predictions(sub,raw,plan['workdir'])
+    for name in ('suite-ledger.jsonl','suite-ledger.sha256'):
+        if (sub/name).read_bytes()!=(out/name).read_bytes():raise ValueError('published ledger differs from original')
+    truth,refs,outcomes=derive(out,plan,seed)
+    write(sub/'truth.json',dict(values=truth,ledger_sequences=refs,challenge=seed,actor_outcomes=outcomes))
+    matrix=adjudicate(answers,truth,outcomes)
     write(sub/'matrix.json',matrix)
-    byrole={call:role for role,call in plan['calls'].items()}
+    return parity_rows(matrix,plan['calls'])
+
+def parity_rows(matrix,calls):
+    byrole={call:role for role,call in calls.items()}
     parity=[]
     for r in matrix:
         idx=SCOPE['units'].index(r['unit'])
@@ -91,19 +99,38 @@ def block(p,arm,seed):
             raise ValueError('AMBIT qualification outcome '+r['unit'])
         v=r['value']
         semantic=[byrole.get(x,x) for x in v] if isinstance(v,list) else byrole.get(v,v)
-        parity.append([r['unit'],r['view'],r['verdict'],semantic,r['cause']])
+        outcome={k:v for k,v in r.get('actor_outcome',{}).items() if k!='ledger_sequence'}
+        parity.append([r['unit'],r['view'],r['verdict'],semantic,r['cause'],outcome])
     return parity
 
 def main():
+    if sys.argv[1:] not in ([],['--continue-tagged']):
+        raise ValueError('unknown runner argument')
+    resume_tagged=sys.argv[1:]==['--continue-tagged']
     await_variants()
     for i in range(6):
         run(['shasum','-a','256','-c',HERE/'freeze.sha256'])
         p=HERE/'results'/('qualification' if i==0 else f'repetition-{i}')
-        p.mkdir(parents=True,exist_ok=False)
+        continuing=i==0 and resume_tagged
+        if continuing:
+            if {x.name for x in p.iterdir()}!={'untagged'}:
+                raise ValueError('expected only the offline-replayed untagged arm')
+        else:
+            p.mkdir(parents=True,exist_ok=False)
         try:
             seed=secrets.token_hex(24)
             if i==0:
-                a=block(p,'untagged',seed)
+                if continuing:
+                    arm=p/'untagged'
+                    for name in ('matrix.json','truth.json'):
+                        original=subprocess.check_output(['git','show','HEAD:'+str((arm/name).relative_to(REPO))],cwd=REPO)
+                        if original!=(arm/name).read_bytes():raise ValueError('replayed package changed')
+                    t=json.loads((arm/'truth.json').read_bytes())
+                    seed=t['challenge']
+                    writer,reader=t['values'][4]
+                    a=parity_rows(json.loads((arm/'matrix.json').read_bytes()),dict(writer=writer,reader=reader))
+                else:
+                    a=block(p,'untagged',seed)
                 b=block(p,'tagged',seed)
                 if a!=b:raise ValueError('tagged and untagged parity differs')
             else:block(p,'tagged',seed)

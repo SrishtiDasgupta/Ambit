@@ -1,0 +1,26 @@
+{
+  "compared": 40,
+  "changes": [
+    {
+      "view": "AMBIT",
+      "unit": "h_container_connect/operation_call",
+      "before": "unknown",
+      "after": "correct",
+      "value": "suite-bdce6c9e15ff49549cb355c9e9698cf4"
+    }
+  ],
+  "actor_outcomes": {
+    "0": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    },
+    "1": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    },
+    "2": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  }
+}

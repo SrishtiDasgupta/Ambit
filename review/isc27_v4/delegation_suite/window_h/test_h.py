@@ -30,3 +30,13 @@ class TestH(unittest.TestCase):
         self.ops[0]['tree']=True
         self.data['jobs'][0]['end']='02'
         self.assertIsNone(predict('AMBIT',self.data,self.ops,self.ids,{},'/shared/h.dat')[4][0])
+
+    def test_operation_calls_ignore_immediate_outcome(self):
+        for op in self.ops:
+            op.update(success=False, errno=115)
+        self.ops[1].update(success=True, errno=0)
+        rows=predict('AMBIT',self.data,self.ops,self.ids,{},'/shared/h.dat')
+        self.assertEqual([r[0] for r in rows[:3]], ['A','A','A'])
+        self.assertIsNone(rows[4][0])
+        self.ops.append(dict(self.ops[-1],call='B',success=True))
+        self.assertIsNone(predict('AMBIT',self.data,self.ops,self.ids,{},'/shared/h.dat')[1][0])

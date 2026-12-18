@@ -12,15 +12,30 @@
         "source_sha256": "6164d6e705e4cfde89ee76b8ee813394940e241d637a7637a9da86abefd31ed2",
         "ordinal": 2205
       }
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
     "view": "AMBIT",
-    "value": null,
-    "cause": "operation missing",
-    "verdict": "unknown",
-    "evidence": []
+    "value": "suite-bdce6c9e15ff49549cb355c9e9698cf4",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797599952594217000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17514/replay/network-connect/events.raw",
+        "source_sha256": "a5e6cfd1d2bd9ec263ffc832cc130ccadf3fd985fa2814ae599000dc974b24af",
+        "ordinal": 162
+      }
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -35,7 +50,11 @@
         "source_sha256": "6164d6e705e4cfde89ee76b8ee813394940e241d637a7637a9da86abefd31ed2",
         "ordinal": 2206
       }
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -94,7 +113,11 @@
     "verdict": "unknown",
     "evidence": [
       "white-lion-node1-evidence.tar.gz#job-17514/replay/filesystem/filesystem.raw:2205"
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -102,7 +125,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -112,7 +139,11 @@
     "verdict": "unknown",
     "evidence": [
       "white-lion-node1-evidence.tar.gz#job-17514/replay/filesystem/filesystem.raw:2206"
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -144,7 +175,11 @@
     "verdict": "correct",
     "evidence": [
       "white-lion-node1-evidence.tar.gz#job-17514/replay/filesystem/filesystem.raw:2205"
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -152,7 +187,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -162,7 +201,11 @@
     "verdict": "correct",
     "evidence": [
       "white-lion-node1-evidence.tar.gz#job-17514/replay/filesystem/filesystem.raw:2206"
-    ]
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -192,7 +235,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -200,7 +247,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -208,7 +259,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -232,7 +287,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -240,7 +299,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -248,7 +311,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -272,7 +339,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -280,7 +351,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -288,7 +363,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -312,7 +391,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -320,7 +403,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -328,7 +415,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
@@ -352,7 +443,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "c76da716113f1fa53ae9b4b85385138b7efd2aee76d87d21a73e5defcf5aac7e"
+    }
   },
   {
     "unit": "h_container_connect/operation_call",
@@ -360,7 +455,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
   },
   {
     "unit": "h_container_failed_open/operation_call",
@@ -368,7 +467,11 @@
     "value": null,
     "cause": "not applicable",
     "verdict": "not applicable",
-    "evidence": []
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
   },
   {
     "unit": "h_same_object/same_object_verdict",
