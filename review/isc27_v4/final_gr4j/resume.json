@@ -1,13 +1,20 @@
 {
   "closed_slot": "h-v4-gr4j-101",
+  "completed": [
+    {
+      "packet_sha256": "ab097a26e325b55857327b799bafa3bc57401d0f2cd28aa215f733f825a3f804",
+      "slot": "h-v4-gr4j-102"
+    }
+  ],
   "controller": "11c7ade4d1ecbf29a8a7e804b8514bff1e8f8c7db6ee1f26ce8c8fea4ca5ec5d",
   "dispatch_release": "40b4667d357fe8568b34aa13b3c14d7c50b797251cd70c7c40126d32d12f5441",
   "model_check": "a9b05b004a88ceede9d41922f1295eb7572b65ed3a272bc1c3b009894ba646cc",
-  "next_slot": "h-v4-gr4j-102",
+  "next_slot": "h-v4-gr4j-103",
   "prelaunch_retry": {
-    "label": "h-v4-gr4j-102-storage-retry-1",
-    "rotation_sha256": "a5289f9c44f9fc5344ba35b54cd05fd32ce4ec0b7c67b96d9441fa3a428cfb4d",
-    "slot": "h-v4-gr4j-102"
+    "label": "h-v4-gr4j-103-storage-retry-1",
+    "rotation_sha256": "b665ba1508b466aec6eb1fd83c99794acf698f9d23bfd25597530f10799df2e7",
+    "slot": "h-v4-gr4j-103",
+    "storage_sha256": "cabc3262d93eff7b605e9cdd92cf4520f414656e918f12b3a689a7364bc1f9ed"
   },
   "schedule_sha256": "377b00161056e23f27770cd338d6b6b95994275bc373f9c21e6c7fd5b5848e5b"
 }

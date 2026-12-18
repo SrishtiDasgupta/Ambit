@@ -96,6 +96,15 @@ def main():
         assert replacement['replaces']==prior and replacement['population']==assignments[0]['population']
         replacements.append(replacement)
         assignments=assignments[1:]+replacements.copy()
+        for completed in resume.get('completed', []):
+            if assignments[0]['slot'] != completed['slot']:
+                raise ValueError('Resume would skip a scheduled slot')
+            path=HERE/'results'/completed['slot']/'packet.json'
+            if sha(path)!=completed['packet_sha256'] or read(path)['stop_events'] or read(path)['controller_rc']!=0:
+                raise ValueError('Prior closure packet differs from the reviewed completion')
+            prior=assignments.pop(0)['slot']
+        if assignments[0]['slot'] != resume['next_slot']:
+            raise ValueError('Resume slot does not match the saved schedule')
     for row in assignments:
         slot=row['slot']
         label=slot
@@ -104,7 +113,8 @@ def main():
         if retry.get('slot')==slot:
             previous=lock/'ledgers'/slot
             if (not (previous/'released').is_file() or (previous/'accounting.psv').read_text().strip()
-                    or (logs/'dispatch.log').exists() or sha(logs/'rotation.log')!=retry['rotation_sha256']):
+                    or (logs/'dispatch.log').exists() or sha(logs/'rotation.log')!=retry['rotation_sha256']
+                    or ('storage_sha256' in retry and sha(logs/'storage.log')!=retry['storage_sha256'])):
                 raise ValueError('Previous attempt is not the verified pre-dispatch cleanup stop')
             label=retry['label']
             logs=logs/label

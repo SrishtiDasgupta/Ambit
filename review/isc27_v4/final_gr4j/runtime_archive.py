@@ -7,6 +7,8 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import re
+import tarfile
 
 TAR_METADATA = ['--acls', '--xattrs', '--xattrs-include=*', '--numeric-owner']
 
@@ -44,8 +46,15 @@ def verify_restore(src: Path, path: Path) -> None:
             raise ValueError(f'Restored files or ACLs differ at {src}: {differences!r}')
 
 
-def archive_runtime(src: Path, custody: Path) -> None:
-    final = custody/('release-'+src.name+'.tar')
+def archive_target(src: Path, dest: Path, install_root: Path):
+    if src.parent == install_root or dest.parent.name == 'historical-exports':
+        return dest.with_name(dest.name + '.tar')
+    return None
+
+
+def archive_runtime(src: Path, custody: Path, final=None) -> None:
+    if final is None:
+        final = custody/('release-'+src.name+'.tar')
     fd, pending_name = tempfile.mkstemp(prefix='.runtime-', dir=custody)
     os.close(fd)
     pending = Path(pending_name)
@@ -69,8 +78,7 @@ def archive_runtime(src: Path, custody: Path) -> None:
             os.close(dirfd)
     finally:
         pending.unlink()
-    # Only inactive, trial-specific releases reach this point. Sealed evidence and
-    # spools continue through their existing directory-preserving transfer.
+    # Only inactive runtime installations and closed historical profiles reach here.
     retired = src.with_name('.custody-'+src.name)
     if os.path.lexists(retired):
         raise ValueError(f'Unfinished relocation {retired}')
@@ -81,12 +89,80 @@ def archive_runtime(src: Path, custody: Path) -> None:
                           free_bytes=shutil.disk_usage(src.parent).free)))
 
 
+def stage_names_release(key, host, staged, closed):
+    return (closed.get('host') == host
+            and (host == 'white-lion-login' or closed.get('restored_idle_hook') is True)
+            and key in staged.get('releases', {}).values())
+
+
+def maintain_headroom(base, minimum):
+    host = base.HOST
+    before = shutil.disk_usage(base.BASE).free
+    target = minimum + 1024**3
+    stack = Path('/etc/slurm/plugstack.conf').read_text()
+    records = {}
+    custody = base.SHARED / host
+    for src in sorted(base.BASE.iterdir()):
+        if shutil.disk_usage(base.BASE).free >= target:
+            break
+        if not re.fullmatch('[a-f0-9]{64}', src.name) or src.is_symlink() or str(src) in stack:
+            continue
+        manifest_path = src / 'release.json'
+        if not manifest_path.is_file():
+            continue
+        manifest = json.loads(manifest_path.read_bytes())
+        spool = manifest.get('capture_profile', {}).get('storage', {}).get('spool', '')
+        tag = Path(spool).name
+        if (not base.TAG.fullmatch(tag) or spool != '/var/lib/ambit/' + tag
+                or manifest.get('release_id') != src.name):
+            continue
+        if tag not in records:
+            stage = custody / tag
+            if host == 'white-lion-login' and base.closed(stage, host) and (stage/'staged.json').is_file():
+                records[tag] = [json.loads((stage/name).read_bytes())
+                                for name in ('staged.json', 'qualification.json')]
+            elif host != 'white-lion-login':
+                archive = Path('/nfshome/ambit-worker-custody') / host / (tag+'-staging.tar')
+                receipt = archive.with_suffix('.login-sha256')
+                if not all(p.is_file() and not p.is_symlink() and p.stat().st_uid == 0
+                           for p in (receipt, archive)):
+                    continue
+                if digest(archive) != receipt.read_text().strip():
+                    raise ValueError(f'Custody checksum mismatch: {archive}')
+                with tarfile.open(archive) as sealed:
+                    names = ('./staged.json', './qualification.json')
+                    if all(name in sealed.getnames() and sealed.getmember(name).isfile() for name in names):
+                        records[tag] = [json.load(sealed.extractfile(name)) for name in names]
+        if tag in records and stage_names_release(src.name, host, *records[tag]):
+            base.transfer(src, custody / ('release-' + src.name))
+
+    # Older, closed worker profiles have a sealed replay but no campaign staging record.
+    for src in sorted(Path('/var/tmp').glob('*ambit-worker-profiles-isc-*')):
+        if shutil.disk_usage(base.BASE).free >= target:
+            break
+        if (src.is_symlink() or not src.is_dir() or src.stat().st_uid or str(src) in stack
+                or not re.fullmatch(r'(scope-)?ambit-worker-profiles-isc-[a-zA-Z0-9-]+', src.name)):
+            continue
+        replay = src / 'replay.tar.gz'
+        if not replay.is_file() or replay.is_symlink() or replay.stat().st_uid:
+            continue
+        if any(stat.S_ISSOCK(p.lstat().st_mode) for p in src.rglob('*')):
+            continue
+        subprocess.run(['tar', '-tzf', replay], stdout=subprocess.DEVNULL, check=True)
+        dest = custody / 'historical-exports'
+        base.private(dest)
+        base.transfer(src, dest / src.name)
+    print(json.dumps(dict(host=host, before=before, after=shutil.disk_usage(base.BASE).free,
+                          target=target, required=minimum)), flush=True)
+
+
 def rotate() -> None:
     import storage_rotation as base
     directory_transfer = base.transfer
 
     def transfer(src, dest):
-        if src.parent != base.BASE:
+        target = archive_target(src, dest, base.BASE)
+        if target is None:
             return directory_transfer(src,dest)
         base.private(dest.parent)
         if src.is_symlink() or src.stat().st_uid or src.stat().st_dev==dest.parent.stat().st_dev:
@@ -96,10 +172,21 @@ def rotate() -> None:
         size=int(subprocess.check_output(['du','-sx','--apparent-size','-B1',src]).split()[0])
         if shutil.disk_usage(dest.parent).free <= base.MIN_SHARED+5*(size+1048576):
             raise ValueError('Insufficient shared custody space')
-        archive_runtime(src,dest.parent)
+        archive_runtime(src,dest.parent,target)
 
     base.transfer=transfer
-    base.main()
+    # Keep the worker tag list last for the custody playbook.
+    import contextlib
+    import io
+    import sys
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        base.main()
+    rows = output.getvalue().splitlines()
+    for row in rows[:-1]:
+        print(row)
+    maintain_headroom(base, int(sys.argv[1]))
+    print(rows[-1])
 
 
 if __name__=='__main__':

@@ -28,3 +28,22 @@ def test_checksum_changes_abort(tmp_path, monkeypatch):
         archive.archive_runtime(src,dest)
     assert src.is_dir()
     assert list(dest.iterdir())==[]
+
+
+def test_archived_release_must_belong_to_closed_host_and_stage():
+    key = 'f' * 64
+    staged = {'releases': {'128-shared-default': key}}
+    closed = {'host': 'worker', 'restored_idle_hook': True}
+    assert archive.stage_names_release(key, 'worker', staged, closed)
+    assert not archive.stage_names_release('a' * 64, 'worker', staged, closed)
+    assert not archive.stage_names_release(key, 'other', staged, closed)
+    assert not archive.stage_names_release(key, 'worker', staged, dict(closed, restored_idle_hook=False))
+
+
+def test_historical_profile_uses_verified_archive_even_outside_install_root(tmp_path):
+    base = tmp_path / 'installed'
+    history = tmp_path / 'custody' / 'historical-exports'
+    src = tmp_path / 'profile'
+    assert archive.archive_target(src, history / src.name, base) == history / 'profile.tar'
+    assert archive.archive_target(base / 'abc', tmp_path / 'release-abc', base) == tmp_path / 'release-abc.tar'
+    assert archive.archive_target(src, tmp_path / 'spool', base) is None

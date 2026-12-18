@@ -6,7 +6,7 @@
     - file: {path: /var/lib/ambit-gr4j-rotation, state: directory, owner: root, mode: '0700'}
     - copy: {src: '{{ item }}',dest: '/var/lib/ambit-gr4j-rotation/{{ item | basename }}',owner: root,mode: '0400'}
       loop: [../delegation_suite/final/storage_rotation.py, runtime_archive.py]
-    - command: /usr/bin/python3 -EsB /var/lib/ambit-gr4j-rotation/runtime_archive.py
+    - command: /usr/bin/python3 -EsB /var/lib/ambit-gr4j-rotation/runtime_archive.py {{ 2147483648 + (lookup('file', playbook_dir + '/../stage_campaign/final_freeze/deployment/storage-footprint.json') | from_json)[inventory_hostname] | int }}
       register: rotation
     - debug: var=rotation.stdout_lines
     - set_fact: {tags_to_archive: '{{ rotation.stdout_lines[-1] | from_json }}'}

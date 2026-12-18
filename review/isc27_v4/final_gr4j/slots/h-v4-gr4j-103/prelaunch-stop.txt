@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/campaign.py", line 153, in <module>
+    try:main()
+        ^^^^^^
+  File "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/campaign.py", line 115, in main
+    checked('bash',lock/'locked.sh',label,'bash',HERE/'slot.sh',slot,str(logs),stdout=out,stderr=subprocess.STDOUT)
+  File "/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/campaign.py", line 32, in checked
+    subprocess.run(argv,cwd=cwd,check=True,**kwargs)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.14_3/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_lammps/exclusivity/locked.sh'), 'h-v4-gr4j-103', 'bash', PosixPath('/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/slot.sh'), 'h-v4-gr4j-103', '/Users/di54nuv/CodeBase/Container_Vulner/review/isc27_v4/final_gr4j/slots/h-v4-gr4j-103')' returned non-zero exit status 2.
