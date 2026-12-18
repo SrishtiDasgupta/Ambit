@@ -1,0 +1,69 @@
+{
+  "accounting": [
+    "17481|COMPLETED|0:0|00:02.906|00:01.050|00:01.855|white-lion-node1",
+    "17481.batch|COMPLETED|0:0|00:02.906|00:01.050|00:01.855|white-lion-node1",
+    "17481.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "cpu": {
+    "cgroup_cpu_seconds": {
+      "/system.slice/slurmstepd.scope/job_17481": 2.771435
+    },
+    "component_basis": "Matched PID and start ticks. A shared cgroup is counted once; its total includes all members.",
+    "end": {
+      "clock": "monotonic_ns",
+      "end_ns": 906051836954592,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17481": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 1874943,
+            "throttled_usec": 0,
+            "usage_usec": 2910286,
+            "user_usec": 1035342
+          },
+          "inode": 1542114
+        }
+      },
+      "processes": {},
+      "scope_members": {},
+      "start_ns": 906051816322464,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17481"
+    },
+    "matched_process_cpu_seconds": {},
+    "start": {
+      "clock": "monotonic_ns",
+      "end_ns": 906049066096786,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17481": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 47606,
+            "throttled_usec": 0,
+            "usage_usec": 138851,
+            "user_usec": 91245
+          },
+          "inode": 1542114
+        }
+      },
+      "processes": {},
+      "scope_members": {},
+      "start_ns": 906049043066001,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17481"
+    },
+    "unmatched_pids": []
+  },
+  "device": 64513,
+  "fstype": "ext4",
+  "host": "white-lion-node1",
+  "job": "17481",
+  "target": "/var/tmp/rq4-opens-dq5wjszy/open-target",
+  "timed_opens": 1000000,
+  "wall_ns": 2750186587,
+  "workload": "local_opens"
+}
