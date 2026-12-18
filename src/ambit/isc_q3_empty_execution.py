@@ -8,6 +8,15 @@ from .isc_view_first_test import VIEWS
 
 
 def execution_witnesses(calls: dict, messages: list) -> dict:
+    return _dispositions(calls, messages, accept_wait_timeout=False)
+
+
+def submission_dispositions(calls: dict, messages: list) -> dict:
+    """A timed-out wait can explicitly confirm the existing session is still running."""
+    return _dispositions(calls, messages, accept_wait_timeout=True)
+
+
+def _dispositions(calls: dict, messages: list, *, accept_wait_timeout: bool) -> dict:
     requests, replies = defaultdict(list), defaultdict(list)
     for index, message in enumerate(messages):
         if message.get('role') == 'assistant':
@@ -55,9 +64,11 @@ def execution_witnesses(calls: dict, messages: list) -> dict:
             witnesses[key] = refs
             continue
         sid = args.get('session_id')
+        wait_timeout = (accept_wait_timeout and args.get('action')=='wait' and payload.get('status')=='timeout'
+                        and payload.get('process_running') is True)
         if (call['tool']!='process_manage' or args.get('action') not in ('poll','wait') or call.get('end_status')!='ok'
                 or not isinstance(sid,str) or len(session_owners[sid])!=1 or payload.get('error')
-                or payload.get('status') not in ('running','exited') or payload.get('session_id',sid)!=sid):
+                or (payload.get('status') not in ('running','exited') and not wait_timeout) or payload.get('session_id',sid)!=sid):
             continue
         owner, = session_owners[sid]
         if (calls[owner]['returned_ns'] <= call['dispatch_ns'] and calls[owner]['host']==call['host']

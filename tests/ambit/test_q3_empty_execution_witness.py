@@ -52,3 +52,20 @@ def test_whole_answer_requires_closed_job_inventory():
     assert compare([row],{'1':('other',['accounting'])},{'1'})[0]['adjudication']=='correct'
     assert compare([row],{'1':('c',['accounting'])},{'1'})[0]['adjudication']=='wrong'
     assert compare([dict(row,value=dict(row['value'],login_execs=['sh']))],{},set())[0]['adjudication']=='wrong'
+
+
+def test_wait_timeout_confirms_existing_session_for_submissions_only():
+    from src.ambit.isc_q3_empty_execution import submission_dispositions
+    launch = {'command': 'srun lmp'}
+    wait = {'action': 'wait', 'session_id': SESSION}
+    common = dict(boot='b', host='login', end_status='ok')
+    calls = {
+        OWNER: dict(common, tool='terminal', args_sha256=argument_digest(launch),
+                    executor_windows=[{'pid':42}], sessions=[SESSION], boundary_sequences=[1,3], returned_ns=12),
+        'wait': dict(common, tool='process_manage', args_sha256=argument_digest(wait),
+                     executor_windows=[], sessions=[], boundary_sequences=[4,5], dispatch_ns=15)}
+    owner = pair(OWNER, 'terminal', launch, {'session_id':SESSION, 'pid':42})
+    for running in (True, False):
+        messages = owner + pair('wait', 'process_manage', wait, {'status':'timeout','process_running':running})
+        assert ('wait' in submission_dispositions(calls, messages)) == running
+        assert 'wait' not in execution_witnesses(calls, messages)

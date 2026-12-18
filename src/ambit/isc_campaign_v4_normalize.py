@@ -178,8 +178,8 @@ def call_inventory(root: Path, manifest: dict, *, historical=False, operator_jou
     outcome = retained(root, manifest, "journal/hermes-outcome.json", {})
     messages = outcome.get("messages", [])
     if not historical:
-        from .isc_q3_empty_execution import execution_witnesses
-        for identifier, refs in execution_witnesses(calls, messages).items():
+        from .isc_q3_empty_execution import submission_dispositions
+        for identifier, refs in submission_dispositions(calls, messages).items():
             calls[identifier]["no_process_disposition"] = refs
     for index, message in enumerate(messages):
         content = message.get("content")
