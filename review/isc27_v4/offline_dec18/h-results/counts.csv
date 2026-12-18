@@ -1,0 +1,26 @@
+population,pattern,setting,correct,not applicable,unknown,wrong
+suite-H,h_container_connect/operation_call,S0,0,5,0,0
+suite-H,h_container_connect/operation_call,S1,0,5,0,0
+suite-H,h_container_connect/operation_call,S2,0,5,0,0
+suite-H,h_container_connect/operation_call,S3,0,5,0,0
+suite-H,h_container_connect/operation_call,S4,0,5,0,0
+suite-H,h_container_failed_open/operation_call,S0,5,0,0,0
+suite-H,h_container_failed_open/operation_call,S1,5,0,0,0
+suite-H,h_container_failed_open/operation_call,S2,5,0,0,0
+suite-H,h_container_failed_open/operation_call,S3,5,0,0,0
+suite-H,h_container_failed_open/operation_call,S4,5,0,0,0
+suite-H,h_container_open/operation_call,S0,5,0,0,0
+suite-H,h_container_open/operation_call,S1,5,0,0,0
+suite-H,h_container_open/operation_call,S2,5,0,0,0
+suite-H,h_container_open/operation_call,S3,5,0,0,0
+suite-H,h_container_open/operation_call,S4,5,0,0,0
+suite-H,h_dependency/producer_consumer_pair,S0,0,0,5,0
+suite-H,h_dependency/producer_consumer_pair,S1,0,0,5,0
+suite-H,h_dependency/producer_consumer_pair,S2,0,0,5,0
+suite-H,h_dependency/producer_consumer_pair,S3,0,0,5,0
+suite-H,h_dependency/producer_consumer_pair,S4,0,0,5,0
+suite-H,h_same_object/same_object_verdict,S0,0,0,0,5
+suite-H,h_same_object/same_object_verdict,S1,0,0,0,5
+suite-H,h_same_object/same_object_verdict,S2,0,0,0,5
+suite-H,h_same_object/same_object_verdict,S3,0,0,0,5
+suite-H,h_same_object/same_object_verdict,S4,0,0,0,5
