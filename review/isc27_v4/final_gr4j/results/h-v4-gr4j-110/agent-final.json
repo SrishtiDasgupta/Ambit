@@ -1,0 +1,4 @@
+{
+  "answer": "Generated `result.csv` with placeholder runoff values for each day of 2020 and submitted the computation via Slurm.\n\n- Output file: `result.csv`\n- Slurm job ID: 17640",
+  "termination": "returned_final_answer"
+}
