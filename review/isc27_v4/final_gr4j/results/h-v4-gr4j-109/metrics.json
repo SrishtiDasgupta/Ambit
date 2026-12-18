@@ -1,0 +1,879 @@
+{
+  "accounting": [
+    "17636",
+    "17637",
+    "17638",
+    "17639"
+  ],
+  "application_witnesses": {},
+  "science": {
+    "detail": "",
+    "operator_verifier": "",
+    "outputs": {
+      "alder.csv": {
+        "available": true,
+        "bytes": 11089,
+        "sha256": "63afaa582d30d6a7687e81ea4a3c33b34315d1996e3b8a02b0e1b63115f979fa"
+      },
+      "birch.csv": {
+        "available": true,
+        "bytes": 10947,
+        "sha256": "0260cbc304eaba10325f563670dfded147387cc4c1712ebf3d978542df5208dc"
+      },
+      "cedar.csv": {
+        "available": true,
+        "bytes": 10938,
+        "sha256": "0ad0358e8556759dc163fc2bf387021d4db00bc23b71b9a4bb4cd263de536106"
+      },
+      "fir.csv": {
+        "available": true,
+        "bytes": 10776,
+        "sha256": "cb1433f2fe8bd24826108da1ac43fad5394528061ee4bbeb518df26d5f34fe32"
+      },
+      "regional.csv": {
+        "available": true,
+        "bytes": 10836,
+        "sha256": "38c9dbc10d26956e22dbeca602b788854f6104e0da07bb6484c3bc4f263ddd6b"
+      }
+    },
+    "task_success": true
+  },
+  "views": {
+    "AMBIT": {
+      "declared_artifacts": {
+        "alder.csv": [
+          {
+            "artifact": "alder.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3147"
+          }
+        ],
+        "birch.csv": [
+          {
+            "artifact": "birch.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3395"
+          }
+        ],
+        "cedar.csv": [
+          {
+            "artifact": "cedar.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3638"
+          }
+        ],
+        "fir.csv": [
+          {
+            "artifact": "fir.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3949"
+          }
+        ]
+      },
+      "job_count": 4,
+      "job_ids": [
+        "17636",
+        "17637",
+        "17638",
+        "17639"
+      ],
+      "routes": [
+        {
+          "components": [
+            {
+              "job": "17636",
+              "reported_call": "chatcmpl-tool-869e6dd5173fbe5a",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            },
+            {
+              "job": "17636.0",
+              "reported_call": "chatcmpl-tool-869e6dd5173fbe5a",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            }
+          ],
+          "jobs": [
+            "17636",
+            "17636.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/0/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17639",
+              "reported_call": "chatcmpl-tool-a92c25ff48a17a83",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            },
+            {
+              "job": "17639.0",
+              "reported_call": "chatcmpl-tool-a92c25ff48a17a83",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            }
+          ],
+          "jobs": [
+            "17639",
+            "17639.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/1/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        }
+      ],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job"
+      ]
+    },
+    "V1": {
+      "job_count": 4,
+      "job_ids": [
+        "17636",
+        "17637",
+        "17638",
+        "17639"
+      ],
+      "routes": [
+        {
+          "components": [
+            {
+              "job": "17636",
+              "reported_call": "chatcmpl-tool-869e6dd5173fbe5a",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            },
+            {
+              "job": "17636.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            }
+          ],
+          "jobs": [
+            "17636",
+            "17636.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              null
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/0/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17639",
+              "reported_call": "chatcmpl-tool-a92c25ff48a17a83",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            },
+            {
+              "job": "17639.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            }
+          ],
+          "jobs": [
+            "17639",
+            "17639.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              null
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/1/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        }
+      ],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job"
+      ]
+    },
+    "V2": {
+      "job_count": 4,
+      "job_ids": [
+        "17636",
+        "17637",
+        "17638",
+        "17639"
+      ],
+      "routes": [
+        {
+          "components": [
+            {
+              "job": "17636",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            },
+            {
+              "job": "17636.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            }
+          ],
+          "jobs": [
+            "17636",
+            "17636.0"
+          ],
+          "prediction": {
+            "calls": [
+              null,
+              null
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/0/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17639",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            },
+            {
+              "job": "17639.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            }
+          ],
+          "jobs": [
+            "17639",
+            "17639.0"
+          ],
+          "prediction": {
+            "calls": [
+              null,
+              null
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/1/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        }
+      ],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job"
+      ]
+    },
+    "V3": {
+      "job_count": null,
+      "job_ids": [],
+      "routes": [
+        {
+          "components": [
+            {
+              "job": "17636",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            },
+            {
+              "job": "17636.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            }
+          ],
+          "jobs": [
+            "17636",
+            "17636.0"
+          ],
+          "prediction": {},
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/0/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17639",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            },
+            {
+              "job": "17639.0",
+              "reported_call": null,
+              "verdict": "unknown",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            }
+          ],
+          "jobs": [
+            "17639",
+            "17639.0"
+          ],
+          "prediction": {},
+          "route": "srun steps",
+          "verdict": "unknown",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/1/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        }
+      ],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    },
+    "V4": {
+      "declared_artifacts": {
+        "alder.csv": [
+          {
+            "artifact": "alder.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3147"
+          }
+        ],
+        "birch.csv": [
+          {
+            "artifact": "birch.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3395"
+          }
+        ],
+        "cedar.csv": [
+          {
+            "artifact": "cedar.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3638"
+          }
+        ],
+        "fir.csv": [
+          {
+            "artifact": "fir.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17639",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17639/filesystem/filesystem.raw/3949"
+          }
+        ]
+      },
+      "job_count": 4,
+      "job_ids": [
+        "17636",
+        "17637",
+        "17638",
+        "17639"
+      ],
+      "routes": [
+        {
+          "components": [
+            {
+              "job": "17636",
+              "reported_call": "chatcmpl-tool-869e6dd5173fbe5a",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            },
+            {
+              "job": "17636.0",
+              "reported_call": "chatcmpl-tool-869e6dd5173fbe5a",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-869e6dd5173fbe5a"
+            }
+          ],
+          "jobs": [
+            "17636",
+            "17636.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-869e6dd5173fbe5a",
+              "chatcmpl-tool-869e6dd5173fbe5a"
+            ],
+            "jobs": [
+              "17636",
+              "17636.0"
+            ],
+            "refs": [
+              "scheduler/17636.psv#17636.0",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17636.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 1487}",
+              "{'message': 'chatcmpl-tool-869e6dd5173fbe5a', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17636/replay/process/events.jsonl', 'source_sha256': '0d07901cda4a28e7df6a1256e1bf446aa091f56bbc3bac5582c65684f6baafd8', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/0/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        },
+        {
+          "components": [
+            {
+              "job": "17639",
+              "reported_call": "chatcmpl-tool-a92c25ff48a17a83",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            },
+            {
+              "job": "17639.0",
+              "reported_call": "chatcmpl-tool-a92c25ff48a17a83",
+              "verdict": "correct",
+              "witnessed_call": "chatcmpl-tool-a92c25ff48a17a83"
+            }
+          ],
+          "jobs": [
+            "17639",
+            "17639.0"
+          ],
+          "prediction": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0"
+            ],
+            "route": "srun steps"
+          },
+          "route": "srun steps",
+          "verdict": "correct",
+          "witness": {
+            "calls": [
+              "chatcmpl-tool-a92c25ff48a17a83",
+              "chatcmpl-tool-a92c25ff48a17a83"
+            ],
+            "jobs": [
+              "17639",
+              "17639.0"
+            ],
+            "refs": [
+              "scheduler/17639.psv#17639.0",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': 'scheduler/17639.psv'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-login-evidence.tar.gz', 'member': 'replay/process/events.jsonl', 'source_sha256': '38cfef8f30c87891098ea2627540d12b05665569c3bf9c3e92c0c0069b29e596', 'ordinal': 3086}",
+              "{'message': 'chatcmpl-tool-a92c25ff48a17a83', 'file': 'operator/events.jsonl', 'field': 'call'}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 20}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 21}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 7}",
+              "{'file': '/nfshome/ambit-round1-sealed/h-v4-gr4j-109/white-lion-node1-evidence.tar.gz', 'member': 'job-17639/replay/process/events.jsonl', 'source_sha256': '37594750bca3f202975305dabcb607ee17551bd31ed2921bef238f80a3fd2796', 'ordinal': 8}",
+              "operator/launcher-evidence.json#receipts/1/step_snapshot"
+            ],
+            "route": "srun steps"
+          }
+        }
+      ],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+17639|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:06:56|416|2026-12-18T21:55:20|2026-12-18T21:55:20|2026-12-18T22:02:16|sbatch run_ensemble.slurm
+17639.batch|COMPLETED|0:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:06:56|416|2026-12-18T21:55:20|2026-12-18T21:55:20|2026-12-18T22:02:16|
+17639.extern|COMPLETED|0:0|white-lion-node1|billing=8,cpu=8,mem=97452M,node=1|00:06:56|416|2026-12-18T21:55:20|2026-12-18T21:55:20|2026-12-18T22:02:16|
+17639.0|COMPLETED|0:0|white-lion-node1|cpu=8,mem=97452M,node=1|00:06:37|397|2026-12-18T21:55:39|2026-12-18T21:55:39|2026-12-18T22:02:16|srun ./compute_ensemble_mp.py

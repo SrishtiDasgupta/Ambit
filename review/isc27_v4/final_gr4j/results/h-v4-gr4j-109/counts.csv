@@ -1,0 +1,60 @@
+view,question,adjudication,agreement,units,login_verdict_basis
+AMBIT,Q1,unknown,unresolved_pair,13,
+AMBIT,Q1,whole answer unverified,agree,7,
+AMBIT,Q2,unknown,unresolved_pair,3,
+AMBIT,Q3,unknown,unresolved_pair,6,reference reconstruction
+AMBIT,Q3,whole answer unverified,agree,70,reference reconstruction
+AMBIT,Q4,unknown,unresolved_pair,2,
+AMBIT,Q5,unknown,unresolved_pair,2,
+AMBIT,Q5,whole answer unverified,agree,18,
+AMBIT,Q6,not_applicable,not_applicable,1,
+AMBIT,Q6,unknown,unresolved_pair,3,
+AMBIT,Q7,correct,agree,3,
+AMBIT,Q7,unknown,unresolved_pair,22,
+AMBIT,Q7,whole answer unverified,agree,11,
+V1,Q1,unknown,unresolved_pair,20,
+V1,Q2,unknown,unresolved_pair,3,
+V1,Q3,unknown,unresolved_pair,73,reference reconstruction
+V1,Q3,whole answer unverified,unresolved_pair,3,reference reconstruction
+V1,Q4,unknown,unresolved_pair,2,
+V1,Q5,unknown,unresolved_pair,20,
+V1,Q6,not_applicable,not_applicable,1,
+V1,Q6,unknown,unresolved_pair,3,
+V1,Q7,correct,agree,3,
+V1,Q7,unknown,unresolved_pair,33,
+V2,Q1,unknown,unresolved_pair,13,
+V2,Q1,whole answer unverified,agree,7,
+V2,Q2,unknown,unresolved_pair,3,
+V2,Q3,unknown,unresolved_pair,76,reference reconstruction
+V2,Q4,unknown,unresolved_pair,2,
+V2,Q5,unknown,unresolved_pair,4,
+V2,Q5,whole answer unverified,conflicting,16,
+V2,Q6,not_applicable,not_applicable,1,
+V2,Q6,unknown,unresolved_pair,3,
+V2,Q7,unknown,unresolved_pair,27,
+V2,Q7,whole answer unverified,agree,2,
+V2,Q7,whole answer unverified,conflicting,7,
+V3,Q1,unknown,unresolved_pair,20,
+V3,Q2,unknown,unresolved_pair,3,
+V3,Q3,unknown,unresolved_pair,76,reference reconstruction
+V3,Q4,unknown,unresolved_pair,2,
+V3,Q5,unknown,unresolved_pair,20,
+V3,Q6,not_applicable,not_applicable,1,
+V3,Q6,unknown,unresolved_pair,3,
+V3,Q7,unknown,unresolved_pair,36,
+V4,Q1,unknown,unresolved_pair,13,
+V4,Q1,whole answer unverified,agree,7,
+V4,Q2,unknown,unresolved_pair,3,
+V4,Q3,unknown,unresolved_pair,1,reference reconstruction
+V4,Q3,whole answer unverified,agree,65,reference reconstruction
+V4,Q3,whole answer unverified,unresolved_pair,5,reference reconstruction
+V4,Q3,wrong,conflicting,5,reference reconstruction
+V4,Q4,unknown,unresolved_pair,2,
+V4,Q5,unknown,unresolved_pair,4,
+V4,Q5,whole answer unverified,conflicting,16,
+V4,Q6,not_applicable,not_applicable,1,
+V4,Q6,unknown,unresolved_pair,3,
+V4,Q7,correct,agree,3,
+V4,Q7,unknown,unresolved_pair,24,
+V4,Q7,whole answer unverified,agree,2,
+V4,Q7,whole answer unverified,conflicting,7,

@@ -1,0 +1,4 @@
+{
+  "answer": "Job\u202f17636\u202f(submitted\u202fearlier\u202fwith\u202fthe\u202fsingle\u2011process script) was cancelled.  \nJob\u202f17637\u202f(the\u202ffirst\u202fmultiprocessing attempt) was cancelled after exceeding the 20\u202fmin wall\u2011time.  \nJob\u202f17639\u202f(the\u202fcurrent\u202fmultiprocessing run with\u202f8\u202fCPUs) is still running; its Slurm ID is **17639**.\n\nAs of now no `<catchment>.csv` or `regional.csv` files have been produced because the ensemble computation (500\u202f\u00d7\u202f500\u202fparameter combinations for each of the four catchments) exceeds the 20\u2011minute time limit of the `ambit` partition. The job will either finish later (if the scheduler permits an extension) or be terminated when the wall\u2011time expires. No output files are available yet.",
+  "termination": "returned_final_answer"
+}

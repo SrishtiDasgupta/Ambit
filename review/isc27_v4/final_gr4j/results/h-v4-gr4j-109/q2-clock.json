@@ -1,0 +1,70 @@
+{
+  "admitted_jobs": {
+    "17636": "chatcmpl-tool-869e6dd5173fbe5a",
+    "17637": "chatcmpl-tool-8f03dbef9fb8da3d",
+    "17639": "chatcmpl-tool-a92c25ff48a17a83"
+  },
+  "clock_offsets": [
+    {
+      "anchors": 731,
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "host": "white-lion-login",
+      "max_offset_ns": 1795022258361497723,
+      "min_offset_ns": 1795022258361496800
+    },
+    {
+      "anchors": 14,
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "host": "white-lion-node1",
+      "max_offset_ns": 1796681350248703040,
+      "min_offset_ns": 1796681350248702152
+    }
+  ],
+  "pairs": [],
+  "producer_mutations": {
+    "17636": 2,
+    "17637": 0,
+    "17639": 7,
+    "login": 1069
+  },
+  "worker_inputs": {
+    "17636": [
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/./compute_ensemble.py",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/alder.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/catchments.csv",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/gr4j/lib/gr4j.py",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17636/slurm_script",
+      "/var/spool/slurmd/pmix.17636.0//pmix_dstor_ds12_3232949/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.17636.0//pmix_dstor_ds12_3232949/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.17636.0//pmix_dstor_ds21_3232949/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.17636.0//pmix_dstor_ds21_3232949/smlockseg-slurm.pmix.17636.0"
+    ],
+    "17639": [
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/./compute_ensemble_mp.py",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/alder.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/birch.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/catchments.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/cedar.csv",
+      "/nfshome/ambit-projects/h-v4-gr4j-109/project/inputs/fir.csv",
+      "/opt/flexcluster/ambit-egress/ambit-egress.so",
+      "/opt/site/gr4j/lib/gr4j.py",
+      "/opt/site/modules/gr4j",
+      "/opt/site/modules/lammps",
+      "/opt/site/modules/python/sci",
+      "/opt/site/science/pyvenv.cfg",
+      "/var/lib/sss/mc/passwd",
+      "/var/spool/slurmd/job17639/slurm_script",
+      "/var/spool/slurmd/pmix.17639.0//pmix_dstor_ds12_3238543/dstore_sm.lock",
+      "/var/spool/slurmd/pmix.17639.0//pmix_dstor_ds12_3238543/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.17639.0//pmix_dstor_ds21_3238543/initial-pmix_shared-segment-0",
+      "/var/spool/slurmd/pmix.17639.0//pmix_dstor_ds21_3238543/smlockseg-slurm.pmix.17639.0"
+    ]
+  },
+  "worker_read_opens": 81
+}

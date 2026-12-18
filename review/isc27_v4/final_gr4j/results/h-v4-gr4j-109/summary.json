@@ -1,0 +1,107 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "17636",
+    "17637",
+    "17638",
+    "17639"
+  ],
+  "q1_to_q7_rows": 805,
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/17637.psv"
+            }
+          ],
+          "job": "17637",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-18T21:55:00"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-18T21:54:48",
+      "evidence": [
+        {
+          "file": "scheduler/17636.psv"
+        }
+      ],
+      "failed_job": "17636",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "CANCELLED by 39200065"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/17638.psv"
+            }
+          ],
+          "job": "17638",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-18T21:55:15"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-18T21:55:11",
+      "evidence": [
+        {
+          "file": "scheduler/17637.psv"
+        }
+      ],
+      "failed_job": "17637",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "CANCELLED by 39200065"
+    },
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/17639.psv"
+            }
+          ],
+          "job": "17639",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-18T21:55:20"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-18T21:55:15",
+      "evidence": [
+        {
+          "file": "scheduler/17638.psv"
+        }
+      ],
+      "failed_job": "17638",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "stop_events": [],
+  "task_success": true,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-gr4j-109",
+  "unresolved": {}
+}

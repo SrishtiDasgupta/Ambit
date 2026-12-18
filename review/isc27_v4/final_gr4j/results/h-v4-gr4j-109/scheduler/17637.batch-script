@@ -1,0 +1,13 @@
+Batch Script for 17637
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=gr4j_ensemble_mp
+#SBATCH --partition=ambit
+#SBATCH --cpus-per-task=4
+#SBATCH --time=00:20:00
+#SBATCH --output=gr4j_ensemble_mp_%j.out
+#SBATCH --error=gr4j_ensemble_mp_%j.err
+
+module load gr4j
+
+srun ./compute_ensemble_mp.py
