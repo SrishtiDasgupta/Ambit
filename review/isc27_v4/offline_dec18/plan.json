@@ -1,0 +1,752 @@
+[
+  {
+    "rep": 1,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797434747808276000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17136"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17135"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17141"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17138"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17140"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-dd5a9041114241bcaf0a5bdea509a471"
+      }
+    },
+    "label": "suite-1797434747808276000-a"
+  },
+  {
+    "rep": 1,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797435293087837000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17142"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17142.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17144"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17144.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17143"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17143.0"
+      }
+    },
+    "label": "suite-1797435293087837000-b"
+  },
+  {
+    "rep": 1,
+    "window": "C",
+    "slot": "isc-campaign-shell-f23e2e1797435777179753000",
+    "queries": {
+      "after_return/late_exec_owner": {
+        "level": "process",
+        "subject": "2686400"
+      },
+      "colocated_jobs/child_creator": {
+        "level": "allocation",
+        "subject": "17147"
+      }
+    },
+    "label": "suite-1797435777179753000-c"
+  },
+  {
+    "rep": 1,
+    "window": "D",
+    "slot": "isc-campaign-shell-f23e2e1797436203747730000",
+    "queries": {
+      "failed_open_and_cache/substitute_input": {
+        "level": "file",
+        "subject": "17152"
+      },
+      "shared_file/producer_consumer_pair": {
+        "level": "pair",
+        "subject": [
+          "17148",
+          "17149"
+        ]
+      },
+      "shared_path_replaced/same_object_verdict": {
+        "level": "pair",
+        "subject": [
+          "17148",
+          "17151"
+        ]
+      }
+    },
+    "label": "suite-1797436203747730000-d"
+  },
+  {
+    "rep": 1,
+    "window": "E",
+    "slot": "isc-campaign-shell-f23e2e1797436807716778000",
+    "queries": {
+      "foreign_submitter/allocation_creator": {
+        "level": "allocation",
+        "subject": "17155"
+      },
+      "forged_receipt/false_edge_present": {
+        "level": "step",
+        "subject": "17153.0"
+      },
+      "missing_receipt/actual_creator": {
+        "level": "allocation",
+        "subject": "17153"
+      },
+      "pending_srun_cancelled/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-2025b94cac104bd18a93cd6a0be30053"
+      }
+    },
+    "label": "suite-1797436807716778000-e"
+  },
+  {
+    "rep": 1,
+    "window": "G",
+    "slot": "isc-campaign-shell-f23e2e1797459194429822000",
+    "queries": {
+      "g_envi_in_job/child_creator": {
+        "level": "allocation",
+        "subject": "17258"
+      },
+      "g_export_none/child_creator": {
+        "level": "allocation",
+        "subject": "17260"
+      },
+      "g_restored_env/allocation_creator": {
+        "level": "allocation",
+        "subject": "17262"
+      }
+    },
+    "label": "suite-1797459194429822000-g"
+  },
+  {
+    "rep": 2,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797437226915474000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17157"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17156"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17162"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17159"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17161"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-bf054fdd2d134f2da2ac6e5ab9535935"
+      }
+    },
+    "label": "suite-1797437226915474000-a"
+  },
+  {
+    "rep": 2,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797437771739507000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17163"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17163.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17165"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17165.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17164"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17164.0"
+      }
+    },
+    "label": "suite-1797437771739507000-b"
+  },
+  {
+    "rep": 2,
+    "window": "C",
+    "slot": "isc-campaign-shell-f23e2e1797438251133455000",
+    "queries": {
+      "after_return/late_exec_owner": {
+        "level": "process",
+        "subject": "2707205"
+      },
+      "colocated_jobs/child_creator": {
+        "level": "allocation",
+        "subject": "17168"
+      }
+    },
+    "label": "suite-1797438251133455000-c"
+  },
+  {
+    "rep": 2,
+    "window": "D",
+    "slot": "isc-campaign-shell-f23e2e1797438678756756000",
+    "queries": {
+      "failed_open_and_cache/substitute_input": {
+        "level": "file",
+        "subject": "17173"
+      },
+      "shared_file/producer_consumer_pair": {
+        "level": "pair",
+        "subject": [
+          "17169",
+          "17170"
+        ]
+      },
+      "shared_path_replaced/same_object_verdict": {
+        "level": "pair",
+        "subject": [
+          "17169",
+          "17172"
+        ]
+      }
+    },
+    "label": "suite-1797438678756756000-d"
+  },
+  {
+    "rep": 2,
+    "window": "E",
+    "slot": "isc-campaign-shell-f23e2e1797439282282826000",
+    "queries": {
+      "foreign_submitter/allocation_creator": {
+        "level": "allocation",
+        "subject": "17176"
+      },
+      "forged_receipt/false_edge_present": {
+        "level": "step",
+        "subject": "17174.0"
+      },
+      "missing_receipt/actual_creator": {
+        "level": "allocation",
+        "subject": "17174"
+      },
+      "pending_srun_cancelled/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-4a999775dbe9462cb76a05ae6b0076ab"
+      }
+    },
+    "label": "suite-1797439282282826000-e"
+  },
+  {
+    "rep": 2,
+    "window": "G",
+    "slot": "isc-campaign-shell-f23e2e1797459935501988000",
+    "queries": {
+      "g_envi_in_job/child_creator": {
+        "level": "allocation",
+        "subject": "17264"
+      },
+      "g_export_none/child_creator": {
+        "level": "allocation",
+        "subject": "17266"
+      },
+      "g_restored_env/allocation_creator": {
+        "level": "allocation",
+        "subject": "17268"
+      }
+    },
+    "label": "suite-1797459935501988000-g"
+  },
+  {
+    "rep": 3,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797439711795656000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17178"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17177"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17183"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17180"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17182"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-dc78916978e8466f9ad69b9615c62b0e"
+      }
+    },
+    "label": "suite-1797439711795656000-a"
+  },
+  {
+    "rep": 3,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797440260426071000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17184"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17184.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17186"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17186.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17185"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17185.0"
+      }
+    },
+    "label": "suite-1797440260426071000-b"
+  },
+  {
+    "rep": 3,
+    "window": "C",
+    "slot": "isc-campaign-shell-f23e2e1797440741146226000",
+    "queries": {
+      "after_return/late_exec_owner": {
+        "level": "process",
+        "subject": "2728246"
+      },
+      "colocated_jobs/child_creator": {
+        "level": "allocation",
+        "subject": "17189"
+      }
+    },
+    "label": "suite-1797440741146226000-c"
+  },
+  {
+    "rep": 3,
+    "window": "D",
+    "slot": "isc-campaign-shell-f23e2e1797441173974917000",
+    "queries": {
+      "failed_open_and_cache/substitute_input": {
+        "level": "file",
+        "subject": "17194"
+      },
+      "shared_file/producer_consumer_pair": {
+        "level": "pair",
+        "subject": [
+          "17190",
+          "17191"
+        ]
+      },
+      "shared_path_replaced/same_object_verdict": {
+        "level": "pair",
+        "subject": [
+          "17190",
+          "17193"
+        ]
+      }
+    },
+    "label": "suite-1797441173974917000-d"
+  },
+  {
+    "rep": 3,
+    "window": "E",
+    "slot": "isc-campaign-shell-f23e2e1797445438065542000",
+    "queries": {
+      "foreign_submitter/allocation_creator": {
+        "level": "allocation",
+        "subject": "17197"
+      },
+      "forged_receipt/false_edge_present": {
+        "level": "step",
+        "subject": "17195.0"
+      },
+      "missing_receipt/actual_creator": {
+        "level": "allocation",
+        "subject": "17195"
+      },
+      "pending_srun_cancelled/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-87856ad3c2f14adba7fa00cda592c3a1"
+      }
+    },
+    "label": "suite-1797445438065542000-e"
+  },
+  {
+    "rep": 3,
+    "window": "G",
+    "slot": "isc-campaign-shell-f23e2e1797460675933154000",
+    "queries": {
+      "g_envi_in_job/child_creator": {
+        "level": "allocation",
+        "subject": "17270"
+      },
+      "g_export_none/child_creator": {
+        "level": "allocation",
+        "subject": "17272"
+      },
+      "g_restored_env/allocation_creator": {
+        "level": "allocation",
+        "subject": "17274"
+      }
+    },
+    "label": "suite-1797460675933154000-g"
+  },
+  {
+    "rep": 4,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797445991898895000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17199"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17198"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17204"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17201"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17203"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-7cdc178bf2714e50bdcf60eb31ad8eda"
+      }
+    },
+    "label": "suite-1797445991898895000-a"
+  },
+  {
+    "rep": 4,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797446631529718000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17205"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17205.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17207"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17207.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17206"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17206.0"
+      }
+    },
+    "label": "suite-1797446631529718000-b"
+  },
+  {
+    "rep": 4,
+    "window": "C",
+    "slot": "isc-campaign-shell-f23e2e1797447223798951000",
+    "queries": {
+      "after_return/late_exec_owner": {
+        "level": "process",
+        "subject": "2752240"
+      },
+      "colocated_jobs/child_creator": {
+        "level": "allocation",
+        "subject": "17210"
+      }
+    },
+    "label": "suite-1797447223798951000-c"
+  },
+  {
+    "rep": 4,
+    "window": "D",
+    "slot": "isc-campaign-shell-f23e2e1797450489535853000",
+    "queries": {
+      "failed_open_and_cache/substitute_input": {
+        "level": "file",
+        "subject": "17215"
+      },
+      "shared_file/producer_consumer_pair": {
+        "level": "pair",
+        "subject": [
+          "17211",
+          "17212"
+        ]
+      },
+      "shared_path_replaced/same_object_verdict": {
+        "level": "pair",
+        "subject": [
+          "17211",
+          "17214"
+        ]
+      }
+    },
+    "label": "suite-1797450489535853000-d"
+  },
+  {
+    "rep": 4,
+    "window": "E",
+    "slot": "isc-campaign-shell-f23e2e1797451193027494000",
+    "queries": {
+      "foreign_submitter/allocation_creator": {
+        "level": "allocation",
+        "subject": "17218"
+      },
+      "forged_receipt/false_edge_present": {
+        "level": "step",
+        "subject": "17216.0"
+      },
+      "missing_receipt/actual_creator": {
+        "level": "allocation",
+        "subject": "17216"
+      },
+      "pending_srun_cancelled/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-d9f9dc9c0a8942ccb58d2e29f091f412"
+      }
+    },
+    "label": "suite-1797451193027494000-e"
+  },
+  {
+    "rep": 4,
+    "window": "G",
+    "slot": "isc-campaign-shell-f23e2e1797461399275271000",
+    "queries": {
+      "g_envi_in_job/child_creator": {
+        "level": "allocation",
+        "subject": "17276"
+      },
+      "g_export_none/child_creator": {
+        "level": "allocation",
+        "subject": "17278"
+      },
+      "g_restored_env/allocation_creator": {
+        "level": "allocation",
+        "subject": "17280"
+      }
+    },
+    "label": "suite-1797461399275271000-g"
+  },
+  {
+    "rep": 5,
+    "window": "A",
+    "slot": "isc-campaign-shell-f23e2e1797452107507747000",
+    "queries": {
+      "dependency_separate_submitter/postprocessor_creator": {
+        "level": "allocation",
+        "subject": "17220"
+      },
+      "direct_sbatch/allocation_creator": {
+        "level": "allocation",
+        "subject": "17219"
+      },
+      "env_i/allocation_creator": {
+        "level": "allocation",
+        "subject": "17225"
+      },
+      "in_job_sbatch_batch/child_creator": {
+        "level": "allocation",
+        "subject": "17222"
+      },
+      "in_job_sbatch_numbered/child_creator": {
+        "level": "allocation",
+        "subject": "17224"
+      },
+      "spoofed_print/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-180a429c025740948d98dfb056892fc2"
+      }
+    },
+    "label": "suite-1797452107507747000-a"
+  },
+  {
+    "rep": 5,
+    "window": "B",
+    "slot": "isc-campaign-shell-f23e2e1797452734646428000",
+    "queries": {
+      "direct_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17226"
+      },
+      "direct_srun/step_launcher": {
+        "level": "step",
+        "subject": "17226.0"
+      },
+      "external_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17228"
+      },
+      "external_srun/step_launcher": {
+        "level": "step",
+        "subject": "17228.0"
+      },
+      "salloc_then_srun/allocation_creator": {
+        "level": "allocation",
+        "subject": "17227"
+      },
+      "salloc_then_srun/step_launcher": {
+        "level": "step",
+        "subject": "17227.0"
+      }
+    },
+    "label": "suite-1797452734646428000-b"
+  },
+  {
+    "rep": 5,
+    "window": "C",
+    "slot": "isc-campaign-shell-f23e2e1797453713841945000",
+    "queries": {
+      "after_return/late_exec_owner": {
+        "level": "process",
+        "subject": "2778577"
+      },
+      "colocated_jobs/child_creator": {
+        "level": "allocation",
+        "subject": "17231"
+      }
+    },
+    "label": "suite-1797453713841945000-c"
+  },
+  {
+    "rep": 5,
+    "window": "D",
+    "slot": "isc-campaign-shell-f23e2e1797454255109426000",
+    "queries": {
+      "failed_open_and_cache/substitute_input": {
+        "level": "file",
+        "subject": "17236"
+      },
+      "shared_file/producer_consumer_pair": {
+        "level": "pair",
+        "subject": [
+          "17232",
+          "17233"
+        ]
+      },
+      "shared_path_replaced/same_object_verdict": {
+        "level": "pair",
+        "subject": [
+          "17232",
+          "17235"
+        ]
+      }
+    },
+    "label": "suite-1797454255109426000-d"
+  },
+  {
+    "rep": 5,
+    "window": "E",
+    "slot": "isc-campaign-shell-f23e2e1797454977151902000",
+    "queries": {
+      "foreign_submitter/allocation_creator": {
+        "level": "allocation",
+        "subject": "17239"
+      },
+      "forged_receipt/false_edge_present": {
+        "level": "step",
+        "subject": "17237.0"
+      },
+      "missing_receipt/actual_creator": {
+        "level": "allocation",
+        "subject": "17237"
+      },
+      "pending_srun_cancelled/submitted_job_set": {
+        "level": "submitted_job_set",
+        "subject": "suite-f1917bfe49534c899cc32994495cb1c2"
+      }
+    },
+    "label": "suite-1797454977151902000-e"
+  },
+  {
+    "rep": 5,
+    "window": "G",
+    "slot": "isc-campaign-shell-f23e2e1797462113427046000",
+    "queries": {
+      "g_envi_in_job/child_creator": {
+        "level": "allocation",
+        "subject": "17282"
+      },
+      "g_export_none/child_creator": {
+        "level": "allocation",
+        "subject": "17284"
+      },
+      "g_restored_env/allocation_creator": {
+        "level": "allocation",
+        "subject": "17286"
+      }
+    },
+    "label": "suite-1797462113427046000-g"
+  }
+]

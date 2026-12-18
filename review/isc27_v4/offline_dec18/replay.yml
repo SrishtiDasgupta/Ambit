@@ -1,0 +1,32 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    analysis: /var/lib/ambit-offline-dec18-v1
+    suite: "{{ playbook_dir }}/../delegation_suite/final"
+  tasks:
+    - file: {path: "{{ analysis }}", state: directory, mode: '0700'}
+    - copy:
+        src: "{{ item }}"
+        dest: "{{ analysis }}/{{ item | basename }}"
+        mode: '0400'
+      loop:
+        - "{{ playbook_dir }}/masked_reader.py"
+        - "{{ playbook_dir }}/plan.json"
+        - "{{ suite }}/submitline-pins.json"
+        - "{{ suite }}/export_unit.py"
+        - "{{ suite }}/view_adapter.py"
+        - "{{ suite }}/suite.py"
+        - "{{ suite }}/baseline_fairness.py"
+    - name: Replay sealed populations with process-local evidence masks
+      command:
+        argv: [nice, -n, '10', /usr/bin/python3.10, -B, "{{ analysis }}/masked_reader.py"]
+    - archive:
+        path: "{{ analysis }}/outputs"
+        dest: "{{ analysis }}/outputs.tgz"
+        format: gz
+        mode: '0400'
+    - fetch:
+        src: "{{ analysis }}/outputs.tgz"
+        dest: "{{ playbook_dir }}/../../../temp/offline-dec18/outputs.tgz"
+        flat: true

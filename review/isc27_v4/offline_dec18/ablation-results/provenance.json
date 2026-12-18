@@ -1,0 +1,13 @@
+{
+  "input_bundle_sha256": "5588bd8edcdbdd702bf451afd94a0d25e4952db05d08cb49953ae1871f5791ed",
+  "projection_bundle_sha256": "d89e8e99fc9dbf45adb50cc22c432a9742c1b7c39a553706306b2160c2a069b2",
+  "measured_windows": 30,
+  "conditions_including_intact": 10,
+  "rows": 1200,
+  "intact_units": 120,
+  "files": {
+    "masked_reader.py": "56c49cbbf8297191ed73bbd2b872169d025734aab1e209867273b4d85ca5b8dc",
+    "plan.json": "be7e9f8f9a42a4b8f547e54e6d3aa0154476aebce903fe2a9fe412c01594fd15",
+    "submitline-pins.json": "d59461078eb2e371b9fcebd51946f429dd478d0867dc0ee89ac073e5fb3549a6"
+  }
+}
