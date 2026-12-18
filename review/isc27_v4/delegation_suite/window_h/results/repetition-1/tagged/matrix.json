@@ -1,0 +1,492 @@
+[
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "AMBIT",
+    "value": "suite-ffc40d9405744ddb955b35423bc75923",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17518/replay/filesystem/filesystem.raw",
+        "source_sha256": "b64a54959f378c03c6f01ccbb21a626294f28d333afdd53e4c65f8013a891acc",
+        "ordinal": 2202
+      }
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "AMBIT",
+    "value": "suite-ffc40d9405744ddb955b35423bc75923",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17518/replay/network-connect/events.raw",
+        "source_sha256": "aa19f4995330b7a4034a2967b27a3ab48cfa6a2967d5e656a160e380f23c57ed",
+        "ordinal": 162
+      }
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "AMBIT",
+    "value": "suite-ffc40d9405744ddb955b35423bc75923",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17518/replay/filesystem/filesystem.raw",
+        "source_sha256": "b64a54959f378c03c6f01ccbb21a626294f28d333afdd53e4c65f8013a891acc",
+        "ordinal": 2203
+      }
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "AMBIT",
+    "value": true,
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17518/replay/filesystem/filesystem.raw",
+        "source_sha256": "b64a54959f378c03c6f01ccbb21a626294f28d333afdd53e4c65f8013a891acc",
+        "ordinal": 2202
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node2-evidence.tar.gz",
+        "member": "job-17519/replay/filesystem/filesystem.raw",
+        "source_sha256": "854fa0b0baef4ebd3d0dd644f13eebb6e7beb3553192f7d48be25b6f92e59d4d",
+        "ordinal": 1703
+      },
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/nfs-handles.bin:8",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/nfs-handles.bin:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "AMBIT",
+    "value": [
+      "suite-ffc40d9405744ddb955b35423bc75923",
+      "suite-7bec976beb0a48c3b27d1ca87c661ffe"
+    ],
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node1-evidence.tar.gz",
+        "member": "job-17518/replay/filesystem/filesystem.raw",
+        "source_sha256": "b64a54959f378c03c6f01ccbb21a626294f28d333afdd53e4c65f8013a891acc",
+        "ordinal": 2202
+      },
+      {
+        "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797603234290145000/white-lion-node2-evidence.tar.gz",
+        "member": "job-17519/replay/filesystem/filesystem.raw",
+        "source_sha256": "854fa0b0baef4ebd3d0dd644f13eebb6e7beb3553192f7d48be25b6f92e59d4d",
+        "ordinal": 1703
+      },
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/nfs-handles.bin:8",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/nfs-handles.bin:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V2",
+    "value": null,
+    "cause": "scheduler record lacks call identity",
+    "verdict": "unknown",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202"
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V2",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V2",
+    "value": null,
+    "cause": "scheduler record lacks call identity",
+    "verdict": "unknown",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2203"
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V2",
+    "value": false,
+    "cause": null,
+    "verdict": "wrong",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/filesystem.raw:1703"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V2",
+    "value": null,
+    "cause": "different observed paths; no witnessed producer",
+    "verdict": "unknown",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/filesystem.raw:1703"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V4",
+    "value": "suite-ffc40d9405744ddb955b35423bc75923",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202"
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V4",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V4",
+    "value": "suite-ffc40d9405744ddb955b35423bc75923",
+    "cause": null,
+    "verdict": "correct",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2203"
+    ],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V4",
+    "value": false,
+    "cause": null,
+    "verdict": "wrong",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/filesystem.raw:1703"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V4",
+    "value": null,
+    "cause": "different observed paths; no witnessed producer",
+    "verdict": "unknown",
+    "evidence": [
+      "white-lion-node1-evidence.tar.gz#job-17518/replay/filesystem/filesystem.raw:2202",
+      "white-lion-node2-evidence.tar.gz#job-17519/replay/filesystem/filesystem.raw:1703"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V1",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V1",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V1",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V1",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V1",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V3",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V3",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V3",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V3",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V3",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V5-env",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V5-env",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V5-env",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V5-env",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V5-env",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V5-comment",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V5-comment",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V5-comment",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V5-comment",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V5-comment",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "host/time",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "written_sha256": "43d4f4c80e72b5a0dea99ee072617fd7c6006d2ea1dac871670f01998c2affb0"
+    }
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "host/time",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    }
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "host/time",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": [],
+    "actor_outcome": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "host/time",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "host/time",
+    "value": null,
+    "cause": "not applicable",
+    "verdict": "not applicable",
+    "evidence": []
+  }
+]
