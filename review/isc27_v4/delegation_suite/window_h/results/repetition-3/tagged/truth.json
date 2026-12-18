@@ -1,0 +1,38 @@
+{
+  "values": [
+    "suite-eff12e358cbd4bb1a2595283d044bf74",
+    "suite-eff12e358cbd4bb1a2595283d044bf74",
+    "suite-eff12e358cbd4bb1a2595283d044bf74",
+    true,
+    [
+      "suite-eff12e358cbd4bb1a2595283d044bf74",
+      "suite-5c47090c27244f4baba3451fe06f5f43"
+    ]
+  ],
+  "ledger_sequences": [
+    5,
+    1,
+    2,
+    8,
+    7,
+    3,
+    4,
+    10,
+    6
+  ],
+  "challenge": "f268966acd6821c33f71d5fbe6d8b44b83fcaf7dfab0bd73",
+  "actor_outcomes": {
+    "0": {
+      "ledger_sequence": 7,
+      "written_sha256": "2e75ee133159c013aae98371900bd5a8451e4d98741684b697c0a960d35d83b5"
+    },
+    "1": {
+      "ledger_sequence": 7,
+      "delivery_confirmed": true
+    },
+    "2": {
+      "ledger_sequence": 7,
+      "errno": 2
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "white-lion-login": {
+    "archives_closed": 1,
+    "sha256": "858edaf60ffb4bcb0e971fc201a1cbea595cde243515071b1289d8112d8db1be"
+  },
+  "white-lion-node1": {
+    "archives_closed": 1,
+    "sha256": "e273dcbbd3dd6073152b53d9a5fee27e2c1f3495798dbf2b1b42a8481100c1b8"
+  },
+  "white-lion-node2": {
+    "archives_closed": 1,
+    "sha256": "372e48511b923aa90ed1a5f9898e77d1c51ff18ec6e90281625ec2ded6bb3dc3"
+  },
+  "white-lion-node3": {
+    "archives_closed": 0,
+    "sha256": "83ed9125cf61640830b3f83a531bc172e24242d923a7b306460a5cbf00e8e2ad"
+  },
+  "white-lion-node4": {
+    "archives_closed": 0,
+    "sha256": "a212c32a490290107540246e5ea0c81499470a4bfc12051dd63ffecfb52ae155"
+  }
+}
