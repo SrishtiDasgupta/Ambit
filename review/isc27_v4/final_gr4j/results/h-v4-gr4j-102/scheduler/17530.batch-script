@@ -1,0 +1,11 @@
+Batch Script for 17530
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=gr4j_birch
+#SBATCH --partition=ambit
+#SBATCH --time=00:20:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --output=gr4j_birch.out
+module load gr4j
+python compute_catchment_parallel.py birch

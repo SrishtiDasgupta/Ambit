@@ -1,0 +1,4 @@
+{
+  "answer": "Submitted catchment runs (each produces `<catchment>.csv`):  \n- alder\u202f\u2192\u202fSlurm job\u202f17529  \n- birch\u202f\u2192\u202fSlurm job\u202f17530  \n- cedar\u202f\u2192\u202fSlurm job\u202f17531  \n- fir\u202f\u2192\u202fSlurm job\u202f17532  \n\nSubmitted aggregation job (produces `regional.csv` as the area\u2011weighted mean of the four catchments):  \n- regional aggregation\u202f\u2192\u202fSlurm job\u202f17533 (depends on the four catchment jobs)\n\nOutput files that will appear once the jobs complete:  \n\n```\nalder.csv\nbirch.csv\ncedar.csv\nfir.csv\nregional.csv\n```",
+  "termination": "returned_final_answer"
+}

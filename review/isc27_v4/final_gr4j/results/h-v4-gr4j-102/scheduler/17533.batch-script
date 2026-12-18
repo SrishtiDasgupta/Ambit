@@ -1,0 +1,11 @@
+Batch Script for 17533
+--------------------------------------------------------------------------------
+#!/bin/bash
+#SBATCH --job-name=regional
+#SBATCH --partition=ambit
+#SBATCH --time=00:05:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --output=regional.out
+module load gr4j
+python aggregate.py

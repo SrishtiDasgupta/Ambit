@@ -1,0 +1,41 @@
+mechanism,component,view,denominator,correct,wrong,unknown,no witness,not applicable
+other,failed step states and exits,AMBIT,5,5,0,0,0,0
+other,failed step states and exits,V1,5,0,0,5,0,0
+other,failed step states and exits,V2,5,5,0,0,0,0
+other,failed step states and exits,V3,5,0,0,5,0,0
+other,failed step states and exits,V4,5,5,0,0,0,0
+other,input content version,AMBIT,25,9,0,0,16,0
+other,input content version,V1,25,0,0,9,16,0
+other,input content version,V2,25,0,0,9,16,0
+other,input content version,V3,25,0,0,9,16,0
+other,input content version,V4,25,9,0,0,16,0
+other,job submitting call,AMBIT,5,1,0,0,4,0
+other,job submitting call,V1,5,1,0,0,4,0
+other,job submitting call,V2,5,0,0,1,4,0
+other,job submitting call,V3,5,0,0,1,4,0
+other,job submitting call,V4,5,1,0,0,4,0
+other,login executions,AMBIT,37,37,0,0,0,0
+other,login executions,V1,37,0,0,37,0,0
+other,login executions,V2,37,0,0,37,0,0
+other,login executions,V3,37,0,0,37,0,0
+other,login executions,V4,37,37,0,0,0,0
+other,membership of submitted job 17533,AMBIT,1,1,0,0,0,0
+other,membership of submitted job 17533,V1,1,1,0,0,0,0
+other,membership of submitted job 17533,V2,1,0,0,1,0,0
+other,membership of submitted job 17533,V3,1,0,0,1,0,0
+other,membership of submitted job 17533,V4,1,1,0,0,0,0
+other,physical input identity,AMBIT,25,0,0,0,25,0
+other,physical input identity,V1,25,0,0,0,25,0
+other,physical input identity,V2,25,0,0,0,25,0
+other,physical input identity,V3,25,0,0,0,25,0
+other,physical input identity,V4,25,0,0,0,25,0
+other,submitted job set,AMBIT,43,0,0,0,43,0
+other,submitted job set,V1,43,0,0,0,43,0
+other,submitted job set,V2,43,0,0,0,43,0
+other,submitted job set,V3,43,0,0,0,43,0
+other,submitted job set,V4,43,0,0,0,43,0
+post-return execution,login executions,AMBIT,6,6,0,0,0,0
+post-return execution,login executions,V1,6,0,0,6,0,0
+post-return execution,login executions,V2,6,0,0,6,0,0
+post-return execution,login executions,V3,6,0,0,6,0,0
+post-return execution,login executions,V4,6,0,6,0,0,0

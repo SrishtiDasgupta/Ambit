@@ -1,0 +1,3 @@
+17533|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-18T17:24:14|2026-12-18T17:26:30|2026-12-18T17:26:52|sbatch --dependency=afterok:17529:17530:17531:17532 aggregate.slurm
+17533.batch|COMPLETED|0:0|white-lion-node1|cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-18T17:26:30|2026-12-18T17:26:30|2026-12-18T17:26:52|
+17533.extern|COMPLETED|0:0|white-lion-node1|billing=1,cpu=1,mem=97452M,node=1|00:00:22|22|2026-12-18T17:26:30|2026-12-18T17:26:30|2026-12-18T17:26:52|

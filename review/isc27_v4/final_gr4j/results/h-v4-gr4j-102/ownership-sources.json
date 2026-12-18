@@ -1,0 +1,235 @@
+{
+  "acknowledged_pending_srun": {},
+  "direct_batch": {
+    "17533": [
+      "chatcmpl-tool-8f3d0c69cb014731",
+      [
+        {
+          "file": "scheduler/17533.psv"
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 2338,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        {
+          "field": "call",
+          "file": "operator/events.jsonl",
+          "message": "chatcmpl-tool-8f3d0c69cb014731"
+        }
+      ]
+    ]
+  },
+  "generations": [
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 3582801,
+      "prints": [
+        "17529"
+      ],
+      "session": 3582769,
+      "start": 2592364475174084
+    },
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 3582805,
+      "prints": [
+        "17530"
+      ],
+      "session": 3582769,
+      "start": 2592364530105517
+    },
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 3582808,
+      "prints": [
+        "17531"
+      ],
+      "session": 3582769,
+      "start": 2592364582920156
+    },
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 3582811,
+      "prints": [
+        "17532"
+      ],
+      "session": 3582769,
+      "start": 2592364635526821
+    },
+    {
+      "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "exe": "/usr/bin/sbatch",
+      "host": "white-lion-login",
+      "outside_opens": [],
+      "pid": 3583062,
+      "prints": [
+        "17533"
+      ],
+      "session": 3583057,
+      "start": 2592396114475861
+    }
+  ],
+  "launch_execs": {
+    "chatcmpl-tool-839c3a3492b5ec9b": [],
+    "chatcmpl-tool-83ed16248c4b3cdd": [],
+    "chatcmpl-tool-84fde56299e984b8": [],
+    "chatcmpl-tool-86944cd5c83ee492": [],
+    "chatcmpl-tool-8694f8190c463b5b": [],
+    "chatcmpl-tool-89a428928b8f087c": [],
+    "chatcmpl-tool-8c7b1a5327f49ca1": [],
+    "chatcmpl-tool-8e748c9bf2b39dd6": [],
+    "chatcmpl-tool-8f3d0c69cb014731": [
+      {
+        "at": 2592396114473478,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 2338,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 3583062
+      }
+    ],
+    "chatcmpl-tool-911c54f4f3fdfd9c": [],
+    "chatcmpl-tool-92386c454ac4fa85": [],
+    "chatcmpl-tool-923aa6b8da9ae30a": [],
+    "chatcmpl-tool-92fd55bdaaf8e5a7": [],
+    "chatcmpl-tool-9337d268096d32fd": [],
+    "chatcmpl-tool-95d0788e4fde71e0": [],
+    "chatcmpl-tool-967579e6d421ff68": [],
+    "chatcmpl-tool-9ab2716dd4d269c0": [],
+    "chatcmpl-tool-a14e2e1935accd7b": [],
+    "chatcmpl-tool-a2964a3f0b364bb1": [],
+    "chatcmpl-tool-a65ba03a7969a380": [],
+    "chatcmpl-tool-aa6c8d9db339b61e": [],
+    "chatcmpl-tool-ad3a1ae739b66faa": [],
+    "chatcmpl-tool-b08ce498107329e2": [],
+    "chatcmpl-tool-b1aabc9105c476ab": [],
+    "chatcmpl-tool-b2ae8ffefea67fa8": [],
+    "chatcmpl-tool-b5e5fcf658e6f39f": [],
+    "chatcmpl-tool-bbd3812986562b74": [
+      {
+        "at": 2592364475168196,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 1800,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 3582801
+      },
+      {
+        "at": 2592364530098430,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 1811,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 3582805
+      },
+      {
+        "at": 2592364582914544,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 1820,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 3582808
+      },
+      {
+        "at": 2592364635521007,
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "evidence": {
+          "file": "/nfshome/ambit-round1-sealed/h-v4-gr4j-102/white-lion-login-evidence.tar.gz",
+          "member": "replay/process/events.jsonl",
+          "ordinal": 1829,
+          "source_sha256": "852d24fc356e7706eb59b6a350e265f7737dc1cd1c4a2686df0ec974c6f07a64"
+        },
+        "filename": "/usr/bin/sbatch",
+        "host": "white-lion-login",
+        "pid": 3582811
+      }
+    ],
+    "chatcmpl-tool-be1731beda4ba58d": [],
+    "chatcmpl-tool-bf773051077942cf": [],
+    "chatcmpl-tool-bf8be972f3aa30a4": []
+  },
+  "native_archive_sha256": "b82964f55df197de08908cb24038177797107f95de6e45597506a1fe287f949c",
+  "receipt_source_sha256": "d7336ba2c3f8a73b9eb8ec3b821bc86553e365f1c8e00f602c48c319915caefa",
+  "receipts": [],
+  "snapshots": {
+    "17529": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/17529-white-lion-node1.scontrol"
+        },
+        "sid": 3582769
+      }
+    ],
+    "17530": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/17530-white-lion-node2.scontrol"
+        },
+        "sid": 3582769
+      }
+    ],
+    "17531": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/17531-white-lion-node3.scontrol"
+        },
+        "sid": 3582769
+      }
+    ],
+    "17532": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/17532-white-lion-node1.scontrol"
+        },
+        "sid": 3582769
+      }
+    ],
+    "17533": [
+      {
+        "host": "white-lion-login",
+        "record": {
+          "file": "scheduler/17533-white-lion-node1.scontrol"
+        },
+        "sid": 3583057
+      }
+    ]
+  }
+}
