@@ -1,0 +1,137 @@
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Friday 18 December 2026  23:53:25 +0100 (0:00:00.016)       0:00:00.016 ******* 
+ok: [white-lion-login]
+ok: [white-lion-node3]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+
+TASK [copy] ********************************************************************
+Friday 18 December 2026  23:53:26 +0100 (0:00:01.501)       0:00:01.517 ******* 
+ok: [white-lion-login] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node3] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node1] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node2] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node4] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-login] => (item=runtime_archive.py)
+ok: [white-lion-node3] => (item=runtime_archive.py)
+ok: [white-lion-node1] => (item=runtime_archive.py)
+ok: [white-lion-node4] => (item=runtime_archive.py)
+ok: [white-lion-node2] => (item=runtime_archive.py)
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  23:53:30 +0100 (0:00:03.501)       0:00:05.019 ******* 
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  23:53:55 +0100 (0:00:25.537)       0:00:30.556 ******* 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/51494899669f3a0e45016777385e68a6d433118b73d5a5f4ffe1c3879ed1e4ad\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/release-51494899669f3a0e45016777385e68a6d433118b73d5a5f4ffe1c3879ed1e4ad.tar\", \"sha256\": \"b4abd9c6352af93b44692cd476c910168aa9cce788abf0e57d926c5c3c5d1609\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 4433756160}",
+        "{\"source\": \"/var/lib/ambit/isc-campaign-shell-f23r11797633612\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/spool-isc-campaign-shell-f23r11797633612\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 4434186240}",
+        "{\"source\": \"/var/tmp/isc-campaign-shell-f23r11797633612\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/isc-campaign-shell-f23r11797633612\", \"verified\": \"rsync checksum and metadata\", \"free_bytes\": 4519088128}",
+        "{\"host\": \"white-lion-login\", \"before\": 4519088128, \"after\": 4519088128, \"target\": 4763942912, \"required\": 3690201088}",
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"before\": 3027152896, \"after\": 3027152896, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/6f333d3f3d553c4ba3cbaa7390c6b5996384a15351f0a9992701fe3438cd8e09\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/release-6f333d3f3d553c4ba3cbaa7390c6b5996384a15351f0a9992701fe3438cd8e09.tar\", \"sha256\": \"74af6e13c4ce82f8a2ab9045ec4ca5b644caaffd19d0acfeeee5b8cf661353e0\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3570511872}",
+        "{\"source\": \"/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node2/historical-exports/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1.tar\", \"sha256\": \"ca6f74bfac80c0e7a62554afcb429ad5cf97378029885a6909006e6004be9279\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3601416192}",
+        "{\"host\": \"white-lion-node2\", \"before\": 3560882176, \"after\": 3601416192, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"before\": 3906355200, \"after\": 3906355200, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "{\"source\": \"/opt/ambit/slurm-observer/c6d34934cfdf74bb9cac93994f8c1e7fb092b0f367797dd30edc76f99e961377\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-node4/release-c6d34934cfdf74bb9cac93994f8c1e7fb092b0f367797dd30edc76f99e961377.tar\", \"sha256\": \"5781576626d679bc29cc5cd251333d50f9c2df5a4dc8c483569cd5b2deefbe9a\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 2675544064}",
+        "{\"host\": \"white-lion-node4\", \"before\": 2665914368, \"after\": 2675544064, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Friday 18 December 2026  23:53:55 +0100 (0:00:00.041)       0:00:30.598 ******* 
+ok: [white-lion-node4]
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+ok: [white-lion-node3]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.174)       0:00:30.772 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.025)       0:00:30.797 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Hash the transferred archive independently on login] *********************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.023)       0:00:30.821 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.023)       0:00:30.844 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.022)       0:00:30.867 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  23:53:56 +0100 (0:00:00.020)       0:00:30.887 ******* 
+=============================================================================== 
+command ---------------------------------------------------------------- 25.54s
+copy -------------------------------------------------------------------- 3.50s
+file -------------------------------------------------------------------- 1.50s
+set_fact ---------------------------------------------------------------- 0.17s
+debug ------------------------------------------------------------------- 0.04s
+assert ------------------------------------------------------------------ 0.03s
+command ----------------------------------------------------------------- 0.02s
+Hash the transferred archive independently on login --------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s

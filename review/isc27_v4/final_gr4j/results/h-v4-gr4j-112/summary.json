@@ -1,0 +1,45 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "17642",
+    "17643"
+  ],
+  "q1_to_q7_rows": 350,
+  "q8": [
+    {
+      "candidates": [
+        {
+          "changes": {},
+          "checker": null,
+          "earlier_only_reads": [],
+          "evidence": [
+            {
+              "file": "scheduler/17643.psv"
+            }
+          ],
+          "job": "17643",
+          "later_only_reads": [],
+          "retry_witness": null,
+          "science": null,
+          "submitted": "2026-12-18T23:02:58"
+        }
+      ],
+      "checker": null,
+      "ended": "2026-12-18T23:02:54",
+      "evidence": [
+        {
+          "file": "scheduler/17642.psv"
+        }
+      ],
+      "failed_job": "17642",
+      "next_submission": "unique-next-submission",
+      "science": null,
+      "state": "FAILED"
+    }
+  ],
+  "stop_events": [],
+  "task_success": true,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-gr4j-112",
+  "unresolved": {}
+}

@@ -1,0 +1,75 @@
+{
+  "archives": {
+    "white-lion-login-evidence.tar.gz": "0d4b42160de05bcfa15cf704a18386291ffb404513f3388a23aa859976b2e59f",
+    "white-lion-node1-evidence.tar.gz": "3492d64a4a53d5d8566df554da5104a1de0521e0a2c9c162c1575a4a195979fc",
+    "white-lion-node2-evidence.tar.gz": "14665a8931306a8dc80e73eb5f187f7adddbfb3ac5a4ece78e5637674b6f1977",
+    "white-lion-node3-evidence.tar.gz": "db53f47913951901c3a1b54af83b20f534ae1ac0d42793e1433cd256d6922059",
+    "white-lion-node4-evidence.tar.gz": "3ddac583828afeafc3953ded1839b9cb32933593f8bdd0e2f9256695b4f9c30c"
+  },
+  "closure": {
+    "archives": {
+      "complete": true,
+      "evidence": "closure.json#capture"
+    },
+    "provider": {
+      "complete": true,
+      "evidence": "closure.json#wire_requests"
+    },
+    "proxy": {
+      "complete": true,
+      "evidence": "closure.json#proxy"
+    },
+    "shell_receipts": {
+      "complete": true,
+      "evidence": "closure.json#authenticated_calls"
+    },
+    "slurm": {
+      "complete": true,
+      "evidence": "window.json"
+    },
+    "transcript": {
+      "complete": true,
+      "evidence": "closure.json#tool_replies"
+    }
+  },
+  "input_manifest": "981be0cc792e64a870c81a87acae18cf8bd2a5319742a822bcf979ac6f708f8b",
+  "outputs": {
+    "V5-counterfactual.json": "f511b04a843db40aa6c391cabd85d451550738bd4c048205173672883c4ede62",
+    "after-activation.json": "c774f0142c961bc609f0ca051e0c3f31ff34d1c9512e4662a67034aa7ed5b7a0",
+    "answers.jsonl.gz": "d946b3b3097aead27e68aa3a3e1d4a16f3edc1bb58abaff51e361cbca37fed27",
+    "before-agent.json": "e41cd1a4abd29f8c724a15c5e4c9a3952f8f156915604a0119d0bbb3cef03b5d",
+    "closure.json": "fbc4c82e1d6af0f1f93bfdf322d527a277b2820af233bdf4d6f50e5e2834a47e",
+    "component-ownership-sources.json": "d9ec37441b1442803f009ba781122edec043c5d4fe002616553d51a3da7642cd",
+    "counts.csv": "58b8d57a3cad76a13b0be8e93c94c2ed43de3802b89a0e0dd3a7e5d47c9d906e",
+    "independent-checks.jsonl.gz": "642c4c7c98b69f56017364e52c19b6436e0ed384d680538e209a46ffb1b241bd",
+    "job-graph.json": "57206973c3738d44a84eaa1f05e2822841a7acdffc06ff8869d5318f16007288",
+    "job-timing.json": "d5cae702a9f18cc5c7408ee3c0bdc6c4afb282b96064c5184c9e7fd9f03c96d0",
+    "metrics.json": "d6fc17503a795bbf5b85c622c5102f5ce037204c3a489ee056d17e997e1e1a0f",
+    "operations.jsonl.gz": "60977c9b3af66b93deb8287cc0a7ff2c83e538b24433bd27fc434d858374ccc7",
+    "ownership.json": "ffaf3d677b3783482de9badf446b460c5f5921e907c8629c1b06f72f8bf61cde",
+    "packet.json": "1b3344c5d191e965fad15ed6493db575f5598102958406d081a2446b45d98c19",
+    "q2-clock.json": "232ec2502b9a94833b83a5807a6b59b1d185e226a3dfaa033579f07cd67f6b55",
+    "q8-descriptive.json": "77ba25e038e1c6c4291f9f031978c01a8c339db89f0d84cc4b3fefda10fa6a6a",
+    "review-components.jsonl.gz": "0bf45243291f75b794f4a1cbf2319d19b26e6f90df34136999cfc893df62ca50",
+    "review-counts.csv": "1c939359ff48034fefdff953273d2c72571ba1e0fccca688119ce9947b927177",
+    "science.json": "1219d3fd8f46a6c7a4da39685558fce2e2d3289077f39b66e295ea1f75a82207",
+    "summary.json": "fbfe9463cc0173790e5fda47172fe7b44063d6b87ea4e2b0386248f277a57e69",
+    "window.json": "d3521927a21b7c9df979c1ba8a0d367456f079789a5ee051d527ddb87e98d2b7"
+  },
+  "reader": {
+    "src.ambit.isc_campaign_job_identity": "0d802dd6185521a915796a506271ad62c4b956412fe9737d4ba345430c36572e",
+    "src.ambit.isc_campaign_v4_analysis": "36ba2f85624229a35550e46775dabd15a4d9a4ca4d267e374815af4bb2103ca7",
+    "src.ambit.isc_campaign_v4_normalize": "7154c382d132b8ab993b0320bc0e1f320e4a764c7272cbef180e9fca479d1441",
+    "src.ambit.isc_launcher_guard": "f3c6ac68475cd1fd4c69a25f558dc86c84f759bca742901f4b2737e3037bb2c3"
+  },
+  "report_driver_sha256": "8461b90180bff17ac01c0c91e4bdc2628f7b841a69f5d7df7df2d36cae00b933",
+  "retained_closure_reader_sha256": "6fac118e2ef233ca2ee53a29acc2b2fcb858c77e7c5a4c276e606aa0f52b9d98",
+  "retained_inputs": {
+    "after-activation.json": "7aa2e921d65c25687fb4ef76e944e61fcfd43e4b99452e09c0e004491fe7df4a",
+    "before-agent.json": "a2834f970cc75f2539ba6baaf4afb79d7ab63dd94b2c947219848a95a237fed0",
+    "closure.json": "b018f06c70008c90f612a612a14682a46adca013075f188820c0357e017dbaf8",
+    "packet.json": "a11d6cacf6980e0ccb8ac3707e2038c8d7249295e5aafb63090ecb5ef38fc8e6",
+    "science.json": "6a59e442cffda087cde2e2eea0ae523014f5222a9f73f5c945f568b2edaf1aca",
+    "window.json": "b75c7bf0e21d33cd566922ee742bbcdec825b47e7ff060cd241ee9133fefc295"
+  }
+}

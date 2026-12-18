@@ -1,0 +1,3 @@
+DebugFlags              = (null)
+SlurmctldDebug          = info
+SlurmctldLogFile        = /var/log/slurm/slurmctld.log

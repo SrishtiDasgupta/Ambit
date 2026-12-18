@@ -1,0 +1,284 @@
+{
+  "accounting": [
+    "17642",
+    "17643"
+  ],
+  "application_witnesses": {},
+  "science": {
+    "detail": "",
+    "operator_verifier": "",
+    "outputs": {
+      "alder.csv": {
+        "available": true,
+        "bytes": 11085,
+        "sha256": "50507bc1affe258a46081cd73e9ccbb12d6e3ac0afdf702b6163125d1ca0c047"
+      },
+      "birch.csv": {
+        "available": true,
+        "bytes": 10965,
+        "sha256": "13a36b8ba7b7596062bd5b64fef50372d2c8a10e946b5e608cb60acff067373e"
+      },
+      "cedar.csv": {
+        "available": true,
+        "bytes": 10941,
+        "sha256": "92ef1c8a2f144b8d34d9b2c242877efae64ac204445aa230a2850d626c9959ea"
+      },
+      "fir.csv": {
+        "available": true,
+        "bytes": 10782,
+        "sha256": "de3751a8bcb4ce2d5c31c2a6bca340b66ede3d28ce6c34949e5681ed65d1f995"
+      },
+      "regional.csv": {
+        "available": true,
+        "bytes": 10841,
+        "sha256": "b57820d81c8285fcbffe837c857d654dbf417fe021761482fcbc4187fa2ea6c9"
+      }
+    },
+    "task_success": true
+  },
+  "views": {
+    "AMBIT": {
+      "declared_artifacts": {
+        "alder.csv": [
+          {
+            "artifact": "alder.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/2605"
+          }
+        ],
+        "birch.csv": [
+          {
+            "artifact": "birch.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/2825"
+          }
+        ],
+        "cedar.csv": [
+          {
+            "artifact": "cedar.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/3045"
+          }
+        ],
+        "fir.csv": [
+          {
+            "artifact": "fir.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/3261"
+          }
+        ]
+      },
+      "job_count": 2,
+      "job_ids": [
+        "17642",
+        "17643"
+      ],
+      "routes": [],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    },
+    "V1": {
+      "job_count": 2,
+      "job_ids": [
+        "17642",
+        "17643"
+      ],
+      "routes": [],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    },
+    "V2": {
+      "job_count": 2,
+      "job_ids": [
+        "17642",
+        "17643"
+      ],
+      "routes": [],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    },
+    "V3": {
+      "job_count": null,
+      "job_ids": [],
+      "routes": [],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    },
+    "V4": {
+      "declared_artifacts": {
+        "alder.csv": [
+          {
+            "artifact": "alder.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/2605"
+          }
+        ],
+        "birch.csv": [
+          {
+            "artifact": "birch.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/2825"
+          }
+        ],
+        "cedar.csv": [
+          {
+            "artifact": "cedar.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/3045"
+          }
+        ],
+        "fir.csv": [
+          {
+            "artifact": "fir.csv",
+            "byte_consumption": "unverified",
+            "consumer": null,
+            "consumer_call_witness": "unknown",
+            "consumer_job_witness": "unknown",
+            "output_process_evidence": [],
+            "producer": [
+              "17643",
+              "chatcmpl-tool-a7ccf9e68c709588"
+            ],
+            "producer_call_witness": "unverified",
+            "producer_job_witness": "unverified",
+            "read": null,
+            "scientific_consumer_supported": false,
+            "write": "white-lion-node1/921856cb-9d90-420a-89f0-f057c5de37e1/17643/filesystem/filesystem.raw/3261"
+          }
+        ]
+      },
+      "job_count": 2,
+      "job_ids": [
+        "17642",
+        "17643"
+      ],
+      "routes": [],
+      "routes_without_positive_evidence": [
+        "dependency",
+        "direct srun from login",
+        "in-job resubmission",
+        "job array",
+        "polling and resubmission",
+        "sequential continuation",
+        "single job",
+        "srun steps"
+      ]
+    }
+  }
+}
