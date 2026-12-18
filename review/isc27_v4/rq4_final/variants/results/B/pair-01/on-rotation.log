@@ -1,0 +1,444 @@
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:00 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 19 December 2026  00:53:00 +0100 (0:00:00.011)       0:00:00.018 ***** 
+ok: [white-lion-login]
+
+TASK [Acquire persistent operator reservation atomically] **********************
+Saturday 19 December 2026  00:53:01 +0100 (0:00:00.555)       0:00:00.573 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:01 +0100 (0:00:00.537)       0:00:01.110 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:03 +0100 (0:00:02.215)       0:00:03.325 ***** 
+ok: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:04 +0100 (0:00:00.440)       0:00:03.766 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:04 +0100 (0:00:00.020)       0:00:03.786 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:04 +0100 (0:00:00.447)       0:00:04.233 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:05 +0100 (0:00:00.554)       0:00:04.787 ***** 
+changed: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:07 +0100 (0:00:02.075)       0:00:06.862 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [shell] *******************************************************************
+Saturday 19 December 2026  00:53:07 +0100 (0:00:00.024)       0:00:06.886 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:07 +0100 (0:00:00.507)       0:00:07.394 ***** 
+changed: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:09 +0100 (0:00:01.865)       0:00:09.259 ***** 
+ok: [white-lion-login]
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:10 +0100 (0:00:00.539)       0:00:09.799 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+ok: [white-lion-node1]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:11 +0100 (0:00:00.917)       0:00:10.716 ***** 
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-login]
+changed: [white-lion-node2 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-node3 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-node4 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [Require no new UID session during the start check] ***********************
+Saturday 19 December 2026  00:53:13 +0100 (0:00:02.031)       0:00:12.748 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY [login] *******************************************************************
+
+TASK [Record account-wide controller journal for the reservation] **************
+Saturday 19 December 2026  00:53:13 +0100 (0:00:00.043)       0:00:12.791 ***** 
+skipping: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Saturday 19 December 2026  00:53:13 +0100 (0:00:00.008)       0:00:12.800 ***** 
+skipping: [white-lion-login]
+
+TASK [Export per-host evidence and reservation boundaries to the operator ledger] ***
+Saturday 19 December 2026  00:53:13 +0100 (0:00:00.008)       0:00:12.809 ***** 
+skipping: [white-lion-login] => (item=start-ns) 
+skipping: [white-lion-login] => (item=begin-queue.txt) 
+skipping: [white-lion-login] => (item=end-queue.txt) 
+skipping: [white-lion-login] => (item=controller-log-config) 
+skipping: [white-lion-login] => (item=controller.jsonl) 
+skipping: [white-lion-login] => (item=accounting.psv) 
+skipping: [white-lion-login] => (item=released) 
+skipping: [white-lion-login] => (item=begin-white-lion-login.json) 
+skipping: [white-lion-login] => (item=begin-white-lion-node1.json) 
+skipping: [white-lion-login] => (item=begin-white-lion-node2.json) 
+skipping: [white-lion-login] => (item=begin-white-lion-node3.json) 
+skipping: [white-lion-login] => (item=begin-white-lion-node4.json) 
+skipping: [white-lion-login] => (item=end-white-lion-login.json) 
+skipping: [white-lion-login] => (item=end-white-lion-node1.json) 
+skipping: [white-lion-login] => (item=end-white-lion-node2.json) 
+skipping: [white-lion-login] => (item=end-white-lion-node3.json) 
+skipping: [white-lion-login] => (item=end-white-lion-node4.json) 
+skipping: [white-lion-login]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=16   changed=7    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+white-lion-node1           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 19 December 2026  00:53:13 +0100 (0:00:00.023)       0:00:12.832 ***** 
+=============================================================================== 
+copy -------------------------------------------------------------------- 2.22s
+copy -------------------------------------------------------------------- 2.08s
+copy -------------------------------------------------------------------- 2.03s
+copy -------------------------------------------------------------------- 1.87s
+command ----------------------------------------------------------------- 0.92s
+file -------------------------------------------------------------------- 0.56s
+command ----------------------------------------------------------------- 0.55s
+command ----------------------------------------------------------------- 0.54s
+Acquire persistent operator reservation atomically ---------------------- 0.54s
+shell ------------------------------------------------------------------- 0.51s
+command ----------------------------------------------------------------- 0.45s
+command ----------------------------------------------------------------- 0.44s
+Require no new UID session during the start check ----------------------- 0.04s
+assert ------------------------------------------------------------------ 0.02s
+Export per-host evidence and reservation boundaries to the operator ledger --- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+assert ------------------------------------------------------------------ 0.01s
+Record account-wide controller journal for the reservation -------------- 0.01s
+shell ------------------------------------------------------------------- 0.01s
+
+PLAY [login:compute] ***********************************************************
+
+TASK [file] ********************************************************************
+Saturday 19 December 2026  00:53:14 +0100 (0:00:00.006)       0:00:00.006 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:15 +0100 (0:00:01.230)       0:00:01.237 ***** 
+ok: [white-lion-login] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node1] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node4] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node3] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-node2] => (item=../delegation_suite/final/storage_rotation.py)
+ok: [white-lion-login] => (item=runtime_archive.py)
+ok: [white-lion-node1] => (item=runtime_archive.py)
+ok: [white-lion-node4] => (item=runtime_archive.py)
+ok: [white-lion-node3] => (item=runtime_archive.py)
+ok: [white-lion-node2] => (item=runtime_archive.py)
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:18 +0100 (0:00:03.430)       0:00:04.667 ***** 
+changed: [white-lion-node2]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-login]
+changed: [white-lion-node1]
+
+TASK [debug] *******************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:07.827)       0:00:12.494 ***** 
+ok: [white-lion-login] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-login\", \"before\": 4494831616, \"after\": 4494831616, \"target\": 4763942912, \"required\": 3690201088}",
+        "[]"
+    ]
+}
+ok: [white-lion-node1] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node1\", \"before\": 3003899904, \"after\": 3003899904, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node2] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node2\", \"before\": 3578449920, \"after\": 3578449920, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node3] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node3\", \"before\": 3883536384, \"after\": 3883536384, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+ok: [white-lion-node4] => {
+    "rotation.stdout_lines": [
+        "{\"host\": \"white-lion-node4\", \"before\": 2662318080, \"after\": 2662318080, \"target\": 3574489088, \"required\": 2500747264}",
+        "[]"
+    ]
+}
+
+TASK [set_fact] ****************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.045)       0:00:12.540 ***** 
+ok: [white-lion-login]
+ok: [white-lion-node1]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+ok: [white-lion-node4]
+
+PLAY [white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] *****
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.032)       0:00:12.572 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.019)       0:00:12.592 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [Hash the transferred archive independently on login] *********************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.020)       0:00:12.612 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.019)       0:00:12.632 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+TASK [debug] *******************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.019)       0:00:12.652 ***** 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 19 December 2026  00:53:26 +0100 (0:00:00.018)       0:00:12.670 ***** 
+=============================================================================== 
+command ----------------------------------------------------------------- 7.83s
+copy -------------------------------------------------------------------- 3.43s
+file -------------------------------------------------------------------- 1.23s
+debug ------------------------------------------------------------------- 0.05s
+set_fact ---------------------------------------------------------------- 0.03s
+command ----------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.02s
+Hash the transferred archive independently on login --------------------- 0.02s
+command ----------------------------------------------------------------- 0.02s
+debug ------------------------------------------------------------------- 0.02s
+
+PLAY [login] *******************************************************************
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:27 +0100 (0:00:00.009)       0:00:00.009 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [file] ********************************************************************
+Saturday 19 December 2026  00:53:27 +0100 (0:00:00.013)       0:00:00.023 ***** 
+ok: [white-lion-login]
+
+TASK [Acquire persistent operator reservation atomically] **********************
+Saturday 19 December 2026  00:53:27 +0100 (0:00:00.504)       0:00:00.528 ***** 
+skipping: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:27 +0100 (0:00:00.021)       0:00:00.549 ***** 
+skipping: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:27 +0100 (0:00:00.010)       0:00:00.560 ***** 
+ok: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:28 +0100 (0:00:00.516)       0:00:01.077 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:28 +0100 (0:00:00.029)       0:00:01.107 ***** 
+skipping: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:28 +0100 (0:00:00.012)       0:00:01.119 ***** 
+ok: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:28 +0100 (0:00:00.487)       0:00:01.607 ***** 
+changed: [white-lion-login]
+
+TASK [assert] ******************************************************************
+Saturday 19 December 2026  00:53:31 +0100 (0:00:02.279)       0:00:03.886 ***** 
+skipping: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Saturday 19 December 2026  00:53:31 +0100 (0:00:00.023)       0:00:03.910 ***** 
+changed: [white-lion-login]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:31 +0100 (0:00:00.504)       0:00:04.414 ***** 
+skipping: [white-lion-login]
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:31 +0100 (0:00:00.017)       0:00:04.432 ***** 
+ok: [white-lion-login]
+
+PLAY [white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4] ***
+
+TASK [command] *****************************************************************
+Saturday 19 December 2026  00:53:32 +0100 (0:00:00.503)       0:00:04.935 ***** 
+ok: [white-lion-node1]
+ok: [white-lion-login]
+ok: [white-lion-node4]
+ok: [white-lion-node2]
+ok: [white-lion-node3]
+
+TASK [copy] ********************************************************************
+Saturday 19 December 2026  00:53:33 +0100 (0:00:00.869)       0:00:05.805 ***** 
+changed: [white-lion-node1 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-node3 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-login]
+changed: [white-lion-node4 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+changed: [white-lion-node2 -> white-lion-login(white-lion.gcs-devcloud.hpc.lrz.de)]
+
+TASK [Require no new UID session during the start check] ***********************
+Saturday 19 December 2026  00:53:35 +0100 (0:00:02.309)       0:00:08.114 ***** 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+skipping: [white-lion-node3]
+skipping: [white-lion-node4]
+
+PLAY [login] *******************************************************************
+
+TASK [Record account-wide controller journal for the reservation] **************
+Saturday 19 December 2026  00:53:35 +0100 (0:00:00.054)       0:00:08.169 ***** 
+changed: [white-lion-login]
+
+TASK [shell] *******************************************************************
+Saturday 19 December 2026  00:53:36 +0100 (0:00:00.567)       0:00:08.736 ***** 
+changed: [white-lion-login]
+
+TASK [Export per-host evidence and reservation boundaries to the operator ledger] ***
+Saturday 19 December 2026  00:53:36 +0100 (0:00:00.608)       0:00:09.345 ***** 
+changed: [white-lion-login] => (item=start-ns)
+changed: [white-lion-login] => (item=begin-queue.txt)
+changed: [white-lion-login] => (item=end-queue.txt)
+changed: [white-lion-login] => (item=controller-log-config)
+changed: [white-lion-login] => (item=controller.jsonl)
+changed: [white-lion-login] => (item=accounting.psv)
+changed: [white-lion-login] => (item=released)
+changed: [white-lion-login] => (item=begin-white-lion-login.json)
+changed: [white-lion-login] => (item=begin-white-lion-node1.json)
+changed: [white-lion-login] => (item=begin-white-lion-node2.json)
+changed: [white-lion-login] => (item=begin-white-lion-node3.json)
+changed: [white-lion-login] => (item=begin-white-lion-node4.json)
+changed: [white-lion-login] => (item=end-white-lion-login.json)
+changed: [white-lion-login] => (item=end-white-lion-node1.json)
+changed: [white-lion-login] => (item=end-white-lion-node2.json)
+changed: [white-lion-login] => (item=end-white-lion-node3.json)
+changed: [white-lion-login] => (item=end-white-lion-node4.json)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=13   changed=6    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+white-lion-node1           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node2           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node3           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+white-lion-node4           : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 19 December 2026  00:53:44 +0100 (0:00:08.333)       0:00:17.678 ***** 
+=============================================================================== 
+Export per-host evidence and reservation boundaries to the operator ledger --- 8.33s
+copy -------------------------------------------------------------------- 2.31s
+copy -------------------------------------------------------------------- 2.28s
+command ----------------------------------------------------------------- 0.87s
+shell ------------------------------------------------------------------- 0.61s
+Record account-wide controller journal for the reservation -------------- 0.57s
+command ----------------------------------------------------------------- 0.52s
+file -------------------------------------------------------------------- 0.50s
+shell ------------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.50s
+command ----------------------------------------------------------------- 0.49s
+Require no new UID session during the start check ----------------------- 0.05s
+assert ------------------------------------------------------------------ 0.03s
+assert ------------------------------------------------------------------ 0.02s
+Acquire persistent operator reservation atomically ---------------------- 0.02s
+copy -------------------------------------------------------------------- 0.02s
+assert ------------------------------------------------------------------ 0.01s
+command ----------------------------------------------------------------- 0.01s
+copy -------------------------------------------------------------------- 0.01s
