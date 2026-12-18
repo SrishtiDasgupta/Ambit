@@ -1,0 +1,21 @@
+{
+  "jobs": [
+    {
+      "cluster": "white-lion",
+      "job_id": "17633",
+      "submit_time": "2026-12-18T20:20:38+00:00"
+    }
+  ],
+  "owners": [
+    {
+      "call": "chatcmpl-tool-a741634f24292e3b",
+      "job_key": {
+        "cluster": "white-lion",
+        "job_id": "17633",
+        "submit_time": "2026-12-18T20:20:38+00:00"
+      }
+    }
+  ],
+  "steps": [],
+  "unverified": []
+}
