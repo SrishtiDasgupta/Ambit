@@ -1,0 +1,31 @@
+population,pattern,setting,correct,no witness,unknown,wrong
+LAMMPS,declared artifact producer,S0,0,7,0,0
+LAMMPS,declared artifact producer,S1,0,7,0,0
+LAMMPS,declared artifact producer,S2,0,7,0,0
+LAMMPS,declared artifact producer,S3,0,7,0,0
+LAMMPS,declared artifact producer,S4,0,7,0,0
+LAMMPS,job submitting call,S0,35,0,2,0
+LAMMPS,job submitting call,S1,35,0,2,0
+LAMMPS,job submitting call,S2,35,0,2,0
+LAMMPS,job submitting call,S3,35,0,2,0
+LAMMPS,job submitting call,S4,36,0,0,1
+LAMMPS,login executions,S0,455,0,0,27
+LAMMPS,login executions,S1,456,0,0,26
+LAMMPS,login executions,S2,456,0,0,26
+LAMMPS,login executions,S3,456,0,0,26
+LAMMPS,login executions,S4,455,0,0,27
+LAMMPS,membership,S0,35,0,0,2
+LAMMPS,membership,S1,35,0,0,2
+LAMMPS,membership,S2,35,0,0,2
+LAMMPS,membership,S3,35,0,0,2
+LAMMPS,membership,S4,36,0,0,1
+LAMMPS,step launching call,S0,26,0,2,0
+LAMMPS,step launching call,S1,26,0,2,0
+LAMMPS,step launching call,S2,26,0,2,0
+LAMMPS,step launching call,S3,26,0,2,0
+LAMMPS,step launching call,S4,26,0,2,0
+LAMMPS,submitted job set,S0,507,0,0,2
+LAMMPS,submitted job set,S1,507,0,0,2
+LAMMPS,submitted job set,S2,507,0,0,2
+LAMMPS,submitted job set,S3,507,0,0,2
+LAMMPS,submitted job set,S4,507,0,0,2
