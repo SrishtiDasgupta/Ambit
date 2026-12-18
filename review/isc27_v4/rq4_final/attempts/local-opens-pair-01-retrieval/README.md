@@ -1,0 +1,3 @@
+Local-open pair 1 used jobs 17471 (capture on) and 17472 (off). The original capture-off lookup on login returned ENOENT after the job completed. Later, login and node1 returned byte-identical timing files. The original frozen retrieval playbook validated job 17472 against accounting. Both arms recorded one million timed opens on ext4. Neither arm was repeated.
+
+Before resuming pair 2, the retrieval playbook gained a 60-second limit for the shared result pathname to become visible on login. This happens after the measured job finishes. Existing result and accounting checks still apply. The updated playbook produced byte-identical output for job 17472. The original stop and the original source pointers are retained.

@@ -2,6 +2,11 @@
   gather_facts: false
   become: true
   tasks:
+    - name: Allow the completed job's timing file to become visible on login
+      wait_for:
+        path: '/nfshome/ambit-projects/{{ label }}/timing.json'
+        timeout: 60
+        sleep: 2
     - slurp: {src: '/nfshome/ambit-projects/{{ label }}/timing.json'}
       register: timing
     - set_fact: {sample: '{{ timing.content | b64decode | from_json }}'}

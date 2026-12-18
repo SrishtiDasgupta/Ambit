@@ -1,0 +1,8 @@
+review/isc27_v4/rq4_final/campaign.py: OK
+review/isc27_v4/rq4_final/payload.py: OK
+review/isc27_v4/rq4_final/bundle.py: OK
+review/isc27_v4/rq4_final/stage.yml: OK
+review/isc27_v4/rq4_final/off.yml: OK
+review/isc27_v4/rq4_final/retrieve.yml: OK
+review/isc27_v4/rq4_final/worker-arm.sh: OK
+review/isc27_v4/rq4_final/cpu_record.py: OK

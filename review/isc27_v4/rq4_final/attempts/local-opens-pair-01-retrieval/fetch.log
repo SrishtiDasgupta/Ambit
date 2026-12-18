@@ -1,0 +1,17 @@
+
+PLAY [white-lion-login:white-lion-node1] ***************************************
+
+TASK [fetch] *******************************************************************
+Friday 18 December 2026  03:36:57 +0100 (0:00:00.009)       0:00:00.009 ******* 
+changed: [white-lion-login]
+changed: [white-lion-node1]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  03:36:59 +0100 (0:00:01.791)       0:00:01.800 ******* 
+=============================================================================== 
+fetch ------------------------------------------------------------------- 1.79s

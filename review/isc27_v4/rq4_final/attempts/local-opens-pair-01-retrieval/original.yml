@@ -1,0 +1,8 @@
+- hosts: white-lion-login:white-lion-node1
+  gather_facts: false
+  become: true
+  tasks:
+    - fetch:
+        src: /nfshome/ambit-projects/suite-rq4-1797560997086561000-g/timing.json
+        dest: '{{ output }}/{{ inventory_hostname }}-timing.json'
+        flat: true

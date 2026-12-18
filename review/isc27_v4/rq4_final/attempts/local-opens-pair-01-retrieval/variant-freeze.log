@@ -1,0 +1,15 @@
+review/isc27_v4/rq4_final/variants/run.py: OK
+review/isc27_v4/rq4_final/variants/design.md: OK
+review/isc27_v4/rq4_final/variants/assignment.json: OK
+review/isc27_v4/rq4_final/variants/arm.sh: OK
+review/isc27_v4/rq4_final/variants/stage.yml: OK
+review/isc27_v4/rq4_final/variants/payload.py: OK
+review/isc27_v4/rq4_final/variants/build_control.py: OK
+review/isc27_v4/rq4_final/cpu_record.py: OK
+review/isc27_v4/rq4_final/report.py: OK
+review/isc27_v4/rq4_final/off.yml: OK
+review/isc27_v4/rq4_final/retrieve.yml: OK
+review/isc27_v4/rq4_final/bundle.py: OK
+review/isc27_v4/rq4_final/campaign.py: OK
+deploy/ansible/isc_campaign_shell_control.yml: OK
+src/ambit/isc_campaign_shell_site.py: OK
