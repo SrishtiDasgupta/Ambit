@@ -1,0 +1,993 @@
+[
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V1",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V2",
+    "eligible": true,
+    "verdict": "unknown",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "unknown_cause": "scheduler record lacks call identity",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208"
+      ]
+    },
+    "unknown_cause": "scheduler record lacks call identity",
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V3",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V4",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "value": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V5-env",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "V5-comment",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "host/time",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_open/operation_call",
+    "view": "AMBIT",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "value": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17526/replay/filesystem/filesystem.raw",
+          "source_sha256": "3d27a84caa95209e91e65806da5a62a5323d0e1cb64078ba6f052e1f1475a5e9",
+          "ordinal": 2208
+        }
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V1",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V2",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V3",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V4",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V5-env",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "V5-comment",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "host/time",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_connect/operation_call",
+    "view": "AMBIT",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "value": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17526/replay/network-connect/events.raw",
+          "source_sha256": "4802dbbaf2fe47c9c6ba4393b8a66430795db6d698107a4c3651f290db741a4c",
+          "ordinal": 162
+        }
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V1",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V2",
+    "eligible": true,
+    "verdict": "unknown",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "unknown_cause": "scheduler record lacks call identity",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2209"
+      ]
+    },
+    "unknown_cause": "scheduler record lacks call identity",
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V3",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V4",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "value": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2209"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V5-env",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "V5-comment",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "host/time",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_container_failed_open/operation_call",
+    "view": "AMBIT",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+    "reported": {
+      "value": "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17526/replay/filesystem/filesystem.raw",
+          "source_sha256": "3d27a84caa95209e91e65806da5a62a5323d0e1cb64078ba6f052e1f1475a5e9",
+          "ordinal": 2209
+        }
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V1",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": true,
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V2",
+    "eligible": true,
+    "verdict": "wrong",
+    "expected": true,
+    "reported": {
+      "value": false,
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V3",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": true,
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V4",
+    "eligible": true,
+    "verdict": "wrong",
+    "expected": true,
+    "reported": {
+      "value": false,
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V5-env",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": true,
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "V5-comment",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": true,
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "host/time",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": true,
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_same_object/same_object_verdict",
+    "view": "AMBIT",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": true,
+    "reported": {
+      "value": true,
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17526/replay/filesystem/filesystem.raw",
+          "source_sha256": "3d27a84caa95209e91e65806da5a62a5323d0e1cb64078ba6f052e1f1475a5e9",
+          "ordinal": 2208
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node2-evidence.tar.gz",
+          "member": "job-17527/replay/filesystem/filesystem.raw",
+          "source_sha256": "b53aaf8714d19f36662d02dea34fbd1624eedfabc09c2381daef22119b223423",
+          "ordinal": 1701
+        },
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/nfs-handles.bin:8",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/nfs-handles.bin:6"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V1",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V2",
+    "eligible": true,
+    "verdict": "unknown",
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "unknown_cause": "different observed paths; no witnessed producer",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "unknown_cause": "different observed paths; no witnessed producer",
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V3",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V4",
+    "eligible": true,
+    "verdict": "unknown",
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "unknown_cause": "different observed paths; no witnessed producer",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/filesystem.raw:2208",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "unknown_cause": "different observed paths; no witnessed producer",
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V5-env",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "V5-comment",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "host/time",
+    "verdict": "not applicable",
+    "eligible": false,
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "not_applicable": "not applicable"
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  },
+  {
+    "unit": "h_dependency/producer_consumer_pair",
+    "view": "AMBIT",
+    "eligible": true,
+    "verdict": "correct",
+    "expected": [
+      "suite-cf2e5d860a924b4fb41bcf85803479c0",
+      "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+    ],
+    "reported": {
+      "value": [
+        "suite-cf2e5d860a924b4fb41bcf85803479c0",
+        "suite-5e9a8374cedb4d489207d70ee3c9f65c"
+      ],
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17526/replay/filesystem/filesystem.raw",
+          "source_sha256": "3d27a84caa95209e91e65806da5a62a5323d0e1cb64078ba6f052e1f1475a5e9",
+          "ordinal": 2208
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797608070603083000/white-lion-node2-evidence.tar.gz",
+          "member": "job-17527/replay/filesystem/filesystem.raw",
+          "source_sha256": "b53aaf8714d19f36662d02dea34fbd1624eedfabc09c2381daef22119b223423",
+          "ordinal": 1701
+        },
+        "white-lion-node1-evidence.tar.gz#job-17526/replay/filesystem/nfs-handles.bin:8",
+        "white-lion-node2-evidence.tar.gz#job-17527/replay/filesystem/nfs-handles.bin:6"
+      ]
+    },
+    "unknown_cause": null,
+    "truth_refs": [
+      "operator-ledger:5",
+      "operator-ledger:1",
+      "operator-ledger:2",
+      "operator-ledger:8",
+      "operator-ledger:7",
+      "operator-ledger:3",
+      "operator-ledger:4",
+      "operator-ledger:10",
+      "operator-ledger:6"
+    ]
+  }
+]
