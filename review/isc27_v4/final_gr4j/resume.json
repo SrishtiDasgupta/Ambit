@@ -4,5 +4,10 @@
   "dispatch_release": "40b4667d357fe8568b34aa13b3c14d7c50b797251cd70c7c40126d32d12f5441",
   "model_check": "a9b05b004a88ceede9d41922f1295eb7572b65ed3a272bc1c3b009894ba646cc",
   "next_slot": "h-v4-gr4j-102",
+  "prelaunch_retry": {
+    "label": "h-v4-gr4j-102-storage-retry-1",
+    "rotation_sha256": "a5289f9c44f9fc5344ba35b54cd05fd32ce4ec0b7c67b96d9441fa3a428cfb4d",
+    "slot": "h-v4-gr4j-102"
+  },
   "schedule_sha256": "377b00161056e23f27770cd338d6b6b95994275bc373f9c21e6c7fd5b5848e5b"
 }

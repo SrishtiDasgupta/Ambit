@@ -98,16 +98,25 @@ def main():
         assignments=assignments[1:]+replacements.copy()
     for row in assignments:
         slot=row['slot']
+        label=slot
         logs=HERE/'slots'/slot
+        retry=read(HERE/'resume.json').get('prelaunch_retry',{}) if (HERE/'resume.json').is_file() else {}
+        if retry.get('slot')==slot:
+            previous=lock/'ledgers'/slot
+            if (not (previous/'released').is_file() or (previous/'accounting.psv').read_text().strip()
+                    or (logs/'dispatch.log').exists() or sha(logs/'rotation.log')!=retry['rotation_sha256']):
+                raise ValueError('Previous attempt is not the verified pre-dispatch cleanup stop')
+            label=retry['label']
+            logs=logs/label
         logs.mkdir(exist_ok=False,parents=True)
         authorize(row,prior,replacements)
         try:
             with (logs/'lock.log').open('x') as out:
-                checked('bash',lock/'locked.sh',slot,'bash',HERE/'slot.sh',slot,stdout=out,stderr=subprocess.STDOUT)
+                checked('bash',lock/'locked.sh',label,'bash',HERE/'slot.sh',slot,str(logs),stdout=out,stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError:
             # Only actual measured trials can be replaced. A preflight, report or
             # transport failure by itself cannot change the measured population.
-            ledger=lock/'ledgers'/slot
+            ledger=lock/'ledgers'/label
             if not (ledger/'released').exists() or (ledger/'end-queue.txt').read_text().strip():raise
             result=D.parent/'results'/slot
             packet=result/'packet.json'
@@ -135,7 +144,7 @@ def main():
                  archives={p.name:sha(p) for p in sources[0].glob('*-evidence.tar.gz')}))
         else:
             package(slot, WORK/'temp'/(slot+'.closure.b64'))
-        publish('Publish final GR4J '+slot,logs,HERE/'results'/slot,lock/'ledgers'/slot)
+        publish('Publish final GR4J '+slot,HERE/'slots'/slot,HERE/'results'/slot,lock/'ledgers'/label)
         prior=slot
     checked(sys.executable,HERE/'final_replay.py')
 

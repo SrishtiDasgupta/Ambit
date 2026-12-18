@@ -1,0 +1,29 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Verify that a named-user ACL survives shared archive storage and local restore
+      command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          {{ lookup('file',playbook_dir+'/runtime_archive.py').split("if __name__==")[0] }}
+          with tempfile.TemporaryDirectory(dir='/var/tmp') as local, tempfile.TemporaryDirectory(dir='/nfshome/ambit-suite-closed/white-lion-login') as remote:
+              src=Path(local)/'control'
+              src.mkdir()
+              file=src/'runtime.pyz'
+              file.write_bytes(b'GR4J archive ACL control')
+              import struct
+              key='system.posix_acl_access'
+              entries=[(1,6,0xffffffff),(2,0,39200065),(4,4,0xffffffff),(16,4,0xffffffff),(32,4,0xffffffff)]
+              acl=struct.pack('<I',2)+b''.join(struct.pack('<HHI',*e) for e in entries)
+              os.setxattr(file,key,acl)
+              assert os.getxattr(file,key)==acl
+              archive_runtime(src,Path(remote))
+              restored=Path(local)/'readback'
+              restored.mkdir()
+              subprocess.run(['tar',*TAR_METADATA,'-xf',Path(remote)/'release-control.tar','-C',restored],check=True)
+              assert os.getxattr(restored/'runtime.pyz',key)==acl
+              assert not src.exists() and (restored/'runtime.pyz').read_bytes()==b'GR4J archive ACL control'
+              print('Verified named-user ACL, file data and source reclamation')
+      register: result
+    - debug: var=result.stdout_lines

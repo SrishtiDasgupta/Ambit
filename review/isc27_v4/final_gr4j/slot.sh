@@ -4,10 +4,10 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../.." && pwd)
 slot=$1
-logs="$here/slots/$slot"
+logs=${2:?"slot attempt directory required"}
 hosts=white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
 cd "$repo"
-AMBIT_ANSIBLE_LIMIT=$hosts ./deploy/ansible/run_white_lion_ansible.sh review/isc27_v4/delegation_suite/final/rotate.yml > "$logs/rotation.log" 2>&1
+AMBIT_ANSIBLE_LIMIT=$hosts ./deploy/ansible/run_white_lion_ansible.sh review/isc27_v4/final_gr4j/rotate.yml > "$logs/rotation.log" 2>&1
 AMBIT_ANSIBLE_LIMIT=head:login:compute ./deploy/ansible/run_white_lion_ansible.sh review/isc27_v4/delegation_suite/final/storage.yml > "$logs/storage.log" 2>&1
 cd "$repo/temp/final-gr4j-dispatch"
 bash review/isc27_v4/stage_campaign/final_freeze/deployment/dispatch.sh "$slot" > "$logs/dispatch.log" 2>&1

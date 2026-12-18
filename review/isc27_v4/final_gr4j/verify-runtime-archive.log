@@ -1,0 +1,25 @@
+
+PLAY [login] *******************************************************************
+
+TASK [Verify that a named-user ACL survives shared archive storage and local restore] ***
+Friday 18 December 2026  18:12:13 +0100 (0:00:00.007)       0:00:00.007 ******* 
+changed: [white-lion-login]
+
+TASK [debug] *******************************************************************
+Friday 18 December 2026  18:12:14 +0100 (0:00:00.822)       0:00:00.830 ******* 
+ok: [white-lion-login] => {
+    "result.stdout_lines": [
+        "{\"source\": \"/var/tmp/tmp81u7vc4o/control\", \"destination\": \"/nfshome/ambit-suite-closed/white-lion-login/tmph_dt2_0i/release-control.tar\", \"sha256\": \"df7d9f9a57001fec62c9af235ae4dce6e5c57f160192c723d0e0eabdb92f7d99\", \"verified\": \"local restore; rsync content, owners, modes, hardlinks, ACLs and xattrs\", \"free_bytes\": 3782258688}",
+        "Verified named-user ACL, file data and source reclamation"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  18:12:14 +0100 (0:00:00.022)       0:00:00.852 ******* 
+=============================================================================== 
+Verify that a named-user ACL survives shared archive storage and local restore --- 0.82s
+debug ------------------------------------------------------------------- 0.02s

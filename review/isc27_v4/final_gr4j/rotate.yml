@@ -1,0 +1,14 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - file: {path: /var/lib/ambit-gr4j-rotation, state: directory, owner: root, mode: '0700'}
+    - copy: {src: '{{ item }}',dest: '/var/lib/ambit-gr4j-rotation/{{ item | basename }}',owner: root,mode: '0400'}
+      loop: [../delegation_suite/final/storage_rotation.py, runtime_archive.py]
+    - command: /usr/bin/python3 -EsB /var/lib/ambit-gr4j-rotation/runtime_archive.py
+      register: rotation
+    - debug: var=rotation.stdout_lines
+    - set_fact: {tags_to_archive: '{{ rotation.stdout_lines[-1] | from_json }}'}
+- import_playbook: ../delegation_suite/readiness/custody.yml
+  when: tags_to_archive | length > 0
