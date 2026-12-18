@@ -237,6 +237,28 @@ def login_process_window(replay) -> dict | None:
 
 def empty_job_sets(units: list, calls: dict, operations: list, windows: list, failures: list) -> None:
     """Project negative job-set evidence only; an empty set makes no Q3 execution claim."""
+    _candidate_empty_job_sets(units, calls, operations, windows, failures)
+    for unit in units:
+        if unit['question'] != 'Q3' or not unit['eligible']:
+            continue
+        call = calls[unit['unit'][0]]
+        for answer in unit['views'].values():
+            require_submission_scope(answer, call)
+
+
+def require_submission_scope(answer: dict, call: dict) -> None:
+    """Withhold only the negative submission claim when the process scope is unproven."""
+    value = answer.get('value') or {}
+    if value.get('submissions') != [] or value.get('completeness') == 'unknown':
+        return
+    if call.get('executor_windows') or call.get('no_process_disposition'):
+        return
+    del value['submissions']
+    value['completeness'] = 'unknown'
+    answer.update(label='unknown', reason='no journal executor or explicit no-process disposition')
+
+
+def _candidate_empty_job_sets(units: list, calls: dict, operations: list, windows: list, failures: list) -> None:
     if failures or len(windows) != 1 or not windows[0]:
         return
     window = windows[0]
@@ -263,7 +285,7 @@ def empty_job_sets(units: list, calls: dict, operations: list, windows: list, fa
             previous = unit['views'].get(view, {})
             if previous.get('value') is not None or previous.get('reason') or previous.get('evidence'):
                 continue
-            refs = [journal, *window['evidence']]
+            refs = [journal, *window['evidence'], *call.get('no_process_disposition', [])]
             if view == 'AMBIT':
                 if identifier in owners or call.get('executor_windows') or 'executor_windows' not in call:
                     continue

@@ -14,7 +14,7 @@ WINDOW = dict(host=HOST, boot='b', start=1, end=50, evidence=[{'file':'process/e
 
 def call(start=10,end=20,seq=(1,2)):
     return dict(host=HOST,boot='b',dispatch_ns=start,returned_ns=end,
-                boundary_sequences=seq,executor_windows=[],transcript={'file':'operator/events.jsonl'})
+                boundary_sequences=seq,executor_windows=[],no_process_disposition=[{"file":"journal/hermes-outcome.json"}],transcript={'file':'operator/events.jsonl'})
 
 
 def unit(c):
@@ -69,3 +69,17 @@ def test_unowned_fork_in_baseline_window_requires_view_specific_evidence():
     assert set(u['views'])=={'AMBIT','V4'}
     assert receipt['harness_empty_executors'] in u['views']['V4']['evidence']
     assert receipt['harness_empty_executors'] not in u['views']['AMBIT']['evidence']
+
+
+def test_pending_srun_after_authenticated_executors_removed():
+    receipt = call()
+    del receipt['no_process_disposition']  # dispatch and return survive the executor intervention
+    receipt.update(tool='terminal', end_status='ok', sessions=['pending-srun'])
+    u = unit('launch')
+    u['views']['V4'] = dict(label='resolved', value={'submissions': [], 'login_execs': ['srun']},
+                            evidence=[{'file': 'login-process'}])
+    empty_job_sets([u], {'launch': receipt}, [], [WINDOW], [])
+    for answer in u['views'].values():
+        assert answer['label'] == 'unknown'
+        assert (answer.get('value') or {}).get('submissions') is None
+    assert u['views']['V4']['value']['login_execs'] == ['srun']
