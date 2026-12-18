@@ -1,0 +1,29 @@
+- hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Record available space and the active UID reservation
+      shell: |
+        set -eu
+        date -u
+        df -PB1 / /var/tmp /nfshome
+        if test -e /var/lib/ambit-uid-reservations/active/owner; then
+          cat /var/lib/ambit-uid-reservations/active/owner
+        fi
+      changed_when: false
+      register: inventory
+    - debug: var=inventory.stdout_lines
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Inspect dispatch state
+      shell: |
+        set -eu
+        squeue -h -u user_srishti -o '%i|%T|%N'
+        sacctmgr -nP show assoc where user=user_srishti format=Cluster,User,Partition,GrpJobs
+        ls -d /nfshome/ambit-projects/h-v4-* || true
+        find /var/lib -maxdepth 2 -iname '*gr4j*' -print
+      changed_when: false
+      register: dispatch
+    - debug: var=dispatch.stdout_lines

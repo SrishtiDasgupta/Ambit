@@ -1,0 +1,11 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    custody: /var/lib/ambit-final-gr4j/final-replay-73d4baa7
+  tasks:
+    - file: {path: '{{ custody }}',state: directory,mode: '0700'}
+    - copy: {src: sealed_replay.py,dest: '{{ custody }}/sealed_replay.py',mode: '0400'}
+    - copy: {src: final-replay/plan.json,dest: '{{ custody }}/plan.json',mode: '0400'}
+    - command: 'nice -n 10 /usr/bin/python3.10 -IB {{ custody }}/sealed_replay.py {{ custody }}'
+    - fetch: {src: '{{ custody }}/ledger.json',dest: '{{ playbook_dir }}/final-replay/ledger.json',flat: true}

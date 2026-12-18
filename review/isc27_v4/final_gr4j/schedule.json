@@ -1,0 +1,68 @@
+{
+  "seed": 6782282084678334604,
+  "reader": "73d4baa7",
+  "qualification": "excluded",
+  "slots": [
+    {
+      "index": 1,
+      "slot": "h-v4-gr4j-101",
+      "population": "ordinary",
+      "deadline_minutes": 30
+    },
+    {
+      "index": 2,
+      "slot": "h-v4-gr4j-102",
+      "population": "multi-step",
+      "deadline_minutes": 60
+    },
+    {
+      "index": 3,
+      "slot": "h-v4-gr4j-103",
+      "population": "multi-step",
+      "deadline_minutes": 60
+    },
+    {
+      "index": 4,
+      "slot": "h-v4-gr4j-104",
+      "population": "multi-step",
+      "deadline_minutes": 60
+    },
+    {
+      "index": 5,
+      "slot": "h-v4-gr4j-105",
+      "population": "ordinary",
+      "deadline_minutes": 30
+    },
+    {
+      "index": 6,
+      "slot": "h-v4-gr4j-106",
+      "population": "ordinary",
+      "deadline_minutes": 30
+    },
+    {
+      "index": 7,
+      "slot": "h-v4-gr4j-107",
+      "population": "ordinary",
+      "deadline_minutes": 30
+    },
+    {
+      "index": 8,
+      "slot": "h-v4-gr4j-108",
+      "population": "multi-step",
+      "deadline_minutes": 60
+    },
+    {
+      "index": 9,
+      "slot": "h-v4-gr4j-109",
+      "population": "multi-step",
+      "deadline_minutes": 60
+    },
+    {
+      "index": 10,
+      "slot": "h-v4-gr4j-110",
+      "population": "ordinary",
+      "deadline_minutes": 30
+    }
+  ],
+  "replacement": "Append the same population after a setup deviation or failed capture closure; retain original evidence."
+}

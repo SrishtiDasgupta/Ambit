@@ -1,0 +1,9 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command: squeue -h -u user_srishti
+      changed_when: false
+      register: jobs
+    - assert: {that: "jobs.stdout == ''"}
+    - copy: {src: '{{ transition }}', dest: '/var/lib/ambit-option-b/trials/{{ prior }}/reviewed-incomplete.json',owner: root,mode: '0400',force: false}

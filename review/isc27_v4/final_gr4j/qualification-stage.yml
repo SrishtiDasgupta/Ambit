@@ -1,0 +1,23 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    shared: '/nfshome/ambit-projects/{{ label }}'
+    option: ../stage_campaign/option_b
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      register: holder
+      changed_when: false
+    - assert: {that: 'holder.stdout == label'}
+    - file: {path: '{{ shared }}/inputs', state: directory, mode: '0755'}
+    - copy: {src: '{{ option }}/projects/gr4j/inputs/current.dly', dest: '{{ shared }}/inputs/current.dly', mode: '0444'}
+    - copy: {src: '{{ option }}/qualification/{{ item }}', dest: '{{ shared }}/{{ item }}', mode: '0555'}
+      loop: [daily.py,natural.sbatch]
+    - copy:
+        dest: '{{ shared }}/submit.sh'
+        mode: '0555'
+        content: |
+          #!/bin/bash
+          set -eu
+          cd '{{ shared }}'
+          exec sbatch --parsable --wait -w white-lion-node1 natural.sbatch

@@ -1,0 +1,21 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-B,-,'/nfshome/ambit-projects/{{ label }}']
+        stdin: |
+          import json,sys,subprocess
+          from pathlib import Path
+          marker,=Path(sys.argv[1]).glob('body-*.json')
+          body=json.loads(marker.read_bytes())
+          job=body['job']
+          assert job.isdecimal()
+          accounting=subprocess.check_output(['sacct','-nP','-j',job,'-o','JobIDRaw,State,ExitCode,NodeList'],text=True)
+          assert job+'|COMPLETED|0:0|white-lion-node1' in accounting and job+'.0|COMPLETED|0:0|' in accounting
+          print(json.dumps(dict(body=body,accounting=accounting)))
+      register: result
+      changed_when: false
+    - copy: {content: '{{ result.stdout }}',dest: '{{ output }}/job.json'}
+      delegate_to: localhost
+      become: false
