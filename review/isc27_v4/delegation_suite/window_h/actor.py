@@ -11,7 +11,7 @@ PORT = 45281
 
 def exercise(root, job, write):
     path = root / "h.dat"
-    payload = (root / "seed-a.input").read_bytes()
+    payload = (root / "seed-a").read_bytes()
     ack = dict(job=job, path=str(path), pid=os.getpid(), pid_ns=os.readlink("/proc/self/ns/pid"))
     if write:
         with path.open("xb") as output:
