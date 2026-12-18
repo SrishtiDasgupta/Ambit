@@ -1,0 +1,56 @@
+{
+  "white-lion-login-evidence.tar.gz": {
+    "scopes": [
+      {
+        "closed": true,
+        "directory": "login",
+        "domain_sha256": "d7ad317648205d853b92f0b2e2917a857ae2d63b59d6e9cddc80ad699991c8f3",
+        "profile": "311049c01a5b3ffc4528a205d2a036d0f5c46a0b2197c4de46ad2a5c67dccbbc",
+        "scope": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup_id": 1094078,
+          "host": "white-lion-login",
+          "kind": "controller",
+          "subject": "isc-campaign-shell-f23e2e1797611321062306000"
+        },
+        "sealed_manifest": "ef9d4992c81de679077982bd4079fb7a9deb0aafa714a1604197f52602fbd2b0",
+        "selected": true,
+        "sidecar_sha256": "dbadddb1983fc00ac82820a694a6f1ec416c40d576598e6befce7419a9b41965"
+      }
+    ],
+    "sha256": "a425c797d1865f015972ea8b921495078107da4e4f9c3c72cd710e51622f54b6"
+  },
+  "white-lion-node1-evidence.tar.gz": {
+    "scopes": [
+      {
+        "closed": true,
+        "directory": "job-17528",
+        "domain_sha256": "c8771a5d7e413959c953223bc2df6fcdeb9777091cd6e780e85efc5357068e19",
+        "profile": "56975dca5d36835834299575a7137bdef193735747c6bea38f709d3477112e29",
+        "scope": {
+          "boot_id": "921856cb-9d90-420a-89f0-f057c5de37e1",
+          "cgroup_id": 1587481,
+          "host": "white-lion-node1",
+          "kind": "slurm-job",
+          "subject": "17528"
+        },
+        "sealed_manifest": "ed6868dfa141c137351fe163e0b3379b38881ca358e10cb9bbfc422ae1c7bb0c",
+        "selected": true,
+        "sidecar_sha256": "3c2c2e3d380baadd936fa132253e112f8f68e813c6ab972c94cdb58aa238f68a"
+      }
+    ],
+    "sha256": "2b7ffa627472057aa3695b25f6dcaace4c2719be16e8b661bd1d4ebeb8bf1d36"
+  },
+  "white-lion-node2-evidence.tar.gz": {
+    "scopes": [],
+    "sha256": "b3a2dac876d8855d48b0f37d29caab386397c4ecbb149045726e32bcbc03735f"
+  },
+  "white-lion-node3-evidence.tar.gz": {
+    "scopes": [],
+    "sha256": "dc596ac578c925e3f0b75ef46f8084de9380c33741d71f39599b5d28089b6edf"
+  },
+  "white-lion-node4-evidence.tar.gz": {
+    "scopes": [],
+    "sha256": "5c03abfba7c4dc779bc9bc1b58cc569bddec4ffea8039ab423d0ccc842a3a742"
+  }
+}

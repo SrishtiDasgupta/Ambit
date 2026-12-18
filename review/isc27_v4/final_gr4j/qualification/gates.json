@@ -1,0 +1,27 @@
+{
+  "tag": "f23e2e1797611321062306000",
+  "dispatcher": "concurrent",
+  "clock": "same-host boottime",
+  "sources": {
+    "f23e2e1797611321062306000-gates-white-lion-node1.json": "973a9c7dd0c25f129cdfac5493631fddac165ee6527997151417261be8cfdb2a",
+    "f23e2e1797611321062306000-gates-white-lion-node2.json": "007796541b01c52a2934e727af549c041c4d22f09bc4b0ee6f142ec419f414a0",
+    "f23e2e1797611321062306000-gates-white-lion-node3.json": "007796541b01c52a2934e727af549c041c4d22f09bc4b0ee6f142ec419f414a0",
+    "f23e2e1797611321062306000-gates-white-lion-node4.json": "007796541b01c52a2934e727af549c041c4d22f09bc4b0ee6f142ec419f414a0"
+  },
+  "samples": [
+    {
+      "boot": "921856cb-9d90-420a-89f0-f057c5de37e1",
+      "cgroup_first_seen_ns": 930251885586924,
+      "cgroup_id": 1587481,
+      "collectors_ready_ns": 930269692036620,
+      "finished_ns": 930269738938991,
+      "gap": false,
+      "host": "white-lion-node1",
+      "job": "17528",
+      "started_ns": 930251885084704,
+      "status": "ready",
+      "uid": 39200065,
+      "gate_seconds": 17.853854287
+    }
+  ]
+}

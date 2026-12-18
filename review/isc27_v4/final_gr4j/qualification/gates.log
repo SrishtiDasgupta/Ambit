@@ -1,0 +1,49 @@
+
+PLAY [Retain the gate receipts without changing any workload] ******************
+
+TASK [ansible.builtin.assert] **************************************************
+Friday 18 December 2026  17:34:45 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Friday 18 December 2026  17:34:45 +0100 (0:00:00.027)       0:00:00.034 ******* 
+ok: [white-lion-node4]
+ok: [white-lion-node3]
+ok: [white-lion-node2]
+ok: [white-lion-node1]
+
+TASK [ansible.builtin.copy] ****************************************************
+Friday 18 December 2026  17:34:46 +0100 (0:00:00.785)       0:00:00.819 ******* 
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-node3 -> localhost]
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-node2 -> localhost]
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Friday 18 December 2026  17:34:47 +0100 (0:00:00.766)       0:00:01.586 ******* 
+=============================================================================== 
+ansible.builtin.command ------------------------------------------------- 0.79s
+ansible.builtin.copy ---------------------------------------------------- 0.77s
+ansible.builtin.assert -------------------------------------------------- 0.03s

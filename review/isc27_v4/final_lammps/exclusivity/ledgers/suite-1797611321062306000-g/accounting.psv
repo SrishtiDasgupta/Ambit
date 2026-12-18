@@ -1,0 +1,1 @@
+17528|2026-12-18T16:33:21|2026-12-18T16:33:22|2026-12-18T16:33:41|COMPLETED|0:0|sbatch --parsable --wait -w white-lion-node1 natural.sbatch
