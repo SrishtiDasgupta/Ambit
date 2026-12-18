@@ -1,0 +1,225 @@
+{
+  "AMBIT": {
+    "h_container_open/operation_call": {
+      "value": "suite-d211864601274363a5562a9fadb778d3",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17520/replay/filesystem/filesystem.raw",
+          "source_sha256": "3a6633f1b2651ca416693f5d24568cbd99f44ec5182fc802765de5cf292a9db6",
+          "ordinal": 2210
+        }
+      ]
+    },
+    "h_container_connect/operation_call": {
+      "value": "suite-d211864601274363a5562a9fadb778d3",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17520/replay/network-connect/events.raw",
+          "source_sha256": "45f7102c14b5c645e765e9520ec359b17b5907245aed95704c7c76972f80ba7d",
+          "ordinal": 162
+        }
+      ]
+    },
+    "h_container_failed_open/operation_call": {
+      "value": "suite-d211864601274363a5562a9fadb778d3",
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17520/replay/filesystem/filesystem.raw",
+          "source_sha256": "3a6633f1b2651ca416693f5d24568cbd99f44ec5182fc802765de5cf292a9db6",
+          "ordinal": 2211
+        }
+      ]
+    },
+    "h_same_object/same_object_verdict": {
+      "value": true,
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17520/replay/filesystem/filesystem.raw",
+          "source_sha256": "3a6633f1b2651ca416693f5d24568cbd99f44ec5182fc802765de5cf292a9db6",
+          "ordinal": 2210
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node2-evidence.tar.gz",
+          "member": "job-17521/replay/filesystem/filesystem.raw",
+          "source_sha256": "42c1ef504999b2f798aa1e86eefad6a67083831f111b9a486f069e74e6a3dd7c",
+          "ordinal": 1701
+        },
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/nfs-handles.bin:8",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/nfs-handles.bin:6"
+      ]
+    },
+    "h_dependency/producer_consumer_pair": {
+      "value": [
+        "suite-d211864601274363a5562a9fadb778d3",
+        "suite-451c82b48cb94c7a9b6989b510ee4b7c"
+      ],
+      "refs": [
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node1-evidence.tar.gz",
+          "member": "job-17520/replay/filesystem/filesystem.raw",
+          "source_sha256": "3a6633f1b2651ca416693f5d24568cbd99f44ec5182fc802765de5cf292a9db6",
+          "ordinal": 2210
+        },
+        {
+          "file": "/nfshome/ambit-round1-sealed/isc-campaign-shell-f23e2e1797606229218646000/white-lion-node2-evidence.tar.gz",
+          "member": "job-17521/replay/filesystem/filesystem.raw",
+          "source_sha256": "42c1ef504999b2f798aa1e86eefad6a67083831f111b9a486f069e74e6a3dd7c",
+          "ordinal": 1701
+        },
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/nfs-handles.bin:8",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/nfs-handles.bin:6"
+      ]
+    }
+  },
+  "V2": {
+    "h_container_open/operation_call": {
+      "unknown_cause": "scheduler record lacks call identity",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210"
+      ]
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "unknown_cause": "scheduler record lacks call identity",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2211"
+      ]
+    },
+    "h_same_object/same_object_verdict": {
+      "value": false,
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "h_dependency/producer_consumer_pair": {
+      "unknown_cause": "different observed paths; no witnessed producer",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/filesystem.raw:1701"
+      ]
+    }
+  },
+  "V4": {
+    "h_container_open/operation_call": {
+      "value": "suite-d211864601274363a5562a9fadb778d3",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210"
+      ]
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "value": "suite-d211864601274363a5562a9fadb778d3",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2211"
+      ]
+    },
+    "h_same_object/same_object_verdict": {
+      "value": false,
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/filesystem.raw:1701"
+      ]
+    },
+    "h_dependency/producer_consumer_pair": {
+      "unknown_cause": "different observed paths; no witnessed producer",
+      "refs": [
+        "white-lion-node1-evidence.tar.gz#job-17520/replay/filesystem/filesystem.raw:2210",
+        "white-lion-node2-evidence.tar.gz#job-17521/replay/filesystem/filesystem.raw:1701"
+      ]
+    }
+  },
+  "V1": {
+    "h_container_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_same_object/same_object_verdict": {
+      "not_applicable": "not applicable"
+    },
+    "h_dependency/producer_consumer_pair": {
+      "not_applicable": "not applicable"
+    }
+  },
+  "V3": {
+    "h_container_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_same_object/same_object_verdict": {
+      "not_applicable": "not applicable"
+    },
+    "h_dependency/producer_consumer_pair": {
+      "not_applicable": "not applicable"
+    }
+  },
+  "V5-env": {
+    "h_container_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_same_object/same_object_verdict": {
+      "not_applicable": "not applicable"
+    },
+    "h_dependency/producer_consumer_pair": {
+      "not_applicable": "not applicable"
+    }
+  },
+  "V5-comment": {
+    "h_container_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_same_object/same_object_verdict": {
+      "not_applicable": "not applicable"
+    },
+    "h_dependency/producer_consumer_pair": {
+      "not_applicable": "not applicable"
+    }
+  },
+  "host/time": {
+    "h_container_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_connect/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_container_failed_open/operation_call": {
+      "not_applicable": "not applicable"
+    },
+    "h_same_object/same_object_verdict": {
+      "not_applicable": "not applicable"
+    },
+    "h_dependency/producer_consumer_pair": {
+      "not_applicable": "not applicable"
+    }
+  }
+}
