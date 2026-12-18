@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent/'delegation_suite'
 ROOT = HERE.parents[2]
 sys.path.insert(0,str(SUITE/'final'))
-from baseline_fairness import parsable_claims, transcript
+from baseline_fairness import parsable_claims, transcript, worker_opens, last_writer
 from view_adapter import owner
 
 NS = 10**9
@@ -143,7 +143,15 @@ def composite_rows():
             folder=SUITE/'composite_nested_shared_path/results'/f'repetition-{rep}'/arm
             raw=ROOT/'temp'/('isc-campaign-shell-'+read(folder/'source.json')['tag'])
             truth=read(folder/'truth.json')
-            owners=job_calls(read(folder/'views/V4.json.gz'),raw)
+            data=read(folder/'views/V4.json.gz')
+            owners=job_calls(data,raw)
+            final='/nfshome/ambit-projects/'+read(folder/'source.json')['label']+'/results/msd.dat'
+            files=[op for op in worker_opens(raw) if op.get('success') and op['host_path']==final]
+            writes=[op for op in files if op.get('write')]
+            reads=[op for op in files if op.get('read') and op['capture_job']==truth['jobs']['J4']]
+            jobs={j['job']:j for j in data['jobs']}
+            candidates={last_writer(writes,r,jobs) for r in reads}
+            producer=next(iter(candidates)) if len(candidates)==1 else None
             rows=[r for r in read(folder/'matrix.json') if r['view']=='V4']
             assert len(rows)==len(truth['answers'])==5
             for row,expected in zip(rows,truth['answers']):
@@ -151,8 +159,10 @@ def composite_rows():
                 values=[baseline]*5
                 if row['question'] in ('Q1.J2_creator','Q4.J3_creator') and baseline is None:
                     values[4]=owners[truth['jobs'][row['question'][3:5]]]
-                # Frozen path rule already uses the last visible write-open. The
-                # temporary names do not supply a write-open of the final name.
+                elif row['question'].startswith(('Q2.','Q3.')):
+                    values[4]=owners.get(producer)
+                elif row['question'].startswith('Q4.') and row['question']!='Q4.J3_creator':
+                    values[4]=None if producer is None else producer==truth['jobs']['J3']
                 yield from score('composite-'+arm,rep,row['question'],expected,baseline,values,row['verdict'])
 
 
