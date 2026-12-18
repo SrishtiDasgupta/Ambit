@@ -14,6 +14,7 @@ from build import HERE,REPO,build
 from run_suite import LOCK,run
 from score import SCOPE,adjudicate,predictions
 from truth import derive
+from common_report import shared_checks,common_scores,marginal_exports
 from baseline_fairness import scheduler_comments
 from record_tags import comment_records
 
@@ -48,6 +49,9 @@ def block(p,arm,seed):
     sub.mkdir()
     write(sub/'source.json',dict(tag=tag,label=label,workdir=str(out.relative_to(REPO))))
     run(['bash',LOCK,label,'bash',HERE/'capture.sh',tag,label,out])
+    return finish_capture(sub,out,raw,plan,seed,arm)
+
+def finish_capture(sub,out,raw,plan,seed,arm):
     for name in ['suite-ledger.sha256','suite-ledger.jsonl','rq4-gates.json','storage.log','views','V5-env','V5-comment','comments.json']:
         path=out/name
         if path.is_dir():shutil.copytree(path,sub/name)
@@ -76,6 +80,8 @@ def finish_arm(sub,out,raw,plan,seed,arm):
             if {r['token'] for r in records}!=set(issued):
                 raise ValueError('tag evidence missing '+view)
         elif observations:raise ValueError('unexpected tag on untagged arm')
+    marginal_exports(sub,raw,sub)
+    write(sub/'source-index.json',shared_checks(raw,out,sub,plan))
     gates=json.loads((out/'rq4-gates.json').read_bytes())['samples']
     if len(gates)!=2 or {r['host'] for r in gates}!={'white-lion-node1','white-lion-node2'} or any(r['gap'] for r in gates):
         raise ValueError('incomplete gates')
@@ -101,6 +107,9 @@ def score_arm(sub,out,raw,plan,seed):
     truth,refs,outcomes=derive(out,plan,seed)
     write(sub/'truth.json',dict(values=truth,ledger_sequences=refs,challenge=seed,actor_outcomes=outcomes))
     matrix=adjudicate(answers,truth,outcomes)
+    exports,verdicts=common_scores(matrix,truth,refs)
+    write(sub/'exports.json',exports)
+    write(sub/'verdicts.json',verdicts)
     write(sub/'matrix.json',matrix)
     return parity_rows(matrix,plan['calls'])
 
@@ -121,12 +130,12 @@ def parity_rows(matrix,calls):
     return parity
 
 def main():
-    if sys.argv[1:] not in ([],['--continue-tagged'],['--repetitions-only']):
+    if sys.argv[1:] not in ([],['--continue-tagged'],['--repetitions-only'],['--finish-first-capture']):
         raise ValueError('unknown runner argument')
     resume_tagged=sys.argv[1:]==['--continue-tagged']
     await_variants()
     first=0
-    if sys.argv[1:]==['--repetitions-only']:
+    if sys.argv[1:] in (['--repetitions-only'],['--finish-first-capture']):
         result=HERE/'results/qualification/result.json'
         published=subprocess.check_output(['git','show','refs/remotes/private/isc27-v4-scenarios:'+str(result.relative_to(REPO))],cwd=REPO)
         if result.read_bytes()!=published or json.loads(published).get('parity')!='passed' or not json.loads(published).get('passed'):
@@ -136,7 +145,11 @@ def main():
         run(['shasum','-a','256','-c',HERE/'freeze.sha256'])
         p=HERE/'results'/('qualification' if i==0 else f'repetition-{i}')
         continuing=i==0 and resume_tagged
-        if continuing:
+        recovered=i==1 and sys.argv[1:]==['--finish-first-capture']
+        if recovered:
+            if {f.relative_to(p).as_posix() for f in p.rglob('*') if f.is_file()}!={'tagged/source.json'}:
+                raise ValueError('captured-arm recovery requires an unscored first repetition')
+        elif continuing:
             if {x.name for x in p.iterdir()}!={'untagged'}:
                 raise ValueError('expected only the offline-replayed untagged arm')
         else:
@@ -157,6 +170,17 @@ def main():
                     a=block(p,'untagged',seed)
                 b=block(p,'tagged',seed)
                 if a!=b:raise ValueError('tagged and untagged parity differs')
+            elif recovered:
+                import zipfile
+                sub=p/'tagged'
+                src=json.loads((sub/'source.json').read_bytes())
+                raw=REPO/'temp'/('isc-campaign-shell-'+src['tag'])
+                operator=json.loads((raw/'operator-plan.json').read_bytes())
+                with zipfile.ZipFile(raw/'controls.pyz') as bundle:
+                    plan=json.loads(bundle.read('public-plan.json'))
+                if operator['label']!=src['label'] or plan['calls']!=operator['calls'] or not plan['tagged']:
+                    raise ValueError('capture recovery source mismatch')
+                finish_capture(sub,REPO/src['workdir'],raw,plan,operator['seed_a'],'tagged')
             else:block(p,'tagged',seed)
             write(p/'result.json',dict(passed=True,parity='passed' if i==0 else None))
         except Exception as exc:

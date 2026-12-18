@@ -15,3 +15,5 @@ Following the untagged qualification, the three operation-call units use matchin
 ## Tagged qualification replay
 
 Both raw accounting comments were empty in tagged qualification. The original exporter output remains in tagged/V5-comment, with the original stop under attempts/qualification-empty-accounting-comment. The reconciled export uses the frozen suite's scheduler_comments() and comment_records() and is stored separately under tagged/scheduler-fields. The two job-matched scheduler snapshots supplied the two issued tags. H's scored units and applicability are unchanged. The qualification result records the role-normalized parity comparison and archive hashes for both arms. See [the pre-change comparison](EXPORT-AUDIT.md).
+
+H scoring also produces the main suite exports, verdicts and verified source index. Before the first measured verdict, both qualification arms are compared with their published matrices. The already captured first measured arm can be finished from its retained source.json and capture exports without submitting its jobs again. See EXPORT-AUDIT.md for each aligned rule and the remaining unit-specific differences.
