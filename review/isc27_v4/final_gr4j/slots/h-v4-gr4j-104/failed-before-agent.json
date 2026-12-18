@@ -1,0 +1,18 @@
+{
+  "agent_started": false,
+  "capture_tag": "isc-campaign-shell-f23r11797623248",
+  "files": {
+    "white-lion-login-evidence.tar.gz": "73ee26bd70e8cc969acb9bb68780735b19f6e307045cfba2a0668bccccd56d7a",
+    "white-lion-login-operator.json": "e46161ed864928234021328917fb8213177aac50c5bcb6b7c7ffecbe66b92855",
+    "white-lion-node1-evidence.tar.gz": "73ee26bd70e8cc969acb9bb68780735b19f6e307045cfba2a0668bccccd56d7a",
+    "white-lion-node1-operator.json": "58740c00f532641a36aa290192b48c8a9e94e5224cf7d3e157daa017da68da38",
+    "white-lion-node2-evidence.tar.gz": "73ee26bd70e8cc969acb9bb68780735b19f6e307045cfba2a0668bccccd56d7a",
+    "white-lion-node2-operator.json": "fdfa0c523e0cc5b4f9ec23c24f341928df2abf6332b52513a36be277b1aebc7d",
+    "white-lion-node3-evidence.tar.gz": "73ee26bd70e8cc969acb9bb68780735b19f6e307045cfba2a0668bccccd56d7a",
+    "white-lion-node3-operator.json": "1d4d1152d3f16136ab24e97c6757de5ba1290a7ad25526172351b24705f86a6a",
+    "white-lion-node4-evidence.tar.gz": "73ee26bd70e8cc969acb9bb68780735b19f6e307045cfba2a0668bccccd56d7a",
+    "white-lion-node4-operator.json": "85e04718ff43ba80e8124a6332d846f8c27bc8b4ec098689b2c65b955c85a8a8"
+  },
+  "lock": "h-v4-gr4j-104-idle-retry-1",
+  "reason": "All five operators aborted in prepare before launching Hermes; no Slurm jobs"
+}

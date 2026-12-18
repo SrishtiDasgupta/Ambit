@@ -1,6 +1,8 @@
 {
   "after": "3719fd28e7d059c1acdc03acbe0d0ef1c099af5d1157ac8a8c088e88e8d6e63c",
   "before": "8312590cb9ce7f7eb18ed26873544e9f64093c2fd1b4c5ee134952a79663d7fd",
+  "candidate_after": "fe8f374b0077ef9964a94fe339889f54008febfdd160fe328d7dac4d2f8673fb",
+  "candidate_before": "fc0c2da391691ed4c37e0b5fd9e0069715b37a5381550156facd2dbe31260942",
   "file": "src/ambit/isc_campaign_trial_lifecycle.py",
   "first_slot": "h-v4-gr4j-104",
   "reader": "73d4baa7",

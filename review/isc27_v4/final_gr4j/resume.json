@@ -15,7 +15,11 @@
   "model_check": "a9b05b004a88ceede9d41922f1295eb7572b65ed3a272bc1c3b009894ba646cc",
   "next_slot": "h-v4-gr4j-104",
   "prelaunch_retry": {
-    "label": "h-v4-gr4j-104-idle-retry-1",
+    "failed_pre_agent": {
+      "label": "h-v4-gr4j-104-idle-retry-1",
+      "report_sha256": "d6626b5c342a8daf48f9fa204c9b9a49b36360efa85f36b71426784bab589ecb"
+    },
+    "label": "h-v4-gr4j-104-host-pin-retry-2",
     "rotation_sha256": "0413f02eb7305039041fcc0ba3ba7c13547ba9c94032878155ad98a18ed7a838",
     "slot": "h-v4-gr4j-104"
   },

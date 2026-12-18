@@ -29,6 +29,27 @@ def save(path,value):
     path.write_text(json.dumps(value,indent=2,sort_keys=True)+'\n')
 
 
+def check_lifecycle(helper, dispatch_pin, candidate, overlays):
+    effective = dict(candidate)
+    for overlay in overlays:
+        effective.update(overlay)
+    if (effective.get('capture_scope') != 'observed-uid' or
+            effective.get('trial_lifecycle_sha256') != dispatch_pin or sha(helper) != dispatch_pin):
+        raise ValueError('Host candidate and dispatch must both pin the staged lifecycle helper')
+
+
+def update_lifecycle_candidate(work, amendment):
+    path = work / DEP / 'capture.json'
+    candidate = read(path)
+    if candidate['trial_lifecycle_sha256'] not in (amendment['before'], amendment['after']):
+        raise ValueError('Unexpected prior lifecycle pin')
+    candidate['trial_lifecycle_sha256'] = amendment['after']
+    check_lifecycle(work/amendment['file'], amendment['after'], candidate,
+                    [read(work/'review/isc27_v4/reconciliation/capture-overlay.json'),
+                     read(work/'review/isc27_v4/delegation_suite/final/worker-lifetime.json')])
+    save(path,candidate)
+
+
 def materialize():
     release = read(OLD/RELEASE)
     for name,pin in release['dispatch_files'].items():
@@ -148,6 +169,7 @@ scores=score(''')
     helper=Path(amendment['file'])
     assert release['dispatch_files'][str(helper)]==amendment['before'] and sha(ROOT/helper)==amendment['after']
     shutil.copyfile(ROOT/helper,WORK/helper)
+    update_lifecycle_candidate(WORK, amendment)
     release.update(authorized_slots=list(entries),dispatch_files={k:sha(WORK/k) for k in sorted(files)})
     save(WORK/RELEASE,release)
 

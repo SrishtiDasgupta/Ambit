@@ -10,6 +10,7 @@ import sys
 import traceback
 from prepare_dispatch import HERE, ROOT, WORK, D, DEP, RELEASE, read,save,sha
 from package import package
+from prepare_dispatch import check_lifecycle
 
 
 def await_qualification():
@@ -79,6 +80,10 @@ def authorize(row, prior, replacements):
 
 def main():
     await_qualification()
+    helper='src/ambit/isc_campaign_trial_lifecycle.py'
+    check_lifecycle(WORK/helper, read(WORK/RELEASE)['dispatch_files'][helper], read(D/'capture.json'),
+                    [read(WORK/'review/isc27_v4/reconciliation/capture-overlay.json'),
+                     read(WORK/'review/isc27_v4/delegation_suite/final/worker-lifetime.json')])
     stamp=(HERE/'qualification/stamp').read_text().strip()
     lock=HERE.parent/'final_lammps/exclusivity'
     if not (HERE/'resume.json').exists():
@@ -127,6 +132,13 @@ def main():
                     or (logs/'dispatch.log').exists() or sha(logs/'rotation.log')!=retry['rotation_sha256']
                     or ('storage_sha256' in retry and sha(logs/'storage.log')!=retry['storage_sha256'])):
                 raise ValueError('Previous attempt is not the verified pre-dispatch cleanup stop')
+            failed=retry.get('failed_pre_agent')
+            if failed:
+                prior_ledger=lock/'ledgers'/failed['label']
+                report=HERE/'slots'/slot/'failed-before-agent.json'
+                if (not (prior_ledger/'released').is_file() or (prior_ledger/'accounting.psv').read_bytes().strip()
+                        or sha(report)!=failed['report_sha256'] or read(report)['agent_started'] is not False):
+                    raise ValueError('Pre-agent failure lacks a verified empty-account recovery')
             label=retry['label']
             logs=logs/label
         logs.mkdir(exist_ok=False,parents=True)

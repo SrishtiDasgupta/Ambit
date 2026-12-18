@@ -1,0 +1,52 @@
+- hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    work: "{{ playbook_dir }}/../../../temp/final-gr4j-dispatch"
+    capture: "{{ work }}/review/isc27_v4/stage_campaign/final_freeze/deployment/capture.json"
+    old: /var/tmp/isc-campaign-shell-f23r11797623248
+  tasks:
+    - command: cat /var/lib/ambit-uid-reservations/active/owner
+      delegate_to: white-lion-login
+      changed_when: false
+      register: holder
+    - assert: {that: "holder.stdout == 'gr4j-104-host-pin-repair'"}
+    - command:
+        argv: [/usr/bin/python3,-IB,-,"{{ old }}","{{ (lookup('file',capture) | from_json | combine(lookup('file',work+'/review/isc27_v4/reconciliation/capture-overlay.json') | from_json) | combine(lookup('file',work+'/review/isc27_v4/delegation_suite/final/worker-lifetime.json') | from_json)).trial_lifecycle_sha256 }}"]
+        stdin: |
+          import hashlib,json,sys,subprocess
+          from pathlib import Path
+          old=Path(sys.argv[1])
+          helper=old/'isc_campaign_trial_lifecycle.py'
+          pin=hashlib.sha256(helper.read_bytes()).hexdigest()
+          assert pin==sys.argv[2] and helper.stat().st_uid==0
+          previous=json.loads((old/'candidate.json').read_bytes())['trial_lifecycle_sha256']
+          assert previous != pin
+          assert not subprocess.check_output(['squeue','-h','-u','user_srishti']).strip()
+          print('verified deployed helper',pin,'previous candidate',previous)
+      register: pins
+    - debug: var=pins.stdout
+- hosts: login
+  become: true
+  gather_facts: false
+  tasks:
+    - command:
+        argv: [/usr/bin/python3,-IB,-]
+        stdin: |
+          import os
+          from pathlib import Path
+          public=Path('/nfshome/ambit-projects')
+          archive=Path('/nfshome/ambit-readiness-closed-projects')
+          trials=Path('/var/lib/ambit-option-b/trials')
+          old='h-v4-gr4j-104'
+          prior='h-v4-gr4j-103'
+          assert not archive.is_symlink() and archive.stat().st_uid==0 and not archive.stat().st_mode & 0o077
+          assert (trials/old/'dispatch-claimed').is_dir()
+          assert not Path('/var/lib/ambit-uid-reservations/h-v4-gr4j-104-idle-retry-1/accounting.psv').read_bytes().strip()
+          for src,dst in [(public/old,archive/(old+'-before-helper-fix')), (trials/old,trials/(old+'-before-helper-fix')), (archive/prior,public/prior)]:
+              assert not src.is_symlink() and not dst.is_symlink()
+              if src.is_dir() and not dst.exists():
+                  src.rename(dst)
+              else:
+                  assert dst.is_dir() and not src.exists()
