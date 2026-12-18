@@ -1,0 +1,13 @@
+{
+  "cohort": "plain",
+  "jobs": [
+    "17634"
+  ],
+  "q1_to_q7_rows": 220,
+  "q8": [],
+  "stop_events": [],
+  "task_success": false,
+  "termination": "returned_final_answer",
+  "trial": "h-v4-gr4j-106",
+  "unresolved": {}
+}
