@@ -1,0 +1,92 @@
+{
+  "accounting": [
+    "17508|COMPLETED|0:0|00:00.187|00:00.115|00:00.071|white-lion-node1",
+    "17508.batch|COMPLETED|0:0|00:00.187|00:00.115|00:00.071|white-lion-node1",
+    "17508.extern|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1",
+    "17508.0|COMPLETED|0:0|00:00:00|00:00:00|00:00:00|white-lion-node1"
+  ],
+  "cpu": {
+    "cgroup_cpu_seconds": {
+      "/system.slice/slurmstepd.scope/job_17508": 1018.856395
+    },
+    "component_basis": "Matched PID and start ticks. A shared cgroup is counted once; its total includes all members.",
+    "end": {
+      "clock": "monotonic_ns",
+      "end_ns": 915241118304595,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17508": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 30886067,
+            "throttled_usec": 0,
+            "usage_usec": 1018964115,
+            "user_usec": 988078047
+          },
+          "inode": 1572509
+        }
+      },
+      "processes": {},
+      "scope_members": {},
+      "start_ns": 915241089055030,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17508"
+    },
+    "matched_process_cpu_seconds": {},
+    "start": {
+      "clock": "monotonic_ns",
+      "end_ns": 915095051043138,
+      "errors": [],
+      "groups": {
+        "/system.slice/slurmstepd.scope/job_17508": {
+          "cpu_stat": {
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "system_usec": 35935,
+            "throttled_usec": 0,
+            "usage_usec": 107720,
+            "user_usec": 71785
+          },
+          "inode": 1572509
+        }
+      },
+      "processes": {},
+      "scope_members": {},
+      "start_ns": 915095019019281,
+      "ticks_per_second": 100,
+      "workload_cgroup": "/system.slice/slurmstepd.scope/job_17508"
+    },
+    "unmatched_pids": []
+  },
+  "host": "white-lion-node1",
+  "job": "17508",
+  "loop_seconds": 143.75,
+  "rank_masks": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      5
+    ],
+    [
+      6
+    ]
+  ],
+  "steps": 1200,
+  "variant": "A",
+  "wall_ns": 146037978259,
+  "workload": "lammps"
+}
