@@ -1,0 +1,16 @@
+population,edge_kind,source,count
+GR4J,E1,sbatch capture,14
+GR4J,batch,batch-script start from slurmstepd,unknown
+GR4J,call,distinct dispatch references in replay answers,288
+GR4J,executor,dispatch-to-executor binding,unknown
+GR4J,fork,credited fork observations,unknown
+GR4J,step,srun receipt,2
+GR4J,task,task notice in slurmstepd,unknown
+LAMMPS,E1,sbatch capture,32
+LAMMPS,allocation,launcher receipt (allocation),2
+LAMMPS,batch,batch-script start from slurmstepd,unknown
+LAMMPS,call,distinct dispatch references in replay answers,509
+LAMMPS,executor,dispatch-to-executor binding,unknown
+LAMMPS,fork,credited fork observations,16131
+LAMMPS,step,srun receipt,28
+LAMMPS,task,task notice in slurmstepd,unknown

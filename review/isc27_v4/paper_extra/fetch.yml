@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read existing final replay outputs selected by the local ledger
+      fetch:
+        src: "/var/lib/ambit-final-gr4j/final-replay-73d4baa7/{{ item.output }}"
+        dest: "{{ playbook_dir }}/cache/{{ item.output }}"
+        flat: true
+      loop: "{{ lookup('file', playbook_dir + '/../final_gr4j/final-replay/ledger.json') | from_json }}"
+      when: item.population in ['LAMMPS', 'GR4J']
+      loop_control:
+        label: "{{ item.slot }}"

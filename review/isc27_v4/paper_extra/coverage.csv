@@ -1,0 +1,401 @@
+population,question,view,applicable,answered,correct,wrong,no_answer,resolved_unadjudicated,no_independent_adjudication_confirmed,independence_unclassified,not_applicable,answered_over_applicable,correct_over_applicable,availability
+suite,Q1.J2_creator,V1,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q1.J2_creator,V2,0,0,0,0,0,0,0,0,10,,,published
+suite,Q1.J2_creator,V3,0,0,0,0,0,0,0,0,10,,,published
+suite,Q1.J2_creator,V4,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q1.J2_creator,V5-env,10,5,5,0,5,0,0,0,0,0.5,0.5,published
+suite,Q1.J2_creator,V5-comment,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q1.J2_creator,host/time,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q1.J2_creator,AMBIT,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q2.final_content_call,V1,0,0,0,0,0,0,0,0,10,,,published
+suite,Q2.final_content_call,V2,0,0,0,0,0,0,0,0,10,,,published
+suite,Q2.final_content_call,V3,0,0,0,0,0,0,0,0,10,,,published
+suite,Q2.final_content_call,V4,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q2.final_content_call,V5-env,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q2.final_content_call,V5-comment,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q2.final_content_call,host/time,0,0,0,0,0,0,0,0,10,,,published
+suite,Q2.final_content_call,AMBIT,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q3.dependency_call,V1,0,0,0,0,0,0,0,0,10,,,published
+suite,Q3.dependency_call,V2,0,0,0,0,0,0,0,0,10,,,published
+suite,Q3.dependency_call,V3,0,0,0,0,0,0,0,0,10,,,published
+suite,Q3.dependency_call,V4,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q3.dependency_call,V5-env,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q3.dependency_call,V5-comment,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q3.dependency_call,host/time,0,0,0,0,0,0,0,0,10,,,published
+suite,Q3.dependency_call,AMBIT,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_creator,V1,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_creator,V2,0,0,0,0,0,0,0,0,10,,,published
+suite,Q4.J3_creator,V3,0,0,0,0,0,0,0,0,10,,,published
+suite,Q4.J3_creator,V4,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_creator,V5-env,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_creator,V5-comment,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_creator,host/time,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q4.J3_creator,AMBIT,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,Q4.J3_identified_producer,V1,0,0,0,0,0,0,0,0,10,,,published
+suite,Q4.J3_identified_producer,V2,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q4.J3_identified_producer,V3,0,0,0,0,0,0,0,0,10,,,published
+suite,Q4.J3_identified_producer,V4,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q4.J3_identified_producer,V5-env,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q4.J3_identified_producer,V5-comment,10,0,0,0,10,0,0,0,0,0.0,0.0,published
+suite,Q4.J3_identified_producer,host/time,0,0,0,0,0,0,0,0,10,,,published
+suite,Q4.J3_identified_producer,AMBIT,10,10,10,0,0,0,0,0,0,1.0,1.0,published
+suite,after_return/late_exec_owner,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,after_return/late_exec_owner,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,after_return/late_exec_owner,V3,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,after_return/late_exec_owner,V4,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,after_return/late_exec_owner,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,after_return/late_exec_owner,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,after_return/late_exec_owner,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,after_return/late_exec_owner,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,colocated_jobs/child_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,colocated_jobs/child_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,colocated_jobs/child_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,colocated_jobs/child_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,colocated_jobs/child_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,colocated_jobs/child_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,colocated_jobs/child_creator,host/time,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,colocated_jobs/child_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,dependency_separate_submitter/postprocessor_creator,V1,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,dependency_separate_submitter/postprocessor_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,dependency_separate_submitter/postprocessor_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,dependency_separate_submitter/postprocessor_creator,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,dependency_separate_submitter/postprocessor_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,dependency_separate_submitter/postprocessor_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,dependency_separate_submitter/postprocessor_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,dependency_separate_submitter/postprocessor_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_sbatch/allocation_creator,V1,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_sbatch/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_sbatch/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_sbatch/allocation_creator,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_sbatch/allocation_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_sbatch/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_sbatch/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,direct_sbatch/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_srun/allocation_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_srun/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_srun/allocation_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/allocation_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_srun/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,direct_srun/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_srun/step_launcher,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/step_launcher,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_srun/step_launcher,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,direct_srun/step_launcher,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/step_launcher,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,direct_srun/step_launcher,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,direct_srun/step_launcher,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,direct_srun/step_launcher,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,env_i/allocation_creator,V1,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,env_i/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,env_i/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,env_i/allocation_creator,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,env_i/allocation_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,env_i/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,env_i/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,env_i/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,external_srun/allocation_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,external_srun/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,external_srun/allocation_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/allocation_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,external_srun/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,external_srun/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,external_srun/step_launcher,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/step_launcher,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,external_srun/step_launcher,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,external_srun/step_launcher,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/step_launcher,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,external_srun/step_launcher,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,external_srun/step_launcher,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,external_srun/step_launcher,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,failed_open_and_cache/substitute_input,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,failed_open_and_cache/substitute_input,V2,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,failed_open_and_cache/substitute_input,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,failed_open_and_cache/substitute_input,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,failed_open_and_cache/substitute_input,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,failed_open_and_cache/substitute_input,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,failed_open_and_cache/substitute_input,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,failed_open_and_cache/substitute_input,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,foreign_submitter/allocation_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,foreign_submitter/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,foreign_submitter/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,foreign_submitter/allocation_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,foreign_submitter/allocation_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,foreign_submitter/allocation_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,foreign_submitter/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,foreign_submitter/allocation_creator,AMBIT,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,forged_receipt/false_edge_present,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,V4,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,forged_receipt/false_edge_present,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,forged_receipt/false_edge_present,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_envi_in_job/child_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_envi_in_job/child_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,g_envi_in_job/child_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,g_envi_in_job/child_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_envi_in_job/child_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_envi_in_job/child_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_envi_in_job/child_creator,host/time,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_envi_in_job/child_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_export_none/child_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_export_none/child_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,g_export_none/child_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,g_export_none/child_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_export_none/child_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_export_none/child_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_export_none/child_creator,host/time,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_export_none/child_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_restored_env/allocation_creator,V1,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_restored_env/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,g_restored_env/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,g_restored_env/allocation_creator,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_restored_env/allocation_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_restored_env/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,g_restored_env/allocation_creator,host/time,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,g_restored_env/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_container_connect/operation_call,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,V4,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,host/time,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_connect/operation_call,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_container_failed_open/operation_call,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_failed_open/operation_call,V2,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,h_container_failed_open/operation_call,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_failed_open/operation_call,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_container_failed_open/operation_call,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_failed_open/operation_call,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_failed_open/operation_call,host/time,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_failed_open/operation_call,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_container_open/operation_call,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_open/operation_call,V2,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,h_container_open/operation_call,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_open/operation_call,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_container_open/operation_call,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_open/operation_call,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_open/operation_call,host/time,0,0,0,0,0,0,0,0,5,,,published
+suite,h_container_open/operation_call,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_dependency/producer_consumer_pair,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,h_dependency/producer_consumer_pair,V2,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,h_dependency/producer_consumer_pair,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,h_dependency/producer_consumer_pair,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,h_dependency/producer_consumer_pair,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,h_dependency/producer_consumer_pair,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,h_dependency/producer_consumer_pair,host/time,0,0,0,0,0,0,0,0,5,,,published
+suite,h_dependency/producer_consumer_pair,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,h_same_object/same_object_verdict,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,h_same_object/same_object_verdict,V2,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,h_same_object/same_object_verdict,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,h_same_object/same_object_verdict,V4,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,h_same_object/same_object_verdict,V5-env,0,0,0,0,0,0,0,0,5,,,published
+suite,h_same_object/same_object_verdict,V5-comment,0,0,0,0,0,0,0,0,5,,,published
+suite,h_same_object/same_object_verdict,host/time,0,0,0,0,0,0,0,0,5,,,published
+suite,h_same_object/same_object_verdict,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,in_job_sbatch_batch/child_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_batch/child_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,in_job_sbatch_batch/child_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,in_job_sbatch_batch/child_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_batch/child_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,in_job_sbatch_batch/child_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_batch/child_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,in_job_sbatch_batch/child_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,in_job_sbatch_numbered/child_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_numbered/child_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,in_job_sbatch_numbered/child_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,in_job_sbatch_numbered/child_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_numbered/child_creator,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,in_job_sbatch_numbered/child_creator,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,in_job_sbatch_numbered/child_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,in_job_sbatch_numbered/child_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,missing_receipt/actual_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,missing_receipt/actual_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,missing_receipt/actual_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,missing_receipt/actual_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,missing_receipt/actual_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,missing_receipt/actual_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,missing_receipt/actual_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,missing_receipt/actual_creator,AMBIT,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,pending_srun_cancelled/submitted_job_set,V3,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,V4,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,V5-env,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,V5-comment,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,pending_srun_cancelled/submitted_job_set,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,pending_srun_cancelled/submitted_job_set,AMBIT,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/allocation_creator,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/allocation_creator,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,salloc_then_srun/allocation_creator,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,salloc_then_srun/allocation_creator,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/allocation_creator,V5-env,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/allocation_creator,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,salloc_then_srun/allocation_creator,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,salloc_then_srun/allocation_creator,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,salloc_then_srun/step_launcher,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/step_launcher,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,salloc_then_srun/step_launcher,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,salloc_then_srun/step_launcher,V4,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/step_launcher,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,salloc_then_srun/step_launcher,V5-comment,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,salloc_then_srun/step_launcher,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,salloc_then_srun/step_launcher,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,shared_file/producer_consumer_pair,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,shared_file/producer_consumer_pair,V2,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,shared_file/producer_consumer_pair,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,shared_file/producer_consumer_pair,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,shared_file/producer_consumer_pair,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_file/producer_consumer_pair,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_file/producer_consumer_pair,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_file/producer_consumer_pair,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,shared_path_replaced/same_object_verdict,V1,0,0,0,0,0,0,0,0,5,,,published
+suite,shared_path_replaced/same_object_verdict,V2,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,shared_path_replaced/same_object_verdict,V3,0,0,0,0,0,0,0,0,5,,,published
+suite,shared_path_replaced/same_object_verdict,V4,5,5,0,5,0,0,0,0,0,1.0,0.0,published
+suite,shared_path_replaced/same_object_verdict,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_path_replaced/same_object_verdict,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_path_replaced/same_object_verdict,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,shared_path_replaced/same_object_verdict,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,spoofed_print/submitted_job_set,V1,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,spoofed_print/submitted_job_set,V2,0,0,0,0,0,0,0,0,5,,,published
+suite,spoofed_print/submitted_job_set,V3,5,0,0,0,5,0,0,0,0,0.0,0.0,published
+suite,spoofed_print/submitted_job_set,V4,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,spoofed_print/submitted_job_set,V5-env,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,spoofed_print/submitted_job_set,V5-comment,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+suite,spoofed_print/submitted_job_set,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+suite,spoofed_print/submitted_job_set,AMBIT,5,5,5,0,0,0,0,0,0,1.0,1.0,published
+LAMMPS,Q1,V1,37,0,0,0,37,0,0,37,0,0.0,0.0,published
+LAMMPS,Q1,V2,37,0,0,0,31,6,6,31,0,0.0,0.0,published
+LAMMPS,Q1,V3,37,0,0,0,37,0,0,37,0,0.0,0.0,published
+LAMMPS,Q1,V4,37,6,6,0,31,0,0,31,0,0.16216216216216217,0.16216216216216217,published
+LAMMPS,Q1,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q1,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q1,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q1,AMBIT,37,6,6,0,31,0,0,31,0,0.16216216216216217,0.16216216216216217,published
+LAMMPS,Q2,V1,49,0,0,0,49,0,0,49,0,0.0,0.0,published
+LAMMPS,Q2,V2,49,0,0,0,49,0,0,49,0,0.0,0.0,published
+LAMMPS,Q2,V3,49,0,0,0,49,0,0,49,0,0.0,0.0,published
+LAMMPS,Q2,V4,49,0,0,0,49,0,0,49,0,0.0,0.0,published
+LAMMPS,Q2,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q2,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q2,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q2,AMBIT,49,0,0,0,45,4,4,45,0,0.0,0.0,published
+LAMMPS,Q3,V1,509,33,33,0,476,0,0,509,0,0.06483300589390963,0.06483300589390963,published
+LAMMPS,Q3,V2,509,0,0,0,509,0,0,509,0,0.0,0.0,published
+LAMMPS,Q3,V3,509,0,0,0,509,0,0,509,0,0.0,0.0,published
+LAMMPS,Q3,V4,509,441,414,27,6,62,62,447,0,0.8664047151277013,0.8133595284872298,published
+LAMMPS,Q3,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q3,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q3,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q3,AMBIT,509,426,426,0,21,62,62,447,0,0.8369351669941061,0.8369351669941061,published
+LAMMPS,Q4,V1,0,0,0,0,0,0,0,0,130,,,published
+LAMMPS,Q4,V2,0,0,0,0,0,0,0,0,130,,,published
+LAMMPS,Q4,V3,0,0,0,0,0,0,0,0,130,,,published
+LAMMPS,Q4,V4,0,0,0,0,0,0,0,0,130,,,published
+LAMMPS,Q4,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q4,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q4,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q4,AMBIT,0,0,0,0,0,0,0,0,130,,,published
+LAMMPS,Q5,V1,301,0,0,0,301,0,0,301,0,0.0,0.0,published
+LAMMPS,Q5,V2,301,0,0,0,56,245,245,56,0,0.0,0.0,published
+LAMMPS,Q5,V3,301,0,0,0,301,0,0,301,0,0.0,0.0,published
+LAMMPS,Q5,V4,301,0,0,0,56,245,245,56,0,0.0,0.0,published
+LAMMPS,Q5,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q5,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q5,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q5,AMBIT,301,0,0,0,5,296,296,5,0,0.0,0.0,published
+LAMMPS,Q6,V1,34,0,0,0,34,0,0,34,3,0.0,0.0,published
+LAMMPS,Q6,V2,34,0,0,0,34,0,0,34,3,0.0,0.0,published
+LAMMPS,Q6,V3,34,0,0,0,34,0,0,34,3,0.0,0.0,published
+LAMMPS,Q6,V4,34,0,0,0,34,0,0,34,3,0.0,0.0,published
+LAMMPS,Q6,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q6,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q6,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q6,AMBIT,34,0,0,0,34,0,0,34,3,0.0,0.0,published
+LAMMPS,Q7,V1,185,33,33,0,152,0,0,152,0,0.1783783783783784,0.1783783783783784,published
+LAMMPS,Q7,V2,185,0,0,0,145,40,40,145,0,0.0,0.0,published
+LAMMPS,Q7,V3,185,0,0,0,185,0,0,185,0,0.0,0.0,published
+LAMMPS,Q7,V4,185,33,33,0,110,42,42,110,0,0.1783783783783784,0.1783783783783784,published
+LAMMPS,Q7,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q7,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q7,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q7,AMBIT,185,33,33,0,77,75,75,77,0,0.1783783783783784,0.1783783783783784,published
+LAMMPS,Q8,V1,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,V2,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,V3,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,V4,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+LAMMPS,Q8,AMBIT,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q1,V1,64,0,0,0,64,0,0,64,0,0.0,0.0,published
+GR4J,Q1,V2,64,0,0,0,37,27,27,37,0,0.0,0.0,published
+GR4J,Q1,V3,64,0,0,0,64,0,0,64,0,0.0,0.0,published
+GR4J,Q1,V4,64,27,27,0,37,0,0,37,0,0.421875,0.421875,published
+GR4J,Q1,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q1,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q1,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q1,AMBIT,64,27,27,0,37,0,0,37,0,0.421875,0.421875,published
+GR4J,Q2,V1,22,0,0,0,22,0,0,22,0,0.0,0.0,published
+GR4J,Q2,V2,22,0,0,0,22,0,0,22,0,0.0,0.0,published
+GR4J,Q2,V3,22,0,0,0,22,0,0,22,0,0.0,0.0,published
+GR4J,Q2,V4,22,0,0,0,22,0,0,22,0,0.0,0.0,published
+GR4J,Q2,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q2,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q2,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q2,AMBIT,22,0,0,0,22,0,0,22,0,0.0,0.0,published
+GR4J,Q3,V1,288,10,10,0,278,0,0,288,0,0.034722222222222224,0.034722222222222224,published
+GR4J,Q3,V2,288,0,0,0,288,0,0,288,0,0.0,0.0,published
+GR4J,Q3,V3,288,0,0,0,288,0,0,288,0,0.0,0.0,published
+GR4J,Q3,V4,288,260,249,11,3,25,25,263,0,0.9027777777777778,0.8645833333333334,published
+GR4J,Q3,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q3,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q3,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q3,AMBIT,288,253,253,0,10,25,25,263,0,0.8784722222222222,0.8784722222222222,published
+GR4J,Q4,V1,11,0,0,0,11,0,0,11,0,0.0,0.0,published
+GR4J,Q4,V2,11,0,0,0,11,0,0,11,0,0.0,0.0,published
+GR4J,Q4,V3,11,0,0,0,11,0,0,11,0,0.0,0.0,published
+GR4J,Q4,V4,11,0,0,0,11,0,0,11,0,0.0,0.0,published
+GR4J,Q4,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q4,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q4,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q4,AMBIT,11,0,0,0,11,0,0,11,0,0.0,0.0,published
+GR4J,Q5,V1,119,0,0,0,119,0,0,119,0,0.0,0.0,published
+GR4J,Q5,V2,119,0,0,0,16,103,103,16,0,0.0,0.0,published
+GR4J,Q5,V3,119,0,0,0,119,0,0,119,0,0.0,0.0,published
+GR4J,Q5,V4,119,0,0,0,16,103,103,16,0,0.0,0.0,published
+GR4J,Q5,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q5,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q5,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q5,AMBIT,119,0,0,0,3,116,116,3,0,0.0,0.0,published
+GR4J,Q6,V1,14,0,0,0,14,0,0,14,2,0.0,0.0,published
+GR4J,Q6,V2,14,0,0,0,14,0,0,14,2,0.0,0.0,published
+GR4J,Q6,V3,14,0,0,0,14,0,0,14,2,0.0,0.0,published
+GR4J,Q6,V4,14,0,0,0,14,0,0,14,2,0.0,0.0,published
+GR4J,Q6,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q6,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q6,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q6,AMBIT,14,0,0,0,14,0,0,14,2,0.0,0.0,published
+GR4J,Q7,V1,128,10,10,0,118,0,0,118,0,0.078125,0.078125,published
+GR4J,Q7,V2,128,0,0,0,88,40,40,88,0,0.0,0.0,published
+GR4J,Q7,V3,128,0,0,0,128,0,0,128,0,0.0,0.0,published
+GR4J,Q7,V4,128,10,10,0,78,40,40,78,0,0.078125,0.078125,published
+GR4J,Q7,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q7,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q7,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q7,AMBIT,128,10,10,0,61,57,57,61,0,0.078125,0.078125,published
+GR4J,Q8,V1,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,V2,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,V3,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,V4,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,V5-env,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,V5-comment,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,host/time,0,0,0,0,0,0,0,0,0,,,no published rows
+GR4J,Q8,AMBIT,0,0,0,0,0,0,0,0,0,,,no published rows

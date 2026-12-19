@@ -1,0 +1,4 @@
+population,binding_path,recorded_reason,decisions
+GR4J,E1,unresolved,2
+LAMMPS,E1,"pending srun, no allocation receipt before grant",2
+LAMMPS,E1,unresolved,1
