@@ -1,0 +1,4 @@
+operation,errno,calls_with_group,calls_total,records,exactly_once_calls,min_in_affected_call,max_in_affected_call
+connect,2,441,509,6550,0,2,280
+open,2,441,509,448612,0,481,5953
+open,6,441,509,519,378,1,3
