@@ -13,8 +13,14 @@ def lines(path):
         return list(map(json.loads,stream))
 
 
+def raw_folder(folder):
+    workflow=folder.name.split("-")[2]
+    if workflow not in {"gr4j","lammps"}:raise ValueError(folder)
+    return ROOT/"temp"/f"final-{workflow}-dispatch/temp"/("isc-campaign-shell-"+read(folder/"packet.json")["capture_tag"])
+
+
 def journal(folder):
-    raw=ROOT/'temp/final-lammps-dispatch/temp'/('isc-campaign-shell-'+read(folder/'packet.json')['capture_tag'])
+    raw=raw_folder(folder)
     records=list(map(json.loads,(raw/'operator-events.jsonl').read_bytes().splitlines()))
     header=records[0]
     calls={}
@@ -29,20 +35,22 @@ def journal(folder):
     return calls
 
 
-def natural_rows():
-    for slot in SLOTS:
-        folder=BASE/f'h-v4-lammps-{100+slot}'
+def natural_rows(base=BASE, slots=SLOTS, population="LAMMPS", adjudicate=None):
+    for slot in slots:
+        folder=base/f'h-v4-{population.lower()}-{100+slot}'
         calls=journal(folder)
         ops=[r for r in lines(folder/'operations.jsonl.gz') if r['operation']=='exec' and r['host']=='white-lion-login']
         from executor_projection import login_candidates
         eligible=login_candidates(folder,ops)
         components=[r for r in lines(folder/'review-components.jsonl.gz') if r['view']=='V4']
+        if adjudicate:
+            components=adjudicate(folder,components)
         observed={r['unit'][0]:r['observed'] for r in components if r['component']=='submitted job set'}
         # The frozen Q3 projection reports jobs even in trials with no positive Q7 unit.
         sets={r['unit'][0]:[s['job'] for s in (r['value'] or {}).get('submissions',[])] for r in
               lines(folder/'answers.jsonl.gz') if r['view']=='V4' and r['question']=='Q3'}
         guesses={}
-        jobs=read(folder/'scheduler.json')['jobs']
+        jobs=read(folder/('scheduler.json' if population=='LAMMPS' else 'window.json'))['jobs']
         if jobs:
             clock=next(x for x in read(folder/'q2-clock.json')['clock_offsets'] if x['host']=='white-lion-login')
             offset=clock['min_offset_ns'],clock['max_offset_ns']
@@ -77,7 +85,7 @@ def natural_rows():
                                   calls[unit]['returned_ns']<o['at']<=b)
                     if delta:
                         values[s]=dict(Counter(before or {})+delta)
-            for record in score('LAMMPS',slot,unit+'/'+key,r['expected'],before,values,r['outcome']):
+            for record in score(population,slot,unit+'/'+key,r['expected'],before,values,r['outcome']):
                 record['pattern']='membership' if key.startswith('membership of') else key
                 record['witness']=r.get('verdict_basis','published component witness')
                 if r['outcome']=='no witness':
@@ -85,20 +93,24 @@ def natural_rows():
                 yield record
 
         import csv
-        for step in csv.DictReader((folder/'step-calls.csv').open()):
+        for step in (csv.DictReader((folder/'step-calls.csv').open()) if (folder/'step-calls.csv').exists() else []):
             if step['view']!='V4':continue
             call=step['call'] or None
-            for record in score('LAMMPS',slot,step['step'],step['witness_call'] or None,call,[call]*5,step['verdict']):
+            for record in score(population,slot,step['step'],step['witness_call'] or None,call,[call]*5,step['verdict']):
                 record['pattern']='step launching call'
                 yield record
-        artifacts=[r for r in csv.DictReader((BASE/'lineage.csv').open()) if
-                   r['view']=='V4' and r['slot']==str(slot) and r['read']]
+        artifacts=[r for r in csv.DictReader((base/'lineage.csv').open()) if
+                   r['view']=='V4' and r['slot']==str(slot) and r['read']] if population=='LAMMPS' else [dict(read=a['read'],producer=json.dumps(a['producer']),independent_verdict='unverified') for observations in read(folder/'metrics.json')['views']['V4']['declared_artifacts'].values() for a in observations if a.get('read')]
         if artifacts:
             from baseline_fairness import last_writer
             times={(r['host'],r['boot']):r for r in read(folder/'q2-clock.json')['clock_offsets']}
             opens={}
-            for op in lines(folder/'operations.jsonl.gz'):
-                if op['operation']!='open' or not op.get('success') or not op.get('application'):continue
+            selected=[op for op in lines(folder/'operations.jsonl.gz') if op['operation']=='open' and op.get('success') and
+                      (op.get('application') if population=='LAMMPS' else op.get('capture_job') and op.get('uid')==39200065)]
+            if population=='GR4J':
+                from open_modes import restore_modes
+                restore_modes(folder,selected)
+            for op in selected:
                 clk=times.get((op['host'],op['boot']))
                 opens[op['id']]={k:op.get(k) for k in ('host','at','capture_job','host_path','write')}
                 if clk:opens[op['id']]['interval']=[op['at']+clk['min_offset_ns'],op['at']+clk['max_offset_ns']]
@@ -111,6 +123,6 @@ def natural_rows():
                 before=json.loads(item['producer'])
                 values=[before]*4+[[producer,guesses.get(producer)] if producer else None]
                 if item['independent_verdict']!='unverified':raise ValueError('check new witness type')
-                for record in score('LAMMPS',slot,item['read'],None,before,values,'no witness'):
+                for record in score(population,slot,item['read'],None,before,values,'no witness'):
                     record.update(pattern='declared artifact producer',verdict='no witness',new_wrong=False)
                     yield record

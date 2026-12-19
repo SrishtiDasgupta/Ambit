@@ -1,0 +1,22 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - tempfile: {state: file, prefix: replay-verdicts-, path: /var/lib/ambit-final-gr4j}
+      register: dest
+    - command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import gzip,hashlib,json,pathlib,sys
+            p=pathlib.Path('/var/lib/ambit-final-gr4j/final-replay-73d4baa7')
+            with gzip.open(sys.argv[1],'wt') as out:
+                for r in json.loads((p/'ledger.json').read_bytes()):
+                    blob=(p/r['output']).read_bytes()
+                    assert hashlib.sha256(blob).hexdigest()==r['sha256']
+                    payload=json.loads(gzip.decompress(blob))
+                    for v in payload['questions']['rows']:
+                        print(json.dumps({k:v[k] for k in ('question','unit','view','outcome','label','agreement','reason')}|dict(slot=r['slot'],sha256=r['sha256'],bindings={j['job']:[j.get('status'),j.get('binding',{}).get('reason')] for j in payload['bindings']} if v['view']=='AMBIT' and v['question']=='Q7' else {})),file=out)
+          - '{{ dest.path }}'
+    - fetch: {src: '{{ dest.path }}',dest: '{{ playbook_dir }}/final-replay/analysis/original-verdicts.jsonl.gz',flat: true}

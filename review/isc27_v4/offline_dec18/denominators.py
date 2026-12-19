@@ -13,10 +13,10 @@ from transcript_check import process_reference
 VIEWS=('V1','V2','V3','V4','AMBIT')
 
 
-def collect():
+def collect(base=BASE, slots=SLOTS, workflow="lammps"):
     records=[]
-    for slot in SLOTS:
-        folder=BASE/f'h-v4-lammps-{100+slot}'
+    for slot in slots:
+        folder=base/f'h-v4-{workflow}-{100+slot}'
         calls=journal(folder)
         reference=process_reference(folder)
         fields=lines(folder/'review-components.jsonl.gz')

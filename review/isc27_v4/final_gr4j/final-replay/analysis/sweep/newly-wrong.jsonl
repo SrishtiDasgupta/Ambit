@@ -1,0 +1,2 @@
+{"chosen": ["17532"], "new_wrong": true, "pattern": "submitted job set", "population": "GR4J", "repetition": 2, "setting": "S4", "truth": [], "unit": "chatcmpl-tool-ad15d83cbcd57606/submitted job set", "verdict": "wrong", "witness": "scheduler/transcript reconstruction"}
+{"chosen": "chatcmpl-tool-ad15d83cbcd57606", "new_wrong": true, "pattern": "job submitting call", "population": "GR4J", "repetition": 2, "setting": "S4", "truth": "chatcmpl-tool-bbd3812986562b74", "unit": "17532/job submitting call", "verdict": "wrong", "witness": "scheduler/transcript reconstruction"}

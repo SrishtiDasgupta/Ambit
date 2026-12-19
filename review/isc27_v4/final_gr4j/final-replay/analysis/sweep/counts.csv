@@ -1,0 +1,26 @@
+population,pattern,setting,correct,no witness,unknown,wrong
+GR4J,declared artifact producer,S0,0,4,0,0
+GR4J,declared artifact producer,S1,0,4,0,0
+GR4J,declared artifact producer,S2,0,4,0,0
+GR4J,declared artifact producer,S3,0,4,0,0
+GR4J,declared artifact producer,S4,0,4,0,0
+GR4J,job submitting call,S0,10,2,4,0
+GR4J,job submitting call,S1,10,2,4,0
+GR4J,job submitting call,S2,10,2,4,0
+GR4J,job submitting call,S3,10,2,4,0
+GR4J,job submitting call,S4,13,2,0,1
+GR4J,login executions,S0,274,0,0,11
+GR4J,login executions,S1,279,0,0,6
+GR4J,login executions,S2,281,0,0,4
+GR4J,login executions,S3,279,0,0,6
+GR4J,login executions,S4,274,0,0,11
+GR4J,membership,S0,10,0,0,0
+GR4J,membership,S1,10,0,0,0
+GR4J,membership,S2,10,0,0,0
+GR4J,membership,S3,10,0,0,0
+GR4J,membership,S4,10,0,0,0
+GR4J,submitted job set,S0,181,104,2,1
+GR4J,submitted job set,S1,181,104,2,1
+GR4J,submitted job set,S2,181,104,2,1
+GR4J,submitted job set,S3,181,104,2,1
+GR4J,submitted job set,S4,180,104,2,2

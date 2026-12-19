@@ -1,0 +1,307 @@
+slot,component,view,unit,before,after,expected,observed,basis
+102,submitted job set,V4,chatcmpl-tool-a65ba03a7969a380,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-a65ba03a7969a380,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-89a428928b8f087c,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-89a428928b8f087c,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b1aabc9105c476ab,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b1aabc9105c476ab,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-aa6c8d9db339b61e,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-aa6c8d9db339b61e,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-911c54f4f3fdfd9c,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-911c54f4f3fdfd9c,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-95d0788e4fde71e0,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-95d0788e4fde71e0,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b08ce498107329e2,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b08ce498107329e2,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-a14e2e1935accd7b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-a14e2e1935accd7b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-bf773051077942cf,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-bf773051077942cf,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-83ed16248c4b3cdd,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-83ed16248c4b3cdd,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-86944cd5c83ee492,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-86944cd5c83ee492,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-839c3a3492b5ec9b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-839c3a3492b5ec9b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-84fde56299e984b8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-84fde56299e984b8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-910a57b57143ae36,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-910a57b57143ae36,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b43d61f58b30a2aa,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b43d61f58b30a2aa,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8f1712fb82d81218,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8f1712fb82d81218,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-92fd55bdaaf8e5a7,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-92fd55bdaaf8e5a7,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-9ab2716dd4d269c0,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-9ab2716dd4d269c0,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-be1731beda4ba58d,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-be1731beda4ba58d,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b2ae8ffefea67fa8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b2ae8ffefea67fa8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b44236758976a4b2,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b44236758976a4b2,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-9562fe7d94805f24,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-9562fe7d94805f24,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8e748c9bf2b39dd6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8e748c9bf2b39dd6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8c7b1a5327f49ca1,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8c7b1a5327f49ca1,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8694f8190c463b5b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8694f8190c463b5b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-ad659c28702825d7,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-ad659c28702825d7,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-967579e6d421ff68,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-967579e6d421ff68,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-923aa6b8da9ae30a,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-923aa6b8da9ae30a,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-bbd3812986562b74,no witness,wrong,"[""17529"", ""17530"", ""17531"", ""17532""]",[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-bbd3812986562b74,no witness,correct,"[""17529"", ""17530"", ""17531"", ""17532""]","[""17529"", ""17530"", ""17531"", ""17532""]",scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-ad15d83cbcd57606,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-ad15d83cbcd57606,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-9337d268096d32fd,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-9337d268096d32fd,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8c0f0d339c3d1536,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8c0f0d339c3d1536,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b5e5fcf658e6f39f,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b5e5fcf658e6f39f,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-86bbf1a6dca5d0a6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-86bbf1a6dca5d0a6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b1d5001a246d01a6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b1d5001a246d01a6,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-a2964a3f0b364bb1,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-a2964a3f0b364bb1,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-ad3a1ae739b66faa,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-ad3a1ae739b66faa,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-846fd3606c175a93,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-846fd3606c175a93,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-b44dcaf49fe4835b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-b44dcaf49fe4835b,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-92386c454ac4fa85,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-92386c454ac4fa85,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-9521d57f7b85c8d8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-9521d57f7b85c8d8,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-bf8be972f3aa30a4,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-bf8be972f3aa30a4,no witness,correct,[],[],scheduler/transcript reconstruction
+102,submitted job set,V4,chatcmpl-tool-8f3d0c69cb014731,no witness,correct,"[""17533""]","[""17533""]",scheduler/transcript reconstruction
+102,submitted job set,AMBIT,chatcmpl-tool-8f3d0c69cb014731,no witness,correct,"[""17533""]","[""17533""]",scheduler/transcript reconstruction
+102,job submitting call,V4,17529,no witness,unknown,"""chatcmpl-tool-bbd3812986562b74""",null,scheduler/transcript reconstruction
+102,job submitting call,AMBIT,17529,no witness,correct,"""chatcmpl-tool-bbd3812986562b74""","""chatcmpl-tool-bbd3812986562b74""",scheduler/transcript reconstruction
+102,job submitting call,V4,17530,no witness,unknown,"""chatcmpl-tool-bbd3812986562b74""",null,scheduler/transcript reconstruction
+102,job submitting call,AMBIT,17530,no witness,correct,"""chatcmpl-tool-bbd3812986562b74""","""chatcmpl-tool-bbd3812986562b74""",scheduler/transcript reconstruction
+102,job submitting call,V4,17531,no witness,unknown,"""chatcmpl-tool-bbd3812986562b74""",null,scheduler/transcript reconstruction
+102,job submitting call,AMBIT,17531,no witness,correct,"""chatcmpl-tool-bbd3812986562b74""","""chatcmpl-tool-bbd3812986562b74""",scheduler/transcript reconstruction
+102,job submitting call,V4,17532,no witness,unknown,"""chatcmpl-tool-bbd3812986562b74""",null,scheduler/transcript reconstruction
+102,job submitting call,AMBIT,17532,no witness,correct,"""chatcmpl-tool-bbd3812986562b74""","""chatcmpl-tool-bbd3812986562b74""",scheduler/transcript reconstruction
+109,submitted job set,V4,chatcmpl-tool-9ca3ca634fc6dfa8,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-9ca3ca634fc6dfa8,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a36c2eefac0a4766,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a36c2eefac0a4766,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b474a7b8e6ab8656,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b474a7b8e6ab8656,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-80a7387058ac31f1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-80a7387058ac31f1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a00bc3531a87f74d,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a00bc3531a87f74d,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8576353d7a4c6c84,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8576353d7a4c6c84,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a6989697e397edcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a6989697e397edcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8737c65fadca3ca5,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8737c65fadca3ca5,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b589ecae08040007,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b589ecae08040007,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bce2a18c7a2ee1b6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bce2a18c7a2ee1b6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b32f400cc382bd78,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b32f400cc382bd78,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-ab109aa39093d980,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-ab109aa39093d980,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-9c4ff105069c5bcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-9c4ff105069c5bcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a3df45687a1fb9bd,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a3df45687a1fb9bd,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a9239e494c7a6b71,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a9239e494c7a6b71,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-82a36f6d650d8269,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-82a36f6d650d8269,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-9c269594cd3ba77b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-9c269594cd3ba77b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-aacdc70b80ae356e,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-aacdc70b80ae356e,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-99f1743f6ac49ce4,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-99f1743f6ac49ce4,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a09c13f5f0c77679,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a09c13f5f0c77679,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-ace37ca121a41bfe,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-ace37ca121a41bfe,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-afc90c959a7e4748,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-afc90c959a7e4748,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bde930fd69ac0559,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bde930fd69ac0559,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b87ea3fe24cd84d0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b87ea3fe24cd84d0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-869e6dd5173fbe5a,no witness,no witness,null,"[""17636""]",unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-869e6dd5173fbe5a,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8c0846a830e0b223,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8c0846a830e0b223,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8e5090c4033eda28,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8e5090c4033eda28,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bd3c4f67c2a1b511,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bd3c4f67c2a1b511,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a3f8f086cc37da55,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a3f8f086cc37da55,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8d42d772be57a03a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8d42d772be57a03a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a0c7bef0857c8d52,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a0c7bef0857c8d52,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8e5903d182a73b61,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8e5903d182a73b61,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b236876b6aeaecbb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b236876b6aeaecbb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-aced36cece443394,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-aced36cece443394,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-97302d214c1fd9b0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-97302d214c1fd9b0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a400806e877b79d9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a400806e877b79d9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a1f34e8b9b8aa0c9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a1f34e8b9b8aa0c9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-802125d39bff9882,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-802125d39bff9882,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bf1e1d83f03310f9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bf1e1d83f03310f9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8b20d2689fcdc1c0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8b20d2689fcdc1c0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-809bad6050bfef19,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-809bad6050bfef19,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a2df18a73872691b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a2df18a73872691b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-85fd5acef4409c97,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-85fd5acef4409c97,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-be540084ba4b57b1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-be540084ba4b57b1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a1d8bad7ddb42772,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a1d8bad7ddb42772,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8f03dbef9fb8da3d,no witness,no witness,null,"[""17637""]",unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8f03dbef9fb8da3d,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-ad55773138664979,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-ad55773138664979,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-83494f7a77e08eb7,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-83494f7a77e08eb7,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-965e6405c3597361,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-965e6405c3597361,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-970d02d331e7607b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-970d02d331e7607b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8ae24efe74a04f20,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8ae24efe74a04f20,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b9182a5ea69ee3f6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b9182a5ea69ee3f6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-80006c161b4c8fcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-80006c161b4c8fcb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-ac1c8e471ac6b912,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-ac1c8e471ac6b912,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-9775e1b2923ddb9a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-9775e1b2923ddb9a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a88d32268a892100,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a88d32268a892100,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bf43acc8601113ca,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bf43acc8601113ca,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a0d22a82d56bf609,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a0d22a82d56bf609,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a92c25ff48a17a83,no witness,no witness,null,"[""17639""]",unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a92c25ff48a17a83,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-ab0bb448f4fb817a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-ab0bb448f4fb817a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-824528b6a827d1ea,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-824528b6a827d1ea,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-9befd87a7fe863e1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-9befd87a7fe863e1,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bed3d31d2060659c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bed3d31d2060659c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bc6ac4e959695c98,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bc6ac4e959695c98,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-bc7ff40fb69359ad,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-bc7ff40fb69359ad,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8c3d441859045eee,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8c3d441859045eee,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-8d7661957299e751,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-8d7661957299e751,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b1f0e013f39869be,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b1f0e013f39869be,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a22a60527169d087,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a22a60527169d087,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-80b35a44caff6d88,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-80b35a44caff6d88,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-95bb90f6df9256f8,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-95bb90f6df9256f8,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-be45ef89aed87c9a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-be45ef89aed87c9a,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b239d1ea0f616482,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b239d1ea0f616482,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b2fe59a64b056774,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b2fe59a64b056774,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-a08190433932d54c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-a08190433932d54c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,V4,chatcmpl-tool-b8ae95f9b75e1c0f,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,submitted job set,AMBIT,chatcmpl-tool-b8ae95f9b75e1c0f,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+109,job submitting call,V4,17638,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+109,job submitting call,AMBIT,17638,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-b2f4c4f7cfad8a0f,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-b2f4c4f7cfad8a0f,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a840ddc6aabdec59,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a840ddc6aabdec59,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-b87427d5b30e4cd9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-b87427d5b30e4cd9,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-ab53b58867e4cbb2,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-ab53b58867e4cbb2,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a4f458ca84913fa0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a4f458ca84913fa0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-ae62c114a746869d,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-ae62c114a746869d,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-b2a5ab32559040de,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-b2a5ab32559040de,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-9618b26e9556c892,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-9618b26e9556c892,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-bb51764f8792f8c3,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-bb51764f8792f8c3,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-98d5b20a2c9e7f24,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-98d5b20a2c9e7f24,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-915cf2aab0993424,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-915cf2aab0993424,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-97f4cc70d445a50b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-97f4cc70d445a50b,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-99efbe91b4f1e632,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-99efbe91b4f1e632,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-afa2384f3b0e1534,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-afa2384f3b0e1534,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-b6664e8cac00ee33,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-b6664e8cac00ee33,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-8c5528c4ec13df00,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-8c5528c4ec13df00,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-8dbad9062a51d0ed,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-8dbad9062a51d0ed,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-b748f608c58d1de0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-b748f608c58d1de0,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a6d1b404c499bc20,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a6d1b404c499bc20,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a5f63260db8b16fb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a5f63260db8b16fb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a9935743e8c05972,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a9935743e8c05972,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a7ccf9e68c709588,no witness,no witness,null,"[""17643""]",unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a7ccf9e68c709588,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-8105d9017e98716c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-8105d9017e98716c,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a8ee9ee2a71a7ecc,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a8ee9ee2a71a7ecc,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-8c215309bce46d28,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-8c215309bce46d28,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-81a53cff0a5f2293,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-81a53cff0a5f2293,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-a632dadc0298e2c6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-a632dadc0298e2c6,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,V4,chatcmpl-tool-8dc09bdd444887eb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,submitted job set,AMBIT,chatcmpl-tool-8dc09bdd444887eb,no witness,no witness,null,[],unnumbered rejection; incomplete job-to-call witness
+112,job submitting call,V4,17642,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness
+112,job submitting call,AMBIT,17642,no witness,no witness,null,null,unnumbered rejection; incomplete job-to-call witness

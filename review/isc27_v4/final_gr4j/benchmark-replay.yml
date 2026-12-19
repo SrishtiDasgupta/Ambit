@@ -1,0 +1,13 @@
+- hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    original: /var/lib/ambit-final-gr4j/final-replay-73d4baa7
+  tasks:
+    - tempfile: {state: directory, prefix: replay-cost-, path: /var/lib/ambit-final-gr4j}
+      register: work
+    - copy: {src: benchmark_replay.py, dest: '{{ work.path }}/benchmark_replay.py', mode: '0400'}
+    - copy: {remote_src: true, src: '{{ original }}/sealed_replay.py', dest: '{{ work.path }}/sealed_replay.py', mode: '0400'}
+    - command: 'unshare --mount --propagation private -- nice -n 10 /usr/bin/python3.10 -B {{ work.path }}/benchmark_replay.py all {{ work.path }} {{ original }}'
+    - fetch: {src: '{{ work.path }}/{{ item }}',dest: '{{ playbook_dir }}/final-replay/analysis/{{ item }}',flat: true}
+      loop: [measurements.json, verdicts.jsonl.gz]

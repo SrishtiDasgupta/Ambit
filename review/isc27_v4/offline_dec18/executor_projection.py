@@ -15,7 +15,8 @@ from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor
 
 
 def login_candidates(folder, operations):
-    raw=ROOT/'temp/final-lammps-dispatch/temp'/('isc-campaign-shell-'+read(folder/'packet.json')['capture_tag'])
+    from natural_sweep import raw_folder
+    raw=raw_folder(folder)
     journal=list(map(json.loads,(raw/'operator-events.jsonl').read_bytes().splitlines()))
     header=journal[0]
     events=[e['event'] for e in journal if e['record']=='event']
@@ -26,7 +27,9 @@ def login_candidates(folder, operations):
     calls=witnessed_views(events,host=header['host'],boot=header['boot'],complete=True)
     file=raw/'white-lion-login-evidence.tar.gz'
     with file.open('rb') as stream:
-        if hashlib.file_digest(stream,'sha256').hexdigest()!=read(folder/'provenance.json')['capture'][file.name]['sha256']:
+        provenance=read(folder/'provenance.json')
+        pin=provenance['archives'][file.name] if 'archives' in provenance else provenance['capture'][file.name]['sha256']
+        if hashlib.file_digest(stream,'sha256').hexdigest()!=pin:
             raise ValueError('login archive pin')
     with tarfile.open(file) as archive:
         decoded=list(decode_process_sensor_stream(archive.extractfile('replay/process/events.jsonl').read()))

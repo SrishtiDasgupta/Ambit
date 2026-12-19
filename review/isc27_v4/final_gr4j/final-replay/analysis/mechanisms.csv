@@ -1,0 +1,11 @@
+mechanism,view,correct,wrong,unknown
+post-return execution,V1,0,0,11
+post-return execution,V2,0,0,11
+post-return execution,V3,0,0,11
+post-return execution,V4,0,11,0
+post-return execution,AMBIT,11,0,0
+direct srun allocation,V1,0,0,0
+direct srun allocation,V2,0,0,0
+direct srun allocation,V3,0,0,0
+direct srun allocation,V4,0,0,0
+direct srun allocation,AMBIT,0,0,0

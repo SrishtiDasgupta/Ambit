@@ -1,0 +1,3 @@
+workload,trials,science_pass,science_outcomes,tool_calls,jobs,steps,numbered_steps,direct_srun,in_job_submissions,array_job_rows,post_return_calls,post_return_executions,failed_or_cancelled,cancelled,timed_out,cross_node_read_opens
+GR4J,10,4,"{""fail"": 6, ""pass"": 4}",288,16,30,2,0,0,0,11,244,5,2,1,2
+LAMMPS,10,5,"{""pass"": 5, ""fail"": 5}",509,37,94,28,4,0,0,27,1180,26,6,4,5
